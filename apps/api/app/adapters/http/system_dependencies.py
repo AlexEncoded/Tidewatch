@@ -3,7 +3,7 @@
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
-from ...application.system_ports import DatabaseHealthReader, MetricsScraper
+from ...application.system.ports import DatabaseHealthReader, MetricsScraper
 from ...application.telemetry.ports import (
     TelemetryQueueMetricsPublisher,
     TelemetryQueueMetricsReader,

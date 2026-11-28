@@ -2,8 +2,7 @@
 
 from datetime import datetime
 
-from ...application.fleet.ports import FleetMetrics
-from ...application.system_ports import AvailabilityMetrics
+from ...application.fleet.ports import AvailabilityMetrics, FleetMetrics
 from .instruments import (
     buoy_last_seen_timestamp_seconds,
     buoy_movement_speed_mps,

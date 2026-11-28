@@ -18,9 +18,8 @@ Pydantic HTTP contracts.
 Repository implementations satisfy the protocols structurally, so the use
 cases remain testable without PostgreSQL.
 
-Sensor-health and sensor-telemetry ingestion use cases live under `sensors/`.
-The ingestion gateways remain grouped by modality in the application root.
-The reader in
+Sensor-health, battery, and sensor-telemetry ingestion use cases live under
+`sensors/`, along with the modality-specific ingestion gateway ports. The reader in
 `sensors/sensor_health_ports.py` lists supported A/B sensor families and
 persisted checks, while its writer and
 gateway ports persist completed evaluations as domain snapshots. This explicit
@@ -28,11 +27,11 @@ query contract prevents passing untyped repositories into the use case.
 SQLAlchemy repositories satisfy the contracts structurally; the application
 layer does not depend on repository implementations or HTTP response models.
 
-Fleet lifecycle and location use cases and contracts live under `fleet/`, with
+Fleet lifecycle, device, and location use cases and contracts live under `fleet/`, with
 their ports in `fleet/ports.py`. Device use cases and contracts also live under
 `fleet/`, with device contracts in `fleet/device_ports.py`.
-battery telemetry in `sensors/battery_ports.py`,
-quality summaries in `telemetry/quality_ports.py`, temperature anomaly and alert
+battery telemetry in `sensors/battery_ports.py`, availability metrics in
+`fleet/ports.py`, quality summaries in `telemetry/quality_ports.py`, temperature anomaly and alert
 contracts in `maintenance/alert_ports.py`, and durable telemetry, queueing, metrics, and
 unit-of-work contracts in `telemetry/ports.py`.
 The composite telemetry ingestion gateway is grouped there alongside its
@@ -53,7 +52,8 @@ job enqueueing in one application use case, while the HTTP adapter maps
 idempotency conflicts to the response contract.
 Notification-job status lookups also go through the application query before
 HTTP maps the job snapshot or missing-job result to its response.
-The database liveness/readiness contract lives in `system_ports.py`.
+The database liveness/readiness contracts live in `system/ports.py`, and the
+readiness use case lives in `system/health.py`.
 The old generic `ports.py` facade has been removed; each context-specific port
 module is now the canonical contract.
 Device registration coordinates buoy existence, domain uniqueness checks,

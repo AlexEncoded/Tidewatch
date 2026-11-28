@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import SQLAlchemyError
 
-from ..application.availability_metrics import initialize_availability_metrics
+from ..application.fleet.availability_metrics import initialize_availability_metrics
 from ..adapters.postgres.buoy_registry_repository import BuoyRegistryRepository
 from ..adapters.postgres.device_repository import DeviceRepository
 from ..adapters.opentelemetry.tracing import configure_telemetry

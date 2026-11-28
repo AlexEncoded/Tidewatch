@@ -10,8 +10,8 @@ from ..adapters.http.system_dependencies import (
     get_telemetry_queue_metrics_reader,
     get_telemetry_queue_metrics_publisher,
 )
-from ..application.system_ports import DatabaseHealthReader, MetricsScraper
-from ..application.system_health import check_database_health
+from ..application.system.ports import DatabaseHealthReader, MetricsScraper
+from ..application.system.health import check_database_health
 from ..application.telemetry.ports import (
     TelemetryQueueMetricsUnavailable,
     TelemetryQueueMetricsPublisher,

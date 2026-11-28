@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import pytest
 
 from app.application.fleet.fleet_locations import list_fleet_locations
-from app.application.location_queries import InvalidLocationTimeRange
+from app.application.fleet.location_queries import InvalidLocationTimeRange
 from app.domain.fleet.location import LocationTelemetrySnapshot
 
 

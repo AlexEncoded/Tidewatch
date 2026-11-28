@@ -12,7 +12,7 @@ from ..application.analytics.temperature_analysis import (
 )
 from ..application.maintenance.temperature_alerts import find_temperature_anomalies
 from ..application.analytics.wave_analysis import analyze_and_publish_wave_for_buoy
-from ..application.analysis_queries import (
+from ..application.analytics.analysis_queries import (
     BuoyAnalysisReader,
     analyze_if_buoy_exists,
 )

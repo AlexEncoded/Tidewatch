@@ -4,7 +4,7 @@ from prometheus_client import generate_latest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 
-from app.application.availability_metrics import initialize_availability_metrics
+from app.application.fleet.availability_metrics import initialize_availability_metrics
 from app.adapters.postgres.database import Base
 from app.adapters.postgres.fleet_entities import BuoyEntity, DeviceEntity
 from app.adapters.postgres.buoy_registry_repository import BuoyRegistryRepository

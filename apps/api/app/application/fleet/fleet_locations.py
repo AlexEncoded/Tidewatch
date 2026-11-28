@@ -4,7 +4,7 @@ from datetime import datetime
 
 from ...domain.fleet.location import LocationTelemetrySnapshot
 from .ports import FleetLocationReader
-from ..location_queries import validate_location_time_range
+from .location_queries import validate_location_time_range
 
 
 def list_fleet_locations(
