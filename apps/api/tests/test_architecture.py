@@ -4468,3 +4468,50 @@ def test_buoy_analysis_routes_delegate_existence_check_to_application():
         else:
             assert "_analyze_buoy" in calls
         assert "buoy_exists" not in calls
+
+
+def test_application_context_imports_follow_the_approved_matrix() -> None:
+    import importlib.util
+
+    contexts = {"analytics", "fleet", "maintenance", "sensors", "system", "telemetry"}
+    allowed = {
+        "analytics": {"fleet", "sensors"},
+        "fleet": {"analytics"},
+        "maintenance": {"analytics", "fleet", "sensors"},
+        "sensors": {"telemetry"},
+        "system": set(),
+        "telemetry": {"analytics", "fleet", "sensors"},
+    }
+    application = API_APP / "application"
+
+    for path in application.rglob("*.py"):
+        relative = path.relative_to(application)
+        if len(relative.parts) < 2 or relative.parts[0] not in contexts:
+            continue
+        source = relative.parts[0]
+        package_parts = (
+            relative.parent.parts
+            if path.name == "__init__.py"
+            else relative.with_suffix("").parent.parts
+        )
+        package = "app.application." + ".".join(package_parts)
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ImportFrom):
+                continue
+            if node.level:
+                imported_module = importlib.util.resolve_name(
+                    "." * node.level + (node.module or ""), package
+                )
+            else:
+                imported_module = node.module or ""
+            prefix = "app.application."
+            if not imported_module.startswith(prefix):
+                continue
+            target = imported_module[len(prefix) :].split(".", maxsplit=1)[0]
+            if target in contexts and target != source:
+                assert target in allowed[source], (
+                    f"application/{source} imports application/{target} "
+                    f"at {path.relative_to(API_APP)}:{node.lineno}"
+                )
