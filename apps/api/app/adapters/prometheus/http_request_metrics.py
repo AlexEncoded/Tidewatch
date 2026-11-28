@@ -1,6 +1,6 @@
 """Prometheus adapter for API request metrics."""
 
-from ...application.system_ports import HttpRequestMetrics
+from ...application.system.ports import HttpRequestMetrics
 from .instruments import http_request_duration_seconds, http_requests_total
 
 

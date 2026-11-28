@@ -85,6 +85,25 @@ class FleetMetrics(Protocol):
         ...
 
 
+class AvailabilityMetrics(Protocol):
+    """Restore buoy and device heartbeat series at application startup."""
+
+    def clear(self) -> None:
+        ...
+
+    def restore_device_heartbeat(
+        self,
+        buoy_id: str,
+        device_id: str,
+        sensor_channel: SensorChannel,
+        timestamp_seconds: float,
+    ) -> None:
+        ...
+
+    def restore_buoy_heartbeat(self, buoy_id: str, timestamp_seconds: float) -> None:
+        ...
+
+
 @runtime_checkable
 class BuoySummaryReader(Protocol):
     def list_buoy_summaries(self) -> list[BuoySummarySnapshot]:

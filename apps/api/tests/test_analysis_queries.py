@@ -1,4 +1,4 @@
-from app.application.analysis_queries import analyze_if_buoy_exists
+from app.application.analytics.analysis_queries import analyze_if_buoy_exists
 
 
 def test_analysis_query_runs_for_existing_buoy() -> None:

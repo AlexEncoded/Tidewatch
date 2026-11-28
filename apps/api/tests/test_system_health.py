@@ -1,4 +1,4 @@
-from app.application.system_health import check_database_health
+from app.application.system.health import check_database_health
 
 
 def test_database_health_use_case_checks_the_database_port() -> None:

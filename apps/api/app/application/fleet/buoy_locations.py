@@ -4,7 +4,7 @@ from datetime import datetime
 
 from ...domain.fleet.location import LocationTelemetrySnapshot
 from .ports import BuoyLocationHistoryReader
-from ..location_queries import (
+from .location_queries import (
     InvalidLocationTimeRange as InvalidBuoyLocationTimeRange,
     validate_location_time_range,
 )

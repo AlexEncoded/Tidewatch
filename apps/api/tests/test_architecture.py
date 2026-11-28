@@ -31,7 +31,7 @@ from app.schemas.battery import BatteryReadingCreate
 
 from app.application.fleet.ports import BuoySummaryReader
 from app.application.maintenance.ports import MaintenanceReader
-from app.application.system_ports import DatabaseHealthReader
+from app.application.system.ports import DatabaseHealthReader
 from app.application.telemetry.ports import (
     TelemetryIngestionGateway,
     TelemetryIngestionJobStore,
@@ -84,7 +84,7 @@ def test_prometheus_adapters_are_grouped_under_the_adapter_package() -> None:
     assert (package / "instruments.py").is_file()
     assert not (API_APP / "availability_metrics.py").exists()
     assert not (API_APP / "metrics.py").exists()
-    assert (API_APP / "application" / "availability_metrics.py").is_file()
+    assert (API_APP / "application" / "fleet" / "availability_metrics.py").is_file()
 
 
 def test_prometheus_adapters_do_not_depend_on_postgres_persistence() -> None:
@@ -658,7 +658,7 @@ def test_external_adapters_depend_on_application_ports_not_use_cases() -> None:
         ]
         assert all(
             module.split(".")[-1].endswith("_ports")
-            or module.endswith((".fleet.ports", ".analytics.ports", ".telemetry.ports", ".maintenance.ports"))
+            or module.endswith((".fleet.ports", ".analytics.ports", ".telemetry.ports", ".maintenance.ports", ".system.ports"))
             for module in application_imports
         ), path
 
@@ -1013,6 +1013,7 @@ def test_telemetry_ports_are_grouped_by_context() -> None:
 
 def test_fleet_ports_are_grouped_by_context() -> None:
     from app.application.fleet.ports import (
+        AvailabilityMetrics,
         BuoyLocationHistoryReader,
         BuoyLocationUpdater,
         BuoyRegistrar,
@@ -1025,6 +1026,7 @@ def test_fleet_ports_are_grouped_by_context() -> None:
     )
 
     for port in (
+        AvailabilityMetrics,
         BuoyLocationHistoryReader,
         BuoyLocationUpdater,
         BuoyRegistrar,
@@ -1048,6 +1050,7 @@ def test_fleet_application_services_are_grouped_by_context() -> None:
         "buoy_registration.py",
         "buoy_status.py",
         "buoy_summaries.py",
+        "availability_metrics.py",
         "device_errors.py",
         "device_heartbeat.py",
         "device_health.py",
@@ -1056,6 +1059,7 @@ def test_fleet_application_services_are_grouped_by_context() -> None:
         "device_registration.py",
         "device_status.py",
         "fleet_locations.py",
+        "location_queries.py",
         "ports.py",
         "stale_buoys.py",
     ):
@@ -1067,6 +1071,7 @@ def test_fleet_application_services_are_grouped_by_context() -> None:
         "buoy_registration.py",
         "buoy_status.py",
         "buoy_summaries.py",
+        "availability_metrics.py",
         "device_errors.py",
         "device_heartbeat.py",
         "device_health.py",
@@ -1075,6 +1080,7 @@ def test_fleet_application_services_are_grouped_by_context() -> None:
         "device_registration.py",
         "device_status.py",
         "fleet_locations.py",
+        "location_queries.py",
         "fleet_ports.py",
         "stale_buoys.py",
     ):
@@ -1093,6 +1099,7 @@ def test_analysis_ports_are_grouped_by_context() -> None:
     analytics = API_APP / "application" / "analytics"
     application = API_APP / "application"
     for module in (
+        "analysis_queries.py",
         "movement_analysis.py",
         "ports.py",
         "pressure_analysis.py",
@@ -1101,6 +1108,7 @@ def test_analysis_ports_are_grouped_by_context() -> None:
     ):
         assert (analytics / module).is_file()
     for module in (
+        "analysis_queries.py",
         "analysis_ports.py",
         "movement_analysis.py",
         "pressure_analysis.py",
@@ -1362,11 +1370,15 @@ def test_wave_analysis_route_uses_injected_metrics_port() -> None:
 
 
 def test_database_health_reader_is_grouped_with_system_ports() -> None:
-    from app.application.system_ports import (
+    from app.application.system.ports import (
         DatabaseHealthReader as SystemDatabaseHealthReader,
     )
 
-    assert SystemDatabaseHealthReader.__module__ == "app.application.system_ports"
+    assert SystemDatabaseHealthReader.__module__ == "app.application.system.ports"
+    assert (API_APP / "application" / "system" / "ports.py").is_file()
+    assert (API_APP / "application" / "system" / "health.py").is_file()
+    assert not (API_APP / "application" / "system_ports.py").exists()
+    assert not (API_APP / "application" / "system_health.py").exists()
     assert (API_APP / "adapters" / "postgres" / "database_health.py").is_file()
     assert not (API_APP / "database_health.py").exists()
 
@@ -1975,7 +1987,7 @@ def test_sensor_application_ports_use_the_domain_channel_type() -> None:
     from app.application.fleet.ports import FleetMetrics
     from app.application.sensors.sensor_health_ports import SensorHealthReader
     from app.application.sensors.flow_ports import WindTelemetryGateway
-    from app.application.system_ports import AvailabilityMetrics
+    from app.application.fleet.ports import AvailabilityMetrics
     from app.application.sensors.sensor_reading_metrics import record_sensor_reading_metrics
     from app.domain.fleet.devices import validate_device_registration
 
@@ -3097,7 +3109,7 @@ def test_batch_ingestion_reuses_sensor_reading_metrics_publisher() -> None:
 
 def test_availability_initializer_uses_metrics_port_not_prometheus() -> None:
     tree = ast.parse(
-        (API_APP / "application" / "availability_metrics.py").read_text(encoding="utf-8")
+        (API_APP / "application" / "fleet" / "availability_metrics.py").read_text(encoding="utf-8")
     )
     imported_modules = {
         node.module
@@ -3106,7 +3118,7 @@ def test_availability_initializer_uses_metrics_port_not_prometheus() -> None:
     }
 
     assert "metrics" not in imported_modules
-    assert "system_ports" in imported_modules
+    assert "ports" in imported_modules
 
 
 def test_api_composition_uses_http_metrics_adapter_not_prometheus_instruments() -> None:
@@ -3130,7 +3142,7 @@ def test_system_router_uses_metrics_scraper_instead_of_prometheus_client() -> No
     }
 
     assert "prometheus_client" not in imported_modules
-    assert "application.system_ports" in imported_modules
+    assert "application.system.ports" in imported_modules
 
 
 def test_http_routers_do_not_import_prometheus_or_metric_instruments() -> None:

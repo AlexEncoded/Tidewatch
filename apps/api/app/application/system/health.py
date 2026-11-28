@@ -1,6 +1,6 @@
 """Application use case for system readiness checks."""
 
-from .system_ports import DatabaseHealthReader
+from .ports import DatabaseHealthReader
 
 
 def check_database_health(reader: DatabaseHealthReader) -> None:
