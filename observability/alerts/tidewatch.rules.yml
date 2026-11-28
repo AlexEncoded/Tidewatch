@@ -10,7 +10,11 @@ groups:
           )
           /
           clamp_min(
-            sum by (buoy_id) (tidewatch_wave_analysis_rejected_gnss_samples)
+            (
+              sum by (buoy_id) (tidewatch_wave_analysis_rejected_gnss_samples)
+                or on (buoy_id)
+              (0 * sum by (buoy_id) (tidewatch_wave_analysis_gnss_quality_eligible_samples))
+            )
               +
             sum by (buoy_id) (tidewatch_wave_analysis_gnss_quality_eligible_samples),
             1
