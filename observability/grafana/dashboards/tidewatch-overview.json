@@ -515,7 +515,7 @@
       "type": "timeseries",
       "description": "Percentage of good-quality GNSS fixes rejected by satellite-count or HDOP filters in the latest wave-analysis window.",
       "gridPos": {"h": 8, "w": 24, "x": 0, "y": 272},
-      "targets": [{"expr": "100 * sum by (buoy_id) (tidewatch_wave_analysis_rejected_gnss_samples) / clamp_min(tidewatch_wave_analysis_gnss_quality_eligible_samples, 1)", "legendFormat": "{{buoy_id}}", "refId": "A"}],
+      "targets": [{"expr": "100 * tidewatch:wave_gnss_rejection_ratio", "legendFormat": "{{buoy_id}}", "refId": "A"}],
       "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "decimals": 1}, "overrides": []},
       "options": {"legend": {"displayMode": "table", "placement": "bottom"}}
     }

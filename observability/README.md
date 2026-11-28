@@ -132,6 +132,10 @@ buoy for the experimental period estimate; it should be validated against
 calibrated field data before operational decisions.
 La regla `TidewatchExperimentalWaveHigh` genera un warning si supera 2 m
 durante diez minutos, únicamente para revisión y validación de calibración.
+La recording rule `tidewatch:wave_gnss_rejection_ratio` calcula por boya la
+fracción de fixes GNSS de calidad válida rechazados por satélites o HDOP; su
+valor va de 0 a 1 y Grafana lo muestra como porcentaje. `promtool` valida el
+cálculo con un caso que incluye ambos motivos de rechazo.
 
 El dashboard inicial de Grafana está en `grafana/dashboards/` y se provisiona
 con la configuración de `grafana/provisioning/`.

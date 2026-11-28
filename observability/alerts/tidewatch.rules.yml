@@ -1,6 +1,11 @@
 groups:
   - name: tidewatch-buoys
     rules:
+      - record: tidewatch:wave_gnss_rejection_ratio
+        expr: |
+          sum by (buoy_id) (tidewatch_wave_analysis_rejected_gnss_samples)
+            /
+          clamp_min(tidewatch_wave_analysis_gnss_quality_eligible_samples, 1)
       - record: tidewatch:api_availability_ratio5m
         expr: |
           1 - (

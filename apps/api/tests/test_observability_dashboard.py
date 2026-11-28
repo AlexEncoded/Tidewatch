@@ -47,6 +47,4 @@ def test_wave_gnss_rejection_metrics_are_visible_in_grafana_dashboard() -> None:
         for panel in panels
         if panel["title"] == "GNSS rejection rate in wave analysis"
     )
-    assert "tidewatch_wave_analysis_gnss_quality_eligible_samples" in rate_panel[
-        "targets"
-    ][0]["expr"]
+    assert rate_panel["targets"][0]["expr"] == "100 * tidewatch:wave_gnss_rejection_ratio"
