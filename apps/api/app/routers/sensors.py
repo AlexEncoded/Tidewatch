@@ -78,7 +78,7 @@ from ..application.sensors.sensor_health_ports import (
     SensorHealthMetrics,
     SensorHealthReader,
 )
-from ..application.telemetry.ports import TelemetryMetrics
+from ..application.observability.ports import TelemetryMetrics
 from ..application.sensors.sensor_reading_queries import (
     SensorReadingReader,
     list_sensor_readings as query_sensor_readings,

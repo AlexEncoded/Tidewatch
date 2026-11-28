@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from ...domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnapshot
 from .acoustic_sensor_ports import AcousticAltimeterTelemetryGateway
 from .sensor_reading_metrics import record_sensor_reading_metrics
-from ..telemetry.ports import TelemetryMetrics
+from ..observability.ports import TelemetryMetrics
 
 
 def ingest_acoustic_altimeter_reading(
