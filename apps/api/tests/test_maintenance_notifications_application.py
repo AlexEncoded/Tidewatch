@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from app.application.maintenance_notifications import (
+from app.application.maintenance.notifications import (
     MaintenanceNotificationTransport,
     build_maintenance_notification_payload,
     deliver_maintenance_notification,
@@ -11,7 +11,7 @@ from app.application.maintenance_notifications import (
     maintenance_notification_idempotency_key,
 )
 from app.domain.maintenance import MaintenanceIssueSnapshot
-from app.application.maintenance_issue_builder import build_reading_quality_issues
+from app.application.maintenance.issue_builder import build_reading_quality_issues
 
 
 def test_callable_satisfies_notification_transport_port() -> None:
@@ -106,11 +106,11 @@ def test_maintenance_notification_use_case_evaluates_then_enqueues(monkeypatch) 
         return expected_job
 
     monkeypatch.setattr(
-        "app.application.maintenance_notifications.evaluate_maintenance_issues",
+        "app.application.maintenance.notifications.evaluate_maintenance_issues",
         evaluate,
     )
     monkeypatch.setattr(
-        "app.application.maintenance_notifications.enqueue_maintenance_notification",
+        "app.application.maintenance.notifications.enqueue_maintenance_notification",
         enqueue,
     )
 

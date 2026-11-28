@@ -1,6 +1,6 @@
 """Prometheus adapter for maintenance evaluation results."""
 
-from ...application.maintenance_ports import MaintenanceMetrics
+from ...application.maintenance.ports import MaintenanceMetrics
 from ...domain.sensors.battery_health import BatteryHealthSnapshot
 from .instruments import (
     battery_delta_percent,

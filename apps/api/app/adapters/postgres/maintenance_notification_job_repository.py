@@ -7,7 +7,7 @@ from sqlalchemy import and_, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from ...application.maintenance_notification_ports import (
+from ...application.maintenance.notification_ports import (
     MaintenanceNotificationIdempotencyConflict,
 )
 from ...domain.maintenance.notification_job import MaintenanceNotificationJob

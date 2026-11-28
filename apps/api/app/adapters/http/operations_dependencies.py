@@ -2,8 +2,8 @@
 
 from fastapi import Depends
 from sqlalchemy.orm import Session
-from ...application.maintenance_ports import MaintenanceMetrics, MaintenanceReader
-from ...application.maintenance_notification_ports import MaintenanceNotificationJobStore
+from ...application.maintenance.ports import MaintenanceMetrics, MaintenanceReader
+from ...application.maintenance.notification_ports import MaintenanceNotificationJobStore
 from ...application.telemetry.quality_ports import QualitySummaryReader
 from ..postgres.database import get_db
 from ..postgres.quality_summary_repository import QualitySummaryRepository

@@ -12,7 +12,7 @@ from ...domain.fleet.devices import DeviceSnapshot, SensorChannel
 from ...domain.sensors.battery import BatteryTelemetrySnapshot
 from ...domain.fleet.location import LocationTelemetrySnapshot
 from .sensor_health_repository import SensorHealthRepository
-from ...application.maintenance_ports import MaintenanceReader
+from ...application.maintenance.ports import MaintenanceReader
 from ...domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnapshot
 from ...domain.sensors.air_temperature import AirTemperatureTelemetrySnapshot
 from ...domain.sensors.ambient_light import AmbientLightTelemetrySnapshot

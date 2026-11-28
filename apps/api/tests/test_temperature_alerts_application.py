@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from app.application.temperature_alerts import (
+from app.application.maintenance.temperature_alerts import (
     evaluate_and_store_temperature_alerts,
     find_temperature_anomalies,
 )

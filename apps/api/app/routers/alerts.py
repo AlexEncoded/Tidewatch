@@ -2,8 +2,8 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from ..adapters.http.analytics_dependencies import get_temperature_alert_store
-from ..application.alert_ports import TemperatureAlertStore
-from ..application.temperature_alerts import (
+from ..application.maintenance.alert_ports import TemperatureAlertStore
+from ..application.maintenance.temperature_alerts import (
     evaluate_and_store_temperature_alerts,
     list_stored_temperature_alerts,
     resolve_stored_temperature_alert,
