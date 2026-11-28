@@ -30,12 +30,12 @@ Fleet lifecycle and location use cases and contracts live under `fleet/`, with
 their ports in `fleet/ports.py`. Device contracts remain in `device_ports.py`,
 battery telemetry in `battery_ports.py`,
 quality summaries in `telemetry/quality_ports.py`, temperature anomaly and alert
-contracts in `alert_ports.py`, and durable telemetry, queueing, metrics, and
+contracts in `maintenance/alert_ports.py`, and durable telemetry, queueing, metrics, and
 unit-of-work contracts in `telemetry/ports.py`.
 The composite telemetry ingestion gateway is grouped there alongside its
 queueing, transaction, and metrics contracts.
 The composite read contract for maintenance evaluation lives in
-`maintenance_ports.py` and explicitly composes those contexts.
+`maintenance/ports.py` and explicitly composes those contexts.
 Cross-context pressure, temperature, and wave analysis contracts, including
 wave analysis combining sensor and fleet reads, live in `analytics/ports.py`.
 `WaveAnalysisMetrics` is the output port for publishing analysis results; the

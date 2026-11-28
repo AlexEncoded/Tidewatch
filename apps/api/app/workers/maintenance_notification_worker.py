@@ -3,11 +3,11 @@
 import logging
 from datetime import datetime, timezone
 
-from ..application.maintenance_notifications import (
+from ..application.maintenance.notifications import (
     MaintenanceNotificationTransport,
     deliver_maintenance_notification_payload,
 )
-from ..application.maintenance_notification_ports import (
+from ..application.maintenance.notification_ports import (
     MaintenanceNotificationWorkerStore,
 )
 from ..domain.telemetry.job_retry import telemetry_job_retry_delay_seconds

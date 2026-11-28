@@ -10,7 +10,7 @@ from ..application.analytics.pressure_analysis import analyze_pressure_for_buoy
 from ..application.analytics.temperature_analysis import (
     analyze_temperature_for_buoy,
 )
-from ..application.temperature_alerts import find_temperature_anomalies
+from ..application.maintenance.temperature_alerts import find_temperature_anomalies
 from ..application.analytics.wave_analysis import analyze_and_publish_wave_for_buoy
 from ..application.analysis_queries import (
     BuoyAnalysisReader,
@@ -31,7 +31,7 @@ from ..application.analytics.ports import (
     WaveAnalysisMetrics,
     WaveAnalysisReader,
 )
-from ..application.alert_ports import TemperatureAlertsReader
+from ..application.maintenance.alert_ports import TemperatureAlertsReader
 from ..schemas.analytics import (
     MovementAnalysis,
     PressureAnalysis,

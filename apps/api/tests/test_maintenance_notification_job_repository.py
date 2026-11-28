@@ -5,7 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from app.adapters.postgres.database import Base, TidewatchSession
-from app.application.maintenance_notification_ports import (
+from app.application.maintenance.notification_ports import (
     MaintenanceNotificationIdempotencyConflict,
 )
 from app.adapters.postgres.maintenance_notification_job_repository import (

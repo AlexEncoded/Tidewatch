@@ -4,7 +4,7 @@ from importlib import import_module
 from typing import get_args, get_type_hints
 
 from app.application.sensors.sensor_health import SENSOR_HEALTH_READING_FAMILIES
-from app.application.maintenance_issue_builder import (
+from app.application.maintenance.issue_builder import (
     _SENSOR_READING_DETAILS,
     LastValidSensorReadings,
     LatestBatteryReadings,

@@ -30,7 +30,7 @@ from app.schemas import telemetry as telemetry_schemas
 from app.schemas.battery import BatteryReadingCreate
 
 from app.application.fleet.ports import BuoySummaryReader
-from app.application.maintenance_ports import MaintenanceReader
+from app.application.maintenance.ports import MaintenanceReader
 from app.application.system_ports import DatabaseHealthReader
 from app.application.telemetry.ports import (
     TelemetryIngestionGateway,
@@ -178,7 +178,7 @@ def test_maintenance_worker_uses_the_application_transport_port() -> None:
         module == "httpx" or module.startswith("httpx.")
         for module in imported_modules
     )
-    assert "application.maintenance_notifications" in imported_modules
+    assert "application.maintenance.notifications" in imported_modules
 
 
 def test_maintenance_worker_depends_on_job_port_not_database_adapters() -> None:
@@ -195,7 +195,7 @@ def test_maintenance_worker_depends_on_job_port_not_database_adapters() -> None:
 
     assert not any("adapters" in module.split(".") for module in imported_modules)
     assert not any("sqlalchemy" in module.split(".") for module in imported_modules)
-    assert any("maintenance_notification_ports" in module for module in imported_modules)
+    assert "application.maintenance.notification_ports" in imported_modules
 
 
 def test_telemetry_postgres_adapters_are_grouped_under_the_adapter_package() -> None:
@@ -228,7 +228,7 @@ def test_maintenance_domain_types_are_grouped_by_context() -> None:
     assert (maintenance / "policy.py").is_file()
     assert (maintenance / "notification_job.py").is_file()
     assert (maintenance / "temperature_alert.py").is_file()
-    assert (API_APP / "application" / "maintenance_issue_builder.py").is_file()
+    assert (API_APP / "application" / "maintenance" / "issue_builder.py").is_file()
     assert not (maintenance / "issues.py").exists()
     assert not (API_APP / "domain" / "maintenance_issues.py").exists()
     assert not (API_APP / "domain" / "maintenance_notification_job.py").exists()
@@ -613,7 +613,7 @@ def test_external_adapters_depend_on_application_ports_not_use_cases() -> None:
         ]
         assert all(
             module.split(".")[-1].endswith("_ports")
-            or module.endswith((".fleet.ports", ".analytics.ports", ".telemetry.ports"))
+            or module.endswith((".fleet.ports", ".analytics.ports", ".telemetry.ports", ".maintenance.ports"))
             for module in application_imports
         ), path
 
@@ -1155,10 +1155,10 @@ def test_quality_summary_port_is_grouped_by_context() -> None:
 
 
 def test_temperature_alert_ports_are_grouped_by_context() -> None:
-    from app.application.alert_ports import TemperatureAlertsReader, TemperatureAlertStore
+    from app.application.maintenance.alert_ports import TemperatureAlertsReader, TemperatureAlertStore
 
-    assert TemperatureAlertsReader.__module__ == "app.application.alert_ports"
-    assert TemperatureAlertStore.__module__ == "app.application.alert_ports"
+    assert TemperatureAlertsReader.__module__ == "app.application.maintenance.alert_ports"
+    assert TemperatureAlertStore.__module__ == "app.application.maintenance.alert_ports"
 
 
 def test_sensor_health_ports_are_grouped_by_context() -> None:
@@ -1201,10 +1201,33 @@ def test_device_ports_are_grouped_by_context() -> None:
 
 
 def test_maintenance_reader_is_grouped_with_maintenance_ports() -> None:
-    from app.application.maintenance_ports import MaintenanceMetrics, MaintenanceReader
+    from app.application.maintenance.ports import MaintenanceMetrics, MaintenanceReader
 
-    assert MaintenanceReader.__module__ == "app.application.maintenance_ports"
-    assert MaintenanceMetrics.__module__ == "app.application.maintenance_ports"
+    assert MaintenanceReader.__module__ == "app.application.maintenance.ports"
+    assert MaintenanceMetrics.__module__ == "app.application.maintenance.ports"
+
+    maintenance = API_APP / "application" / "maintenance"
+    application = API_APP / "application"
+    for module in (
+        "alert_ports.py",
+        "evaluation.py",
+        "issue_builder.py",
+        "notification_ports.py",
+        "notifications.py",
+        "ports.py",
+        "temperature_alerts.py",
+    ):
+        assert (maintenance / module).is_file()
+    for module in (
+        "alert_ports.py",
+        "maintenance_evaluation.py",
+        "maintenance_issue_builder.py",
+        "maintenance_notification_ports.py",
+        "maintenance_notifications.py",
+        "maintenance_ports.py",
+        "temperature_alerts.py",
+    ):
+        assert not (application / module).exists()
 
 
 def test_maintenance_application_service_uses_metrics_port_not_prometheus() -> None:
@@ -1217,7 +1240,7 @@ def test_maintenance_application_service_uses_metrics_port_not_prometheus() -> N
     assert "..metrics" not in imported_modules
 
     service_tree = ast.parse(
-        (API_APP / "application" / "maintenance_evaluation.py").read_text(
+        (API_APP / "application" / "maintenance" / "evaluation.py").read_text(
             encoding="utf-8"
         )
     )
@@ -1887,7 +1910,7 @@ def test_telemetry_schemas_and_domain_snapshots_share_channel_and_quality_types(
 def test_sensor_application_ports_use_the_domain_channel_type() -> None:
     from collections.abc import Iterable
 
-    from app.application.alert_ports import TemperatureAlertsReader
+    from app.application.maintenance.alert_ports import TemperatureAlertsReader
     from app.application.battery_ports import BatteryMetrics
     from app.application.device_heartbeat import record_device_heartbeat
     from app.application.fleet.ports import FleetMetrics
@@ -1952,8 +1975,8 @@ def test_sensor_channel_adapters_use_domain_type_outside_http_boundary() -> None
 
 
 def test_temperature_alert_status_uses_domain_type() -> None:
-    from app.application.alert_ports import TemperatureAlertStore
-    from app.application.temperature_alerts import list_stored_temperature_alerts
+    from app.application.maintenance.alert_ports import TemperatureAlertStore
+    from app.application.maintenance.temperature_alerts import list_stored_temperature_alerts
     from app.domain.maintenance.temperature_alert import (
         TemperatureAlertSnapshot,
         TemperatureAlertSeverity,
@@ -2138,7 +2161,7 @@ def test_maintenance_issue_contracts_use_domain_value_types() -> None:
         MaintenanceIssueType,
         MaintenanceSeverity,
     )
-    from app.application.maintenance_issue_builder import (
+    from app.application.maintenance.issue_builder import (
         build_maintenance_issues_for_buoy,
         build_operational_maintenance_issues,
         build_sensor_health_maintenance_issues,
