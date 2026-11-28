@@ -1111,20 +1111,20 @@ def test_analysis_ports_are_grouped_by_context() -> None:
 
 
 def test_ambient_light_port_is_grouped_by_context() -> None:
-    from app.application.ambient_light_ports import AmbientLightTelemetryGateway
+    from app.application.sensors.ambient_light_ports import AmbientLightTelemetryGateway
 
-    assert AmbientLightTelemetryGateway.__module__ == "app.application.ambient_light_ports"
+    assert AmbientLightTelemetryGateway.__module__ == "app.application.sensors.ambient_light_ports"
 
 
 def test_motion_ports_are_grouped_by_context() -> None:
-    from app.application.motion_ports import ImuTelemetryGateway, ImuTelemetryReader
+    from app.application.sensors.motion_ports import ImuTelemetryGateway, ImuTelemetryReader
 
     for port in (ImuTelemetryGateway, ImuTelemetryReader):
-        assert port.__module__ == "app.application.motion_ports"
+        assert port.__module__ == "app.application.sensors.motion_ports"
 
 
 def test_marine_water_ports_are_grouped_by_context() -> None:
-    from app.application.marine_water_ports import (
+    from app.application.sensors.marine_water_ports import (
         PressureTelemetryGateway,
         PressureTelemetryReader,
         SalinityTelemetryGateway,
@@ -1139,21 +1139,21 @@ def test_marine_water_ports_are_grouped_by_context() -> None:
         TemperatureTelemetryGateway,
         TemperatureTelemetryReader,
     ):
-        assert port.__module__ == "app.application.marine_water_ports"
+        assert port.__module__ == "app.application.sensors.marine_water_ports"
 
 
 def test_flow_ports_are_grouped_by_context() -> None:
-    from app.application.flow_ports import (
+    from app.application.sensors.flow_ports import (
         MarineCurrentTelemetryGateway,
         WindTelemetryGateway,
     )
 
     for port in (MarineCurrentTelemetryGateway, WindTelemetryGateway):
-        assert port.__module__ == "app.application.flow_ports"
+        assert port.__module__ == "app.application.sensors.flow_ports"
 
 
 def test_water_quality_ports_are_grouped_by_context() -> None:
-    from app.application.water_quality_ports import (
+    from app.application.sensors.water_quality_ports import (
         ChlorophyllATelemetryGateway,
         ConductivityTelemetryGateway,
         DissolvedOxygenTelemetryGateway,
@@ -1168,11 +1168,11 @@ def test_water_quality_ports_are_grouped_by_context() -> None:
         PHTelemetryGateway,
         TurbidityTelemetryGateway,
     ):
-        assert port.__module__ == "app.application.water_quality_ports"
+        assert port.__module__ == "app.application.sensors.water_quality_ports"
 
 
 def test_weather_ports_are_grouped_by_context() -> None:
-    from app.application.weather_ports import (
+    from app.application.sensors.weather_ports import (
         AirTemperatureTelemetryGateway,
         AtmosphericPressureTelemetryGateway,
         HumidityTelemetryGateway,
@@ -1185,11 +1185,11 @@ def test_weather_ports_are_grouped_by_context() -> None:
         HumidityTelemetryGateway,
         RainfallTelemetryGateway,
     ):
-        assert port.__module__ == "app.application.weather_ports"
+        assert port.__module__ == "app.application.sensors.weather_ports"
 
 
 def test_acoustic_sensor_ports_are_grouped_by_context() -> None:
-    from app.application.acoustic_sensor_ports import (
+    from app.application.sensors.acoustic_sensor_ports import (
         AcousticAltimeterTelemetryGateway,
         UnderwaterAcousticTelemetryGateway,
     )
@@ -1198,7 +1198,7 @@ def test_acoustic_sensor_ports_are_grouped_by_context() -> None:
         AcousticAltimeterTelemetryGateway,
         UnderwaterAcousticTelemetryGateway,
     ):
-        assert port.__module__ == "app.application.acoustic_sensor_ports"
+        assert port.__module__ == "app.application.sensors.acoustic_sensor_ports"
 
 
 def test_battery_port_is_grouped_by_context() -> None:
@@ -1974,7 +1974,7 @@ def test_sensor_application_ports_use_the_domain_channel_type() -> None:
     from app.application.fleet.device_heartbeat import record_device_heartbeat
     from app.application.fleet.ports import FleetMetrics
     from app.application.sensors.sensor_health_ports import SensorHealthReader
-    from app.application.flow_ports import WindTelemetryGateway
+    from app.application.sensors.flow_ports import WindTelemetryGateway
     from app.application.system_ports import AvailabilityMetrics
     from app.application.sensors.sensor_reading_metrics import record_sensor_reading_metrics
     from app.domain.fleet.devices import validate_device_registration

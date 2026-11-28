@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from ...domain.sensors.ph import PHTelemetrySnapshot
 from .sensor_reading_metrics import record_sensor_reading_metrics
 from ..telemetry.ports import TelemetryMetrics
-from ..water_quality_ports import PHTelemetryGateway
+from .water_quality_ports import PHTelemetryGateway
 
 
 def ingest_ph_reading(

@@ -2,9 +2,9 @@
 
 from typing import Protocol
 
-from ..domain.fleet.devices import SensorChannel
-from ..domain.sensors.marine_current import MarineCurrentTelemetrySnapshot
-from ..domain.sensors.wind import WindTelemetrySnapshot
+from ...domain.fleet.devices import SensorChannel
+from ...domain.sensors.marine_current import MarineCurrentTelemetrySnapshot
+from ...domain.sensors.wind import WindTelemetrySnapshot
 
 
 class WindTelemetryGateway(Protocol):

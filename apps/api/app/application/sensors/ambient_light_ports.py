@@ -2,8 +2,8 @@
 
 from typing import Protocol
 
-from ..domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
-from ..domain.fleet.devices import SensorChannel
+from ...domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
+from ...domain.fleet.devices import SensorChannel
 
 
 class AmbientLightTelemetryGateway(Protocol):

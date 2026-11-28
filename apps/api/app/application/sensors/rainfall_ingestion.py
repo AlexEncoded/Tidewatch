@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from ...domain.sensors.rainfall import RainfallTelemetrySnapshot
 from .sensor_reading_metrics import record_sensor_reading_metrics
 from ..telemetry.ports import TelemetryMetrics
-from ..weather_ports import RainfallTelemetryGateway
+from .weather_ports import RainfallTelemetryGateway
 
 
 def ingest_rainfall_reading(

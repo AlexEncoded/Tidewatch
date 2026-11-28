@@ -9,26 +9,26 @@ from ...domain.fleet.location import LocationTelemetrySnapshot
 from ...domain.telemetry.job import TelemetryIngestionJobSnapshot
 from ..sensors.battery_ports import BatteryTelemetryReader
 from ..fleet.ports import LocationTelemetryReader
-from ..ambient_light_ports import AmbientLightTelemetryGateway
-from ..motion_ports import ImuTelemetryGateway
-from ..flow_ports import MarineCurrentTelemetryGateway, WindTelemetryGateway
-from ..marine_water_ports import (
+from ..sensors.ambient_light_ports import AmbientLightTelemetryGateway
+from ..sensors.motion_ports import ImuTelemetryGateway
+from ..sensors.flow_ports import MarineCurrentTelemetryGateway, WindTelemetryGateway
+from ..sensors.marine_water_ports import (
     PressureTelemetryGateway,
     SalinityTelemetryGateway,
     TemperatureTelemetryGateway,
 )
-from ..acoustic_sensor_ports import (
+from ..sensors.acoustic_sensor_ports import (
     AcousticAltimeterTelemetryGateway,
     UnderwaterAcousticTelemetryGateway,
 )
-from ..water_quality_ports import (
+from ..sensors.water_quality_ports import (
     ChlorophyllATelemetryGateway,
     ConductivityTelemetryGateway,
     DissolvedOxygenTelemetryGateway,
     PHTelemetryGateway,
     TurbidityTelemetryGateway,
 )
-from ..weather_ports import (
+from ..sensors.weather_ports import (
     AirTemperatureTelemetryGateway,
     AtmosphericPressureTelemetryGateway,
     HumidityTelemetryGateway,

@@ -77,15 +77,17 @@ the current readings, publishes the evaluation through `SensorHealthMetrics`,
 and stores the result through the check gateway.
 The non-persisting health query uses the same application evaluation and
 metrics flow, without storing a check.
-Ambient-light gateways live in `ambient_light_ports.py`; IMU gateways live in
-`motion_ports.py`; wind and
+Sensor-ingestion gateway ports also live under `sensors/`, grouped by
+measurement family. Ambient-light gateways live in `sensors/ambient_light_ports.py`;
+IMU gateways live in
+`sensors/motion_ports.py`; wind and
 marine-current gateways live in
-`flow_ports.py`. Water temperature, pressure, and salinity gateways live in
-`marine_water_ports.py`;
+`sensors/flow_ports.py`. Water temperature, pressure, and salinity gateways live in
+`sensors/marine_water_ports.py`;
 acoustic altimeter and underwater echo gateways live in
-`acoustic_sensor_ports.py`. Turbidity, dissolved oxygen, pH, conductivity, and
-chlorophyll-A gateways live in `water_quality_ports.py`; rainfall, humidity,
-air temperature, and atmospheric pressure gateways live in `weather_ports.py`.
+`sensors/acoustic_sensor_ports.py`. Turbidity, dissolved oxygen, pH, conductivity, and
+chlorophyll-A gateways live in `sensors/water_quality_ports.py`; rainfall, humidity,
+air temperature, and atmospheric pressure gateways live in `sensors/weather_ports.py`.
 Cross-sensor health, quality, and analysis contracts live in their
 context-specific port modules.
 

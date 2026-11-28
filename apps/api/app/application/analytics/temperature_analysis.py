@@ -5,7 +5,7 @@ from ...domain.sensors.temperature import (
     analyze_temperature_samples,
     valid_temperature_readings,
 )
-from ..marine_water_ports import TemperatureTelemetryReader
+from ..sensors.marine_water_ports import TemperatureTelemetryReader
 
 
 def list_valid_temperature_readings(
