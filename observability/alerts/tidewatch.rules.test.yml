@@ -249,9 +249,9 @@ tests:
       - series: tidewatch_wave_analysis_rejected_gnss_samples{buoy_id="wave-rejected",reason="hdop"}
         values: "10+0x360"
       - series: tidewatch_wave_analysis_gnss_quality_eligible_samples{buoy_id="wave-stale"}
-        values: "10+0x360"
+        values: "9+0x360"
       - series: tidewatch_wave_analysis_rejected_gnss_samples{buoy_id="wave-stale",reason="hdop"}
-        values: "10+0x360"
+        values: "11+0x360"
       - series: tidewatch_wave_analysis_last_run_timestamp_seconds{buoy_id="wave-quality"}
         values: "0+10x360"
       - series: tidewatch_wave_analysis_last_run_timestamp_seconds{buoy_id="wave-rejected"}
@@ -268,6 +268,8 @@ tests:
             value: 0
           - labels: '{__name__="tidewatch:wave_gnss_rejection_ratio",buoy_id="wave-rejected"}'
             value: 1
+          - labels: '{__name__="tidewatch:wave_gnss_rejection_ratio",buoy_id="wave-stale"}'
+            value: 0.55
     alert_rule_test:
       - eval_time: 15m
         alertname: TidewatchWaveGnssQualityDegraded
@@ -278,6 +280,18 @@ tests:
             exp_annotations:
               summary: "Tidewatch is rejecting most GNSS fixes for wave analysis"
               description: "More than half of the latest wave analysis GNSS fixes were rejected for quality; inspect HDOP, satellite count, and receiver conditions. The 50% threshold is an initial operational indicator pending field calibration."
+          - exp_labels:
+              buoy_id: wave-stale
+              severity: warning
+            exp_annotations:
+              summary: "Tidewatch is rejecting most GNSS fixes for wave analysis"
+              description: "More than half of the latest wave analysis GNSS fixes were rejected for quality; inspect HDOP, satellite count, and receiver conditions. The 50% threshold is an initial operational indicator pending field calibration."
       - eval_time: 35m
         alertname: TidewatchWaveGnssQualityDegraded
-        exp_alerts: []
+        exp_alerts:
+          - exp_labels:
+              buoy_id: wave-rejected
+              severity: warning
+            exp_annotations:
+              summary: "Tidewatch is rejecting most GNSS fixes for wave analysis"
+              description: "More than half of the latest wave analysis GNSS fixes were rejected for quality; inspect HDOP, satellite count, and receiver conditions. The 50% threshold is an initial operational indicator pending field calibration."
