@@ -237,14 +237,47 @@ tests:
   - interval: 10s
     input_series:
       - series: tidewatch_wave_analysis_gnss_quality_eligible_samples{buoy_id="wave-quality"}
-        values: "10+0x30"
+        values: "10+0x360"
       - series: tidewatch_wave_analysis_rejected_gnss_samples{buoy_id="wave-quality",reason="hdop"}
-        values: "2+0x30"
+        values: "2+0x360"
       - series: tidewatch_wave_analysis_rejected_gnss_samples{buoy_id="wave-quality",reason="satellite_count"}
-        values: "1+0x30"
+        values: "1+0x360"
+      - series: tidewatch_wave_analysis_gnss_quality_eligible_samples{buoy_id="wave-clean"}
+        values: "10+0x360"
+      - series: tidewatch_wave_analysis_gnss_quality_eligible_samples{buoy_id="wave-rejected"}
+        values: "0+0x360"
+      - series: tidewatch_wave_analysis_rejected_gnss_samples{buoy_id="wave-rejected",reason="hdop"}
+        values: "10+0x360"
+      - series: tidewatch_wave_analysis_gnss_quality_eligible_samples{buoy_id="wave-stale"}
+        values: "10+0x360"
+      - series: tidewatch_wave_analysis_rejected_gnss_samples{buoy_id="wave-stale",reason="hdop"}
+        values: "10+0x360"
+      - series: tidewatch_wave_analysis_last_run_timestamp_seconds{buoy_id="wave-quality"}
+        values: "0+10x360"
+      - series: tidewatch_wave_analysis_last_run_timestamp_seconds{buoy_id="wave-rejected"}
+        values: "0+10x360"
+      - series: tidewatch_wave_analysis_last_run_timestamp_seconds{buoy_id="wave-stale"}
+        values: "0+0x360"
     promql_expr_test:
       - expr: tidewatch:wave_gnss_rejection_ratio
         eval_time: 5m
         exp_samples:
           - labels: '{__name__="tidewatch:wave_gnss_rejection_ratio",buoy_id="wave-quality"}'
-            value: 0.3
+            value: 0.23076923076923078
+          - labels: '{__name__="tidewatch:wave_gnss_rejection_ratio",buoy_id="wave-clean"}'
+            value: 0
+          - labels: '{__name__="tidewatch:wave_gnss_rejection_ratio",buoy_id="wave-rejected"}'
+            value: 1
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: TidewatchWaveGnssQualityDegraded
+        exp_alerts:
+          - exp_labels:
+              buoy_id: wave-rejected
+              severity: warning
+            exp_annotations:
+              summary: "Tidewatch is rejecting most GNSS fixes for wave analysis"
+              description: "More than half of the latest wave analysis GNSS fixes were rejected for quality; inspect HDOP, satellite count, and receiver conditions. The 50% threshold is an initial operational indicator pending field calibration."
+      - eval_time: 35m
+        alertname: TidewatchWaveGnssQualityDegraded
+        exp_alerts: []
