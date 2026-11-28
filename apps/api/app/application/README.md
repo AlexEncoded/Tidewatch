@@ -57,7 +57,7 @@ readiness use case lives in `system/health.py`.
 The old generic `ports.py` facade has been removed; each context-specific port
 module is now the canonical contract.
 Current application-level context handoffs are restricted by an architecture
-test: analytics may use fleet and sensor contracts; fleet may use analytics;
+test: analytics may use sensor contracts; fleet may use analytics;
 maintenance may use analytics, fleet, and sensors; sensors may use the shared
 observability metrics port; telemetry may use analytics, fleet, sensors, and
 observability. Changes to this matrix

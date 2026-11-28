@@ -9,6 +9,7 @@ from ...application.fleet.device_ports import (
     DeviceRegistry,
     DeviceStatusRegistry,
 )
+from ...application.analytics.ports import MovementAnalysisReader
 from ...application.fleet.ports import (
     BuoyLocationHistoryReader,
     BuoyLocationUpdater,
@@ -17,7 +18,6 @@ from ...application.fleet.ports import (
     BuoySummaryReader,
     FleetLocationReader,
     FleetMetrics,
-    MovementAnalysisReader,
     StaleBuoyReader,
 )
 from ..postgres.buoy_activity_repository import BuoyActivityRepository

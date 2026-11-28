@@ -1,11 +1,11 @@
 """Application service for the movement-analysis use case."""
 
 from ...domain.fleet.movement import MovementAnalysisSnapshot, estimate_movement
-from ..fleet.ports import LocationTelemetryReader
+from .ports import MovementAnalysisReader
 
 
 def analyze_movement_for_buoy(
-    reader: LocationTelemetryReader,
+    reader: MovementAnalysisReader,
     buoy_id: str,
     window: int,
 ) -> MovementAnalysisSnapshot:
