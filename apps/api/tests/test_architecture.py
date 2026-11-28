@@ -326,6 +326,22 @@ def test_sensor_ingestion_services_are_grouped_by_context() -> None:
         assert not (application / module).exists()
 
 
+def test_battery_application_services_are_grouped_by_sensor_context() -> None:
+    application = API_APP / "application"
+    sensors = application / "sensors"
+
+    for module in (
+        "battery_analysis.py",
+        "battery_errors.py",
+        "battery_health.py",
+        "battery_ingestion.py",
+        "battery_ports.py",
+        "battery_queries.py",
+    ):
+        assert (sensors / module).is_file()
+        assert not (application / module).exists()
+
+
 def test_analytics_domain_types_are_grouped_by_context() -> None:
     analytics = API_APP / "domain" / "analytics"
 
@@ -1186,9 +1202,9 @@ def test_acoustic_sensor_ports_are_grouped_by_context() -> None:
 
 
 def test_battery_port_is_grouped_by_context() -> None:
-    from app.application.battery_ports import BatteryTelemetryReader
+    from app.application.sensors.battery_ports import BatteryTelemetryReader
 
-    assert BatteryTelemetryReader.__module__ == "app.application.battery_ports"
+    assert BatteryTelemetryReader.__module__ == "app.application.sensors.battery_ports"
 
 
 def test_quality_summary_port_is_grouped_by_context() -> None:
@@ -1954,7 +1970,7 @@ def test_sensor_application_ports_use_the_domain_channel_type() -> None:
     from collections.abc import Iterable
 
     from app.application.maintenance.alert_ports import TemperatureAlertsReader
-    from app.application.battery_ports import BatteryMetrics
+    from app.application.sensors.battery_ports import BatteryMetrics
     from app.application.fleet.device_heartbeat import record_device_heartbeat
     from app.application.fleet.ports import FleetMetrics
     from app.application.sensors.sensor_health_ports import SensorHealthReader
@@ -2479,7 +2495,7 @@ def test_battery_router_uses_scoped_http_contracts() -> None:
     assert "get_device_snapshot" not in called_attributes
     assert "get_device" not in called_attributes
     battery_queries = ast.parse(
-        (API_APP / "application" / "battery_queries.py").read_text(encoding="utf-8")
+        (API_APP / "application" / "sensors" / "battery_queries.py").read_text(encoding="utf-8")
     )
     query_calls = {
         node.func.attr
@@ -3026,7 +3042,7 @@ def test_battery_router_uses_metrics_port_instead_of_prometheus() -> None:
     }
 
     assert "metrics" not in imported_modules
-    assert "application.battery_ports" in imported_modules
+    assert "application.sensors.battery_ports" in imported_modules
 
 
 def test_sensor_health_publication_uses_metrics_port() -> None:

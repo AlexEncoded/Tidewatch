@@ -3,8 +3,8 @@
 from datetime import datetime
 from typing import Protocol
 
-from ..domain.fleet.devices import DeviceSnapshot, SensorChannel
-from ..domain.sensors.battery import BatteryTelemetrySnapshot
+from ...domain.fleet.devices import DeviceSnapshot, SensorChannel
+from ...domain.sensors.battery import BatteryTelemetrySnapshot
 
 
 class BatteryTelemetryReader(Protocol):

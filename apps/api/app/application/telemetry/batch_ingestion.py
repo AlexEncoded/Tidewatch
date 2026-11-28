@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
-from ..battery_ingestion import record_battery_reading
+from ..sensors.battery_ingestion import record_battery_reading
 from ..fleet.device_heartbeat import record_device_heartbeat
 from ..analytics.movement_analysis import analyze_movement_for_buoy
 from .batch import TelemetryBatchCommand

@@ -7,7 +7,7 @@ from ...domain.fleet.buoy import BuoySnapshot
 from ...domain.fleet.devices import DeviceSnapshot
 from ...domain.fleet.location import LocationTelemetrySnapshot
 from ...domain.telemetry.job import TelemetryIngestionJobSnapshot
-from ..battery_ports import BatteryTelemetryReader
+from ..sensors.battery_ports import BatteryTelemetryReader
 from ..fleet.ports import LocationTelemetryReader
 from ..ambient_light_ports import AmbientLightTelemetryGateway
 from ..motion_ports import ImuTelemetryGateway

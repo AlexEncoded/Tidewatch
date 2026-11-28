@@ -31,14 +31,14 @@ from app.application.analytics.movement_analysis import analyze_movement_for_buo
 from app.domain.fleet.movement import MovementAnalysisSnapshot
 from app.application.analytics.pressure_analysis import analyze_pressure_for_buoy
 from app.domain.sensors.pressure import PressureAnalysisSnapshot
-from app.application.battery_analysis import analyze_battery_for_buoy
+from app.application.sensors.battery_analysis import analyze_battery_for_buoy
 from app.application.analytics.temperature_analysis import (
     analyze_temperature_for_buoy,
     analyze_temperature_readings,
     list_valid_temperature_readings,
 )
 from app.domain.sensors.temperature import TemperatureAnalysisSnapshot
-from app.application.battery_health import (
+from app.application.sensors.battery_health import (
     analyze_battery_health_for_buoy,
     evaluate_battery_health_for_buoy,
 )

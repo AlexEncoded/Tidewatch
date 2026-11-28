@@ -4,14 +4,14 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from ..application.battery_analysis import analyze_battery_for_buoy
-from ..application.battery_ingestion import ingest_battery_reading
-from ..application.battery_health import evaluate_battery_health_for_buoy
-from ..application.battery_queries import (
+from ..application.sensors.battery_analysis import analyze_battery_for_buoy
+from ..application.sensors.battery_ingestion import ingest_battery_reading
+from ..application.sensors.battery_health import evaluate_battery_health_for_buoy
+from ..application.sensors.battery_queries import (
     get_latest_battery,
     list_battery_history,
 )
-from ..application.battery_errors import (
+from ..application.sensors.battery_errors import (
     BatteryBuoyNotFound,
     BatteryDeviceNotFound,
     BatteryTelemetryInvalid,
@@ -22,7 +22,7 @@ from ..adapters.http.sensor_dependencies import (
     get_battery_metrics,
     get_battery_telemetry_reader,
 )
-from ..application.battery_ports import BatteryMetrics, BatteryTelemetryReader
+from ..application.sensors.battery_ports import BatteryMetrics, BatteryTelemetryReader
 from ..schemas.battery import (
     BatteryAnalysis,
     BatteryHealth,

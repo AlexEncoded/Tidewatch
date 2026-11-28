@@ -2,11 +2,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.application.battery_queries import (
+from app.application.sensors.battery_queries import (
     get_latest_battery,
     list_battery_history,
 )
-from app.application.battery_errors import BatteryBuoyNotFound, BatteryDeviceNotFound
+from app.application.sensors.battery_errors import BatteryBuoyNotFound, BatteryDeviceNotFound
 
 
 @pytest.mark.parametrize("query", [get_latest_battery, list_battery_history])
