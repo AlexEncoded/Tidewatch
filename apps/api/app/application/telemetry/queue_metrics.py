@@ -1,6 +1,6 @@
 """Application-level failures for telemetry queue observability."""
 
-from .telemetry_ports import (
+from .ports import (
     TelemetryQueueMetricsUnavailable,
     TelemetryQueueMetricsPublisher,
     TelemetryQueueMetricsReader,

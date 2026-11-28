@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.application.telemetry_ingestion import (
+from app.application.telemetry.ingestion import (
     TELEMETRY_FAMILIES,
     build_location_snapshot,
     build_imu_snapshot,

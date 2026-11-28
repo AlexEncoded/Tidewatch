@@ -3,9 +3,9 @@
 import logging
 from datetime import datetime, timezone
 
-from ..application.telemetry_batch import TelemetryBatchCommand
-from ..application.telemetry_batch_ingestion import process_telemetry_batch
-from ..application.telemetry_ports import (
+from ..application.telemetry.batch import TelemetryBatchCommand
+from ..application.telemetry.batch_ingestion import process_telemetry_batch
+from ..application.telemetry.ports import (
     TelemetryBatchUnitOfWork,
     TelemetryIngestionGateway,
     TelemetryIngestionWorkerStore,

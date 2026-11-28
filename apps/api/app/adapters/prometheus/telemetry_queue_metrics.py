@@ -1,6 +1,6 @@
 """Prometheus adapter for durable telemetry queue metrics."""
 
-from ...application.telemetry_ports import TelemetryQueueMetricsPublisher
+from ...application.telemetry.ports import TelemetryQueueMetricsPublisher
 from .instruments import (
     telemetry_ingestion_attempts,
     telemetry_ingestion_expired_leases,

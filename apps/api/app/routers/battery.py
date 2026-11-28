@@ -17,7 +17,7 @@ from ..application.battery_errors import (
     BatteryTelemetryInvalid,
 )
 from ..application.analysis_queries import analyze_if_buoy_exists
-from ..application.telemetry_ingestion import build_battery_snapshot
+from ..application.telemetry.ingestion import build_battery_snapshot
 from ..adapters.http.sensor_dependencies import (
     get_battery_metrics,
     get_battery_telemetry_reader,

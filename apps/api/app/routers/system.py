@@ -12,12 +12,12 @@ from ..adapters.http.system_dependencies import (
 )
 from ..application.system_ports import DatabaseHealthReader, MetricsScraper
 from ..application.system_health import check_database_health
-from ..application.telemetry_ports import (
+from ..application.telemetry.ports import (
     TelemetryQueueMetricsUnavailable,
     TelemetryQueueMetricsPublisher,
     TelemetryQueueMetricsReader,
 )
-from ..application.telemetry_queue_metrics import refresh_telemetry_queue_metrics
+from ..application.telemetry.queue_metrics import refresh_telemetry_queue_metrics
 
 
 router = APIRouter()

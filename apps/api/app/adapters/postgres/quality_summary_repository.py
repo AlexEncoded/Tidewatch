@@ -3,7 +3,7 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ...application.quality_ports import QualitySummaryReader
+from ...application.telemetry.quality_ports import QualitySummaryReader
 from ...domain.sensors.reading_quality import ReadingQuality
 from .buoy_registry_repository import BuoyRegistryRepository
 from .sensor_entities import (

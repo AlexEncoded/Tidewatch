@@ -29,9 +29,9 @@ layer does not depend on repository implementations or HTTP response models.
 Fleet lifecycle and location use cases and contracts live under `fleet/`, with
 their ports in `fleet/ports.py`. Device contracts remain in `device_ports.py`,
 battery telemetry in `battery_ports.py`,
-quality summaries in `quality_ports.py`, temperature anomaly and alert
+quality summaries in `telemetry/quality_ports.py`, temperature anomaly and alert
 contracts in `alert_ports.py`, and durable telemetry, queueing, metrics, and
-unit-of-work contracts in `telemetry_ports.py`.
+unit-of-work contracts in `telemetry/ports.py`.
 The composite telemetry ingestion gateway is grouped there alongside its
 queueing, transaction, and metrics contracts.
 The composite read contract for maintenance evaluation lives in

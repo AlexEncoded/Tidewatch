@@ -16,7 +16,7 @@ from app.adapters.postgres.telemetry_jobs import TelemetryIngestionJobRepository
 from app.adapters.postgres.telemetry_ingestion import TelemetryIngestionRepository
 from app.adapters.postgres.telemetry_entities import TelemetryIngestionJobEntity
 from app.adapters.prometheus.telemetry_metrics import PrometheusTelemetryMetrics
-from app.application.telemetry_ports import TelemetryQueueMetricsUnavailable
+from app.application.telemetry.ports import TelemetryQueueMetricsUnavailable
 from app.domain.telemetry.job import TelemetryJobIdempotencyConflict
 from app.workers.telemetry_job_worker import process_next_telemetry_job
 

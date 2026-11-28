@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from app.application.telemetry_batch import (
+from app.application.telemetry.batch import (
     TELEMETRY_READING_FAMILIES,
     TelemetryBatchCommand,
 )
