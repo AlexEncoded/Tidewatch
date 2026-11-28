@@ -29,7 +29,8 @@ SQLAlchemy repositories satisfy the contracts structurally; the application
 layer does not depend on repository implementations or HTTP response models.
 
 Fleet lifecycle and location use cases and contracts live under `fleet/`, with
-their ports in `fleet/ports.py`. Device contracts remain in `device_ports.py`,
+their ports in `fleet/ports.py`. Device use cases and contracts also live under
+`fleet/`, with device contracts in `fleet/device_ports.py`.
 battery telemetry in `battery_ports.py`,
 quality summaries in `telemetry/quality_ports.py`, temperature anomaly and alert
 contracts in `maintenance/alert_ports.py`, and durable telemetry, queueing, metrics, and

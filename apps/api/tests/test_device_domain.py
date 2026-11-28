@@ -18,11 +18,11 @@ from app.domain.fleet.devices import (
     validate_telemetry_device_channel,
 )
 from app.domain.fleet.staleness import stale_age_seconds
-from app.application.device_registration import register_device, register_device_for_buoy
-from app.application.device_listing import list_devices_for_buoy
-from app.application.device_status import update_device_status, update_device_status_for_buoy
-from app.application.device_heartbeat import record_device_heartbeat
-from app.application.device_errors import (
+from app.application.fleet.device_registration import register_device, register_device_for_buoy
+from app.application.fleet.device_listing import list_devices_for_buoy
+from app.application.fleet.device_status import update_device_status, update_device_status_for_buoy
+from app.application.fleet.device_heartbeat import record_device_heartbeat
+from app.application.fleet.device_errors import (
     DeviceNotFound,
     DeviceRegistrationConflictError,
 )

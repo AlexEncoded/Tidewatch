@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from ..battery_health import analyze_battery_health_for_buoy
-from ..device_health import summarize_device_health_for_buoy
+from ..fleet.device_health import summarize_device_health_for_buoy
 from ..analytics.movement_analysis import analyze_movement_for_buoy
 from .ports import MaintenanceMetrics, MaintenanceReader
 from ..sensors.sensor_health import evaluate_sensor_health_snapshot
