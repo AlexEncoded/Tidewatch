@@ -1137,14 +1137,25 @@ def test_temperature_alert_ports_are_grouped_by_context() -> None:
 
 
 def test_sensor_health_ports_are_grouped_by_context() -> None:
-    from app.application.sensor_health_ports import (
+    from app.application.sensors.sensor_health_ports import (
         SensorHealthCheckGateway,
         SensorHealthCheckWriter,
         SensorHealthReader,
     )
 
     for port in (SensorHealthCheckGateway, SensorHealthCheckWriter, SensorHealthReader):
-        assert port.__module__ == "app.application.sensor_health_ports"
+        assert port.__module__ == "app.application.sensors.sensor_health_ports"
+
+    sensors = API_APP / "application" / "sensors"
+    application = API_APP / "application"
+    for module in (
+        "sensor_health.py",
+        "sensor_health_ports.py",
+        "sensor_reading_metrics.py",
+        "sensor_reading_queries.py",
+    ):
+        assert (sensors / module).is_file()
+        assert not (application / module).exists()
 
 
 def test_device_ports_are_grouped_by_context() -> None:
@@ -1855,10 +1866,10 @@ def test_sensor_application_ports_use_the_domain_channel_type() -> None:
     from app.application.battery_ports import BatteryMetrics
     from app.application.device_heartbeat import record_device_heartbeat
     from app.application.fleet.ports import FleetMetrics
-    from app.application.sensor_health_ports import SensorHealthReader
+    from app.application.sensors.sensor_health_ports import SensorHealthReader
     from app.application.flow_ports import WindTelemetryGateway
     from app.application.system_ports import AvailabilityMetrics
-    from app.application.sensor_reading_metrics import record_sensor_reading_metrics
+    from app.application.sensors.sensor_reading_metrics import record_sensor_reading_metrics
     from app.domain.fleet.devices import validate_device_registration
 
     assert get_type_hints(WindTelemetryGateway.list_wind)["sensor_channel"] == (
@@ -1964,7 +1975,7 @@ def test_sensor_health_results_keep_domain_status_and_decision_types() -> None:
         SensorHealthSnapshot,
     )
     from app.domain.sensors.sensor_status import SensorHealthStatus, sensor_health_status
-    from app.application.sensor_health_ports import SensorHealthMetrics
+    from app.application.sensors.sensor_health_ports import SensorHealthMetrics
     from app.adapters.prometheus.sensor_health_metrics import PrometheusSensorHealthMetrics
 
     assert get_type_hints(sensor_health_status)["return"] is SensorHealthStatus
@@ -2033,7 +2044,7 @@ def test_sensor_health_calculations_use_explicit_key_types() -> None:
 def test_sensor_health_collector_maps_batch_families_explicitly() -> None:
     from typing import get_args
 
-    from app.application.sensor_health import (
+    from app.application.sensors.sensor_health import (
         SENSOR_HEALTH_READING_FAMILIES,
         SensorHealthReadings,
         SensorHealthSnapshot,
@@ -2168,7 +2179,7 @@ def test_wave_analytics_use_the_wave_confidence_type() -> None:
 def test_sensor_family_catalog_matches_metric_adapters() -> None:
     from typing import get_args
 
-    from app.application.sensor_reading_metrics import (
+    from app.application.sensors.sensor_reading_metrics import (
         _SENSOR_METRICS,
         record_sensor_reading_metrics,
     )
@@ -2877,7 +2888,7 @@ def test_system_router_uses_queue_metrics_publisher_port() -> None:
 
     assert "metrics" not in imported_modules
     assert "application.telemetry_ports" in imported_modules
-    assert "application.sensor_reading_metrics" not in imported_modules
+    assert "application.sensors.sensor_reading_metrics" not in imported_modules
     assert "record_buoy_heartbeat" not in {
         node.name for node in tree.body if isinstance(node, ast.FunctionDef)
     }
@@ -2928,7 +2939,11 @@ def test_battery_router_uses_metrics_port_instead_of_prometheus() -> None:
 
 
 def test_sensor_health_publication_uses_metrics_port() -> None:
-    tree = ast.parse((API_APP / "application" / "sensor_health.py").read_text(encoding="utf-8"))
+    tree = ast.parse(
+        (API_APP / "application" / "sensors" / "sensor_health.py").read_text(
+            encoding="utf-8"
+        )
+    )
     helper = next(
         node
         for node in tree.body

@@ -13,7 +13,7 @@ from .telemetry_ports import (
     TelemetryMetrics,
 )
 from .telemetry_ports import TelemetryIngestionGateway
-from .sensor_reading_metrics import record_sensor_reading_metrics
+from .sensors.sensor_reading_metrics import record_sensor_reading_metrics
 from .telemetry_ingestion import (
     atomic_telemetry_batch,
     build_location_snapshot,

@@ -2,10 +2,10 @@
 
 from collections.abc import Mapping
 
-from ..domain.fleet.devices import SensorChannel
-from ..domain.sensors.reading_quality import ReadingQuality
-from ..domain.sensors.sensor_family import SensorFamily
-from .telemetry_ports import TelemetryMetrics
+from ...domain.fleet.devices import SensorChannel
+from ...domain.sensors.reading_quality import ReadingQuality
+from ...domain.sensors.sensor_family import SensorFamily
+from ..telemetry_ports import TelemetryMetrics
 
 
 _SENSOR_METRICS: dict[SensorFamily, tuple[str, dict[str, str]]] = {

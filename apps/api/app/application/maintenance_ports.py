@@ -7,7 +7,7 @@ from ..domain.fleet.buoy import BuoySnapshot
 from .battery_ports import BatteryTelemetryReader
 from .device_ports import DeviceHealthReader
 from .fleet.ports import LocationTelemetryReader
-from .sensor_health_ports import SensorHealthReader
+from .sensors.sensor_health_ports import SensorHealthReader
 
 
 @runtime_checkable

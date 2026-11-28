@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.application.sensor_health import (
+from app.application.sensors.sensor_health import (
     assess_sensor_health,
     collect_sensor_readings,
     evaluate_and_persist_sensor_health_check,

@@ -9,7 +9,7 @@ from ...domain.sensors.sensor_completeness import MissingSensorChannelLabel
 from ...domain.sensors.sensor_health import ChannelDecision
 from ...domain.sensors.sensor_health_rules import DegradedSensorName
 
-from ...application.sensor_health_ports import SensorHealthMetrics
+from ...application.sensors.sensor_health_ports import SensorHealthMetrics
 from .instruments import sensor_channel_missing, sensor_degraded, sensor_health_decision
 
 
