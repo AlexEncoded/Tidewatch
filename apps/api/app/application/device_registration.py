@@ -8,7 +8,7 @@ from ..domain.fleet.devices import (
 )
 from .device_errors import DeviceRegistrationConflictError
 from .device_ports import DeviceRegistry
-from .fleet_ports import FleetMetrics
+from .fleet.ports import FleetMetrics
 
 
 def register_device(

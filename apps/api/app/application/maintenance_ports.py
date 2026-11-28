@@ -6,7 +6,7 @@ from ..domain.sensors.battery_health import BatteryHealthSnapshot
 from ..domain.fleet.buoy import BuoySnapshot
 from .battery_ports import BatteryTelemetryReader
 from .device_ports import DeviceHealthReader
-from .fleet_ports import LocationTelemetryReader
+from .fleet.ports import LocationTelemetryReader
 from .sensor_health_ports import SensorHealthReader
 
 

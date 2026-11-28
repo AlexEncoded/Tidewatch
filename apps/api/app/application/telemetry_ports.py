@@ -8,7 +8,7 @@ from ..domain.fleet.devices import DeviceSnapshot
 from ..domain.fleet.location import LocationTelemetrySnapshot
 from ..domain.telemetry.job import TelemetryIngestionJobSnapshot
 from .battery_ports import BatteryTelemetryReader
-from .fleet_ports import LocationTelemetryReader
+from .fleet.ports import LocationTelemetryReader
 from .ambient_light_ports import AmbientLightTelemetryGateway
 from .motion_ports import ImuTelemetryGateway
 from .flow_ports import MarineCurrentTelemetryGateway, WindTelemetryGateway

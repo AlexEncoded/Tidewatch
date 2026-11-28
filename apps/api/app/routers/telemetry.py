@@ -8,9 +8,9 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import Response
 
 from ..adapters.http.fleet_dependencies import get_fleet_location_reader
-from ..application.fleet_locations import list_fleet_locations
+from ..application.fleet.fleet_locations import list_fleet_locations
 from ..application.location_queries import InvalidLocationTimeRange
-from ..application.fleet_ports import FleetLocationReader
+from ..application.fleet.ports import FleetLocationReader
 
 
 router = APIRouter()

@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from app.application.buoy_status import update_buoy_status
+from app.application.fleet.buoy_status import update_buoy_status
 from app.domain.fleet.buoy import BuoySnapshot, BuoyStatusCommand
 
 

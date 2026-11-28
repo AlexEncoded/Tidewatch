@@ -2,7 +2,7 @@ from datetime import timezone
 
 import pytest
 
-from app.application.buoy_registration import (
+from app.application.fleet.buoy_registration import (
     register_buoy,
     register_buoy_and_publish_heartbeat,
 )

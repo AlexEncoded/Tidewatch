@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from app.application.stale_buoys import find_stale_buoys
+from app.application.fleet.stale_buoys import find_stale_buoys
 from app.domain.fleet.buoy import BuoyActivitySnapshot
 
 

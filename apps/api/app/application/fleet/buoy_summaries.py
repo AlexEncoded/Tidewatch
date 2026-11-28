@@ -1,7 +1,7 @@
 """Application query for buoy fleet summaries."""
 
-from ..domain.sensors.sensor_selection import select_summary_reading
-from .fleet_ports import BuoySummaryReader, BuoySummarySnapshot
+from ...domain.sensors.sensor_selection import select_summary_reading
+from .ports import BuoySummaryReader, BuoySummarySnapshot
 
 
 def list_buoy_summaries(reader: BuoySummaryReader) -> list[BuoySummarySnapshot]:

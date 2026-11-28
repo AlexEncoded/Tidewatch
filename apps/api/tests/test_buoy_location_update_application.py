@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.application.buoy_location_update import (
+from app.application.fleet.buoy_location_update import (
     update_buoy_location,
     update_buoy_location_and_publish_movement,
 )
@@ -67,7 +67,7 @@ def test_location_update_publishes_movement_through_metrics_port(monkeypatch):
     updater = FakeBuoyLocationUpdater(buoy)
     reader = FakeMovementReader()
     monkeypatch.setattr(
-        "app.application.buoy_location_update.analyze_movement_for_buoy",
+        "app.application.fleet.buoy_location_update.analyze_movement_for_buoy",
         lambda *_args: SimpleNamespace(
             buoy_id="TW-123", sample_count=2, average_speed_mps=1.25
         ),

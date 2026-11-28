@@ -30,7 +30,7 @@ from ..application.device_ports import (
     DeviceRegistry,
     DeviceStatusRegistry,
 )
-from ..application.fleet_ports import FleetMetrics
+from ..application.fleet.ports import FleetMetrics
 
 
 router = APIRouter()
