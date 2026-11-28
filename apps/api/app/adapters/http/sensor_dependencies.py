@@ -2,7 +2,7 @@
 
 from fastapi import Depends
 from sqlalchemy.orm import Session
-from ...application.battery_ports import BatteryMetrics, BatteryTelemetryReader
+from ...application.sensors.battery_ports import BatteryMetrics, BatteryTelemetryReader
 from ...application.sensors.sensor_health_ports import (
     SensorHealthCheckGateway,
     SensorHealthMetrics,

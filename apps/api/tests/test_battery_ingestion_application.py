@@ -3,8 +3,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.application.battery_ingestion import ingest_battery_reading, record_battery_reading
-from app.application.battery_errors import BatteryDeviceNotFound, BatteryTelemetryInvalid
+from app.application.sensors.battery_ingestion import ingest_battery_reading, record_battery_reading
+from app.application.sensors.battery_errors import BatteryDeviceNotFound, BatteryTelemetryInvalid
 from app.domain.fleet.devices import DeviceOwnershipError, DeviceSnapshot
 from app.domain.sensors.battery import BatteryTelemetrySnapshot
 

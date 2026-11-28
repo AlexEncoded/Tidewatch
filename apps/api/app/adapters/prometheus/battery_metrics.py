@@ -2,7 +2,7 @@
 
 from datetime import datetime
 
-from ...application.battery_ports import BatteryMetrics
+from ...application.sensors.battery_ports import BatteryMetrics
 from .instruments import (
     battery_delta_percent,
     battery_device_percent,
