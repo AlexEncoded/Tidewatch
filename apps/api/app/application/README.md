@@ -58,9 +58,12 @@ The old generic `ports.py` facade has been removed; each context-specific port
 module is now the canonical contract.
 Current application-level context handoffs are restricted by an architecture
 test: analytics may use fleet and sensor contracts; fleet may use analytics;
-maintenance may use analytics, fleet, and sensors; sensors may use telemetry;
-and telemetry may use analytics, fleet, and sensors. Changes to this matrix
+maintenance may use analytics, fleet, and sensors; sensors may use the shared
+observability metrics port; telemetry may use analytics, fleet, sensors, and
+observability. Changes to this matrix
 should accompany a reviewed context-boundary decision.
+The generic `TelemetryMetrics` contract lives in `observability/ports.py`, so
+sensor ingestion does not depend on the telemetry workflow context.
 Device registration coordinates buoy existence, domain uniqueness checks,
 device persistence, and heartbeat publication through `DeviceRegistry` and
 `FleetMetrics` ports.

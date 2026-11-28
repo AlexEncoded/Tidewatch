@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from ...domain.sensors.imu import ImuTelemetrySnapshot
 from .motion_ports import ImuTelemetryGateway
 from .sensor_reading_metrics import record_sensor_reading_metrics
-from ..telemetry.ports import TelemetryMetrics
+from ..observability.ports import TelemetryMetrics
 
 
 def ingest_imu_reading(

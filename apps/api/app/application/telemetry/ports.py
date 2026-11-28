@@ -7,6 +7,7 @@ from ...domain.fleet.buoy import BuoySnapshot
 from ...domain.fleet.devices import DeviceSnapshot
 from ...domain.fleet.location import LocationTelemetrySnapshot
 from ...domain.telemetry.job import TelemetryIngestionJobSnapshot
+from ..observability.ports import TelemetryMetric, TelemetryMetrics, TelemetryMetricSample
 from ..sensors.battery_ports import BatteryTelemetryReader
 from ..fleet.ports import LocationTelemetryReader
 from ..sensors.ambient_light_ports import AmbientLightTelemetryGateway
@@ -107,30 +108,6 @@ class TelemetryBatchUnitOfWork(Protocol):
     """Run telemetry ingestion and related state changes atomically."""
 
     def run_atomically(self, action: Callable[[], T]) -> T:
-        ...
-
-
-class TelemetryMetricSample(Protocol):
-    """A labeled metric value that can be incremented or replaced."""
-
-    def inc(self, amount: float = 1) -> None:
-        ...
-
-    def set(self, value: float) -> None:
-        ...
-
-
-class TelemetryMetric(Protocol):
-    """A metric family supporting bounded labels."""
-
-    def labels(self, **labels: str) -> TelemetryMetricSample:
-        ...
-
-
-class TelemetryMetrics(Protocol):
-    """Port for recording telemetry counters and gauges."""
-
-    def metric(self, name: str) -> TelemetryMetric:
         ...
 
 

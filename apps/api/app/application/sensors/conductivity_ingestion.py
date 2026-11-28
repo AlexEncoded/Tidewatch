@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 from ...domain.sensors.conductivity import ConductivityTelemetrySnapshot
 from .sensor_reading_metrics import record_sensor_reading_metrics
-from ..telemetry.ports import TelemetryMetrics
+from ..observability.ports import TelemetryMetrics
 from .water_quality_ports import ConductivityTelemetryGateway
 
 

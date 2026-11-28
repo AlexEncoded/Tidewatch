@@ -981,7 +981,7 @@ def test_telemetry_ports_are_grouped_by_context() -> None:
     assert TelemetryBatchUnitOfWork.__module__ == "app.application.telemetry.ports"
     assert TelemetryIngestionJobStore.__module__ == "app.application.telemetry.ports"
     assert TelemetryIngestionWorkerStore.__module__ == "app.application.telemetry.ports"
-    assert TelemetryMetrics.__module__ == "app.application.telemetry.ports"
+    assert TelemetryMetrics.__module__ == "app.application.observability.ports"
     assert TelemetryQueueMetricsReader.__module__ == "app.application.telemetry.ports"
     assert TelemetryIngestionGateway.__module__ == "app.application.telemetry.ports"
 
@@ -3079,7 +3079,7 @@ def test_sensor_health_publication_uses_metrics_port() -> None:
     assert "labels" not in metric_calls
 
 
-def test_sensor_router_uses_telemetry_metrics_port_not_prometheus() -> None:
+def test_sensor_router_uses_shared_metrics_port_not_prometheus() -> None:
     tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
     imported_modules = {
         node.module
@@ -3088,7 +3088,7 @@ def test_sensor_router_uses_telemetry_metrics_port_not_prometheus() -> None:
     }
 
     assert "metrics" not in imported_modules
-    assert "application.telemetry.ports" in imported_modules
+    assert "application.observability.ports" in imported_modules
 
 
 def test_batch_ingestion_reuses_sensor_reading_metrics_publisher() -> None:
@@ -4473,14 +4473,23 @@ def test_buoy_analysis_routes_delegate_existence_check_to_application():
 def test_application_context_imports_follow_the_approved_matrix() -> None:
     import importlib.util
 
-    contexts = {"analytics", "fleet", "maintenance", "sensors", "system", "telemetry"}
+    contexts = {
+        "analytics",
+        "fleet",
+        "maintenance",
+        "observability",
+        "sensors",
+        "system",
+        "telemetry",
+    }
     allowed = {
         "analytics": {"fleet", "sensors"},
         "fleet": {"analytics"},
         "maintenance": {"analytics", "fleet", "sensors"},
-        "sensors": {"telemetry"},
+        "observability": set(),
+        "sensors": {"observability"},
         "system": set(),
-        "telemetry": {"analytics", "fleet", "sensors"},
+        "telemetry": {"analytics", "fleet", "observability", "sensors"},
     }
     application = API_APP / "application"
 
