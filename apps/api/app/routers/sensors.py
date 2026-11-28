@@ -30,9 +30,9 @@ from ..adapters.http.sensor_dependencies import (
     get_sensor_health_metrics,
 )
 from ..adapters.http.telemetry_dependencies import get_telemetry_metrics
-from ..application.ambient_light_ports import AmbientLightTelemetryGateway
+from ..application.sensors.ambient_light_ports import AmbientLightTelemetryGateway
 from ..application.sensors.ambient_light_ingestion import ingest_ambient_light_reading
-from ..application.motion_ports import ImuTelemetryGateway
+from ..application.sensors.motion_ports import ImuTelemetryGateway
 from ..application.sensors.motion_ingestion import ingest_imu_reading
 from ..application.sensors.temperature_ingestion import ingest_temperature_reading
 from ..application.sensors.pressure_ingestion import ingest_pressure_reading
@@ -50,23 +50,23 @@ from ..application.sensors.wind_ingestion import ingest_wind_reading
 from ..application.sensors.marine_current_ingestion import ingest_marine_current_reading
 from ..application.sensors.acoustic_altimeter_ingestion import ingest_acoustic_altimeter_reading
 from ..application.sensors.underwater_acoustic_ingestion import ingest_underwater_acoustic_reading
-from ..application.flow_ports import MarineCurrentTelemetryGateway, WindTelemetryGateway
-from ..application.marine_water_ports import (
+from ..application.sensors.flow_ports import MarineCurrentTelemetryGateway, WindTelemetryGateway
+from ..application.sensors.marine_water_ports import (
     PressureTelemetryGateway,
     SalinityTelemetryGateway,
     TemperatureTelemetryGateway,
 )
-from ..application.acoustic_sensor_ports import (
+from ..application.sensors.acoustic_sensor_ports import (
     AcousticAltimeterTelemetryGateway,
     UnderwaterAcousticTelemetryGateway,
 )
-from ..application.weather_ports import (
+from ..application.sensors.weather_ports import (
     AirTemperatureTelemetryGateway,
     AtmosphericPressureTelemetryGateway,
     HumidityTelemetryGateway,
     RainfallTelemetryGateway,
 )
-from ..application.water_quality_ports import (
+from ..application.sensors.water_quality_ports import (
     ChlorophyllATelemetryGateway,
     ConductivityTelemetryGateway,
     DissolvedOxygenTelemetryGateway,

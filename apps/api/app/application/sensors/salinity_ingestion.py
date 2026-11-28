@@ -3,7 +3,7 @@
 from datetime import datetime, timezone
 
 from ...domain.sensors.salinity import SalinityTelemetrySnapshot
-from ..marine_water_ports import SalinityTelemetryGateway
+from .marine_water_ports import SalinityTelemetryGateway
 from .sensor_reading_metrics import record_sensor_reading_metrics
 from ..telemetry.ports import TelemetryMetrics
 

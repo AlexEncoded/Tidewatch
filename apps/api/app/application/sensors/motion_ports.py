@@ -2,8 +2,8 @@
 
 from typing import Protocol
 
-from ..domain.fleet.devices import SensorChannel
-from ..domain.sensors.imu import ImuTelemetrySnapshot
+from ...domain.fleet.devices import SensorChannel
+from ...domain.sensors.imu import ImuTelemetrySnapshot
 
 
 class ImuTelemetryReader(Protocol):

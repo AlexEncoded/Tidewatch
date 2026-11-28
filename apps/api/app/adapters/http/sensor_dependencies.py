@@ -8,25 +8,25 @@ from ...application.sensors.sensor_health_ports import (
     SensorHealthMetrics,
     SensorHealthReader,
 )
-from ...application.ambient_light_ports import AmbientLightTelemetryGateway
-from ...application.motion_ports import ImuTelemetryGateway
-from ...application.flow_ports import MarineCurrentTelemetryGateway, WindTelemetryGateway
-from ...application.marine_water_ports import (
+from ...application.sensors.ambient_light_ports import AmbientLightTelemetryGateway
+from ...application.sensors.motion_ports import ImuTelemetryGateway
+from ...application.sensors.flow_ports import MarineCurrentTelemetryGateway, WindTelemetryGateway
+from ...application.sensors.marine_water_ports import (
     PressureTelemetryGateway,
     SalinityTelemetryGateway,
     TemperatureTelemetryGateway,
 )
-from ...application.acoustic_sensor_ports import (
+from ...application.sensors.acoustic_sensor_ports import (
     AcousticAltimeterTelemetryGateway,
     UnderwaterAcousticTelemetryGateway,
 )
-from ...application.weather_ports import (
+from ...application.sensors.weather_ports import (
     AirTemperatureTelemetryGateway,
     AtmosphericPressureTelemetryGateway,
     HumidityTelemetryGateway,
     RainfallTelemetryGateway,
 )
-from ...application.water_quality_ports import (
+from ...application.sensors.water_quality_ports import (
     ChlorophyllATelemetryGateway,
     ConductivityTelemetryGateway,
     DissolvedOxygenTelemetryGateway,

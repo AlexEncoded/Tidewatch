@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from ...domain.sensors.dissolved_oxygen import DissolvedOxygenTelemetrySnapshot
 from .sensor_reading_metrics import record_sensor_reading_metrics
 from ..telemetry.ports import TelemetryMetrics
-from ..water_quality_ports import DissolvedOxygenTelemetryGateway
+from .water_quality_ports import DissolvedOxygenTelemetryGateway
 
 
 def ingest_dissolved_oxygen_reading(
