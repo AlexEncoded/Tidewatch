@@ -18,7 +18,9 @@ Pydantic HTTP contracts.
 Repository implementations satisfy the protocols structurally, so the use
 cases remain testable without PostgreSQL.
 
-Sensor-health use cases and ports live under `sensors/`. The reader in
+Sensor-health and sensor-telemetry ingestion use cases live under `sensors/`.
+The ingestion gateways remain grouped by modality in the application root.
+The reader in
 `sensors/sensor_health_ports.py` lists supported A/B sensor families and
 persisted checks, while its writer and
 gateway ports persist completed evaluations as domain snapshots. This explicit

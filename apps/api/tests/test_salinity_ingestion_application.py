@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from app.application.salinity_ingestion import ingest_salinity_reading
+from app.application.sensors.salinity_ingestion import ingest_salinity_reading
 from app.domain.sensors.salinity import SalinityTelemetrySnapshot
 
 

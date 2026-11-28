@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from app.application.ph_ingestion import ingest_ph_reading
+from app.application.sensors.ph_ingestion import ingest_ph_reading
 from app.domain.sensors.ph import PHTelemetrySnapshot
 
 

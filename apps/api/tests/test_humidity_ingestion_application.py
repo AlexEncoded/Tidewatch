@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from app.application.humidity_ingestion import ingest_humidity_reading
+from app.application.sensors.humidity_ingestion import ingest_humidity_reading
 from app.domain.sensors.humidity import HumidityTelemetrySnapshot
 
 

@@ -2,10 +2,10 @@
 
 from datetime import datetime, timezone
 
-from ..domain.sensors.chlorophyll_a import ChlorophyllATelemetrySnapshot
-from .sensors.sensor_reading_metrics import record_sensor_reading_metrics
-from .telemetry.ports import TelemetryMetrics
-from .water_quality_ports import ChlorophyllATelemetryGateway
+from ...domain.sensors.chlorophyll_a import ChlorophyllATelemetrySnapshot
+from .sensor_reading_metrics import record_sensor_reading_metrics
+from ..telemetry.ports import TelemetryMetrics
+from ..water_quality_ports import ChlorophyllATelemetryGateway
 
 
 def ingest_chlorophyll_a_reading(

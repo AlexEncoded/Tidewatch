@@ -2,10 +2,10 @@
 
 from datetime import datetime, timezone
 
-from ..domain.sensors.turbidity import TurbidityTelemetrySnapshot
-from .sensors.sensor_reading_metrics import record_sensor_reading_metrics
-from .telemetry.ports import TelemetryMetrics
-from .water_quality_ports import TurbidityTelemetryGateway
+from ...domain.sensors.turbidity import TurbidityTelemetrySnapshot
+from .sensor_reading_metrics import record_sensor_reading_metrics
+from ..telemetry.ports import TelemetryMetrics
+from ..water_quality_ports import TurbidityTelemetryGateway
 
 
 def ingest_turbidity_reading(

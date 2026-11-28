@@ -2,10 +2,10 @@
 
 from datetime import datetime, timezone
 
-from ..domain.sensors.wind import WindTelemetrySnapshot
-from .flow_ports import WindTelemetryGateway
-from .sensors.sensor_reading_metrics import record_sensor_reading_metrics
-from .telemetry.ports import TelemetryMetrics
+from ...domain.sensors.wind import WindTelemetrySnapshot
+from ..flow_ports import WindTelemetryGateway
+from .sensor_reading_metrics import record_sensor_reading_metrics
+from ..telemetry.ports import TelemetryMetrics
 
 
 def ingest_wind_reading(

@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from app.application.motion_ingestion import ingest_imu_reading
+from app.application.sensors.motion_ingestion import ingest_imu_reading
 from app.domain.sensors.imu import ImuTelemetrySnapshot
 
 

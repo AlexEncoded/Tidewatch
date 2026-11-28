@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from app.application.ambient_light_ingestion import ingest_ambient_light_reading
+from app.application.sensors.ambient_light_ingestion import ingest_ambient_light_reading
 from app.domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
 
 

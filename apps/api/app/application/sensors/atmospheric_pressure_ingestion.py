@@ -2,10 +2,10 @@
 
 from datetime import datetime, timezone
 
-from ..domain.sensors.atmospheric_pressure import AtmosphericPressureTelemetrySnapshot
-from .sensors.sensor_reading_metrics import record_sensor_reading_metrics
-from .telemetry.ports import TelemetryMetrics
-from .weather_ports import AtmosphericPressureTelemetryGateway
+from ...domain.sensors.atmospheric_pressure import AtmosphericPressureTelemetrySnapshot
+from .sensor_reading_metrics import record_sensor_reading_metrics
+from ..telemetry.ports import TelemetryMetrics
+from ..weather_ports import AtmosphericPressureTelemetryGateway
 
 
 def ingest_atmospheric_pressure_reading(
