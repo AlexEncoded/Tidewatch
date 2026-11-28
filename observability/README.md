@@ -133,9 +133,12 @@ calibrated field data before operational decisions.
 La regla `TidewatchExperimentalWaveHigh` genera un warning si supera 2 m
 durante diez minutos, únicamente para revisión y validación de calibración.
 La recording rule `tidewatch:wave_gnss_rejection_ratio` calcula por boya la
-fracción de fixes GNSS de calidad válida rechazados por satélites o HDOP; su
-valor va de 0 a 1 y Grafana lo muestra como porcentaje. `promtool` valida el
-cálculo con un caso que incluye ambos motivos de rechazo.
+fracción de fixes GNSS rechazados por satélites o HDOP sobre el total de fixes
+evaluados; su valor va de 0 a 1 y Grafana lo muestra como porcentaje. La alerta
+`TidewatchWaveGnssQualityDegraded` avisa si supera el 50 % durante diez minutos
+y el análisis es reciente. Ese umbral es un indicador operativo inicial y
+requiere calibración con datos de campaña. `promtool` cubre muestras válidas,
+ausencia de rechazos y rechazo total, además de la alerta.
 
 El dashboard inicial de Grafana está en `grafana/dashboards/` y se provisiona
 con la configuración de `grafana/provisioning/`.

@@ -3,9 +3,28 @@ groups:
     rules:
       - record: tidewatch:wave_gnss_rejection_ratio
         expr: |
-          sum by (buoy_id) (tidewatch_wave_analysis_rejected_gnss_samples)
-            /
-          clamp_min(tidewatch_wave_analysis_gnss_quality_eligible_samples, 1)
+          (
+            sum by (buoy_id) (tidewatch_wave_analysis_rejected_gnss_samples)
+              or on (buoy_id)
+            (0 * sum by (buoy_id) (tidewatch_wave_analysis_gnss_quality_eligible_samples))
+          )
+          /
+          clamp_min(
+            sum by (buoy_id) (tidewatch_wave_analysis_rejected_gnss_samples)
+              +
+            sum by (buoy_id) (tidewatch_wave_analysis_gnss_quality_eligible_samples),
+            1
+          )
+      - alert: TidewatchWaveGnssQualityDegraded
+        expr: |
+          tidewatch:wave_gnss_rejection_ratio > 0.5
+            and (time() - tidewatch_wave_analysis_last_run_timestamp_seconds < 1800)
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tidewatch is rejecting most GNSS fixes for wave analysis"
+          description: "More than half of the latest wave analysis GNSS fixes were rejected for quality; inspect HDOP, satellite count, and receiver conditions. The 50% threshold is an initial operational indicator pending field calibration."
       - record: tidewatch:api_availability_ratio5m
         expr: |
           1 - (
