@@ -613,7 +613,7 @@ def test_external_adapters_depend_on_application_ports_not_use_cases() -> None:
         ]
         assert all(
             module.split(".")[-1].endswith("_ports")
-            or module.endswith(".fleet.ports")
+            or module.endswith((".fleet.ports", ".analytics.ports"))
             for module in application_imports
         ), path
 
@@ -998,13 +998,32 @@ def test_fleet_application_services_are_grouped_by_context() -> None:
 
 
 def test_analysis_ports_are_grouped_by_context() -> None:
-    from app.application.analysis_ports import (
+    from app.application.analytics.ports import (
         PressureAnalysisReader,
         TemperatureAnalysisReader,
         WaveAnalysisReader,
     )
     for port in (PressureAnalysisReader, TemperatureAnalysisReader, WaveAnalysisReader):
-        assert port.__module__ == "app.application.analysis_ports"
+        assert port.__module__ == "app.application.analytics.ports"
+
+    analytics = API_APP / "application" / "analytics"
+    application = API_APP / "application"
+    for module in (
+        "movement_analysis.py",
+        "ports.py",
+        "pressure_analysis.py",
+        "temperature_analysis.py",
+        "wave_analysis.py",
+    ):
+        assert (analytics / module).is_file()
+    for module in (
+        "analysis_ports.py",
+        "movement_analysis.py",
+        "pressure_analysis.py",
+        "temperature_analysis.py",
+        "wave_analysis.py",
+    ):
+        assert not (application / module).exists()
 
 
 def test_ambient_light_port_is_grouped_by_context() -> None:
@@ -1181,11 +1200,11 @@ def test_maintenance_application_service_uses_metrics_port_not_prometheus() -> N
 
 
 def test_wave_analysis_reader_is_grouped_with_cross_context_analysis_ports() -> None:
-    from app.application.analysis_ports import WaveAnalysisMetrics, WaveAnalysisReader
+    from app.application.analytics.ports import WaveAnalysisMetrics, WaveAnalysisReader
     from app.adapters.prometheus.wave_analysis import PrometheusWaveAnalysisMetrics
 
-    assert WaveAnalysisReader.__module__ == "app.application.analysis_ports"
-    assert WaveAnalysisMetrics.__module__ == "app.application.analysis_ports"
+    assert WaveAnalysisReader.__module__ == "app.application.analytics.ports"
+    assert WaveAnalysisMetrics.__module__ == "app.application.analytics.ports"
     assert (
         PrometheusWaveAnalysisMetrics.__module__
         == "app.adapters.prometheus.wave_analysis"
@@ -1214,7 +1233,7 @@ def test_wave_analysis_route_uses_injected_metrics_port() -> None:
     }
     assert "..metrics" not in imported_modules
     application = ast.parse(
-        (API_APP / "application" / "wave_analysis.py").read_text(encoding="utf-8")
+        (API_APP / "application" / "analytics" / "wave_analysis.py").read_text(encoding="utf-8")
     )
     application_calls = {
         node.func.attr

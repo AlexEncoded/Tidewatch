@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 from .battery_ingestion import record_battery_reading
 from .device_heartbeat import record_device_heartbeat
-from .movement_analysis import analyze_movement_for_buoy
+from .analytics.movement_analysis import analyze_movement_for_buoy
 from .telemetry_batch import TelemetryBatchCommand
 from .telemetry_ports import (
     TelemetryBatchUnitOfWork,

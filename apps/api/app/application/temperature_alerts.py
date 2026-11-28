@@ -7,7 +7,7 @@ from ..domain.maintenance.temperature_alert import (
     build_temperature_anomaly,
 )
 from .alert_ports import TemperatureAlertsReader, TemperatureAlertStore
-from .temperature_analysis import analyze_temperature_readings, list_valid_temperature_readings
+from .analytics.temperature_analysis import analyze_temperature_readings, list_valid_temperature_readings
 
 
 def find_temperature_anomalies(

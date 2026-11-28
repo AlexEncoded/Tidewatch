@@ -2,7 +2,7 @@
 
 from time import time
 
-from ...application.analysis_ports import WaveAnalysisMetrics
+from ...application.analytics.ports import WaveAnalysisMetrics
 from ...domain.analytics.wave import WaveAnalysisSnapshot
 from .instruments import (
     current_estimated_wave_height_m,

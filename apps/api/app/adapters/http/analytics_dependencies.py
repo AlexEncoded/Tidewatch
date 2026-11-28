@@ -3,7 +3,7 @@
 from fastapi import Depends
 from sqlalchemy.orm import Session
 from ...application.alert_ports import TemperatureAlertsReader, TemperatureAlertStore
-from ...application.analysis_ports import (
+from ...application.analytics.ports import (
     PressureAnalysisReader,
     TemperatureAnalysisReader,
     WaveAnalysisMetrics,
