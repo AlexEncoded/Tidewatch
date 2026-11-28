@@ -18,8 +18,9 @@ Pydantic HTTP contracts.
 Repository implementations satisfy the protocols structurally, so the use
 cases remain testable without PostgreSQL.
 
-Sensor health contracts live in `sensor_health_ports.py`: its reader lists the
-supported A/B sensor families and persisted checks, while its writer and
+Sensor-health use cases and ports live under `sensors/`. The reader in
+`sensors/sensor_health_ports.py` lists supported A/B sensor families and
+persisted checks, while its writer and
 gateway ports persist completed evaluations as domain snapshots. This explicit
 query contract prevents passing untyped repositories into the use case.
 SQLAlchemy repositories satisfy the contracts structurally; the application
@@ -66,7 +67,8 @@ from application, alongside the persisted coordinates and analysis result.
 Buoy registration publishes its initial heartbeat from application after the
 registrar persists the new buoy snapshot.
 
-Sensor-health reads and persisted-check writes live in `sensor_health_ports.py`.
+Sensor-health reads and persisted-check writes use
+`sensors/sensor_health_ports.py`.
 The persisted sensor-health check use case validates buoy existence, evaluates
 the current readings, publishes the evaluation through `SensorHealthMetrics`,
 and stores the result through the check gateway.

@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from app.application.sensor_reading_queries import list_sensor_readings
+from app.application.sensors.sensor_reading_queries import list_sensor_readings
 from app.domain.sensors.temperature import TemperatureTelemetrySnapshot
 
 

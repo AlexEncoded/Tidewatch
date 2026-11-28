@@ -1,6 +1,6 @@
 import pytest
 
-from app.application.sensor_reading_metrics import record_sensor_reading_metrics
+from app.application.sensors.sensor_reading_metrics import record_sensor_reading_metrics
 
 
 class FakeMetricSample:
