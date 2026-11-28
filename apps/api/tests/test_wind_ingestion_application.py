@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from app.application.wind_ingestion import ingest_wind_reading
+from app.application.sensors.wind_ingestion import ingest_wind_reading
 from app.domain.sensors.wind import WindTelemetrySnapshot
 
 

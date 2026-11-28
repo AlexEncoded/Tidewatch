@@ -31,25 +31,25 @@ from ..adapters.http.sensor_dependencies import (
 )
 from ..adapters.http.telemetry_dependencies import get_telemetry_metrics
 from ..application.ambient_light_ports import AmbientLightTelemetryGateway
-from ..application.ambient_light_ingestion import ingest_ambient_light_reading
+from ..application.sensors.ambient_light_ingestion import ingest_ambient_light_reading
 from ..application.motion_ports import ImuTelemetryGateway
-from ..application.motion_ingestion import ingest_imu_reading
-from ..application.temperature_ingestion import ingest_temperature_reading
-from ..application.pressure_ingestion import ingest_pressure_reading
-from ..application.salinity_ingestion import ingest_salinity_reading
-from ..application.turbidity_ingestion import ingest_turbidity_reading
-from ..application.dissolved_oxygen_ingestion import ingest_dissolved_oxygen_reading
-from ..application.ph_ingestion import ingest_ph_reading
-from ..application.conductivity_ingestion import ingest_conductivity_reading
-from ..application.chlorophyll_a_ingestion import ingest_chlorophyll_a_reading
-from ..application.rainfall_ingestion import ingest_rainfall_reading
-from ..application.humidity_ingestion import ingest_humidity_reading
-from ..application.air_temperature_ingestion import ingest_air_temperature_reading
-from ..application.atmospheric_pressure_ingestion import ingest_atmospheric_pressure_reading
-from ..application.wind_ingestion import ingest_wind_reading
-from ..application.marine_current_ingestion import ingest_marine_current_reading
-from ..application.acoustic_altimeter_ingestion import ingest_acoustic_altimeter_reading
-from ..application.underwater_acoustic_ingestion import ingest_underwater_acoustic_reading
+from ..application.sensors.motion_ingestion import ingest_imu_reading
+from ..application.sensors.temperature_ingestion import ingest_temperature_reading
+from ..application.sensors.pressure_ingestion import ingest_pressure_reading
+from ..application.sensors.salinity_ingestion import ingest_salinity_reading
+from ..application.sensors.turbidity_ingestion import ingest_turbidity_reading
+from ..application.sensors.dissolved_oxygen_ingestion import ingest_dissolved_oxygen_reading
+from ..application.sensors.ph_ingestion import ingest_ph_reading
+from ..application.sensors.conductivity_ingestion import ingest_conductivity_reading
+from ..application.sensors.chlorophyll_a_ingestion import ingest_chlorophyll_a_reading
+from ..application.sensors.rainfall_ingestion import ingest_rainfall_reading
+from ..application.sensors.humidity_ingestion import ingest_humidity_reading
+from ..application.sensors.air_temperature_ingestion import ingest_air_temperature_reading
+from ..application.sensors.atmospheric_pressure_ingestion import ingest_atmospheric_pressure_reading
+from ..application.sensors.wind_ingestion import ingest_wind_reading
+from ..application.sensors.marine_current_ingestion import ingest_marine_current_reading
+from ..application.sensors.acoustic_altimeter_ingestion import ingest_acoustic_altimeter_reading
+from ..application.sensors.underwater_acoustic_ingestion import ingest_underwater_acoustic_reading
 from ..application.flow_ports import MarineCurrentTelemetryGateway, WindTelemetryGateway
 from ..application.marine_water_ports import (
     PressureTelemetryGateway,

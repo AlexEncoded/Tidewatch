@@ -2,10 +2,10 @@
 
 from datetime import datetime, timezone
 
-from ..domain.sensors.salinity import SalinityTelemetrySnapshot
-from .marine_water_ports import SalinityTelemetryGateway
-from .sensors.sensor_reading_metrics import record_sensor_reading_metrics
-from .telemetry.ports import TelemetryMetrics
+from ...domain.sensors.salinity import SalinityTelemetrySnapshot
+from ..marine_water_ports import SalinityTelemetryGateway
+from .sensor_reading_metrics import record_sensor_reading_metrics
+from ..telemetry.ports import TelemetryMetrics
 
 
 def ingest_salinity_reading(

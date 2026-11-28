@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from app.application.pressure_ingestion import ingest_pressure_reading
+from app.application.sensors.pressure_ingestion import ingest_pressure_reading
 from app.domain.sensors.pressure import PressureTelemetrySnapshot
 
 

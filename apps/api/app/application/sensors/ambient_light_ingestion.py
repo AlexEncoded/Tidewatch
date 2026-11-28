@@ -2,10 +2,10 @@
 
 from datetime import datetime, timezone
 
-from ..domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
-from .ambient_light_ports import AmbientLightTelemetryGateway
-from .sensors.sensor_reading_metrics import record_sensor_reading_metrics
-from .telemetry.ports import TelemetryMetrics
+from ...domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
+from ..ambient_light_ports import AmbientLightTelemetryGateway
+from .sensor_reading_metrics import record_sensor_reading_metrics
+from ..telemetry.ports import TelemetryMetrics
 
 
 def ingest_ambient_light_reading(

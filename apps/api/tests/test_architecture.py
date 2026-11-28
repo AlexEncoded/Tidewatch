@@ -297,6 +297,35 @@ def test_sensor_health_domain_types_are_grouped_by_context() -> None:
         assert not (API_APP / "domain" / module).exists()
 
 
+def test_sensor_ingestion_services_are_grouped_by_context() -> None:
+    application = API_APP / "application"
+    sensors = application / "sensors"
+    modules = (
+        "acoustic_altimeter_ingestion.py",
+        "air_temperature_ingestion.py",
+        "ambient_light_ingestion.py",
+        "atmospheric_pressure_ingestion.py",
+        "chlorophyll_a_ingestion.py",
+        "conductivity_ingestion.py",
+        "dissolved_oxygen_ingestion.py",
+        "humidity_ingestion.py",
+        "marine_current_ingestion.py",
+        "motion_ingestion.py",
+        "ph_ingestion.py",
+        "pressure_ingestion.py",
+        "rainfall_ingestion.py",
+        "salinity_ingestion.py",
+        "temperature_ingestion.py",
+        "turbidity_ingestion.py",
+        "underwater_acoustic_ingestion.py",
+        "wind_ingestion.py",
+    )
+
+    for module in modules:
+        assert (sensors / module).is_file()
+        assert not (application / module).exists()
+
+
 def test_analytics_domain_types_are_grouped_by_context() -> None:
     analytics = API_APP / "domain" / "analytics"
 

@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from app.application.dissolved_oxygen_ingestion import ingest_dissolved_oxygen_reading
+from app.application.sensors.dissolved_oxygen_ingestion import ingest_dissolved_oxygen_reading
 from app.domain.sensors.dissolved_oxygen import DissolvedOxygenTelemetrySnapshot
 
 
