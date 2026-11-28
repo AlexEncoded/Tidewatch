@@ -1,7 +1,7 @@
 """Application queries for durable telemetry-ingestion jobs."""
 
-from ..domain.telemetry.job import TelemetryIngestionJobSnapshot
-from .telemetry_ports import TelemetryIngestionJobStore
+from ...domain.telemetry.job import TelemetryIngestionJobSnapshot
+from .ports import TelemetryIngestionJobStore
 
 
 def get_telemetry_job(

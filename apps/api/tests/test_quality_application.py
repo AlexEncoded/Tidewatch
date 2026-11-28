@@ -1,5 +1,5 @@
-from app.application.quality_ports import QualitySummaryReader
-from app.application.quality_summary import summarize_quality
+from app.application.telemetry.quality_ports import QualitySummaryReader
+from app.application.telemetry.quality_summary import summarize_quality
 from app.domain.telemetry.quality import QualitySummarySnapshot
 from app.domain.telemetry.quality import summarize_quality_counts
 import pytest

@@ -32,7 +32,7 @@ from app.schemas.battery import BatteryReadingCreate
 from app.application.fleet.ports import BuoySummaryReader
 from app.application.maintenance_ports import MaintenanceReader
 from app.application.system_ports import DatabaseHealthReader
-from app.application.telemetry_ports import (
+from app.application.telemetry.ports import (
     TelemetryIngestionGateway,
     TelemetryIngestionJobStore,
     TelemetryIngestionWorkerStore,
@@ -613,7 +613,7 @@ def test_external_adapters_depend_on_application_ports_not_use_cases() -> None:
         ]
         assert all(
             module.split(".")[-1].endswith("_ports")
-            or module.endswith((".fleet.ports", ".analytics.ports"))
+            or module.endswith((".fleet.ports", ".analytics.ports", ".telemetry.ports"))
             for module in application_imports
         ), path
 
@@ -924,7 +924,7 @@ def test_telemetry_domain_contracts_are_grouped_by_context() -> None:
 
 
 def test_telemetry_ports_are_grouped_by_context() -> None:
-    from app.application.telemetry_ports import (
+    from app.application.telemetry.ports import (
         TelemetryBatchUnitOfWork,
         TelemetryIngestionJobStore,
         TelemetryIngestionWorkerStore,
@@ -933,12 +933,37 @@ def test_telemetry_ports_are_grouped_by_context() -> None:
         TelemetryIngestionGateway,
     )
 
-    assert TelemetryBatchUnitOfWork.__module__ == "app.application.telemetry_ports"
-    assert TelemetryIngestionJobStore.__module__ == "app.application.telemetry_ports"
-    assert TelemetryIngestionWorkerStore.__module__ == "app.application.telemetry_ports"
-    assert TelemetryMetrics.__module__ == "app.application.telemetry_ports"
-    assert TelemetryQueueMetricsReader.__module__ == "app.application.telemetry_ports"
-    assert TelemetryIngestionGateway.__module__ == "app.application.telemetry_ports"
+    assert TelemetryBatchUnitOfWork.__module__ == "app.application.telemetry.ports"
+    assert TelemetryIngestionJobStore.__module__ == "app.application.telemetry.ports"
+    assert TelemetryIngestionWorkerStore.__module__ == "app.application.telemetry.ports"
+    assert TelemetryMetrics.__module__ == "app.application.telemetry.ports"
+    assert TelemetryQueueMetricsReader.__module__ == "app.application.telemetry.ports"
+    assert TelemetryIngestionGateway.__module__ == "app.application.telemetry.ports"
+
+    telemetry = API_APP / "application" / "telemetry"
+    application = API_APP / "application"
+    for module in (
+        "batch.py",
+        "batch_ingestion.py",
+        "ingestion.py",
+        "job_queries.py",
+        "ports.py",
+        "queue_metrics.py",
+        "quality_ports.py",
+        "quality_summary.py",
+    ):
+        assert (telemetry / module).is_file()
+    for module in (
+        "telemetry_batch.py",
+        "telemetry_batch_ingestion.py",
+        "telemetry_ingestion.py",
+        "telemetry_job_queries.py",
+        "telemetry_ports.py",
+        "telemetry_queue_metrics.py",
+        "quality_ports.py",
+        "quality_summary.py",
+    ):
+        assert not (application / module).exists()
 
 
 def test_fleet_ports_are_grouped_by_context() -> None:
@@ -1124,9 +1149,9 @@ def test_battery_port_is_grouped_by_context() -> None:
 
 
 def test_quality_summary_port_is_grouped_by_context() -> None:
-    from app.application.quality_ports import QualitySummaryReader
+    from app.application.telemetry.quality_ports import QualitySummaryReader
 
-    assert QualitySummaryReader.__module__ == "app.application.quality_ports"
+    assert QualitySummaryReader.__module__ == "app.application.telemetry.quality_ports"
 
 
 def test_temperature_alert_ports_are_grouped_by_context() -> None:
@@ -2294,7 +2319,7 @@ def test_http_schema_exports_domain_literals_as_openapi_enums() -> None:
 def test_telemetry_batch_family_keys_use_domain_catalog() -> None:
     from typing import Any, Mapping, get_args
 
-    from app.application.telemetry_batch import (
+    from app.application.telemetry.batch import (
         TELEMETRY_READING_FAMILIES,
         TelemetryBatchCommand,
     )
@@ -2310,8 +2335,8 @@ def test_telemetry_batch_family_keys_use_domain_catalog() -> None:
 def test_telemetry_ingest_result_families_use_domain_catalog() -> None:
     from typing import get_args
 
-    from app.application.telemetry_batch_ingestion import TelemetryIngestOutcome
-    from app.application.telemetry_ingestion import (
+    from app.application.telemetry.batch_ingestion import TelemetryIngestOutcome
+    from app.application.telemetry.ingestion import (
         TELEMETRY_FAMILIES,
         empty_accepted_reading_counts,
     )
@@ -2747,7 +2772,7 @@ def test_telemetry_router_maps_application_idempotency_error() -> None:
     }
 
     assert ("domain.telemetry.job", "TelemetryJobIdempotencyConflict") not in imports
-    assert ("application.telemetry_batch_ingestion", "TelemetryIdempotencyConflict") in imports
+    assert ("application.telemetry.batch_ingestion", "TelemetryIdempotencyConflict") in imports
 
 
 def test_telemetry_worker_does_not_depend_on_http_composition() -> None:
@@ -2777,7 +2802,7 @@ def test_telemetry_worker_receives_ports_instead_of_infrastructure() -> None:
 
     assert not any("adapters" in module.split(".") for module in imported_modules)
     assert not any("sqlalchemy" in module.split(".") for module in imported_modules)
-    assert any("telemetry_ports" in module for module in imported_modules)
+    assert "application.telemetry.ports" in imported_modules
 
 
 def test_worker_runtime_composes_both_job_consumers() -> None:
@@ -2794,7 +2819,7 @@ def test_worker_runtime_composes_both_job_consumers() -> None:
 
 def test_telemetry_batch_processor_is_independent_of_http_frameworks() -> None:
     tree = ast.parse(
-        (API_APP / "application" / "telemetry_batch_ingestion.py").read_text(
+        (API_APP / "application" / "telemetry" / "batch_ingestion.py").read_text(
             encoding="utf-8"
         )
     )
@@ -2838,7 +2863,7 @@ def test_prometheus_telemetry_metrics_resolves_registered_instruments() -> None:
 
     metrics = PrometheusTelemetryMetrics()
     processor_tree = ast.parse(
-        (API_APP / "application" / "telemetry_batch_ingestion.py").read_text(
+        (API_APP / "application" / "telemetry" / "batch_ingestion.py").read_text(
             encoding="utf-8"
         )
     )
@@ -2887,7 +2912,7 @@ def test_system_router_uses_queue_metrics_publisher_port() -> None:
     }
 
     assert "metrics" not in imported_modules
-    assert "application.telemetry_ports" in imported_modules
+    assert "application.telemetry.ports" in imported_modules
     assert "application.sensors.sensor_reading_metrics" not in imported_modules
     assert "record_buoy_heartbeat" not in {
         node.name for node in tree.body if isinstance(node, ast.FunctionDef)
@@ -2969,12 +2994,12 @@ def test_sensor_router_uses_telemetry_metrics_port_not_prometheus() -> None:
     }
 
     assert "metrics" not in imported_modules
-    assert "application.telemetry_ports" in imported_modules
+    assert "application.telemetry.ports" in imported_modules
 
 
 def test_batch_ingestion_reuses_sensor_reading_metrics_publisher() -> None:
     tree = ast.parse(
-        (API_APP / "application" / "telemetry_batch_ingestion.py").read_text(
+        (API_APP / "application" / "telemetry" / "batch_ingestion.py").read_text(
             encoding="utf-8"
         )
     )
@@ -3058,7 +3083,7 @@ def test_quality_router_depends_on_sensor_port_not_repository_adapter() -> None:
     }
 
     assert "repository" not in imported_modules
-    assert "application.quality_ports" in imported_modules
+    assert "application.telemetry.quality_ports" in imported_modules
 
 
 def test_fleet_telemetry_router_depends_on_application_port_not_repository_adapter() -> None:

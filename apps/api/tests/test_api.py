@@ -42,7 +42,7 @@ from app.main import app
 from app.settings import configured_wave_imu_factor
 from app.schemas.ingestion import TelemetryBatchCreate
 from app.schemas.fleet_summary import BuoySummary
-from app.application.telemetry_ingestion import TELEMETRY_FAMILIES
+from app.application.telemetry.ingestion import TELEMETRY_FAMILIES
 from app.routers.alerts import router as alerts_router
 from app.routers.analytics import router as analytics_router
 from app.routers.battery import router as battery_router

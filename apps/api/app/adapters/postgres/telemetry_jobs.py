@@ -12,7 +12,7 @@ from ...domain.telemetry.job import (
     TelemetryJobIdempotencyConflict,
 )
 from .telemetry_entities import TelemetryIngestionJobEntity
-from ...application.telemetry_ports import TelemetryQueueMetricsUnavailable
+from ...application.telemetry.ports import TelemetryQueueMetricsUnavailable
 
 
 class TelemetryIngestionJobRepository:

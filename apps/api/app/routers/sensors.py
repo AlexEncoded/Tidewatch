@@ -78,7 +78,7 @@ from ..application.sensors.sensor_health_ports import (
     SensorHealthMetrics,
     SensorHealthReader,
 )
-from ..application.telemetry_ports import TelemetryMetrics
+from ..application.telemetry.ports import TelemetryMetrics
 from ..application.sensors.sensor_reading_queries import (
     SensorReadingReader,
     list_sensor_readings as query_sensor_readings,
@@ -90,7 +90,7 @@ from ..application.sensors.sensor_health import (
     evaluate_and_publish_sensor_health,
     list_sensor_health_check_history,
 )
-from ..application.telemetry_ingestion import (
+from ..application.telemetry.ingestion import (
     build_acoustic_altimeter_snapshot,
     build_air_temperature_snapshot,
     build_ambient_light_snapshot,

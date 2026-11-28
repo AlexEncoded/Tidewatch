@@ -2,10 +2,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.application.telemetry_queue_metrics import (
+from app.application.telemetry.queue_metrics import (
     refresh_telemetry_queue_metrics,
 )
-from app.application.telemetry_ports import TelemetryQueueMetricsUnavailable
+from app.application.telemetry.ports import TelemetryQueueMetricsUnavailable
 
 
 def test_queue_metrics_refresh_publishes_the_reader_snapshot() -> None:

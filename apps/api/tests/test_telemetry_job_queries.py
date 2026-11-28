@@ -1,4 +1,4 @@
-from app.application.telemetry_job_queries import get_telemetry_job
+from app.application.telemetry.job_queries import get_telemetry_job
 
 
 def test_telemetry_job_query_delegates_to_store_port() -> None:

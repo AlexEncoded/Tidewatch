@@ -2,8 +2,8 @@ from datetime import datetime, timezone
 
 import pytest
 
-from app.application.telemetry_batch import TelemetryBatchCommand
-from app.application.telemetry_batch_ingestion import (
+from app.application.telemetry.batch import TelemetryBatchCommand
+from app.application.telemetry.batch_ingestion import (
     TelemetryIdempotencyConflict,
     process_telemetry_batch,
 )

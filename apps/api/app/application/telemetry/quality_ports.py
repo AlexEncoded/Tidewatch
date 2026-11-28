@@ -3,7 +3,7 @@
 from collections.abc import Mapping
 from typing import Protocol
 
-from ..domain.sensors.reading_quality import ReadingQuality
+from ...domain.sensors.reading_quality import ReadingQuality
 
 
 class QualitySummaryReader(Protocol):

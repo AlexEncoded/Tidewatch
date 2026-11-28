@@ -12,14 +12,14 @@ from ..adapters.http.telemetry_dependencies import (
     get_telemetry_ingestion_job_repository,
     get_telemetry_batch_unit_of_work,
 )
-from ..application.telemetry_ports import (
+from ..application.telemetry.ports import (
     TelemetryBatchUnitOfWork,
     TelemetryIngestionGateway,
     TelemetryIngestionJobStore,
     TelemetryMetrics,
 )
-from ..application.telemetry_batch import TelemetryBatchCommand
-from ..application.telemetry_batch_ingestion import (
+from ..application.telemetry.batch import TelemetryBatchCommand
+from ..application.telemetry.batch_ingestion import (
     TelemetryBatchInvalid,
     TelemetryBuoyNotFound,
     TelemetryDeviceNotFound,
@@ -28,7 +28,7 @@ from ..application.telemetry_batch_ingestion import (
     TelemetryIdempotencyConflict,
     process_telemetry_batch,
 )
-from ..application.telemetry_job_queries import get_telemetry_job
+from ..application.telemetry.job_queries import get_telemetry_job
 from ..schemas.ingestion import TelemetryBatchCreate
 from ..schemas.telemetry import TelemetryIngestResponse
 from ..schemas.telemetry_job import (
