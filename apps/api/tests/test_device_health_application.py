@@ -1,6 +1,6 @@
 from datetime import datetime, timedelta, timezone
 
-from app.application.device_health import get_device_health_for_buoy, summarize_device_health_for_buoy
+from app.application.fleet.device_health import get_device_health_for_buoy, summarize_device_health_for_buoy
 from app.domain.fleet.device_health import summarize_device_health
 from app.domain.fleet.devices import DeviceSnapshot
 

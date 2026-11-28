@@ -5,7 +5,7 @@ from typing import Protocol, runtime_checkable
 from ...domain.sensors.battery_health import BatteryHealthSnapshot
 from ...domain.fleet.buoy import BuoySnapshot
 from ..battery_ports import BatteryTelemetryReader
-from ..device_ports import DeviceHealthReader
+from ..fleet.device_ports import DeviceHealthReader
 from ..fleet.ports import LocationTelemetryReader
 from ..sensors.sensor_health_ports import SensorHealthReader
 

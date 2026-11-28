@@ -1032,6 +1032,13 @@ def test_fleet_application_services_are_grouped_by_context() -> None:
         "buoy_registration.py",
         "buoy_status.py",
         "buoy_summaries.py",
+        "device_errors.py",
+        "device_heartbeat.py",
+        "device_health.py",
+        "device_listing.py",
+        "device_ports.py",
+        "device_registration.py",
+        "device_status.py",
         "fleet_locations.py",
         "ports.py",
         "stale_buoys.py",
@@ -1044,6 +1051,13 @@ def test_fleet_application_services_are_grouped_by_context() -> None:
         "buoy_registration.py",
         "buoy_status.py",
         "buoy_summaries.py",
+        "device_errors.py",
+        "device_heartbeat.py",
+        "device_health.py",
+        "device_listing.py",
+        "device_ports.py",
+        "device_registration.py",
+        "device_status.py",
         "fleet_locations.py",
         "fleet_ports.py",
         "stale_buoys.py",
@@ -1213,7 +1227,7 @@ def test_sensor_health_ports_are_grouped_by_context() -> None:
 
 
 def test_device_ports_are_grouped_by_context() -> None:
-    from app.application.device_ports import (
+    from app.application.fleet.device_ports import (
         DeviceHealthReader,
         DeviceListingReader,
         DeviceRegistry,
@@ -1226,7 +1240,7 @@ def test_device_ports_are_grouped_by_context() -> None:
         DeviceRegistry,
         DeviceStatusRegistry,
     ):
-        assert port.__module__ == "app.application.device_ports"
+        assert port.__module__ == "app.application.fleet.device_ports"
 
 
 def test_maintenance_reader_is_grouped_with_maintenance_ports() -> None:
@@ -1941,7 +1955,7 @@ def test_sensor_application_ports_use_the_domain_channel_type() -> None:
 
     from app.application.maintenance.alert_ports import TemperatureAlertsReader
     from app.application.battery_ports import BatteryMetrics
-    from app.application.device_heartbeat import record_device_heartbeat
+    from app.application.fleet.device_heartbeat import record_device_heartbeat
     from app.application.fleet.ports import FleetMetrics
     from app.application.sensors.sensor_health_ports import SensorHealthReader
     from app.application.flow_ports import WindTelemetryGateway
@@ -3323,7 +3337,7 @@ def test_device_registration_route_delegates_heartbeat_to_application() -> None:
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "application.device_errors"
+        and node.module == "application.fleet.device_errors"
         for alias in node.names
     }
     route = next(

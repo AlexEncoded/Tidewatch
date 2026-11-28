@@ -3,7 +3,7 @@
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
-from ...application.device_ports import (
+from ...application.fleet.device_ports import (
     DeviceHealthReader,
     DeviceListingReader,
     DeviceRegistry,

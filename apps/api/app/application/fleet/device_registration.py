@@ -1,6 +1,6 @@
 """Application service for registering physical buoy devices."""
 
-from ..domain.fleet.devices import (
+from ...domain.fleet.devices import (
     DeviceRegistrationCommand,
     DeviceRegistrationConflict,
     DeviceSnapshot,
@@ -8,7 +8,7 @@ from ..domain.fleet.devices import (
 )
 from .device_errors import DeviceRegistrationConflictError
 from .device_ports import DeviceRegistry
-from .fleet.ports import FleetMetrics
+from .ports import FleetMetrics
 
 
 def register_device(
