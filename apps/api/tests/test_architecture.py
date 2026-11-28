@@ -29,7 +29,7 @@ from app.domain.fleet.devices import SensorChannel
 from app.schemas import telemetry as telemetry_schemas
 from app.schemas.battery import BatteryReadingCreate
 
-from app.application.fleet_ports import BuoySummaryReader
+from app.application.fleet.ports import BuoySummaryReader
 from app.application.maintenance_ports import MaintenanceReader
 from app.application.system_ports import DatabaseHealthReader
 from app.application.telemetry_ports import (
@@ -613,6 +613,7 @@ def test_external_adapters_depend_on_application_ports_not_use_cases() -> None:
         ]
         assert all(
             module.split(".")[-1].endswith("_ports")
+            or module.endswith(".fleet.ports")
             for module in application_imports
         ), path
 
@@ -941,7 +942,7 @@ def test_telemetry_ports_are_grouped_by_context() -> None:
 
 
 def test_fleet_ports_are_grouped_by_context() -> None:
-    from app.application.fleet_ports import (
+    from app.application.fleet.ports import (
         BuoyLocationHistoryReader,
         BuoyLocationUpdater,
         BuoyRegistrar,
@@ -964,7 +965,36 @@ def test_fleet_ports_are_grouped_by_context() -> None:
         MovementAnalysisReader,
         StaleBuoyReader,
     ):
-        assert port.__module__ == "app.application.fleet_ports"
+        assert port.__module__ == "app.application.fleet.ports"
+
+
+def test_fleet_application_services_are_grouped_by_context() -> None:
+    fleet = API_APP / "application" / "fleet"
+    application = API_APP / "application"
+
+    for module in (
+        "buoy_location_update.py",
+        "buoy_locations.py",
+        "buoy_registration.py",
+        "buoy_status.py",
+        "buoy_summaries.py",
+        "fleet_locations.py",
+        "ports.py",
+        "stale_buoys.py",
+    ):
+        assert (fleet / module).is_file()
+
+    for module in (
+        "buoy_location_update.py",
+        "buoy_locations.py",
+        "buoy_registration.py",
+        "buoy_status.py",
+        "buoy_summaries.py",
+        "fleet_locations.py",
+        "fleet_ports.py",
+        "stale_buoys.py",
+    ):
+        assert not (application / module).exists()
 
 
 def test_analysis_ports_are_grouped_by_context() -> None:
@@ -1805,7 +1835,7 @@ def test_sensor_application_ports_use_the_domain_channel_type() -> None:
     from app.application.alert_ports import TemperatureAlertsReader
     from app.application.battery_ports import BatteryMetrics
     from app.application.device_heartbeat import record_device_heartbeat
-    from app.application.fleet_ports import FleetMetrics
+    from app.application.fleet.ports import FleetMetrics
     from app.application.sensor_health_ports import SensorHealthReader
     from app.application.flow_ports import WindTelemetryGateway
     from app.application.system_ports import AvailabilityMetrics
@@ -2815,7 +2845,7 @@ def test_fleet_routers_use_metrics_port_instead_of_prometheus() -> None:
             if isinstance(node, ast.ImportFrom) and node.module
         }
         assert "metrics" not in imported_modules
-        assert "application.fleet_ports" in imported_modules
+        assert "application.fleet.ports" in imported_modules
 
 
 def test_system_router_uses_queue_metrics_publisher_port() -> None:
@@ -3006,7 +3036,7 @@ def test_fleet_telemetry_router_depends_on_application_port_not_repository_adapt
     }
 
     assert "repository" not in imported_modules
-    assert "application.fleet_ports" in imported_modules
+    assert "application.fleet.ports" in imported_modules
 
 
 def test_movement_route_uses_injected_reader_and_not_repository_constructor() -> None:

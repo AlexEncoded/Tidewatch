@@ -2,9 +2,9 @@
 
 from datetime import datetime, timezone
 
-from ..domain.fleet.buoy import StaleBuoySnapshot
-from ..domain.fleet.staleness import classify_stale_buoy
-from .fleet_ports import StaleBuoyReader
+from ...domain.fleet.buoy import StaleBuoySnapshot
+from ...domain.fleet.staleness import classify_stale_buoy
+from .ports import StaleBuoyReader
 
 
 def find_stale_buoys(

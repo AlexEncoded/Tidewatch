@@ -24,7 +24,7 @@ from ..adapters.http.analytics_dependencies import (
     get_temperature_analysis_reader,
     get_temperature_alerts_reader,
 )
-from ..application.fleet_ports import MovementAnalysisReader
+from ..application.fleet.ports import MovementAnalysisReader
 from ..application.analysis_ports import (
     PressureAnalysisReader,
     TemperatureAnalysisReader,

@@ -1,8 +1,8 @@
 from datetime import datetime, timezone
 from typing import get_type_hints
 
-from app.application.buoy_summaries import list_buoy_summaries
-from app.application.fleet_ports import (
+from app.application.fleet.buoy_summaries import list_buoy_summaries
+from app.application.fleet.ports import (
     BuoySummaryReadings,
     BuoySummarySnapshot,
 )

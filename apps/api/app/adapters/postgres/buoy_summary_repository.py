@@ -2,7 +2,7 @@
 
 from sqlalchemy.orm import Session
 
-from ...application.fleet_ports import BuoySummaryReadings, BuoySummarySnapshot
+from ...application.fleet.ports import BuoySummaryReadings, BuoySummarySnapshot
 from .buoy_registry_repository import BuoyRegistryRepository
 from .temperature_repository import TemperatureRepository
 from .pressure_repository import PressureRepository

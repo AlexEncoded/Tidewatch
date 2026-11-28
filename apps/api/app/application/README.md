@@ -25,8 +25,9 @@ query contract prevents passing untyped repositories into the use case.
 SQLAlchemy repositories satisfy the contracts structurally; the application
 layer does not depend on repository implementations or HTTP response models.
 
-Fleet lifecycle and location contracts live in `fleet_ports.py`, device
-contracts in `device_ports.py`, battery telemetry in `battery_ports.py`,
+Fleet lifecycle and location use cases and contracts live under `fleet/`, with
+their ports in `fleet/ports.py`. Device contracts remain in `device_ports.py`,
+battery telemetry in `battery_ports.py`,
 quality summaries in `quality_ports.py`, temperature anomaly and alert
 contracts in `alert_ports.py`, and durable telemetry, queueing, metrics, and
 unit-of-work contracts in `telemetry_ports.py`.

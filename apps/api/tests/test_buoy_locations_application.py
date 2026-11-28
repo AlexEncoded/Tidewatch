@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from app.application.buoy_locations import (
+from app.application.fleet.buoy_locations import (
     InvalidBuoyLocationTimeRange,
     list_buoy_locations,
 )
