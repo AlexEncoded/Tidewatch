@@ -22,17 +22,17 @@ from app.domain.analytics.wave_calibration import (
     evaluate_factor,
     select_factor,
 )
-from app.application.wave_analysis import (
+from app.application.analytics.wave_analysis import (
     analyze_and_publish_wave_for_buoy,
     analyze_wave_for_buoy,
 )
 from app.domain.analytics.wave import WaveAnalysisSnapshot
-from app.application.movement_analysis import analyze_movement_for_buoy
+from app.application.analytics.movement_analysis import analyze_movement_for_buoy
 from app.domain.fleet.movement import MovementAnalysisSnapshot
-from app.application.pressure_analysis import analyze_pressure_for_buoy
+from app.application.analytics.pressure_analysis import analyze_pressure_for_buoy
 from app.domain.sensors.pressure import PressureAnalysisSnapshot
 from app.application.battery_analysis import analyze_battery_for_buoy
-from app.application.temperature_analysis import (
+from app.application.analytics.temperature_analysis import (
     analyze_temperature_for_buoy,
     analyze_temperature_readings,
     list_valid_temperature_readings,

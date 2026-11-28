@@ -2,10 +2,10 @@
 
 from typing import Protocol
 
-from ..domain.analytics.wave import WaveAnalysisSnapshot
-from .fleet.ports import LocationTelemetryReader
-from .motion_ports import ImuTelemetryReader
-from .marine_water_ports import (
+from ...domain.analytics.wave import WaveAnalysisSnapshot
+from ..fleet.ports import LocationTelemetryReader
+from ..motion_ports import ImuTelemetryReader
+from ..marine_water_ports import (
     PressureTelemetryReader,
     TemperatureTelemetryReader,
 )

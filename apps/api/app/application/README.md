@@ -36,7 +36,7 @@ queueing, transaction, and metrics contracts.
 The composite read contract for maintenance evaluation lives in
 `maintenance_ports.py` and explicitly composes those contexts.
 Cross-context pressure, temperature, and wave analysis contracts, including
-wave analysis combining sensor and fleet reads, live in `analysis_ports.py`.
+wave analysis combining sensor and fleet reads, live in `analytics/ports.py`.
 `WaveAnalysisMetrics` is the output port for publishing analysis results; the
 Prometheus adapter implements it outside the HTTP route.
 Maintenance evaluation exposes its battery and movement metric output through

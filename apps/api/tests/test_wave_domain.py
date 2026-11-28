@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.application.wave_analysis import (
+from app.application.analytics.wave_analysis import (
     analyze_wave_samples,
     synchronize_wave_readings,
 )

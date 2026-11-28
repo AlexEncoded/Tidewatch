@@ -5,13 +5,13 @@ from typing import TypeVar
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from ..application.movement_analysis import analyze_movement_for_buoy
-from ..application.pressure_analysis import analyze_pressure_for_buoy
-from ..application.temperature_analysis import (
+from ..application.analytics.movement_analysis import analyze_movement_for_buoy
+from ..application.analytics.pressure_analysis import analyze_pressure_for_buoy
+from ..application.analytics.temperature_analysis import (
     analyze_temperature_for_buoy,
 )
 from ..application.temperature_alerts import find_temperature_anomalies
-from ..application.wave_analysis import analyze_and_publish_wave_for_buoy
+from ..application.analytics.wave_analysis import analyze_and_publish_wave_for_buoy
 from ..application.analysis_queries import (
     BuoyAnalysisReader,
     analyze_if_buoy_exists,
@@ -25,7 +25,7 @@ from ..adapters.http.analytics_dependencies import (
     get_temperature_alerts_reader,
 )
 from ..application.fleet.ports import MovementAnalysisReader
-from ..application.analysis_ports import (
+from ..application.analytics.ports import (
     PressureAnalysisReader,
     TemperatureAnalysisReader,
     WaveAnalysisMetrics,
