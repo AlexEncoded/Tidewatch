@@ -121,11 +121,6 @@ class LocationTelemetryReader(Protocol):
         ...
 
 
-class MovementAnalysisReader(LocationTelemetryReader, Protocol):
-    def buoy_exists(self, buoy_id: str) -> bool:
-        ...
-
-
 class BuoyLocationHistoryReader(LocationTelemetryReader, Protocol):
     def buoy_exists(self, buoy_id: str) -> bool:
         ...

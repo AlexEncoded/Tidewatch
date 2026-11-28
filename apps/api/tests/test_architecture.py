@@ -1021,7 +1021,6 @@ def test_fleet_ports_are_grouped_by_context() -> None:
         BuoySummaryReader,
         FleetLocationReader,
         LocationTelemetryReader,
-        MovementAnalysisReader,
         StaleBuoyReader,
     )
 
@@ -1034,7 +1033,6 @@ def test_fleet_ports_are_grouped_by_context() -> None:
         BuoySummaryReader,
         FleetLocationReader,
         LocationTelemetryReader,
-        MovementAnalysisReader,
         StaleBuoyReader,
     ):
         assert port.__module__ == "app.application.fleet.ports"
@@ -1089,11 +1087,19 @@ def test_fleet_application_services_are_grouped_by_context() -> None:
 
 def test_analysis_ports_are_grouped_by_context() -> None:
     from app.application.analytics.ports import (
+        LocationAnalysisReader,
+        MovementAnalysisReader,
         PressureAnalysisReader,
         TemperatureAnalysisReader,
         WaveAnalysisReader,
     )
-    for port in (PressureAnalysisReader, TemperatureAnalysisReader, WaveAnalysisReader):
+    for port in (
+        LocationAnalysisReader,
+        MovementAnalysisReader,
+        PressureAnalysisReader,
+        TemperatureAnalysisReader,
+        WaveAnalysisReader,
+    ):
         assert port.__module__ == "app.application.analytics.ports"
 
     analytics = API_APP / "application" / "analytics"
@@ -4483,7 +4489,7 @@ def test_application_context_imports_follow_the_approved_matrix() -> None:
         "telemetry",
     }
     allowed = {
-        "analytics": {"fleet", "sensors"},
+        "analytics": {"sensors"},
         "fleet": {"analytics"},
         "maintenance": {"analytics", "fleet", "sensors"},
         "observability": set(),

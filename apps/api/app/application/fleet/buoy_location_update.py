@@ -5,7 +5,8 @@ from dataclasses import dataclass
 from ...domain.fleet.buoy import BuoyLocationCommand, BuoySnapshot
 from ...domain.fleet.movement import MovementAnalysisSnapshot
 from ..analytics.movement_analysis import analyze_movement_for_buoy
-from .ports import BuoyLocationUpdater, FleetMetrics, LocationTelemetryReader
+from ..analytics.ports import MovementAnalysisReader
+from .ports import BuoyLocationUpdater, FleetMetrics
 
 
 @dataclass(frozen=True)
@@ -16,7 +17,7 @@ class BuoyLocationUpdateResult:
 
 def update_buoy_location(
     updater: BuoyLocationUpdater,
-    movement_reader: LocationTelemetryReader,
+    movement_reader: MovementAnalysisReader,
     buoy_id: str,
     command: BuoyLocationCommand,
 ) -> BuoyLocationUpdateResult | None:
@@ -30,7 +31,7 @@ def update_buoy_location(
 
 def update_buoy_location_and_publish_movement(
     updater: BuoyLocationUpdater,
-    movement_reader: LocationTelemetryReader,
+    movement_reader: MovementAnalysisReader,
     metrics: FleetMetrics,
     buoy_id: str,
     command: BuoyLocationCommand,
