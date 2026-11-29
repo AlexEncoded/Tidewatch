@@ -9,8 +9,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import SQLAlchemyError
 
 from ..application.fleet.availability_metrics import initialize_availability_metrics
-from ..adapters.postgres.buoy_registry_repository import BuoyRegistryRepository
-from ..adapters.postgres.device_repository import DeviceRepository
+from ..adapters.postgres.fleet.buoy_registry_repository import BuoyRegistryRepository
+from ..adapters.postgres.fleet.device_repository import DeviceRepository
 from ..adapters.opentelemetry.tracing import configure_telemetry
 from ..adapters.postgres.database import SessionLocal
 from ..adapters.prometheus.fleet_metrics import PrometheusFleetMetrics

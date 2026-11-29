@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from app.adapters.postgres.database import Base, get_db
-from app.adapters.postgres.device_repository import DeviceRepository
+from app.adapters.postgres.fleet.device_repository import DeviceRepository
 from app.main import app
 
 
