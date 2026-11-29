@@ -40,8 +40,8 @@ from app.adapters.postgres.fleet_entities import (
 from app.adapters.postgres.telemetry_entities import TelemetryIngestionJobEntity
 from app.main import app
 from app.settings import configured_wave_imu_factor
-from app.schemas.ingestion import TelemetryBatchCreate
-from app.schemas.fleet_summary import BuoySummary
+from app.adapters.http.schemas.ingestion import TelemetryBatchCreate
+from app.adapters.http.schemas.fleet_summary import BuoySummary
 from app.application.telemetry.ingestion import TELEMETRY_FAMILIES
 from app.adapters.http.routers.alerts import router as alerts_router
 from app.adapters.http.routers.analytics import router as analytics_router

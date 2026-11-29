@@ -26,8 +26,8 @@ from app.domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnap
 from app.domain.sensors.underwater_acoustic import UnderwaterAcousticTelemetrySnapshot
 from app.domain.sensors.reading_quality import ReadingQuality
 from app.domain.fleet.devices import SensorChannel
-from app.schemas import telemetry as telemetry_schemas
-from app.schemas.battery import BatteryReadingCreate
+from app.adapters.http.schemas import telemetry as telemetry_schemas
+from app.adapters.http.schemas.battery import BatteryReadingCreate
 
 from app.application.fleet.ports import BuoySummaryReader
 from app.application.maintenance.ports import MaintenanceReader
@@ -394,8 +394,9 @@ def test_dependency_wiring_is_grouped_under_the_composition_package() -> None:
     assert not (API_APP / "adapter_dependencies.py").exists()
 
 
-def test_http_routers_are_grouped_under_inbound_adapters() -> None:
+def test_http_inbound_adapters_are_grouped_under_http_adapter_package() -> None:
     routers = API_APP / "adapters" / "http" / "routers"
+    schemas = API_APP / "adapters" / "http" / "schemas"
     expected = {
         "alerts.py",
         "analytics.py",
@@ -411,8 +412,10 @@ def test_http_routers_are_grouped_under_inbound_adapters() -> None:
     }
 
     assert routers.is_dir()
+    assert schemas.is_dir()
     assert expected.issubset({path.name for path in routers.glob("*.py")})
     assert not (API_APP / "routers").exists()
+    assert not (API_APP / "schemas").exists()
 
 
 def test_dependency_facade_reexports_context_specific_providers() -> None:
@@ -2358,7 +2361,7 @@ def test_http_schemas_preserve_domain_value_types() -> None:
     from app.domain.sensors.temperature import TemperatureTrend
     from app.domain.maintenance.temperature_alert import TemperatureAlertSeverity, TemperatureAlertStatus
     from app.domain.analytics.wave import WaveConfidence
-    from app.schemas.analytics import (
+    from app.adapters.http.schemas.analytics import (
         MovementAnalysis,
         PressureAnalysis,
         StoredTemperatureAlert,
@@ -2366,10 +2369,10 @@ def test_http_schemas_preserve_domain_value_types() -> None:
         TemperatureAnalysis,
         WaveAnalysis,
     )
-    from app.schemas.battery import BatteryAnalysis, BatteryHealth
-    from app.schemas.fleet import Buoy, BuoyHealth
-    from app.schemas.maintenance import MaintenanceIssue
-    from app.schemas.sensors import SensorHealth
+    from app.adapters.http.schemas.battery import BatteryAnalysis, BatteryHealth
+    from app.adapters.http.schemas.fleet import Buoy, BuoyHealth
+    from app.adapters.http.schemas.maintenance import MaintenanceIssue
+    from app.adapters.http.schemas.sensors import SensorHealth
 
     assert get_type_hints(PressureAnalysis)["confidence"] is AnalysisConfidence
     assert get_type_hints(PressureAnalysis)["sea_state"] is SeaState
@@ -2391,15 +2394,15 @@ def test_http_schemas_preserve_domain_value_types() -> None:
 
 
 def test_http_schema_exports_domain_literals_as_openapi_enums() -> None:
-    from app.schemas.analytics import (
+    from app.adapters.http.schemas.analytics import (
         PressureAnalysis,
         TemperatureAlert,
         WaveAnalysis,
     )
-    from app.schemas.battery import BatteryHealth
-    from app.schemas.fleet import Buoy
-    from app.schemas.maintenance import MaintenanceIssue
-    from app.schemas.sensors import SensorHealth
+    from app.adapters.http.schemas.battery import BatteryHealth
+    from app.adapters.http.schemas.fleet import Buoy
+    from app.adapters.http.schemas.maintenance import MaintenanceIssue
+    from app.adapters.http.schemas.sensors import SensorHealth
 
     assert PressureAnalysis.model_json_schema()["properties"]["confidence"]["enum"] == [
         "experimental",
@@ -2468,7 +2471,7 @@ def test_telemetry_ingest_result_families_use_domain_catalog() -> None:
         empty_accepted_reading_counts,
     )
     from app.domain.telemetry.family import TELEMETRY_RESULT_FAMILIES, TelemetryResultFamily
-    from app.schemas.telemetry import TelemetryIngestResponse
+    from app.adapters.http.schemas.telemetry import TelemetryIngestResponse
 
     assert TELEMETRY_FAMILIES == TELEMETRY_RESULT_FAMILIES
     assert TELEMETRY_FAMILIES == get_args(TelemetryResultFamily)

@@ -110,8 +110,8 @@ from ....application.telemetry.ingestion import (
     build_underwater_acoustic_snapshot,
     build_wind_snapshot,
 )
-from ....schemas.sensors import SensorHealth, SensorHealthCheck
-from ....schemas.telemetry import (
+from ..schemas.sensors import SensorHealth, SensorHealthCheck
+from ..schemas.telemetry import (
     AcousticAltimeterReading,
     AcousticAltimeterReadingCreate,
     AirTemperatureReading,

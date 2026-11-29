@@ -29,9 +29,9 @@ from ....application.telemetry.batch_ingestion import (
     process_telemetry_batch,
 )
 from ....application.telemetry.job_queries import get_telemetry_job
-from ....schemas.ingestion import TelemetryBatchCreate
-from ....schemas.telemetry import TelemetryIngestResponse
-from ....schemas.telemetry_job import (
+from ..schemas.ingestion import TelemetryBatchCreate
+from ..schemas.telemetry import TelemetryIngestResponse
+from ..schemas.telemetry_job import (
     TelemetryJobAcceptedResponse,
     TelemetryJobStatusResponse,
 )

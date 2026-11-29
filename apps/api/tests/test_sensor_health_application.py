@@ -14,7 +14,7 @@ from app.application.sensors.sensor_health import (
 )
 from app.domain.sensors.sensor_health_rules import SENSOR_DEGRADATION_THRESHOLDS
 from app.domain.sensors.temperature import TemperatureTelemetrySnapshot
-from app.schemas.sensors import SensorHealth, SensorHealthCheck
+from app.domain.sensors.sensor_health import SensorHealthSnapshot, SensorHealthCheckSnapshot
 
 
 def test_sensor_health_history_query_checks_buoy_before_reading() -> None:
@@ -60,15 +60,15 @@ def test_sensor_health_application_service_delegates_snapshot_evaluation() -> No
 
 
 def test_sensor_health_application_service_persists_through_writer_port() -> None:
-    health = SensorHealth(
+    health = SensorHealthSnapshot(
         buoy_id="buoy-1",
         status="consistent",
         checked_at=datetime.now(timezone.utc),
     )
-    stored = SensorHealthCheck(id=7, **health.model_dump())
+    stored = SensorHealthCheckSnapshot(id=7, **health.__dict__)
 
     class Writer:
-        def add_sensor_health_check(self, value: SensorHealth) -> SensorHealthCheck:
+        def add_sensor_health_check(self, value: SensorHealthSnapshot) -> SensorHealthCheckSnapshot:
             assert value is health
             return stored
 

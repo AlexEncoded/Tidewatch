@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from ..domain.maintenance import MaintenanceIssueType, MaintenanceSeverity
+from ....domain.maintenance import MaintenanceIssueType, MaintenanceSeverity
 
 
 class MaintenanceIssue(BaseModel):

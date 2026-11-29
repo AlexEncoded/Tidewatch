@@ -23,7 +23,7 @@ from ..sensor_dependencies import (
     get_battery_telemetry_reader,
 )
 from ....application.sensors.battery_ports import BatteryMetrics, BatteryTelemetryReader
-from ....schemas.battery import (
+from ..schemas.battery import (
     BatteryAnalysis,
     BatteryHealth,
     BatteryReading,

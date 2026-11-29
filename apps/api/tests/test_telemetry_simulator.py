@@ -11,7 +11,7 @@ from app.domain.analytics.wave_direction_experiment import (
     WaveDirectionSample,
     estimate_mean_direction_at_peak_frequency,
 )
-from app.schemas.ingestion import TelemetryBatchCreate
+from app.adapters.http.schemas.ingestion import TelemetryBatchCreate
 
 
 SIMULATOR_PATH = (

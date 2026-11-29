@@ -23,7 +23,7 @@ from ....application.fleet.device_errors import (
     DeviceRegistrationConflictError,
 )
 from ....application.fleet.device_health import get_device_health_for_buoy
-from ....schemas.devices import Device, DeviceCreate, DeviceHealth, DeviceStatusUpdate
+from ..schemas.devices import Device, DeviceCreate, DeviceHealth, DeviceStatusUpdate
 from ....application.fleet.device_ports import (
     DeviceHealthReader,
     DeviceListingReader,

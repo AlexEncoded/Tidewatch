@@ -38,8 +38,8 @@ from ....application.fleet.buoy_summaries import list_buoy_summaries
 from ....domain.fleet.buoy import BuoyLocationCommand, BuoyRegistrationCommand, BuoyStatusCommand
 from ....domain.fleet.location import LocationTelemetrySnapshot
 from ....application.fleet.stale_buoys import find_stale_buoys
-from ....schemas.fleet_summary import BuoySummary
-from ....schemas.fleet import (
+from ..schemas.fleet_summary import BuoySummary
+from ..schemas.fleet import (
     Buoy,
     BuoyCreate,
     BuoyHealth,
