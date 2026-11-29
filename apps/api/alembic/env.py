@@ -13,8 +13,8 @@ from app.adapters.postgres import (  # noqa: E402, F401
     fleet_entities,
     maintenance_entities,
     sensor_entities,
-    telemetry_entities,
 )
+from app.adapters.postgres.telemetry import telemetry_entities  # noqa: E402, F401
 
 
 config = context.config

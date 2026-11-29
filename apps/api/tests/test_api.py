@@ -37,7 +37,7 @@ from app.adapters.postgres.fleet_entities import (
     DeviceEntity,
     BuoyLocationReadingEntity,
 )
-from app.adapters.postgres.telemetry_entities import TelemetryIngestionJobEntity
+from app.adapters.postgres.telemetry.telemetry_entities import TelemetryIngestionJobEntity
 from app.main import app
 from app.config.settings import configured_wave_imu_factor
 from app.adapters.http.schemas.ingestion import TelemetryBatchCreate
@@ -55,7 +55,7 @@ from app.adapters.http.routers.telemetry import router as telemetry_router
 import app.adapters.http.routers.maintenance as maintenance_module
 from app.adapters.http.routers.sensors import router as sensors_router
 from app.adapters.http.routers.system import router as system_router
-from app.adapters.postgres.telemetry_jobs import TelemetryIngestionJobRepository
+from app.adapters.postgres.telemetry.telemetry_jobs import TelemetryIngestionJobRepository
 from app.adapters.postgres.maintenance_notification_job_repository import (
     MaintenanceNotificationJobRepository,
 )
