@@ -42,7 +42,7 @@ from app.adapters.postgres.fleet.buoy_location_repository import BuoyLocationRep
 from app.adapters.postgres.fleet.buoy_registry_repository import BuoyRegistryRepository
 from app.adapters.postgres.fleet.buoy_summary_repository import BuoySummaryRepository
 from app.adapters.postgres.fleet.device_repository import DeviceRepository
-from app.adapters.postgres.temperature_alert_repository import TemperatureAlertRepository
+from app.adapters.postgres.maintenance.temperature_alert_repository import TemperatureAlertRepository
 from app.adapters.postgres.sensors.temperature_repository import TemperatureRepository
 from app.adapters.postgres.sensors.pressure_repository import PressureRepository
 from app.adapters.postgres.sensors.salinity_repository import SalinityRepository
@@ -374,7 +374,7 @@ def test_fleet_persistence_entities_are_grouped_by_context() -> None:
 
 def test_orm_entity_modules_are_grouped_under_postgres_adapters() -> None:
     modules = (
-        "alert_entities.py",
+        "maintenance/alert_entities.py",
         "fleet_entities.py",
         "maintenance/maintenance_entities.py",
         "sensor_entities.py",
@@ -920,7 +920,8 @@ def test_sensor_telemetry_repository_collection_is_grouped_under_sensors() -> No
 def test_battery_and_temperature_alert_adapters_are_grouped_under_postgres() -> None:
     assert (API_APP / "adapters" / "postgres" / "sensors" / "battery_repository.py").is_file()
     assert not (API_APP / "adapters" / "postgres" / "battery_repository.py").exists()
-    assert (API_APP / "adapters" / "postgres" / "temperature_alert_repository.py").is_file()
+    assert (API_APP / "adapters" / "postgres" / "maintenance" / "temperature_alert_repository.py").is_file()
+    assert not (API_APP / "adapters" / "postgres" / "temperature_alert_repository.py").exists()
     assert not (API_APP / "battery_repository.py").exists()
 
 
@@ -981,10 +982,10 @@ def test_acoustic_postgres_adapters_are_grouped_under_the_adapter_package() -> N
 
 
 def test_alert_and_ingestion_job_entities_are_grouped_by_context() -> None:
-    from app.adapters.postgres.alert_entities import TemperatureAlertEntity
+    from app.adapters.postgres.maintenance.alert_entities import TemperatureAlertEntity
     from app.adapters.postgres.telemetry.telemetry_entities import TelemetryIngestionJobEntity
 
-    assert TemperatureAlertEntity.__module__ == "app.adapters.postgres.alert_entities"
+    assert TemperatureAlertEntity.__module__ == "app.adapters.postgres.maintenance.alert_entities"
     assert TelemetryIngestionJobEntity.__module__ == "app.adapters.postgres.telemetry.telemetry_entities"
 
 
@@ -1505,6 +1506,12 @@ def test_alembic_registers_context_entities_without_compatibility_facade() -> No
     assert any(
         isinstance(node, ast.ImportFrom)
         and node.module == "app.adapters.postgres.maintenance"
+        and any(alias.name == "alert_entities" for alias in node.names)
+        for node in ast.walk(migration_env)
+    )
+    assert any(
+        isinstance(node, ast.ImportFrom)
+        and node.module == "app.adapters.postgres.maintenance"
         and any(alias.name == "maintenance_entities" for alias in node.names)
         for node in ast.walk(migration_env)
     )
@@ -1516,7 +1523,6 @@ def test_alembic_registers_context_entities_without_compatibility_facade() -> No
     )
     assert imported_contexts.issuperset(
         {
-            "alert_entities",
             "fleet_entities",
             "sensor_entities",
         }
@@ -2103,7 +2109,7 @@ def test_temperature_alert_status_uses_domain_type() -> None:
         TemperatureAlertStatus,
         TemperatureAnomalySnapshot,
     )
-    from app.adapters.postgres.temperature_alert_repository import TemperatureAlertRepository
+    from app.adapters.postgres.maintenance.temperature_alert_repository import TemperatureAlertRepository
 
     assert (
         get_type_hints(TemperatureAlertSnapshot)["status"]
