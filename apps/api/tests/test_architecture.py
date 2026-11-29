@@ -145,6 +145,7 @@ def test_background_workers_are_grouped_under_the_workers_package() -> None:
     assert (workers / "telemetry_job_worker.py").is_file()
     assert (workers / "maintenance_notification_worker.py").is_file()
     assert (workers / "runtime.py").is_file()
+    assert (API_APP / "composition" / "worker.py").is_file()
     assert not (API_APP / "telemetry_job_worker.py").exists()
     assert not (API_APP / "maintenance_notification_worker.py").exists()
 
@@ -2941,15 +2942,25 @@ def test_telemetry_worker_receives_ports_instead_of_infrastructure() -> None:
 
 
 def test_worker_runtime_composes_both_job_consumers() -> None:
-    tree = ast.parse((API_APP / "workers" / "runtime.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "composition" / "worker.py").read_text(encoding="utf-8"))
     imported_modules = {
         node.module
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom) and node.module is not None
     }
 
-    assert "maintenance_notification_worker" in imported_modules
-    assert "telemetry_job_worker" in imported_modules
+    assert "workers.maintenance_notification_worker" in imported_modules
+    assert "workers.telemetry_job_worker" in imported_modules
+
+
+def test_worker_entrypoint_delegates_composition_to_composition_package() -> None:
+    tree = ast.parse((API_APP / "workers" / "runtime.py").read_text(encoding="utf-8"))
+    assert any(
+        isinstance(node, ast.ImportFrom)
+        and node.module == "composition.worker"
+        and any(alias.name == "run_worker" for alias in node.names)
+        for node in tree.body
+    )
 
 
 def test_telemetry_batch_processor_is_independent_of_http_frameworks() -> None:

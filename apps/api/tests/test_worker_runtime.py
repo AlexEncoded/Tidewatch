@@ -1,6 +1,6 @@
 from contextlib import contextmanager
 
-from app.workers import runtime
+from app.composition import worker as runtime
 
 
 def configure_runtime(monkeypatch, telemetry_result, notification_result):
