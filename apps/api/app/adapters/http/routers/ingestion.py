@@ -35,7 +35,7 @@ from ..schemas.telemetry_job import (
     TelemetryJobAcceptedResponse,
     TelemetryJobStatusResponse,
 )
-from ....settings import telemetry_ingestion_is_queued
+from ....config.settings import telemetry_ingestion_is_queued
 
 
 router = APIRouter()

@@ -39,7 +39,7 @@ from ..schemas.analytics import (
     TemperatureAnalysis,
     WaveAnalysis,
 )
-from ....settings import configured_wave_imu_factor, configured_wave_max_gnss_hdop
+from ....config.settings import configured_wave_imu_factor, configured_wave_max_gnss_hdop
 router = APIRouter()
 AnalysisT = TypeVar("AnalysisT")
 

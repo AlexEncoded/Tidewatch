@@ -1,4 +1,4 @@
-from app.settings import (
+from app.config.settings import (
     configured_maintenance_webhook_url,
     configured_wave_max_gnss_hdop,
     maintenance_notification_lease_seconds,
