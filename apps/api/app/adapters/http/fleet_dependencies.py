@@ -20,12 +20,12 @@ from ...application.fleet.ports import (
     FleetMetrics,
     StaleBuoyReader,
 )
-from ..postgres.buoy_activity_repository import BuoyActivityRepository
-from ..postgres.buoy_location_repository import BuoyLocationRepository
-from ..postgres.buoy_registry_repository import BuoyRegistryRepository
-from ..postgres.buoy_summary_repository import BuoySummaryRepository
+from ..postgres.fleet.buoy_activity_repository import BuoyActivityRepository
+from ..postgres.fleet.buoy_location_repository import BuoyLocationRepository
+from ..postgres.fleet.buoy_registry_repository import BuoyRegistryRepository
+from ..postgres.fleet.buoy_summary_repository import BuoySummaryRepository
 from ..postgres.database import get_db
-from ..postgres.device_repository import DeviceRepository
+from ..postgres.fleet.device_repository import DeviceRepository
 from ..prometheus.fleet_metrics import PrometheusFleetMetrics
 
 

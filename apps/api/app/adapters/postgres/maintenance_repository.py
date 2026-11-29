@@ -5,8 +5,8 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from .battery_repository import BatteryRepository
-from .buoy_location_repository import BuoyLocationRepository
-from .buoy_registry_repository import BuoyRegistryRepository
+from .fleet.buoy_location_repository import BuoyLocationRepository
+from .fleet.buoy_registry_repository import BuoyRegistryRepository
 from ...domain.fleet.buoy import BuoySnapshot
 from ...domain.fleet.devices import DeviceSnapshot, SensorChannel
 from ...domain.sensors.battery import BatteryTelemetrySnapshot

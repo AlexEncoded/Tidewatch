@@ -4,7 +4,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from .buoy_location_repository import BuoyLocationRepository
+from .fleet.buoy_location_repository import BuoyLocationRepository
 from ...domain.sensors.pressure import PressureTelemetrySnapshot
 from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
 from ...domain.sensors.battery import BatteryTelemetrySnapshot
@@ -30,7 +30,7 @@ from ...domain.fleet.devices import DeviceSnapshot
 from ...domain.fleet.buoy import BuoySnapshot
 from .sensor_telemetry_repositories import SensorTelemetryRepositories
 from .battery_repository import BatteryRepository
-from .buoy_registry_repository import BuoyRegistryRepository
+from .fleet.buoy_registry_repository import BuoyRegistryRepository
 from ...domain.fleet.devices import SensorChannel
 
 

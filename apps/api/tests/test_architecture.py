@@ -37,11 +37,11 @@ from app.application.telemetry.ports import (
     TelemetryIngestionJobStore,
     TelemetryIngestionWorkerStore,
 )
-from app.adapters.postgres.buoy_activity_repository import BuoyActivityRepository
-from app.adapters.postgres.buoy_location_repository import BuoyLocationRepository
-from app.adapters.postgres.buoy_registry_repository import BuoyRegistryRepository
-from app.adapters.postgres.buoy_summary_repository import BuoySummaryRepository
-from app.adapters.postgres.device_repository import DeviceRepository
+from app.adapters.postgres.fleet.buoy_activity_repository import BuoyActivityRepository
+from app.adapters.postgres.fleet.buoy_location_repository import BuoyLocationRepository
+from app.adapters.postgres.fleet.buoy_registry_repository import BuoyRegistryRepository
+from app.adapters.postgres.fleet.buoy_summary_repository import BuoySummaryRepository
+from app.adapters.postgres.fleet.device_repository import DeviceRepository
 from app.adapters.postgres.temperature_alert_repository import TemperatureAlertRepository
 from app.adapters.postgres.temperature_repository import TemperatureRepository
 from app.adapters.postgres.pressure_repository import PressureRepository
@@ -483,7 +483,7 @@ def test_sensor_orm_mappings_keep_foreign_keys_without_fleet_relationships() -> 
 
 
 def test_buoy_summary_adapter_consumes_domain_snapshots_not_orm_entities() -> None:
-    source = (API_APP / "adapters" / "postgres" / "buoy_summary_repository.py").read_text(encoding="utf-8")
+    source = (API_APP / "adapters" / "postgres" / "fleet" / "buoy_summary_repository.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
 
     imported_names = {
@@ -503,7 +503,7 @@ def test_buoy_summary_adapter_consumes_domain_snapshots_not_orm_entities() -> No
 
 
 def test_buoy_registry_keeps_orm_entity_queries_private() -> None:
-    source = (API_APP / "adapters" / "postgres" / "buoy_registry_repository.py").read_text(encoding="utf-8")
+    source = (API_APP / "adapters" / "postgres" / "fleet" / "buoy_registry_repository.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
     registry_class = next(
         node
@@ -522,7 +522,7 @@ def test_buoy_registry_keeps_orm_entity_queries_private() -> None:
 
 
 def test_device_repository_keeps_orm_entity_queries_private() -> None:
-    source = (API_APP / "adapters" / "postgres" / "device_repository.py").read_text(encoding="utf-8")
+    source = (API_APP / "adapters" / "postgres" / "fleet" / "device_repository.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
     repository_class = next(
         node
@@ -933,6 +933,7 @@ def test_battery_and_temperature_alert_adapters_are_grouped_under_postgres() -> 
 
 
 def test_fleet_postgres_adapters_are_grouped_under_the_adapter_package() -> None:
+    fleet = API_APP / "adapters" / "postgres" / "fleet"
     modules = (
         "buoy_activity_repository.py",
         "buoy_location_repository.py",
@@ -942,7 +943,8 @@ def test_fleet_postgres_adapters_are_grouped_under_the_adapter_package() -> None
     )
 
     for module in modules:
-        assert (API_APP / "adapters" / "postgres" / module).is_file()
+        assert (fleet / module).is_file()
+        assert not (API_APP / "adapters" / "postgres" / module).exists()
         assert not (API_APP / module).exists()
 
 
