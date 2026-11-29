@@ -17,7 +17,7 @@ from ..adapters.webhook.maintenance_notifications import (
     HttpxMaintenanceNotificationTransport,
 )
 from ..adapters.prometheus.telemetry_metrics import PrometheusTelemetryMetrics
-from ..settings import (
+from ..config.settings import (
     configured_maintenance_webhook_url,
     maintenance_notification_lease_seconds,
     maintenance_notification_max_attempts,

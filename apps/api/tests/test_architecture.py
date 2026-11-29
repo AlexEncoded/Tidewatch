@@ -394,6 +394,11 @@ def test_dependency_wiring_is_grouped_under_the_composition_package() -> None:
     assert not (API_APP / "adapter_dependencies.py").exists()
 
 
+def test_runtime_settings_are_grouped_under_config() -> None:
+    assert (API_APP / "config" / "settings.py").is_file()
+    assert not (API_APP / "settings.py").exists()
+
+
 def test_http_inbound_adapters_are_grouped_under_http_adapter_package() -> None:
     routers = API_APP / "adapters" / "http" / "routers"
     schemas = API_APP / "adapters" / "http" / "schemas"

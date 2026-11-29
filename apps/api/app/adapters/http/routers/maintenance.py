@@ -24,7 +24,7 @@ from ..schemas.maintenance import (
     MaintenanceNotificationJobStatus,
     MaintenanceNotificationResult,
 )
-from ....settings import configured_maintenance_webhook_url
+from ....config.settings import configured_maintenance_webhook_url
 
 
 router = APIRouter()
