@@ -43,26 +43,26 @@ from app.adapters.postgres.fleet.buoy_registry_repository import BuoyRegistryRep
 from app.adapters.postgres.fleet.buoy_summary_repository import BuoySummaryRepository
 from app.adapters.postgres.fleet.device_repository import DeviceRepository
 from app.adapters.postgres.temperature_alert_repository import TemperatureAlertRepository
-from app.adapters.postgres.temperature_repository import TemperatureRepository
-from app.adapters.postgres.pressure_repository import PressureRepository
-from app.adapters.postgres.salinity_repository import SalinityRepository
-from app.adapters.postgres.imu_repository import ImuRepository
-from app.adapters.postgres.ambient_light_repository import AmbientLightRepository
-from app.adapters.postgres.wind_repository import WindRepository
-from app.adapters.postgres.marine_current_repository import MarineCurrentRepository
-from app.adapters.postgres.turbidity_repository import TurbidityRepository
-from app.adapters.postgres.dissolved_oxygen_repository import DissolvedOxygenRepository
-from app.adapters.postgres.ph_repository import PHRepository
-from app.adapters.postgres.conductivity_repository import ConductivityRepository
-from app.adapters.postgres.chlorophyll_a_repository import ChlorophyllARepository
-from app.adapters.postgres.rainfall_repository import RainfallRepository
-from app.adapters.postgres.humidity_repository import HumidityRepository
-from app.adapters.postgres.air_temperature_repository import AirTemperatureRepository
-from app.adapters.postgres.atmospheric_pressure_repository import AtmosphericPressureRepository
-from app.adapters.postgres.acoustic_altimeter_repository import AcousticAltimeterRepository
-from app.adapters.postgres.underwater_acoustic_repository import UnderwaterAcousticRepository
-from app.adapters.postgres.battery_repository import BatteryRepository
-from app.adapters.postgres.sensor_health_repository import SensorHealthRepository
+from app.adapters.postgres.sensors.temperature_repository import TemperatureRepository
+from app.adapters.postgres.sensors.pressure_repository import PressureRepository
+from app.adapters.postgres.sensors.salinity_repository import SalinityRepository
+from app.adapters.postgres.sensors.imu_repository import ImuRepository
+from app.adapters.postgres.sensors.ambient_light_repository import AmbientLightRepository
+from app.adapters.postgres.sensors.wind_repository import WindRepository
+from app.adapters.postgres.sensors.marine_current_repository import MarineCurrentRepository
+from app.adapters.postgres.sensors.turbidity_repository import TurbidityRepository
+from app.adapters.postgres.sensors.dissolved_oxygen_repository import DissolvedOxygenRepository
+from app.adapters.postgres.sensors.ph_repository import PHRepository
+from app.adapters.postgres.sensors.conductivity_repository import ConductivityRepository
+from app.adapters.postgres.sensors.chlorophyll_a_repository import ChlorophyllARepository
+from app.adapters.postgres.sensors.rainfall_repository import RainfallRepository
+from app.adapters.postgres.sensors.humidity_repository import HumidityRepository
+from app.adapters.postgres.sensors.air_temperature_repository import AirTemperatureRepository
+from app.adapters.postgres.sensors.atmospheric_pressure_repository import AtmosphericPressureRepository
+from app.adapters.postgres.sensors.acoustic_altimeter_repository import AcousticAltimeterRepository
+from app.adapters.postgres.sensors.underwater_acoustic_repository import UnderwaterAcousticRepository
+from app.adapters.postgres.sensors.battery_repository import BatteryRepository
+from app.adapters.postgres.sensors.sensor_health_repository import SensorHealthRepository
 from app.adapters.postgres.quality_summary_repository import QualitySummaryRepository
 from app.adapters.postgres.telemetry_ingestion import TelemetryIngestionRepository
 from app.adapters.postgres.maintenance_repository import MaintenanceRepository
@@ -835,33 +835,7 @@ def test_sensor_adapters_delegate_buoy_heartbeat_to_fleet_repository() -> None:
         "underwater_acoustic_repository.py",
         "battery_repository.py",
     ):
-        adapter_directory = (
-            API_APP / "adapters" / "postgres"
-            if module_name
-            in {
-                "rainfall_repository.py",
-                "humidity_repository.py",
-                "air_temperature_repository.py",
-                "atmospheric_pressure_repository.py",
-                "salinity_repository.py",
-                "dissolved_oxygen_repository.py",
-                "conductivity_repository.py",
-                "ph_repository.py",
-                "chlorophyll_a_repository.py",
-                "turbidity_repository.py",
-                "wind_repository.py",
-                "marine_current_repository.py",
-                "acoustic_altimeter_repository.py",
-                "underwater_acoustic_repository.py",
-                "imu_repository.py",
-                "ambient_light_repository.py",
-                "temperature_repository.py",
-                "pressure_repository.py",
-                "battery_repository.py",
-                "temperature_alert_repository.py",
-            }
-            else API_APP
-        )
+        adapter_directory = API_APP / "adapters" / "postgres" / "sensors"
         tree = ast.parse((adapter_directory / module_name).read_text(encoding="utf-8"))
         called_attributes = {
             node.func.attr
@@ -881,7 +855,8 @@ def test_weather_postgres_adapters_are_grouped_under_the_adapter_package() -> No
     )
 
     for module in modules:
-        assert (API_APP / "adapters" / "postgres" / module).is_file()
+        assert (API_APP / "adapters" / "postgres" / "sensors" / module).is_file()
+        assert not (API_APP / "adapters" / "postgres" / module).exists()
         assert not (API_APP / module).exists()
 
 
@@ -896,7 +871,8 @@ def test_water_quality_postgres_adapters_are_grouped_under_the_adapter_package()
     )
 
     for module in modules:
-        assert (API_APP / "adapters" / "postgres" / module).is_file()
+        assert (API_APP / "adapters" / "postgres" / "sensors" / module).is_file()
+        assert not (API_APP / "adapters" / "postgres" / module).exists()
         assert not (API_APP / module).exists()
 
 
@@ -904,7 +880,8 @@ def test_motion_and_light_postgres_adapters_are_grouped_under_the_adapter_packag
     modules = ("imu_repository.py", "ambient_light_repository.py")
 
     for module in modules:
-        assert (API_APP / "adapters" / "postgres" / module).is_file()
+        assert (API_APP / "adapters" / "postgres" / "sensors" / module).is_file()
+        assert not (API_APP / "adapters" / "postgres" / module).exists()
         assert not (API_APP / module).exists()
 
 
@@ -912,24 +889,35 @@ def test_core_environment_postgres_adapters_are_grouped_under_the_adapter_packag
     modules = ("temperature_repository.py", "pressure_repository.py")
 
     for module in modules:
-        assert (API_APP / "adapters" / "postgres" / module).is_file()
+        assert (API_APP / "adapters" / "postgres" / "sensors" / module).is_file()
+        assert not (API_APP / "adapters" / "postgres" / module).exists()
         assert not (API_APP / module).exists()
 
 
-def test_sensor_health_and_quality_postgres_adapters_are_grouped_under_the_adapter_package() -> None:
-    modules = ("sensor_health_repository.py", "quality_summary_repository.py")
+def test_sensor_health_postgres_adapter_is_grouped_under_sensors() -> None:
+    module = "sensor_health_repository.py"
+    assert (API_APP / "adapters" / "postgres" / "sensors" / module).is_file()
+    assert not (API_APP / "adapters" / "postgres" / module).exists()
+    assert not (API_APP / module).exists()
 
-    for module in modules:
-        assert (API_APP / "adapters" / "postgres" / module).is_file()
-        assert not (API_APP / module).exists()
+
+def test_quality_summary_postgres_adapter_is_grouped_under_postgres() -> None:
+    module = "quality_summary_repository.py"
+    assert (API_APP / "adapters" / "postgres" / module).is_file()
+    assert not (API_APP / module).exists()
+
+
+def test_sensor_telemetry_repository_collection_is_grouped_under_sensors() -> None:
+    module = "sensor_telemetry_repositories.py"
+    assert (API_APP / "adapters" / "postgres" / "sensors" / module).is_file()
+    assert not (API_APP / "adapters" / "postgres" / module).exists()
 
 
 def test_battery_and_temperature_alert_adapters_are_grouped_under_postgres() -> None:
-    modules = ("battery_repository.py", "temperature_alert_repository.py")
-
-    for module in modules:
-        assert (API_APP / "adapters" / "postgres" / module).is_file()
-        assert not (API_APP / module).exists()
+    assert (API_APP / "adapters" / "postgres" / "sensors" / "battery_repository.py").is_file()
+    assert not (API_APP / "adapters" / "postgres" / "battery_repository.py").exists()
+    assert (API_APP / "adapters" / "postgres" / "temperature_alert_repository.py").is_file()
+    assert not (API_APP / "battery_repository.py").exists()
 
 
 def test_fleet_postgres_adapters_are_grouped_under_the_adapter_package() -> None:
@@ -961,7 +949,7 @@ def test_maintenance_postgres_adapters_are_grouped_under_the_adapter_package() -
 
 def test_maintenance_repository_composes_sensor_health_instead_of_inheriting() -> None:
     from app.adapters.postgres.maintenance_repository import MaintenanceRepository
-    from app.adapters.postgres.sensor_health_repository import SensorHealthRepository
+    from app.adapters.postgres.sensors.sensor_health_repository import SensorHealthRepository
 
     assert not issubclass(MaintenanceRepository, SensorHealthRepository)
 
@@ -970,7 +958,8 @@ def test_flow_sensor_postgres_adapters_are_grouped_under_the_adapter_package() -
     modules = ("wind_repository.py", "marine_current_repository.py")
 
     for module in modules:
-        assert (API_APP / "adapters" / "postgres" / module).is_file()
+        assert (API_APP / "adapters" / "postgres" / "sensors" / module).is_file()
+        assert not (API_APP / "adapters" / "postgres" / module).exists()
         assert not (API_APP / module).exists()
 
 
@@ -981,7 +970,8 @@ def test_acoustic_postgres_adapters_are_grouped_under_the_adapter_package() -> N
     )
 
     for module in modules:
-        assert (API_APP / "adapters" / "postgres" / module).is_file()
+        assert (API_APP / "adapters" / "postgres" / "sensors" / module).is_file()
+        assert not (API_APP / "adapters" / "postgres" / module).exists()
         assert not (API_APP / module).exists()
 
 
@@ -1792,7 +1782,7 @@ def test_quality_summary_uses_its_dedicated_repository() -> None:
 
 def test_batch_ingestion_uses_composed_sensor_and_fleet_adapters() -> None:
     from app.composition.dependencies import get_telemetry_ingestion_gateway
-    from app.adapters.postgres.sensor_telemetry_repositories import (
+    from app.adapters.postgres.sensors.sensor_telemetry_repositories import (
         SensorTelemetryRepositories,
     )
 

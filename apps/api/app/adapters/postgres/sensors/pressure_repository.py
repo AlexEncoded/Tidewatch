@@ -1,16 +1,16 @@
-"""SQLAlchemy adapter for wind telemetry persistence and queries."""
+"""SQLAlchemy adapter for water-pressure telemetry persistence and queries."""
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .fleet.buoy_registry_repository import BuoyRegistryRepository
-from ...domain.sensors.wind import WindTelemetrySnapshot
-from .sensor_entities import WindReadingEntity
-from ...domain.fleet.devices import SensorChannel
+from ..fleet.buoy_registry_repository import BuoyRegistryRepository
+from ....domain.sensors.pressure import PressureTelemetrySnapshot
+from ....domain.fleet.devices import SensorChannel
+from ..sensor_entities import PressureReadingEntity
 
 
-class WindRepository:
-    """Persist wind speed/direction samples and refresh buoy activity."""
+class PressureRepository:
+    """Persist pressure samples and refresh their buoy heartbeat."""
 
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -19,11 +19,12 @@ class WindRepository:
     def buoy_exists(self, buoy_id: str) -> bool:
         return self.registry.buoy_exists(buoy_id)
 
-    def add_wind(self, reading: WindTelemetrySnapshot) -> WindTelemetrySnapshot:
-        entity = WindReadingEntity(
+    def add_pressure(
+        self, reading: PressureTelemetrySnapshot
+    ) -> PressureTelemetrySnapshot:
+        entity = PressureReadingEntity(
             buoy_id=reading.buoy_id,
-            wind_speed_mps=reading.wind_speed_mps,
-            wind_direction_degrees=reading.wind_direction_degrees,
+            pressure_kpa=reading.pressure_kpa,
             sensor_channel=reading.sensor_channel,
             device_id=reading.device_id,
             sensor_id=reading.sensor_id,
@@ -35,10 +36,9 @@ class WindRepository:
         self.db.commit()
         self.db.refresh(entity)
         self.registry.mark_buoy_seen_by_id(reading.buoy_id, reading.measured_at)
-        return WindTelemetrySnapshot(
+        return PressureTelemetrySnapshot(
             buoy_id=entity.buoy_id,
-            wind_speed_mps=entity.wind_speed_mps,
-            wind_direction_degrees=entity.wind_direction_degrees,
+            pressure_kpa=entity.pressure_kpa,
             measured_at=entity.measured_at,
             sensor_channel=entity.sensor_channel,
             device_id=entity.device_id,
@@ -47,22 +47,21 @@ class WindRepository:
             quality=entity.quality,
         )
 
-    def list_wind(
+    def list_pressures(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[WindTelemetrySnapshot]:
+    ) -> list[PressureTelemetrySnapshot]:
         query = (
-            select(WindReadingEntity)
-            .where(WindReadingEntity.buoy_id == buoy_id)
-            .order_by(WindReadingEntity.measured_at.desc())
+            select(PressureReadingEntity)
+            .where(PressureReadingEntity.buoy_id == buoy_id)
+            .order_by(PressureReadingEntity.measured_at.desc())
             .limit(limit)
         )
         if sensor_channel is not None:
-            query = query.where(WindReadingEntity.sensor_channel == sensor_channel)
+            query = query.where(PressureReadingEntity.sensor_channel == sensor_channel)
         return [
-            WindTelemetrySnapshot(
+            PressureTelemetrySnapshot(
                 buoy_id=entity.buoy_id,
-                wind_speed_mps=entity.wind_speed_mps,
-                wind_direction_degrees=entity.wind_direction_degrees,
+                pressure_kpa=entity.pressure_kpa,
                 measured_at=entity.measured_at,
                 sensor_channel=entity.sensor_channel,
                 device_id=entity.device_id,
@@ -73,8 +72,8 @@ class WindRepository:
             for entity in self.db.scalars(query).all()
         ]
 
-    def latest_wind(
+    def latest_pressure(
         self, buoy_id: str, sensor_channel: SensorChannel = "A"
-    ) -> WindTelemetrySnapshot | None:
-        readings = self.list_wind(buoy_id, limit=1, sensor_channel=sensor_channel)
+    ) -> PressureTelemetrySnapshot | None:
+        readings = self.list_pressures(buoy_id, limit=1, sensor_channel=sensor_channel)
         return readings[0] if readings else None

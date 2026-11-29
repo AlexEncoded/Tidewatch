@@ -8,7 +8,7 @@ from .fleet.buoy_location_repository import BuoyLocationRepository
 from ...domain.fleet.devices import SensorChannel
 from ...domain.sensors.imu import ImuTelemetrySnapshot
 from ...domain.fleet.location import LocationTelemetrySnapshot
-from .imu_repository import ImuRepository
+from .sensors.imu_repository import ImuRepository
 
 
 class WaveAnalysisRepository:

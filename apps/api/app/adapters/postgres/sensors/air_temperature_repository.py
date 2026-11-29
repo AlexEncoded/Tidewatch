@@ -1,16 +1,16 @@
-"""SQLAlchemy adapter for chlorophyll-a telemetry persistence and queries."""
+"""SQLAlchemy adapter for air-temperature telemetry persistence and queries."""
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .fleet.buoy_registry_repository import BuoyRegistryRepository
-from ...domain.sensors.chlorophyll_a import ChlorophyllATelemetrySnapshot
-from ...domain.fleet.devices import SensorChannel
-from .sensor_entities import ChlorophyllAReadingEntity
+from ..fleet.buoy_registry_repository import BuoyRegistryRepository
+from ....domain.sensors.air_temperature import AirTemperatureTelemetrySnapshot
+from ....domain.fleet.devices import SensorChannel
+from ..sensor_entities import AirTemperatureReadingEntity
 
 
-class ChlorophyllARepository:
-    """Persist chlorophyll-a readings and refresh buoy activity."""
+class AirTemperatureRepository:
+    """Persist air-temperature readings and refresh buoy activity."""
 
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -19,12 +19,12 @@ class ChlorophyllARepository:
     def buoy_exists(self, buoy_id: str) -> bool:
         return self.registry.buoy_exists(buoy_id)
 
-    def add_chlorophyll_a(
-        self, reading: ChlorophyllATelemetrySnapshot
-    ) -> ChlorophyllATelemetrySnapshot:
-        entity = ChlorophyllAReadingEntity(
+    def add_air_temperature(
+        self, reading: AirTemperatureTelemetrySnapshot
+    ) -> AirTemperatureTelemetrySnapshot:
+        entity = AirTemperatureReadingEntity(
             buoy_id=reading.buoy_id,
-            chlorophyll_a_ug_l=reading.chlorophyll_a_ug_l,
+            air_temperature_celsius=reading.air_temperature_celsius,
             sensor_channel=reading.sensor_channel,
             device_id=reading.device_id,
             sensor_id=reading.sensor_id,
@@ -36,9 +36,9 @@ class ChlorophyllARepository:
         self.db.commit()
         self.db.refresh(entity)
         self.registry.mark_buoy_seen_by_id(reading.buoy_id, reading.measured_at)
-        return ChlorophyllATelemetrySnapshot(
+        return AirTemperatureTelemetrySnapshot(
             buoy_id=entity.buoy_id,
-            chlorophyll_a_ug_l=entity.chlorophyll_a_ug_l,
+            air_temperature_celsius=entity.air_temperature_celsius,
             measured_at=entity.measured_at,
             sensor_channel=entity.sensor_channel,
             device_id=entity.device_id,
@@ -47,23 +47,23 @@ class ChlorophyllARepository:
             quality=entity.quality,
         )
 
-    def list_chlorophyll_a(
+    def list_air_temperature(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[ChlorophyllATelemetrySnapshot]:
+    ) -> list[AirTemperatureTelemetrySnapshot]:
         query = (
-            select(ChlorophyllAReadingEntity)
-            .where(ChlorophyllAReadingEntity.buoy_id == buoy_id)
-            .order_by(ChlorophyllAReadingEntity.measured_at.desc())
+            select(AirTemperatureReadingEntity)
+            .where(AirTemperatureReadingEntity.buoy_id == buoy_id)
+            .order_by(AirTemperatureReadingEntity.measured_at.desc())
             .limit(limit)
         )
         if sensor_channel is not None:
             query = query.where(
-                ChlorophyllAReadingEntity.sensor_channel == sensor_channel
+                AirTemperatureReadingEntity.sensor_channel == sensor_channel
             )
         return [
-            ChlorophyllATelemetrySnapshot(
+            AirTemperatureTelemetrySnapshot(
                 buoy_id=entity.buoy_id,
-                chlorophyll_a_ug_l=entity.chlorophyll_a_ug_l,
+                air_temperature_celsius=entity.air_temperature_celsius,
                 measured_at=entity.measured_at,
                 sensor_channel=entity.sensor_channel,
                 device_id=entity.device_id,
@@ -74,10 +74,8 @@ class ChlorophyllARepository:
             for entity in self.db.scalars(query).all()
         ]
 
-    def latest_chlorophyll_a(
+    def latest_air_temperature(
         self, buoy_id: str, sensor_channel: SensorChannel = "A"
-    ) -> ChlorophyllATelemetrySnapshot | None:
-        readings = self.list_chlorophyll_a(
-            buoy_id, limit=1, sensor_channel=sensor_channel
-        )
+    ) -> AirTemperatureTelemetrySnapshot | None:
+        readings = self.list_air_temperature(buoy_id, 1, sensor_channel)
         return readings[0] if readings else None

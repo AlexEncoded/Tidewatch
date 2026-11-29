@@ -1,16 +1,16 @@
-"""SQLAlchemy adapter for atmospheric-pressure telemetry persistence and queries."""
+"""SQLAlchemy adapter for pH telemetry persistence and queries."""
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .fleet.buoy_registry_repository import BuoyRegistryRepository
-from ...domain.sensors.atmospheric_pressure import AtmosphericPressureTelemetrySnapshot
-from ...domain.fleet.devices import SensorChannel
-from .sensor_entities import AtmosphericPressureReadingEntity
+from ..fleet.buoy_registry_repository import BuoyRegistryRepository
+from ....domain.sensors.ph import PHTelemetrySnapshot
+from ....domain.fleet.devices import SensorChannel
+from ..sensor_entities import PHReadingEntity
 
 
-class AtmosphericPressureRepository:
-    """Persist atmospheric-pressure readings and refresh buoy activity."""
+class PHRepository:
+    """Persist pH readings and refresh their buoy heartbeat."""
 
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -19,12 +19,10 @@ class AtmosphericPressureRepository:
     def buoy_exists(self, buoy_id: str) -> bool:
         return self.registry.buoy_exists(buoy_id)
 
-    def add_atmospheric_pressure(
-        self, reading: AtmosphericPressureTelemetrySnapshot
-    ) -> AtmosphericPressureTelemetrySnapshot:
-        entity = AtmosphericPressureReadingEntity(
+    def add_ph(self, reading: PHTelemetrySnapshot) -> PHTelemetrySnapshot:
+        entity = PHReadingEntity(
             buoy_id=reading.buoy_id,
-            atmospheric_pressure_kpa=reading.atmospheric_pressure_kpa,
+            ph=reading.ph,
             sensor_channel=reading.sensor_channel,
             device_id=reading.device_id,
             sensor_id=reading.sensor_id,
@@ -36,9 +34,9 @@ class AtmosphericPressureRepository:
         self.db.commit()
         self.db.refresh(entity)
         self.registry.mark_buoy_seen_by_id(reading.buoy_id, reading.measured_at)
-        return AtmosphericPressureTelemetrySnapshot(
+        return PHTelemetrySnapshot(
             buoy_id=entity.buoy_id,
-            atmospheric_pressure_kpa=entity.atmospheric_pressure_kpa,
+            ph=entity.ph,
             measured_at=entity.measured_at,
             sensor_channel=entity.sensor_channel,
             device_id=entity.device_id,
@@ -47,23 +45,21 @@ class AtmosphericPressureRepository:
             quality=entity.quality,
         )
 
-    def list_atmospheric_pressure(
+    def list_ph(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[AtmosphericPressureTelemetrySnapshot]:
+    ) -> list[PHTelemetrySnapshot]:
         query = (
-            select(AtmosphericPressureReadingEntity)
-            .where(AtmosphericPressureReadingEntity.buoy_id == buoy_id)
-            .order_by(AtmosphericPressureReadingEntity.measured_at.desc())
+            select(PHReadingEntity)
+            .where(PHReadingEntity.buoy_id == buoy_id)
+            .order_by(PHReadingEntity.measured_at.desc())
             .limit(limit)
         )
         if sensor_channel is not None:
-            query = query.where(
-                AtmosphericPressureReadingEntity.sensor_channel == sensor_channel
-            )
+            query = query.where(PHReadingEntity.sensor_channel == sensor_channel)
         return [
-            AtmosphericPressureTelemetrySnapshot(
+            PHTelemetrySnapshot(
                 buoy_id=entity.buoy_id,
-                atmospheric_pressure_kpa=entity.atmospheric_pressure_kpa,
+                ph=entity.ph,
                 measured_at=entity.measured_at,
                 sensor_channel=entity.sensor_channel,
                 device_id=entity.device_id,
@@ -74,8 +70,8 @@ class AtmosphericPressureRepository:
             for entity in self.db.scalars(query).all()
         ]
 
-    def latest_atmospheric_pressure(
+    def latest_ph(
         self, buoy_id: str, sensor_channel: SensorChannel = "A"
-    ) -> AtmosphericPressureTelemetrySnapshot | None:
-        readings = self.list_atmospheric_pressure(buoy_id, 1, sensor_channel)
+    ) -> PHTelemetrySnapshot | None:
+        readings = self.list_ph(buoy_id, limit=1, sensor_channel=sensor_channel)
         return readings[0] if readings else None

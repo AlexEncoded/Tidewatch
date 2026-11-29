@@ -1,16 +1,16 @@
-"""SQLAlchemy adapter for salinity telemetry persistence and queries."""
+"""SQLAlchemy adapter for humidity telemetry persistence and queries."""
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .fleet.buoy_registry_repository import BuoyRegistryRepository
-from ...domain.sensors.salinity import SalinityTelemetrySnapshot
-from .sensor_entities import SalinityReadingEntity
-from ...domain.fleet.devices import SensorChannel
+from ..fleet.buoy_registry_repository import BuoyRegistryRepository
+from ....domain.sensors.humidity import HumidityTelemetrySnapshot
+from ....domain.fleet.devices import SensorChannel
+from ..sensor_entities import HumidityReadingEntity
 
 
-class SalinityRepository:
-    """Persist salinity samples and refresh their buoy heartbeat."""
+class HumidityRepository:
+    """Persist humidity readings and refresh buoy activity."""
 
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -19,12 +19,12 @@ class SalinityRepository:
     def buoy_exists(self, buoy_id: str) -> bool:
         return self.registry.buoy_exists(buoy_id)
 
-    def add_salinity(
-        self, reading: SalinityTelemetrySnapshot
-    ) -> SalinityTelemetrySnapshot:
-        entity = SalinityReadingEntity(
+    def add_humidity(
+        self, reading: HumidityTelemetrySnapshot
+    ) -> HumidityTelemetrySnapshot:
+        entity = HumidityReadingEntity(
             buoy_id=reading.buoy_id,
-            salinity_psu=reading.salinity_psu,
+            humidity_percent=reading.humidity_percent,
             sensor_channel=reading.sensor_channel,
             device_id=reading.device_id,
             sensor_id=reading.sensor_id,
@@ -36,9 +36,9 @@ class SalinityRepository:
         self.db.commit()
         self.db.refresh(entity)
         self.registry.mark_buoy_seen_by_id(reading.buoy_id, reading.measured_at)
-        return SalinityTelemetrySnapshot(
+        return HumidityTelemetrySnapshot(
             buoy_id=entity.buoy_id,
-            salinity_psu=entity.salinity_psu,
+            humidity_percent=entity.humidity_percent,
             measured_at=entity.measured_at,
             sensor_channel=entity.sensor_channel,
             device_id=entity.device_id,
@@ -47,21 +47,21 @@ class SalinityRepository:
             quality=entity.quality,
         )
 
-    def list_salinity(
+    def list_humidity(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SalinityTelemetrySnapshot]:
+    ) -> list[HumidityTelemetrySnapshot]:
         query = (
-            select(SalinityReadingEntity)
-            .where(SalinityReadingEntity.buoy_id == buoy_id)
-            .order_by(SalinityReadingEntity.measured_at.desc())
+            select(HumidityReadingEntity)
+            .where(HumidityReadingEntity.buoy_id == buoy_id)
+            .order_by(HumidityReadingEntity.measured_at.desc())
             .limit(limit)
         )
         if sensor_channel is not None:
-            query = query.where(SalinityReadingEntity.sensor_channel == sensor_channel)
+            query = query.where(HumidityReadingEntity.sensor_channel == sensor_channel)
         return [
-            SalinityTelemetrySnapshot(
+            HumidityTelemetrySnapshot(
                 buoy_id=entity.buoy_id,
-                salinity_psu=entity.salinity_psu,
+                humidity_percent=entity.humidity_percent,
                 measured_at=entity.measured_at,
                 sensor_channel=entity.sensor_channel,
                 device_id=entity.device_id,
@@ -72,10 +72,10 @@ class SalinityRepository:
             for entity in self.db.scalars(query).all()
         ]
 
-    def latest_salinity(
+    def latest_humidity(
         self, buoy_id: str, sensor_channel: SensorChannel = "A"
-    ) -> SalinityTelemetrySnapshot | None:
-        readings = self.list_salinity(
+    ) -> HumidityTelemetrySnapshot | None:
+        readings = self.list_humidity(
             buoy_id, limit=1, sensor_channel=sensor_channel
         )
         return readings[0] if readings else None
