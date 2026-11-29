@@ -1,16 +1,16 @@
-"""SQLAlchemy adapter for acoustic-altimeter telemetry persistence and queries."""
+"""SQLAlchemy adapter for temperature telemetry persistence and queries."""
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .fleet.buoy_registry_repository import BuoyRegistryRepository
-from ...domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnapshot
-from ...domain.fleet.devices import SensorChannel
-from .sensor_entities import AcousticAltimeterReadingEntity
+from ..fleet.buoy_registry_repository import BuoyRegistryRepository
+from ....domain.sensors.temperature import TemperatureTelemetrySnapshot
+from ..sensor_entities import TemperatureReadingEntity
+from ....domain.fleet.devices import SensorChannel
 
 
-class AcousticAltimeterRepository:
-    """Persist acoustic-altimeter readings and refresh buoy activity."""
+class TemperatureRepository:
+    """Persist temperature readings and refresh their buoy heartbeat."""
 
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -19,12 +19,12 @@ class AcousticAltimeterRepository:
     def buoy_exists(self, buoy_id: str) -> bool:
         return self.registry.buoy_exists(buoy_id)
 
-    def add_acoustic_altimeter(
-        self, reading: AcousticAltimeterTelemetrySnapshot
-    ) -> AcousticAltimeterTelemetrySnapshot:
-        entity = AcousticAltimeterReadingEntity(
+    def add_temperature(
+        self, reading: TemperatureTelemetrySnapshot
+    ) -> TemperatureTelemetrySnapshot:
+        entity = TemperatureReadingEntity(
             buoy_id=reading.buoy_id,
-            depth_meters=reading.depth_meters,
+            temperature_celsius=reading.temperature_celsius,
             sensor_channel=reading.sensor_channel,
             device_id=reading.device_id,
             sensor_id=reading.sensor_id,
@@ -36,9 +36,9 @@ class AcousticAltimeterRepository:
         self.db.commit()
         self.db.refresh(entity)
         self.registry.mark_buoy_seen_by_id(reading.buoy_id, reading.measured_at)
-        return AcousticAltimeterTelemetrySnapshot(
+        return TemperatureTelemetrySnapshot(
             buoy_id=entity.buoy_id,
-            depth_meters=entity.depth_meters,
+            temperature_celsius=entity.temperature_celsius,
             measured_at=entity.measured_at,
             sensor_channel=entity.sensor_channel,
             device_id=entity.device_id,
@@ -47,23 +47,21 @@ class AcousticAltimeterRepository:
             quality=entity.quality,
         )
 
-    def list_acoustic_altimeter(
+    def list_temperatures(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[AcousticAltimeterTelemetrySnapshot]:
+    ) -> list[TemperatureTelemetrySnapshot]:
         query = (
-            select(AcousticAltimeterReadingEntity)
-            .where(AcousticAltimeterReadingEntity.buoy_id == buoy_id)
-            .order_by(AcousticAltimeterReadingEntity.measured_at.desc())
+            select(TemperatureReadingEntity)
+            .where(TemperatureReadingEntity.buoy_id == buoy_id)
+            .order_by(TemperatureReadingEntity.measured_at.desc())
             .limit(limit)
         )
         if sensor_channel is not None:
-            query = query.where(
-                AcousticAltimeterReadingEntity.sensor_channel == sensor_channel
-            )
+            query = query.where(TemperatureReadingEntity.sensor_channel == sensor_channel)
         return [
-            AcousticAltimeterTelemetrySnapshot(
+            TemperatureTelemetrySnapshot(
                 buoy_id=entity.buoy_id,
-                depth_meters=entity.depth_meters,
+                temperature_celsius=entity.temperature_celsius,
                 measured_at=entity.measured_at,
                 sensor_channel=entity.sensor_channel,
                 device_id=entity.device_id,
@@ -74,8 +72,10 @@ class AcousticAltimeterRepository:
             for entity in self.db.scalars(query).all()
         ]
 
-    def latest_acoustic_altimeter(
-        self, buoy_id: str, sensor_channel: SensorChannel | None = "A"
-    ) -> AcousticAltimeterTelemetrySnapshot | None:
-        readings = self.list_acoustic_altimeter(buoy_id, 1, sensor_channel)
+    def latest_temperature(
+        self, buoy_id: str, sensor_channel: SensorChannel = "A"
+    ) -> TemperatureTelemetrySnapshot | None:
+        readings = self.list_temperatures(
+            buoy_id, limit=1, sensor_channel=sensor_channel
+        )
         return readings[0] if readings else None

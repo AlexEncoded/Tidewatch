@@ -1,16 +1,16 @@
-"""SQLAlchemy adapter for rainfall telemetry persistence and queries."""
+"""SQLAlchemy adapter for acoustic-altimeter telemetry persistence and queries."""
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .fleet.buoy_registry_repository import BuoyRegistryRepository
-from ...domain.sensors.rainfall import RainfallTelemetrySnapshot
-from .sensor_entities import RainfallReadingEntity
-from ...domain.fleet.devices import SensorChannel
+from ..fleet.buoy_registry_repository import BuoyRegistryRepository
+from ....domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnapshot
+from ....domain.fleet.devices import SensorChannel
+from ..sensor_entities import AcousticAltimeterReadingEntity
 
 
-class RainfallRepository:
-    """Persist rainfall readings and refresh buoy activity."""
+class AcousticAltimeterRepository:
+    """Persist acoustic-altimeter readings and refresh buoy activity."""
 
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -19,12 +19,12 @@ class RainfallRepository:
     def buoy_exists(self, buoy_id: str) -> bool:
         return self.registry.buoy_exists(buoy_id)
 
-    def add_rainfall(
-        self, reading: RainfallTelemetrySnapshot
-    ) -> RainfallTelemetrySnapshot:
-        entity = RainfallReadingEntity(
+    def add_acoustic_altimeter(
+        self, reading: AcousticAltimeterTelemetrySnapshot
+    ) -> AcousticAltimeterTelemetrySnapshot:
+        entity = AcousticAltimeterReadingEntity(
             buoy_id=reading.buoy_id,
-            rainfall_mm_h=reading.rainfall_mm_h,
+            depth_meters=reading.depth_meters,
             sensor_channel=reading.sensor_channel,
             device_id=reading.device_id,
             sensor_id=reading.sensor_id,
@@ -36,9 +36,9 @@ class RainfallRepository:
         self.db.commit()
         self.db.refresh(entity)
         self.registry.mark_buoy_seen_by_id(reading.buoy_id, reading.measured_at)
-        return RainfallTelemetrySnapshot(
+        return AcousticAltimeterTelemetrySnapshot(
             buoy_id=entity.buoy_id,
-            rainfall_mm_h=entity.rainfall_mm_h,
+            depth_meters=entity.depth_meters,
             measured_at=entity.measured_at,
             sensor_channel=entity.sensor_channel,
             device_id=entity.device_id,
@@ -47,23 +47,23 @@ class RainfallRepository:
             quality=entity.quality,
         )
 
-    def list_rainfall(
+    def list_acoustic_altimeter(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[RainfallTelemetrySnapshot]:
+    ) -> list[AcousticAltimeterTelemetrySnapshot]:
         query = (
-            select(RainfallReadingEntity)
-            .where(RainfallReadingEntity.buoy_id == buoy_id)
-            .order_by(RainfallReadingEntity.measured_at.desc())
+            select(AcousticAltimeterReadingEntity)
+            .where(AcousticAltimeterReadingEntity.buoy_id == buoy_id)
+            .order_by(AcousticAltimeterReadingEntity.measured_at.desc())
             .limit(limit)
         )
         if sensor_channel is not None:
             query = query.where(
-                RainfallReadingEntity.sensor_channel == sensor_channel
+                AcousticAltimeterReadingEntity.sensor_channel == sensor_channel
             )
         return [
-            RainfallTelemetrySnapshot(
+            AcousticAltimeterTelemetrySnapshot(
                 buoy_id=entity.buoy_id,
-                rainfall_mm_h=entity.rainfall_mm_h,
+                depth_meters=entity.depth_meters,
                 measured_at=entity.measured_at,
                 sensor_channel=entity.sensor_channel,
                 device_id=entity.device_id,
@@ -74,10 +74,8 @@ class RainfallRepository:
             for entity in self.db.scalars(query).all()
         ]
 
-    def latest_rainfall(
-        self, buoy_id: str, sensor_channel: SensorChannel = "A"
-    ) -> RainfallTelemetrySnapshot | None:
-        readings = self.list_rainfall(
-            buoy_id, limit=1, sensor_channel=sensor_channel
-        )
+    def latest_acoustic_altimeter(
+        self, buoy_id: str, sensor_channel: SensorChannel | None = "A"
+    ) -> AcousticAltimeterTelemetrySnapshot | None:
+        readings = self.list_acoustic_altimeter(buoy_id, 1, sensor_channel)
         return readings[0] if readings else None

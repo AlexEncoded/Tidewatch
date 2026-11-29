@@ -34,26 +34,26 @@ from ...application.sensors.water_quality_ports import (
     TurbidityTelemetryGateway,
 )
 from ..postgres.database import get_db
-from ..postgres.temperature_repository import TemperatureRepository
-from ..postgres.pressure_repository import PressureRepository
-from ..postgres.salinity_repository import SalinityRepository
-from ..postgres.imu_repository import ImuRepository
-from ..postgres.ambient_light_repository import AmbientLightRepository
-from ..postgres.wind_repository import WindRepository
-from ..postgres.marine_current_repository import MarineCurrentRepository
-from ..postgres.turbidity_repository import TurbidityRepository
-from ..postgres.dissolved_oxygen_repository import DissolvedOxygenRepository
-from ..postgres.ph_repository import PHRepository
-from ..postgres.conductivity_repository import ConductivityRepository
-from ..postgres.chlorophyll_a_repository import ChlorophyllARepository
-from ..postgres.rainfall_repository import RainfallRepository
-from ..postgres.humidity_repository import HumidityRepository
-from ..postgres.air_temperature_repository import AirTemperatureRepository
-from ..postgres.atmospheric_pressure_repository import AtmosphericPressureRepository
-from ..postgres.acoustic_altimeter_repository import AcousticAltimeterRepository
-from ..postgres.underwater_acoustic_repository import UnderwaterAcousticRepository
-from ..postgres.battery_repository import BatteryRepository
-from ..postgres.sensor_health_repository import SensorHealthRepository
+from ..postgres.sensors.temperature_repository import TemperatureRepository
+from ..postgres.sensors.pressure_repository import PressureRepository
+from ..postgres.sensors.salinity_repository import SalinityRepository
+from ..postgres.sensors.imu_repository import ImuRepository
+from ..postgres.sensors.ambient_light_repository import AmbientLightRepository
+from ..postgres.sensors.wind_repository import WindRepository
+from ..postgres.sensors.marine_current_repository import MarineCurrentRepository
+from ..postgres.sensors.turbidity_repository import TurbidityRepository
+from ..postgres.sensors.dissolved_oxygen_repository import DissolvedOxygenRepository
+from ..postgres.sensors.ph_repository import PHRepository
+from ..postgres.sensors.conductivity_repository import ConductivityRepository
+from ..postgres.sensors.chlorophyll_a_repository import ChlorophyllARepository
+from ..postgres.sensors.rainfall_repository import RainfallRepository
+from ..postgres.sensors.humidity_repository import HumidityRepository
+from ..postgres.sensors.air_temperature_repository import AirTemperatureRepository
+from ..postgres.sensors.atmospheric_pressure_repository import AtmosphericPressureRepository
+from ..postgres.sensors.acoustic_altimeter_repository import AcousticAltimeterRepository
+from ..postgres.sensors.underwater_acoustic_repository import UnderwaterAcousticRepository
+from ..postgres.sensors.battery_repository import BatteryRepository
+from ..postgres.sensors.sensor_health_repository import SensorHealthRepository
 from ..prometheus.battery_metrics import PrometheusBatteryMetrics
 from ..prometheus.sensor_health_metrics import PrometheusSensorHealthMetrics
 

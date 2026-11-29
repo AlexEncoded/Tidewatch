@@ -1,16 +1,16 @@
-"""SQLAlchemy adapter for dissolved-oxygen persistence and history queries."""
+"""SQLAlchemy adapter for turbidity telemetry persistence and queries."""
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .fleet.buoy_registry_repository import BuoyRegistryRepository
-from ...domain.sensors.dissolved_oxygen import DissolvedOxygenTelemetrySnapshot
-from ...domain.fleet.devices import SensorChannel
-from .sensor_entities import DissolvedOxygenReadingEntity
+from ..fleet.buoy_registry_repository import BuoyRegistryRepository
+from ....domain.sensors.turbidity import TurbidityTelemetrySnapshot
+from ..sensor_entities import TurbidityReadingEntity
+from ....domain.fleet.devices import SensorChannel
 
 
-class DissolvedOxygenRepository:
-    """Persist dissolved-oxygen samples and refresh buoy activity."""
+class TurbidityRepository:
+    """Persist turbidity samples and refresh their buoy heartbeat."""
 
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -19,12 +19,12 @@ class DissolvedOxygenRepository:
     def buoy_exists(self, buoy_id: str) -> bool:
         return self.registry.buoy_exists(buoy_id)
 
-    def add_dissolved_oxygen(
-        self, reading: DissolvedOxygenTelemetrySnapshot
-    ) -> DissolvedOxygenTelemetrySnapshot:
-        entity = DissolvedOxygenReadingEntity(
+    def add_turbidity(
+        self, reading: TurbidityTelemetrySnapshot
+    ) -> TurbidityTelemetrySnapshot:
+        entity = TurbidityReadingEntity(
             buoy_id=reading.buoy_id,
-            dissolved_oxygen_mg_l=reading.dissolved_oxygen_mg_l,
+            turbidity_ntu=reading.turbidity_ntu,
             sensor_channel=reading.sensor_channel,
             device_id=reading.device_id,
             sensor_id=reading.sensor_id,
@@ -36,9 +36,9 @@ class DissolvedOxygenRepository:
         self.db.commit()
         self.db.refresh(entity)
         self.registry.mark_buoy_seen_by_id(reading.buoy_id, reading.measured_at)
-        return DissolvedOxygenTelemetrySnapshot(
+        return TurbidityTelemetrySnapshot(
             buoy_id=entity.buoy_id,
-            dissolved_oxygen_mg_l=entity.dissolved_oxygen_mg_l,
+            turbidity_ntu=entity.turbidity_ntu,
             measured_at=entity.measured_at,
             sensor_channel=entity.sensor_channel,
             device_id=entity.device_id,
@@ -47,21 +47,21 @@ class DissolvedOxygenRepository:
             quality=entity.quality,
         )
 
-    def list_dissolved_oxygen(
+    def list_turbidity(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[DissolvedOxygenTelemetrySnapshot]:
+    ) -> list[TurbidityTelemetrySnapshot]:
         query = (
-            select(DissolvedOxygenReadingEntity)
-            .where(DissolvedOxygenReadingEntity.buoy_id == buoy_id)
-            .order_by(DissolvedOxygenReadingEntity.measured_at.desc())
+            select(TurbidityReadingEntity)
+            .where(TurbidityReadingEntity.buoy_id == buoy_id)
+            .order_by(TurbidityReadingEntity.measured_at.desc())
             .limit(limit)
         )
         if sensor_channel is not None:
-            query = query.where(DissolvedOxygenReadingEntity.sensor_channel == sensor_channel)
+            query = query.where(TurbidityReadingEntity.sensor_channel == sensor_channel)
         return [
-            DissolvedOxygenTelemetrySnapshot(
+            TurbidityTelemetrySnapshot(
                 buoy_id=entity.buoy_id,
-                dissolved_oxygen_mg_l=entity.dissolved_oxygen_mg_l,
+                turbidity_ntu=entity.turbidity_ntu,
                 measured_at=entity.measured_at,
                 sensor_channel=entity.sensor_channel,
                 device_id=entity.device_id,
@@ -72,10 +72,10 @@ class DissolvedOxygenRepository:
             for entity in self.db.scalars(query).all()
         ]
 
-    def latest_dissolved_oxygen(
+    def latest_turbidity(
         self, buoy_id: str, sensor_channel: SensorChannel = "A"
-    ) -> DissolvedOxygenTelemetrySnapshot | None:
-        readings = self.list_dissolved_oxygen(
+    ) -> TurbidityTelemetrySnapshot | None:
+        readings = self.list_turbidity(
             buoy_id, limit=1, sensor_channel=sensor_channel
         )
         return readings[0] if readings else None

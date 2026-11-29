@@ -1,16 +1,16 @@
-"""SQLAlchemy adapter for ambient-light telemetry persistence and queries."""
+"""SQLAlchemy adapter for marine-current persistence and history queries."""
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .fleet.buoy_registry_repository import BuoyRegistryRepository
-from ...domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
-from ...domain.fleet.devices import SensorChannel
-from .sensor_entities import AmbientLightReadingEntity
+from ..fleet.buoy_registry_repository import BuoyRegistryRepository
+from ....domain.sensors.marine_current import MarineCurrentTelemetrySnapshot
+from ....domain.fleet.devices import SensorChannel
+from ..sensor_entities import MarineCurrentReadingEntity
 
 
-class AmbientLightRepository:
-    """Persist illuminance samples and refresh their buoy heartbeat."""
+class MarineCurrentRepository:
+    """Persist current speed/direction samples and refresh buoy activity."""
 
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -19,12 +19,13 @@ class AmbientLightRepository:
     def buoy_exists(self, buoy_id: str) -> bool:
         return self.registry.buoy_exists(buoy_id)
 
-    def add_ambient_light(
-        self, reading: AmbientLightTelemetrySnapshot
-    ) -> AmbientLightTelemetrySnapshot:
-        entity = AmbientLightReadingEntity(
+    def add_marine_current(
+        self, reading: MarineCurrentTelemetrySnapshot
+    ) -> MarineCurrentTelemetrySnapshot:
+        entity = MarineCurrentReadingEntity(
             buoy_id=reading.buoy_id,
-            illuminance_lux=reading.illuminance_lux,
+            current_speed_mps=reading.current_speed_mps,
+            current_direction_degrees=reading.current_direction_degrees,
             sensor_channel=reading.sensor_channel,
             device_id=reading.device_id,
             sensor_id=reading.sensor_id,
@@ -36,9 +37,10 @@ class AmbientLightRepository:
         self.db.commit()
         self.db.refresh(entity)
         self.registry.mark_buoy_seen_by_id(reading.buoy_id, reading.measured_at)
-        return AmbientLightTelemetrySnapshot(
+        return MarineCurrentTelemetrySnapshot(
             buoy_id=entity.buoy_id,
-            illuminance_lux=entity.illuminance_lux,
+            current_speed_mps=entity.current_speed_mps,
+            current_direction_degrees=entity.current_direction_degrees,
             measured_at=entity.measured_at,
             sensor_channel=entity.sensor_channel,
             device_id=entity.device_id,
@@ -47,21 +49,22 @@ class AmbientLightRepository:
             quality=entity.quality,
         )
 
-    def list_ambient_light(
+    def list_marine_current(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[AmbientLightTelemetrySnapshot]:
+    ) -> list[MarineCurrentTelemetrySnapshot]:
         query = (
-            select(AmbientLightReadingEntity)
-            .where(AmbientLightReadingEntity.buoy_id == buoy_id)
-            .order_by(AmbientLightReadingEntity.measured_at.desc())
+            select(MarineCurrentReadingEntity)
+            .where(MarineCurrentReadingEntity.buoy_id == buoy_id)
+            .order_by(MarineCurrentReadingEntity.measured_at.desc())
             .limit(limit)
         )
         if sensor_channel is not None:
-            query = query.where(AmbientLightReadingEntity.sensor_channel == sensor_channel)
+            query = query.where(MarineCurrentReadingEntity.sensor_channel == sensor_channel)
         return [
-            AmbientLightTelemetrySnapshot(
+            MarineCurrentTelemetrySnapshot(
                 buoy_id=entity.buoy_id,
-                illuminance_lux=entity.illuminance_lux,
+                current_speed_mps=entity.current_speed_mps,
+                current_direction_degrees=entity.current_direction_degrees,
                 measured_at=entity.measured_at,
                 sensor_channel=entity.sensor_channel,
                 device_id=entity.device_id,
@@ -72,10 +75,10 @@ class AmbientLightRepository:
             for entity in self.db.scalars(query).all()
         ]
 
-    def latest_ambient_light(
+    def latest_marine_current(
         self, buoy_id: str, sensor_channel: SensorChannel = "A"
-    ) -> AmbientLightTelemetrySnapshot | None:
-        readings = self.list_ambient_light(
+    ) -> MarineCurrentTelemetrySnapshot | None:
+        readings = self.list_marine_current(
             buoy_id, limit=1, sensor_channel=sensor_channel
         )
         return readings[0] if readings else None

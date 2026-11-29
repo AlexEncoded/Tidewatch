@@ -1,16 +1,16 @@
-"""SQLAlchemy adapter for turbidity telemetry persistence and queries."""
+"""SQLAlchemy adapter for chlorophyll-a telemetry persistence and queries."""
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .fleet.buoy_registry_repository import BuoyRegistryRepository
-from ...domain.sensors.turbidity import TurbidityTelemetrySnapshot
-from .sensor_entities import TurbidityReadingEntity
-from ...domain.fleet.devices import SensorChannel
+from ..fleet.buoy_registry_repository import BuoyRegistryRepository
+from ....domain.sensors.chlorophyll_a import ChlorophyllATelemetrySnapshot
+from ....domain.fleet.devices import SensorChannel
+from ..sensor_entities import ChlorophyllAReadingEntity
 
 
-class TurbidityRepository:
-    """Persist turbidity samples and refresh their buoy heartbeat."""
+class ChlorophyllARepository:
+    """Persist chlorophyll-a readings and refresh buoy activity."""
 
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -19,12 +19,12 @@ class TurbidityRepository:
     def buoy_exists(self, buoy_id: str) -> bool:
         return self.registry.buoy_exists(buoy_id)
 
-    def add_turbidity(
-        self, reading: TurbidityTelemetrySnapshot
-    ) -> TurbidityTelemetrySnapshot:
-        entity = TurbidityReadingEntity(
+    def add_chlorophyll_a(
+        self, reading: ChlorophyllATelemetrySnapshot
+    ) -> ChlorophyllATelemetrySnapshot:
+        entity = ChlorophyllAReadingEntity(
             buoy_id=reading.buoy_id,
-            turbidity_ntu=reading.turbidity_ntu,
+            chlorophyll_a_ug_l=reading.chlorophyll_a_ug_l,
             sensor_channel=reading.sensor_channel,
             device_id=reading.device_id,
             sensor_id=reading.sensor_id,
@@ -36,9 +36,9 @@ class TurbidityRepository:
         self.db.commit()
         self.db.refresh(entity)
         self.registry.mark_buoy_seen_by_id(reading.buoy_id, reading.measured_at)
-        return TurbidityTelemetrySnapshot(
+        return ChlorophyllATelemetrySnapshot(
             buoy_id=entity.buoy_id,
-            turbidity_ntu=entity.turbidity_ntu,
+            chlorophyll_a_ug_l=entity.chlorophyll_a_ug_l,
             measured_at=entity.measured_at,
             sensor_channel=entity.sensor_channel,
             device_id=entity.device_id,
@@ -47,21 +47,23 @@ class TurbidityRepository:
             quality=entity.quality,
         )
 
-    def list_turbidity(
+    def list_chlorophyll_a(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[TurbidityTelemetrySnapshot]:
+    ) -> list[ChlorophyllATelemetrySnapshot]:
         query = (
-            select(TurbidityReadingEntity)
-            .where(TurbidityReadingEntity.buoy_id == buoy_id)
-            .order_by(TurbidityReadingEntity.measured_at.desc())
+            select(ChlorophyllAReadingEntity)
+            .where(ChlorophyllAReadingEntity.buoy_id == buoy_id)
+            .order_by(ChlorophyllAReadingEntity.measured_at.desc())
             .limit(limit)
         )
         if sensor_channel is not None:
-            query = query.where(TurbidityReadingEntity.sensor_channel == sensor_channel)
+            query = query.where(
+                ChlorophyllAReadingEntity.sensor_channel == sensor_channel
+            )
         return [
-            TurbidityTelemetrySnapshot(
+            ChlorophyllATelemetrySnapshot(
                 buoy_id=entity.buoy_id,
-                turbidity_ntu=entity.turbidity_ntu,
+                chlorophyll_a_ug_l=entity.chlorophyll_a_ug_l,
                 measured_at=entity.measured_at,
                 sensor_channel=entity.sensor_channel,
                 device_id=entity.device_id,
@@ -72,10 +74,10 @@ class TurbidityRepository:
             for entity in self.db.scalars(query).all()
         ]
 
-    def latest_turbidity(
+    def latest_chlorophyll_a(
         self, buoy_id: str, sensor_channel: SensorChannel = "A"
-    ) -> TurbidityTelemetrySnapshot | None:
-        readings = self.list_turbidity(
+    ) -> ChlorophyllATelemetrySnapshot | None:
+        readings = self.list_chlorophyll_a(
             buoy_id, limit=1, sensor_channel=sensor_channel
         )
         return readings[0] if readings else None

@@ -28,8 +28,8 @@ from ...domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
 
 from ...domain.fleet.devices import DeviceSnapshot
 from ...domain.fleet.buoy import BuoySnapshot
-from .sensor_telemetry_repositories import SensorTelemetryRepositories
-from .battery_repository import BatteryRepository
+from .sensors.sensor_telemetry_repositories import SensorTelemetryRepositories
+from .sensors.battery_repository import BatteryRepository
 from .fleet.buoy_registry_repository import BuoyRegistryRepository
 from ...domain.fleet.devices import SensorChannel
 

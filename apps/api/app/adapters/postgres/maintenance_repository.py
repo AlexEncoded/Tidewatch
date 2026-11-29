@@ -4,14 +4,14 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from .battery_repository import BatteryRepository
+from .sensors.battery_repository import BatteryRepository
 from .fleet.buoy_location_repository import BuoyLocationRepository
 from .fleet.buoy_registry_repository import BuoyRegistryRepository
 from ...domain.fleet.buoy import BuoySnapshot
 from ...domain.fleet.devices import DeviceSnapshot, SensorChannel
 from ...domain.sensors.battery import BatteryTelemetrySnapshot
 from ...domain.fleet.location import LocationTelemetrySnapshot
-from .sensor_health_repository import SensorHealthRepository
+from .sensors.sensor_health_repository import SensorHealthRepository
 from ...application.maintenance.ports import MaintenanceReader
 from ...domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnapshot
 from ...domain.sensors.air_temperature import AirTemperatureTelemetrySnapshot
