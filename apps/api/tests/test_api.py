@@ -56,7 +56,7 @@ import app.adapters.http.routers.maintenance as maintenance_module
 from app.adapters.http.routers.sensors import router as sensors_router
 from app.adapters.http.routers.system import router as system_router
 from app.adapters.postgres.telemetry.telemetry_jobs import TelemetryIngestionJobRepository
-from app.adapters.postgres.maintenance_notification_job_repository import (
+from app.adapters.postgres.maintenance.maintenance_notification_job_repository import (
     MaintenanceNotificationJobRepository,
 )
 from app.workers.maintenance_notification_worker import process_next_maintenance_notification_job

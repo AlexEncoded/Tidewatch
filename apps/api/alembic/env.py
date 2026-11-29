@@ -11,10 +11,10 @@ from app.adapters.postgres.database import Base  # noqa: E402
 from app.adapters.postgres import (  # noqa: E402, F401
     alert_entities,
     fleet_entities,
-    maintenance_entities,
     sensor_entities,
 )
 from app.adapters.postgres.telemetry import telemetry_entities  # noqa: E402, F401
+from app.adapters.postgres.maintenance import maintenance_entities  # noqa: E402, F401
 
 
 config = context.config

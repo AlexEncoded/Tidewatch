@@ -7,11 +7,11 @@ from ...application.maintenance.notification_ports import MaintenanceNotificatio
 from ...application.telemetry.quality_ports import QualitySummaryReader
 from ..postgres.database import get_db
 from ..postgres.telemetry.quality_summary_repository import QualitySummaryRepository
-from ..postgres.maintenance_notification_job_repository import (
+from ..postgres.maintenance.maintenance_notification_job_repository import (
     MaintenanceNotificationJobRepository,
 )
 from ..prometheus.maintenance_metrics import PrometheusMaintenanceMetrics
-from ..postgres.maintenance_repository import MaintenanceRepository
+from ..postgres.maintenance.maintenance_repository import MaintenanceRepository
 
 
 
