@@ -43,18 +43,18 @@ from app.settings import configured_wave_imu_factor
 from app.schemas.ingestion import TelemetryBatchCreate
 from app.schemas.fleet_summary import BuoySummary
 from app.application.telemetry.ingestion import TELEMETRY_FAMILIES
-from app.routers.alerts import router as alerts_router
-from app.routers.analytics import router as analytics_router
-from app.routers.battery import router as battery_router
-from app.routers.buoys import router as buoys_router
-from app.routers.devices import router as devices_router
-from app.routers.ingestion import router as ingestion_router
-from app.routers.maintenance import router as maintenance_router
-from app.routers.quality import router as quality_router
-from app.routers.telemetry import router as telemetry_router
-import app.routers.maintenance as maintenance_module
-from app.routers.sensors import router as sensors_router
-from app.routers.system import router as system_router
+from app.adapters.http.routers.alerts import router as alerts_router
+from app.adapters.http.routers.analytics import router as analytics_router
+from app.adapters.http.routers.battery import router as battery_router
+from app.adapters.http.routers.buoys import router as buoys_router
+from app.adapters.http.routers.devices import router as devices_router
+from app.adapters.http.routers.ingestion import router as ingestion_router
+from app.adapters.http.routers.maintenance import router as maintenance_router
+from app.adapters.http.routers.quality import router as quality_router
+from app.adapters.http.routers.telemetry import router as telemetry_router
+import app.adapters.http.routers.maintenance as maintenance_module
+from app.adapters.http.routers.sensors import router as sensors_router
+from app.adapters.http.routers.system import router as system_router
 from app.adapters.postgres.telemetry_jobs import TelemetryIngestionJobRepository
 from app.adapters.postgres.maintenance_notification_job_repository import (
     MaintenanceNotificationJobRepository,
@@ -463,9 +463,9 @@ def test_modularized_routes_are_owned_by_routers() -> None:
         for route in router.routes
     }
 
-    assert all(module.startswith("app.routers.") for module in route_modules.values())
+    assert all(module.startswith("app.adapters.http.routers.") for module in route_modules.values())
     assert all(
-        route_modules[path].startswith("app.routers.") for path in modularized_paths
+        route_modules[path].startswith("app.adapters.http.routers.") for path in modularized_paths
     )
 
 

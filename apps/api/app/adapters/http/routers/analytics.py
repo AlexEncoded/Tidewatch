@@ -5,41 +5,41 @@ from typing import TypeVar
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from ..application.analytics.movement_analysis import analyze_movement_for_buoy
-from ..application.analytics.pressure_analysis import analyze_pressure_for_buoy
-from ..application.analytics.temperature_analysis import (
+from ....application.analytics.movement_analysis import analyze_movement_for_buoy
+from ....application.analytics.pressure_analysis import analyze_pressure_for_buoy
+from ....application.analytics.temperature_analysis import (
     analyze_temperature_for_buoy,
 )
-from ..application.maintenance.temperature_alerts import find_temperature_anomalies
-from ..application.analytics.wave_analysis import analyze_and_publish_wave_for_buoy
-from ..application.analytics.analysis_queries import (
+from ....application.maintenance.temperature_alerts import find_temperature_anomalies
+from ....application.analytics.wave_analysis import analyze_and_publish_wave_for_buoy
+from ....application.analytics.analysis_queries import (
     BuoyAnalysisReader,
     analyze_if_buoy_exists,
 )
-from ..adapters.http.fleet_dependencies import get_movement_analysis_reader
-from ..adapters.http.analytics_dependencies import (
+from ..fleet_dependencies import get_movement_analysis_reader
+from ..analytics_dependencies import (
     get_pressure_analysis_reader,
     get_wave_analysis_reader,
     get_wave_analysis_metrics,
     get_temperature_analysis_reader,
     get_temperature_alerts_reader,
 )
-from ..application.analytics.ports import (
+from ....application.analytics.ports import (
     MovementAnalysisReader,
     PressureAnalysisReader,
     TemperatureAnalysisReader,
     WaveAnalysisMetrics,
     WaveAnalysisReader,
 )
-from ..application.maintenance.alert_ports import TemperatureAlertsReader
-from ..schemas.analytics import (
+from ....application.maintenance.alert_ports import TemperatureAlertsReader
+from ....schemas.analytics import (
     MovementAnalysis,
     PressureAnalysis,
     TemperatureAlert,
     TemperatureAnalysis,
     WaveAnalysis,
 )
-from ..settings import configured_wave_imu_factor, configured_wave_max_gnss_hdop
+from ....settings import configured_wave_imu_factor, configured_wave_max_gnss_hdop
 router = APIRouter()
 AnalysisT = TypeVar("AnalysisT")
 

@@ -2,10 +2,10 @@
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from ..adapters.http.operations_dependencies import get_quality_summary_reader
-from ..application.telemetry.quality_ports import QualitySummaryReader
-from ..application.telemetry.quality_summary import summarize_quality
-from ..schemas.quality import QualitySummary
+from ..operations_dependencies import get_quality_summary_reader
+from ....application.telemetry.quality_ports import QualitySummaryReader
+from ....application.telemetry.quality_summary import summarize_quality
+from ....schemas.quality import QualitySummary
 
 router = APIRouter()
 

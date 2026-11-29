@@ -15,17 +15,17 @@ from ..adapters.opentelemetry.tracing import configure_telemetry
 from ..adapters.postgres.database import SessionLocal
 from ..adapters.prometheus.fleet_metrics import PrometheusFleetMetrics
 from ..adapters.prometheus.http_request_metrics import PrometheusHttpRequestMetrics
-from ..routers.alerts import router as alerts_router
-from ..routers.analytics import router as analytics_router
-from ..routers.battery import router as battery_router
-from ..routers.buoys import router as buoys_router
-from ..routers.devices import router as devices_router
-from ..routers.ingestion import router as ingestion_router
-from ..routers.maintenance import router as maintenance_router
-from ..routers.quality import router as quality_router
-from ..routers.sensors import router as sensors_router
-from ..routers.system import router as system_router
-from ..routers.telemetry import router as telemetry_router
+from ..adapters.http.routers.alerts import router as alerts_router
+from ..adapters.http.routers.analytics import router as analytics_router
+from ..adapters.http.routers.battery import router as battery_router
+from ..adapters.http.routers.buoys import router as buoys_router
+from ..adapters.http.routers.devices import router as devices_router
+from ..adapters.http.routers.ingestion import router as ingestion_router
+from ..adapters.http.routers.maintenance import router as maintenance_router
+from ..adapters.http.routers.quality import router as quality_router
+from ..adapters.http.routers.sensors import router as sensors_router
+from ..adapters.http.routers.system import router as system_router
+from ..adapters.http.routers.telemetry import router as telemetry_router
 
 
 logger = logging.getLogger("tidewatch.api")

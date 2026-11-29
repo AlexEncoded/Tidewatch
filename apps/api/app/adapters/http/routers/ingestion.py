@@ -6,20 +6,20 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Response, status
 
-from ..adapters.http.telemetry_dependencies import (
+from ..telemetry_dependencies import (
     get_telemetry_metrics,
     get_telemetry_ingestion_gateway,
     get_telemetry_ingestion_job_repository,
     get_telemetry_batch_unit_of_work,
 )
-from ..application.telemetry.ports import (
+from ....application.telemetry.ports import (
     TelemetryBatchUnitOfWork,
     TelemetryIngestionGateway,
     TelemetryIngestionJobStore,
     TelemetryMetrics,
 )
-from ..application.telemetry.batch import TelemetryBatchCommand
-from ..application.telemetry.batch_ingestion import (
+from ....application.telemetry.batch import TelemetryBatchCommand
+from ....application.telemetry.batch_ingestion import (
     TelemetryBatchInvalid,
     TelemetryBuoyNotFound,
     TelemetryDeviceNotFound,
@@ -28,14 +28,14 @@ from ..application.telemetry.batch_ingestion import (
     TelemetryIdempotencyConflict,
     process_telemetry_batch,
 )
-from ..application.telemetry.job_queries import get_telemetry_job
-from ..schemas.ingestion import TelemetryBatchCreate
-from ..schemas.telemetry import TelemetryIngestResponse
-from ..schemas.telemetry_job import (
+from ....application.telemetry.job_queries import get_telemetry_job
+from ....schemas.ingestion import TelemetryBatchCreate
+from ....schemas.telemetry import TelemetryIngestResponse
+from ....schemas.telemetry_job import (
     TelemetryJobAcceptedResponse,
     TelemetryJobStatusResponse,
 )
-from ..settings import telemetry_ingestion_is_queued
+from ....settings import telemetry_ingestion_is_queued
 
 
 router = APIRouter()

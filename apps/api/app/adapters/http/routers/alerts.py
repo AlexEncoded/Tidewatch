@@ -1,14 +1,14 @@
 """Persisted temperature alert endpoints."""
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from ..adapters.http.analytics_dependencies import get_temperature_alert_store
-from ..application.maintenance.alert_ports import TemperatureAlertStore
-from ..application.maintenance.temperature_alerts import (
+from ..analytics_dependencies import get_temperature_alert_store
+from ....application.maintenance.alert_ports import TemperatureAlertStore
+from ....application.maintenance.temperature_alerts import (
     evaluate_and_store_temperature_alerts,
     list_stored_temperature_alerts,
     resolve_stored_temperature_alert,
 )
-from ..schemas.analytics import StoredTemperatureAlert
+from ....schemas.analytics import StoredTemperatureAlert
 
 router = APIRouter()
 
