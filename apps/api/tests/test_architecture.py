@@ -65,7 +65,7 @@ from app.adapters.postgres.sensors.battery_repository import BatteryRepository
 from app.adapters.postgres.sensors.sensor_health_repository import SensorHealthRepository
 from app.adapters.postgres.telemetry.quality_summary_repository import QualitySummaryRepository
 from app.adapters.postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepository
-from app.adapters.postgres.maintenance_repository import MaintenanceRepository
+from app.adapters.postgres.maintenance.maintenance_repository import MaintenanceRepository
 from app.adapters.postgres.wave_analysis import WaveAnalysisRepository
 
 
@@ -376,7 +376,7 @@ def test_orm_entity_modules_are_grouped_under_postgres_adapters() -> None:
     modules = (
         "alert_entities.py",
         "fleet_entities.py",
-        "maintenance_entities.py",
+        "maintenance/maintenance_entities.py",
         "sensor_entities.py",
         "telemetry/telemetry_entities.py",
     )
@@ -942,17 +942,18 @@ def test_fleet_postgres_adapters_are_grouped_under_the_adapter_package() -> None
 
 def test_maintenance_postgres_adapters_are_grouped_under_the_adapter_package() -> None:
     modules = (
-        "maintenance_repository.py",
-        "maintenance_notification_job_repository.py",
+        "maintenance/maintenance_repository.py",
+        "maintenance/maintenance_notification_job_repository.py",
     )
 
     for module in modules:
         assert (API_APP / "adapters" / "postgres" / module).is_file()
+        assert not (API_APP / "adapters" / "postgres" / Path(module).name).exists()
         assert not (API_APP / module).exists()
 
 
 def test_maintenance_repository_composes_sensor_health_instead_of_inheriting() -> None:
-    from app.adapters.postgres.maintenance_repository import MaintenanceRepository
+    from app.adapters.postgres.maintenance.maintenance_repository import MaintenanceRepository
     from app.adapters.postgres.sensors.sensor_health_repository import SensorHealthRepository
 
     assert not issubclass(MaintenanceRepository, SensorHealthRepository)
@@ -1503,6 +1504,12 @@ def test_alembic_registers_context_entities_without_compatibility_facade() -> No
     assert "entities" not in imported_contexts
     assert any(
         isinstance(node, ast.ImportFrom)
+        and node.module == "app.adapters.postgres.maintenance"
+        and any(alias.name == "maintenance_entities" for alias in node.names)
+        for node in ast.walk(migration_env)
+    )
+    assert any(
+        isinstance(node, ast.ImportFrom)
         and node.module == "app.adapters.postgres.telemetry"
         and any(alias.name == "telemetry_entities" for alias in node.names)
         for node in ast.walk(migration_env)
@@ -1511,7 +1518,6 @@ def test_alembic_registers_context_entities_without_compatibility_facade() -> No
         {
             "alert_entities",
             "fleet_entities",
-            "maintenance_entities",
             "sensor_entities",
         }
     )

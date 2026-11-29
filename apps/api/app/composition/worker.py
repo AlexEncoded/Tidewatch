@@ -5,7 +5,7 @@ import os
 import time
 
 from ..adapters.postgres.database import SessionLocal
-from ..adapters.postgres.maintenance_notification_job_repository import (
+from ..adapters.postgres.maintenance.maintenance_notification_job_repository import (
     MaintenanceNotificationJobRepository,
 )
 from ..adapters.postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepository

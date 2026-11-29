@@ -8,7 +8,7 @@ from app.adapters.postgres.database import Base, TidewatchSession
 from app.application.maintenance.notification_ports import (
     MaintenanceNotificationIdempotencyConflict,
 )
-from app.adapters.postgres.maintenance_notification_job_repository import (
+from app.adapters.postgres.maintenance.maintenance_notification_job_repository import (
     MaintenanceNotificationJobRepository,
 )
 
