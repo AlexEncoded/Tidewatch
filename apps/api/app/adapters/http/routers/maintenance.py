@@ -19,7 +19,7 @@ from ....application.maintenance.notification_ports import (
     MaintenanceNotificationIdempotencyConflict,
     MaintenanceNotificationJobStore,
 )
-from ....schemas.maintenance import (
+from ..schemas.maintenance import (
     MaintenanceIssue,
     MaintenanceNotificationJobStatus,
     MaintenanceNotificationResult,

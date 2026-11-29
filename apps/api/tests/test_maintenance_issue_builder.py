@@ -19,7 +19,7 @@ from app.domain.sensors.battery_health import BatteryHealthSnapshot
 from app.domain.fleet.device_health import DeviceHealthSnapshot
 from app.domain.sensors.sensor_health_rules import SENSOR_DEGRADATION_THRESHOLDS
 from app.domain.sensors.temperature import TemperatureTelemetrySnapshot
-from app.schemas.sensors import SensorHealth
+from app.domain.sensors.sensor_health import SensorHealthSnapshot
 
 
 def test_degraded_sensor_reading_details_cover_every_health_delta() -> None:
@@ -114,7 +114,7 @@ def test_operational_maintenance_service_reports_silence_and_drift() -> None:
 
 def test_sensor_health_maintenance_service_reports_degraded_channels() -> None:
     checked_at = datetime(2026, 11, 12, tzinfo=timezone.utc)
-    health = SensorHealth(
+    health = SensorHealthSnapshot(
         buoy_id="buoy-1",
         status="degraded",
         degraded_sensors=["temperature"],
@@ -153,7 +153,7 @@ def test_sensor_health_maintenance_service_reports_degraded_channels() -> None:
 
 
 def test_degraded_sensor_message_does_not_guess_channel_when_delta_is_ambiguous() -> None:
-    health = SensorHealth(
+    health = SensorHealthSnapshot(
         buoy_id="buoy-1",
         status="degraded",
         degraded_sensors=["temperature"],
@@ -196,7 +196,7 @@ def test_device_maintenance_service_reports_stale_physical_units() -> None:
 
 def test_maintenance_issue_service_composes_buoy_snapshot() -> None:
     now = datetime.now(timezone.utc)
-    health = SensorHealth(
+    health = SensorHealthSnapshot(
         buoy_id="buoy-1",
         status="degraded",
         degraded_sensors=["temperature"],

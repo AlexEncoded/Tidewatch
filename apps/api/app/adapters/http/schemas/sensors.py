@@ -4,11 +4,11 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
-from ..domain.sensors.sensor_family import SensorFamily
-from ..domain.sensors.sensor_completeness import MissingSensorChannelLabel
-from ..domain.sensors.sensor_health import ChannelDecision
-from ..domain.sensors.sensor_health_rules import DegradedSensorName
-from ..domain.sensors.sensor_status import SensorHealthStatus
+from ....domain.sensors.sensor_family import SensorFamily
+from ....domain.sensors.sensor_completeness import MissingSensorChannelLabel
+from ....domain.sensors.sensor_health import ChannelDecision
+from ....domain.sensors.sensor_health_rules import DegradedSensorName
+from ....domain.sensors.sensor_status import SensorHealthStatus
 
 
 class SensorHealth(BaseModel):

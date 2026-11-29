@@ -32,7 +32,7 @@ from ....application.analytics.ports import (
     WaveAnalysisReader,
 )
 from ....application.maintenance.alert_ports import TemperatureAlertsReader
-from ....schemas.analytics import (
+from ..schemas.analytics import (
     MovementAnalysis,
     PressureAnalysis,
     TemperatureAlert,

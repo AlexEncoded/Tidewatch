@@ -4,7 +4,7 @@ from app.application.telemetry.batch import (
     TELEMETRY_READING_FAMILIES,
     TelemetryBatchCommand,
 )
-from app.schemas.ingestion import TelemetryBatchCreate
+from app.adapters.http.schemas.ingestion import TelemetryBatchCreate
 
 
 def test_batch_command_covers_every_validated_sensor_family() -> None:
