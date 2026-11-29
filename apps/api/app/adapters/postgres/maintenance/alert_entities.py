@@ -5,8 +5,8 @@ from datetime import datetime
 from sqlalchemy import DateTime, Float, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from .database import Base
-from .fleet_entities import BuoyEntity
+from ..database import Base
+from ..fleet_entities import BuoyEntity
 
 
 class TemperatureAlertEntity(Base):
