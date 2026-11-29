@@ -4,27 +4,27 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 
-from ..application.maintenance.evaluation import evaluate_maintenance_issues
-from ..application.maintenance.notifications import (
+from ....application.maintenance.evaluation import evaluate_maintenance_issues
+from ....application.maintenance.notifications import (
     evaluate_and_enqueue_maintenance_notification,
     find_maintenance_notification_job,
 )
-from ..adapters.http.operations_dependencies import (
+from ..operations_dependencies import (
     get_maintenance_metrics,
     get_maintenance_notification_job_store,
     get_maintenance_reader,
 )
-from ..application.maintenance.ports import MaintenanceMetrics, MaintenanceReader
-from ..application.maintenance.notification_ports import (
+from ....application.maintenance.ports import MaintenanceMetrics, MaintenanceReader
+from ....application.maintenance.notification_ports import (
     MaintenanceNotificationIdempotencyConflict,
     MaintenanceNotificationJobStore,
 )
-from ..schemas.maintenance import (
+from ....schemas.maintenance import (
     MaintenanceIssue,
     MaintenanceNotificationJobStatus,
     MaintenanceNotificationResult,
 )
-from ..settings import configured_maintenance_webhook_url
+from ....settings import configured_maintenance_webhook_url
 
 
 router = APIRouter()

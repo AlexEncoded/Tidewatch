@@ -7,13 +7,13 @@ from io import StringIO
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import Response
 
-from ..application.fleet.buoy_location_update import update_buoy_location_and_publish_movement
-from ..application.fleet.buoy_registration import register_buoy_and_publish_heartbeat
-from ..application.fleet.buoy_locations import (
+from ....application.fleet.buoy_location_update import update_buoy_location_and_publish_movement
+from ....application.fleet.buoy_registration import register_buoy_and_publish_heartbeat
+from ....application.fleet.buoy_locations import (
     InvalidBuoyLocationTimeRange,
     list_buoy_locations as query_buoy_locations,
 )
-from ..adapters.http.fleet_dependencies import (
+from ..fleet_dependencies import (
     get_buoy_location_history_reader,
     get_buoy_summary_reader,
     get_buoy_status_registry,
@@ -23,7 +23,7 @@ from ..adapters.http.fleet_dependencies import (
     get_fleet_metrics,
     get_stale_buoy_reader,
 )
-from ..application.fleet.ports import (
+from ....application.fleet.ports import (
     BuoyLocationHistoryReader,
     BuoyLocationUpdater,
     BuoySummaryReader,
@@ -32,14 +32,14 @@ from ..application.fleet.ports import (
     BuoyRegistrar,
     FleetMetrics,
 )
-from ..application.analytics.ports import MovementAnalysisReader
-from ..application.fleet.buoy_status import update_buoy_status as change_buoy_status
-from ..application.fleet.buoy_summaries import list_buoy_summaries
-from ..domain.fleet.buoy import BuoyLocationCommand, BuoyRegistrationCommand, BuoyStatusCommand
-from ..domain.fleet.location import LocationTelemetrySnapshot
-from ..application.fleet.stale_buoys import find_stale_buoys
-from ..schemas.fleet_summary import BuoySummary
-from ..schemas.fleet import (
+from ....application.analytics.ports import MovementAnalysisReader
+from ....application.fleet.buoy_status import update_buoy_status as change_buoy_status
+from ....application.fleet.buoy_summaries import list_buoy_summaries
+from ....domain.fleet.buoy import BuoyLocationCommand, BuoyRegistrationCommand, BuoyStatusCommand
+from ....domain.fleet.location import LocationTelemetrySnapshot
+from ....application.fleet.stale_buoys import find_stale_buoys
+from ....schemas.fleet_summary import BuoySummary
+from ....schemas.fleet import (
     Buoy,
     BuoyCreate,
     BuoyHealth,

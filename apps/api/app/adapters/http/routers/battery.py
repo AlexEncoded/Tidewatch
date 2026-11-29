@@ -4,26 +4,26 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from ..application.sensors.battery_analysis import analyze_battery_for_buoy
-from ..application.sensors.battery_ingestion import ingest_battery_reading
-from ..application.sensors.battery_health import evaluate_battery_health_for_buoy
-from ..application.sensors.battery_queries import (
+from ....application.sensors.battery_analysis import analyze_battery_for_buoy
+from ....application.sensors.battery_ingestion import ingest_battery_reading
+from ....application.sensors.battery_health import evaluate_battery_health_for_buoy
+from ....application.sensors.battery_queries import (
     get_latest_battery,
     list_battery_history,
 )
-from ..application.sensors.battery_errors import (
+from ....application.sensors.battery_errors import (
     BatteryBuoyNotFound,
     BatteryDeviceNotFound,
     BatteryTelemetryInvalid,
 )
-from ..application.analytics.analysis_queries import analyze_if_buoy_exists
-from ..application.telemetry.ingestion import build_battery_snapshot
-from ..adapters.http.sensor_dependencies import (
+from ....application.analytics.analysis_queries import analyze_if_buoy_exists
+from ....application.telemetry.ingestion import build_battery_snapshot
+from ..sensor_dependencies import (
     get_battery_metrics,
     get_battery_telemetry_reader,
 )
-from ..application.sensors.battery_ports import BatteryMetrics, BatteryTelemetryReader
-from ..schemas.battery import (
+from ....application.sensors.battery_ports import BatteryMetrics, BatteryTelemetryReader
+from ....schemas.battery import (
     BatteryAnalysis,
     BatteryHealth,
     BatteryReading,

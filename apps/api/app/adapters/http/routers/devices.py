@@ -4,33 +4,33 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from ..adapters.http.fleet_dependencies import (
+from ..fleet_dependencies import (
     get_device_health_reader,
     get_device_listing_reader,
     get_device_registry,
     get_device_status_registry,
     get_fleet_metrics,
 )
-from ..application.fleet.device_registration import register_device_for_buoy
-from ..application.fleet.device_listing import list_devices_for_buoy
-from ..application.fleet.device_status import update_device_status_for_buoy
-from ..domain.fleet.devices import (
+from ....application.fleet.device_registration import register_device_for_buoy
+from ....application.fleet.device_listing import list_devices_for_buoy
+from ....application.fleet.device_status import update_device_status_for_buoy
+from ....domain.fleet.devices import (
     DeviceRegistrationCommand,
     DeviceStatusCommand,
 )
-from ..application.fleet.device_errors import (
+from ....application.fleet.device_errors import (
     DeviceNotFound,
     DeviceRegistrationConflictError,
 )
-from ..application.fleet.device_health import get_device_health_for_buoy
-from ..schemas.devices import Device, DeviceCreate, DeviceHealth, DeviceStatusUpdate
-from ..application.fleet.device_ports import (
+from ....application.fleet.device_health import get_device_health_for_buoy
+from ....schemas.devices import Device, DeviceCreate, DeviceHealth, DeviceStatusUpdate
+from ....application.fleet.device_ports import (
     DeviceHealthReader,
     DeviceListingReader,
     DeviceRegistry,
     DeviceStatusRegistry,
 )
-from ..application.fleet.ports import FleetMetrics
+from ....application.fleet.ports import FleetMetrics
 
 
 router = APIRouter()

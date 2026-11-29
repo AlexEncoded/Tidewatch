@@ -394,6 +394,27 @@ def test_dependency_wiring_is_grouped_under_the_composition_package() -> None:
     assert not (API_APP / "adapter_dependencies.py").exists()
 
 
+def test_http_routers_are_grouped_under_inbound_adapters() -> None:
+    routers = API_APP / "adapters" / "http" / "routers"
+    expected = {
+        "alerts.py",
+        "analytics.py",
+        "battery.py",
+        "buoys.py",
+        "devices.py",
+        "ingestion.py",
+        "maintenance.py",
+        "quality.py",
+        "sensors.py",
+        "system.py",
+        "telemetry.py",
+    }
+
+    assert routers.is_dir()
+    assert expected.issubset({path.name for path in routers.glob("*.py")})
+    assert not (API_APP / "routers").exists()
+
+
 def test_dependency_facade_reexports_context_specific_providers() -> None:
     from app.adapters.http import fleet_dependencies
     from app.adapters.http import sensor_dependencies
@@ -621,8 +642,11 @@ def test_domain_and_application_layers_avoid_framework_and_persistence_imports()
 
 def test_external_adapters_do_not_depend_on_http_routers_or_schemas() -> None:
     forbidden_modules = {"routers", "schemas"}
+    inbound_routers = API_APP / "adapters" / "http" / "routers"
 
     for path in (API_APP / "adapters").rglob("*.py"):
+        if inbound_routers in path.parents:
+            continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
         imported_modules = {
             node.module
@@ -643,7 +667,10 @@ def test_external_adapters_do_not_depend_on_http_routers_or_schemas() -> None:
 
 
 def test_external_adapters_depend_on_application_ports_not_use_cases() -> None:
+    inbound_routers = API_APP / "adapters" / "http" / "routers"
     for path in (API_APP / "adapters").rglob("*.py"):
+        if inbound_routers in path.parents:
+            continue
         tree = ast.parse(path.read_text(encoding="utf-8"))
         imported_modules = {
             node.module
@@ -677,7 +704,7 @@ def test_http_routers_do_not_call_application_ports_directly() -> None:
         "Scraper",
     )
 
-    for path in (API_APP / "routers").rglob("*.py"):
+    for path in (API_APP / "adapters" / "http" / "routers").rglob("*.py"):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for function in (
             node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)
@@ -708,7 +735,7 @@ def test_http_routers_do_not_call_application_ports_directly() -> None:
 
 
 def test_http_routers_import_providers_from_public_or_http_adapters() -> None:
-    for path in (API_APP / "routers").rglob("*.py"):
+    for path in (API_APP / "adapters" / "http" / "routers").rglob("*.py"):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         composition_imports = {
             node.module
@@ -724,20 +751,20 @@ def test_http_routers_import_providers_from_public_or_http_adapters() -> None:
             for node in ast.walk(tree)
             if isinstance(node, ast.ImportFrom)
             and node.module is not None
-            and node.module.startswith("adapters.http.")
+            and node.module.endswith("_dependencies")
         }
         assert http_provider_imports <= {
-            "adapters.http.system_dependencies",
-            "adapters.http.fleet_dependencies",
-            "adapters.http.sensor_dependencies",
-            "adapters.http.telemetry_dependencies",
-            "adapters.http.analytics_dependencies",
-            "adapters.http.operations_dependencies",
+            "system_dependencies",
+            "fleet_dependencies",
+            "sensor_dependencies",
+            "telemetry_dependencies",
+            "analytics_dependencies",
+            "operations_dependencies",
         }, path
 
 
 def test_http_routers_do_not_import_orm_entities_or_sqlalchemy() -> None:
-    for path in (API_APP / "routers").rglob("*.py"):
+    for path in (API_APP / "adapters" / "http" / "routers").rglob("*.py"):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         imported_modules = {
             node.module
@@ -760,7 +787,7 @@ def test_http_routers_do_not_import_orm_entities_or_sqlalchemy() -> None:
 
 
 def test_http_routers_do_not_read_process_environment_directly() -> None:
-    for path in (API_APP / "routers").rglob("*.py"):
+    for path in (API_APP / "adapters" / "http" / "routers").rglob("*.py"):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         imported_roots = {
             alias.name.split(".", maxsplit=1)[0]
@@ -1304,7 +1331,7 @@ def test_maintenance_reader_is_grouped_with_maintenance_ports() -> None:
 
 
 def test_maintenance_application_service_uses_metrics_port_not_prometheus() -> None:
-    tree = ast.parse((API_APP / "routers" / "maintenance.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "maintenance.py").read_text(encoding="utf-8"))
     imported_modules = {
         node.module
         for node in ast.walk(tree)
@@ -1344,7 +1371,7 @@ def test_wave_analysis_reader_is_grouped_with_cross_context_analysis_ports() -> 
 
 
 def test_wave_analysis_route_uses_injected_metrics_port() -> None:
-    tree = ast.parse((API_APP / "routers" / "analytics.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "analytics.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body
@@ -1563,7 +1590,7 @@ def test_telemetry_job_http_port_is_implemented_by_sql_adapter() -> None:
 
     assert isinstance(adapter, TelemetryIngestionJobStore)
     assert isinstance(adapter, TelemetryIngestionWorkerStore)
-    route_source = (API_APP / "routers" / "ingestion.py").read_text(encoding="utf-8")
+    route_source = (API_APP / "adapters" / "http" / "routers" / "ingestion.py").read_text(encoding="utf-8")
     assert "from ..adapters.postgres.telemetry_jobs import" not in route_source
 
 
@@ -2461,7 +2488,7 @@ def test_imports_package_recognizes_nested_framework_modules() -> None:
 
 def test_device_router_uses_scoped_http_contracts() -> None:
     device_router = ast.parse(
-        (API_APP / "routers" / "devices.py").read_text(encoding="utf-8")
+        (API_APP / "adapters" / "http" / "routers" / "devices.py").read_text(encoding="utf-8")
     )
     imported_modules = {
         node.module for node in ast.walk(device_router) if isinstance(node, ast.ImportFrom)
@@ -2472,7 +2499,7 @@ def test_device_router_uses_scoped_http_contracts() -> None:
 
 def test_fleet_router_uses_scoped_http_contracts() -> None:
     buoy_router = ast.parse(
-        (API_APP / "routers" / "buoys.py").read_text(encoding="utf-8")
+        (API_APP / "adapters" / "http" / "routers" / "buoys.py").read_text(encoding="utf-8")
     )
     imported_modules = {
         node.module for node in ast.walk(buoy_router) if isinstance(node, ast.ImportFrom)
@@ -2483,7 +2510,7 @@ def test_fleet_router_uses_scoped_http_contracts() -> None:
 
 def test_quality_router_uses_scoped_http_contracts() -> None:
     quality_router = ast.parse(
-        (API_APP / "routers" / "quality.py").read_text(encoding="utf-8")
+        (API_APP / "adapters" / "http" / "routers" / "quality.py").read_text(encoding="utf-8")
     )
     imported_modules = {
         node.module
@@ -2496,7 +2523,7 @@ def test_quality_router_uses_scoped_http_contracts() -> None:
 
 def test_battery_router_uses_scoped_http_contracts() -> None:
     battery_router = ast.parse(
-        (API_APP / "routers" / "battery.py").read_text(encoding="utf-8")
+        (API_APP / "adapters" / "http" / "routers" / "battery.py").read_text(encoding="utf-8")
     )
     imported_modules = {
         node.module
@@ -2525,10 +2552,10 @@ def test_battery_router_uses_scoped_http_contracts() -> None:
 
 def test_analytics_routers_use_scoped_http_contracts() -> None:
     analytics_router = ast.parse(
-        (API_APP / "routers" / "analytics.py").read_text(encoding="utf-8")
+        (API_APP / "adapters" / "http" / "routers" / "analytics.py").read_text(encoding="utf-8")
     )
     alert_router = ast.parse(
-        (API_APP / "routers" / "alerts.py").read_text(encoding="utf-8")
+        (API_APP / "adapters" / "http" / "routers" / "alerts.py").read_text(encoding="utf-8")
     )
     imported_modules = {
         node.module
@@ -2542,7 +2569,7 @@ def test_analytics_routers_use_scoped_http_contracts() -> None:
 
 def test_sensor_router_uses_scoped_http_contracts() -> None:
     sensor_router = ast.parse(
-        (API_APP / "routers" / "sensors.py").read_text(encoding="utf-8")
+        (API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8")
     )
     imported_modules = {
         node.module
@@ -2555,7 +2582,7 @@ def test_sensor_router_uses_scoped_http_contracts() -> None:
 
 def test_maintenance_router_uses_scoped_http_contracts() -> None:
     maintenance_router = ast.parse(
-        (API_APP / "routers" / "maintenance.py").read_text(encoding="utf-8")
+        (API_APP / "adapters" / "http" / "routers" / "maintenance.py").read_text(encoding="utf-8")
     )
     imported_modules = {
         node.module
@@ -2568,7 +2595,7 @@ def test_maintenance_router_uses_scoped_http_contracts() -> None:
 
 def test_ingestion_router_uses_scoped_http_contracts() -> None:
     ingestion_router = ast.parse(
-        (API_APP / "routers" / "ingestion.py").read_text(encoding="utf-8")
+        (API_APP / "adapters" / "http" / "routers" / "ingestion.py").read_text(encoding="utf-8")
     )
     imported_modules = {
         node.module
@@ -2581,7 +2608,7 @@ def test_ingestion_router_uses_scoped_http_contracts() -> None:
 
 def test_core_sensor_http_contracts_use_scoped_schema_modules() -> None:
     sensor_router = ast.parse(
-        (API_APP / "routers" / "sensors.py").read_text(encoding="utf-8")
+        (API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8")
     )
     imported_modules = {
         node.module
@@ -2592,7 +2619,7 @@ def test_core_sensor_http_contracts_use_scoped_schema_modules() -> None:
     assert "models" not in imported_modules
 
     ingestion_router = ast.parse(
-        (API_APP / "routers" / "ingestion.py").read_text(encoding="utf-8")
+        (API_APP / "adapters" / "http" / "routers" / "ingestion.py").read_text(encoding="utf-8")
     )
     ingestion_imports = {
         node.module
@@ -2602,7 +2629,7 @@ def test_core_sensor_http_contracts_use_scoped_schema_modules() -> None:
     assert "schemas.ingestion" in ingestion_imports
     assert "models" not in ingestion_imports
 
-    fleet_router = ast.parse((API_APP / "routers" / "buoys.py").read_text(encoding="utf-8"))
+    fleet_router = ast.parse((API_APP / "adapters" / "http" / "routers" / "buoys.py").read_text(encoding="utf-8"))
     fleet_imports = {
         node.module
         for node in ast.walk(fleet_router)
@@ -2613,7 +2640,7 @@ def test_core_sensor_http_contracts_use_scoped_schema_modules() -> None:
 
 
 def test_batch_ingestion_route_uses_injected_gateway() -> None:
-    tree = ast.parse((API_APP / "routers" / "ingestion.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "ingestion.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body
@@ -2635,14 +2662,14 @@ def test_batch_ingestion_route_uses_injected_gateway() -> None:
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.telemetry_dependencies"
+        and node.module == "telemetry_dependencies"
         for alias in node.names
     }
     assert "get_telemetry_ingestion_gateway" in imported_dependencies
 
 
 def test_database_health_route_uses_injected_reader() -> None:
-    tree = ast.parse((API_APP / "routers" / "system.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "system.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body
@@ -2664,7 +2691,7 @@ def test_database_health_route_uses_injected_reader() -> None:
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.system_dependencies"
+        and node.module == "system_dependencies"
         for alias in node.names
     }
     assert "get_database_health_reader" in imported_dependencies
@@ -2684,7 +2711,7 @@ def test_buoy_summary_port_uses_composed_fleet_adapter() -> None:
 
 
 def test_buoy_summary_route_uses_injected_reader() -> None:
-    tree = ast.parse((API_APP / "routers" / "buoys.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "buoys.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body
@@ -2706,14 +2733,14 @@ def test_buoy_summary_route_uses_injected_reader() -> None:
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.fleet_dependencies"
+        and node.module == "fleet_dependencies"
         for alias in node.names
     }
     assert "get_buoy_summary_reader" in imported_dependencies
 
 
 def test_maintenance_routes_use_injected_reader() -> None:
-    tree = ast.parse((API_APP / "routers" / "maintenance.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "maintenance.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -2738,7 +2765,7 @@ def test_maintenance_routes_use_injected_reader() -> None:
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.operations_dependencies"
+        and node.module == "operations_dependencies"
         for alias in node.names
     }
     assert "get_maintenance_reader" in imported_dependencies
@@ -2761,7 +2788,7 @@ def test_main_only_assembles_the_api_and_does_not_define_routes() -> None:
 
 
 def test_http_routers_do_not_import_other_http_adapters() -> None:
-    for source_file in (API_APP / "routers").glob("*.py"):
+    for source_file in (API_APP / "adapters" / "http" / "routers").glob("*.py"):
         tree = ast.parse(source_file.read_text(encoding="utf-8"))
         assert not any(
             isinstance(node, ast.ImportFrom) and node.level == 1
@@ -2770,7 +2797,7 @@ def test_http_routers_do_not_import_other_http_adapters() -> None:
 
 
 def test_http_routers_do_not_construct_telemetry_response_models_for_writes() -> None:
-    for source_file in (API_APP / "routers").glob("*.py"):
+    for source_file in (API_APP / "adapters" / "http" / "routers").glob("*.py"):
         tree = ast.parse(source_file.read_text(encoding="utf-8"))
         constructions = [
             node.func.id
@@ -2786,7 +2813,7 @@ def test_http_routers_do_not_construct_telemetry_response_models_for_writes() ->
 
 
 def test_http_routers_do_not_import_persistence_adapters() -> None:
-    for source_file in (API_APP / "routers").glob("*.py"):
+    for source_file in (API_APP / "adapters" / "http" / "routers").glob("*.py"):
         tree = ast.parse(source_file.read_text(encoding="utf-8"))
         modules = {
             node.module
@@ -2822,7 +2849,7 @@ def test_http_routers_do_not_import_domain_exceptions() -> None:
 
     imported_domain_exceptions = {
         (source_file.name, alias.name)
-        for source_file in (API_APP / "routers").glob("*.py")
+        for source_file in (API_APP / "adapters" / "http" / "routers").glob("*.py")
         for node in ast.walk(ast.parse(source_file.read_text(encoding="utf-8")))
         if isinstance(node, ast.ImportFrom)
         and node.module is not None
@@ -2838,7 +2865,7 @@ def test_http_routers_do_not_import_domain_exceptions() -> None:
 
 
 def test_http_routers_do_not_import_sqlalchemy() -> None:
-    for source_file in (API_APP / "routers").glob("*.py"):
+    for source_file in (API_APP / "adapters" / "http" / "routers").glob("*.py"):
         tree = ast.parse(source_file.read_text(encoding="utf-8"))
         modules = {
             node.module
@@ -2851,7 +2878,7 @@ def test_http_routers_do_not_import_sqlalchemy() -> None:
 
 
 def test_telemetry_router_uses_unit_of_work_port_for_transactions() -> None:
-    tree = ast.parse((API_APP / "routers" / "ingestion.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "ingestion.py").read_text(encoding="utf-8"))
     infrastructure_attributes = {
         node.attr
         for node in ast.walk(tree)
@@ -2863,7 +2890,7 @@ def test_telemetry_router_uses_unit_of_work_port_for_transactions() -> None:
 
 
 def test_telemetry_router_maps_application_idempotency_error() -> None:
-    tree = ast.parse((API_APP / "routers" / "ingestion.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "ingestion.py").read_text(encoding="utf-8"))
     imports = {
         (node.module, alias.name)
         for node in ast.walk(tree)
@@ -2992,7 +3019,7 @@ def test_prometheus_telemetry_metrics_resolves_registered_instruments() -> None:
 def test_fleet_routers_use_metrics_port_instead_of_prometheus() -> None:
     for router_name in ("buoys.py", "devices.py"):
         tree = ast.parse(
-            (API_APP / "routers" / router_name).read_text(encoding="utf-8")
+            (API_APP / "adapters" / "http" / "routers" / router_name).read_text(encoding="utf-8")
         )
         imported_modules = {
             node.module
@@ -3004,7 +3031,7 @@ def test_fleet_routers_use_metrics_port_instead_of_prometheus() -> None:
 
 
 def test_system_router_uses_queue_metrics_publisher_port() -> None:
-    tree = ast.parse((API_APP / "routers" / "system.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "system.py").read_text(encoding="utf-8"))
     imported_modules = {
         node.module
         for node in ast.walk(tree)
@@ -3052,7 +3079,7 @@ def test_system_router_uses_queue_metrics_publisher_port() -> None:
 
 
 def test_battery_router_uses_metrics_port_instead_of_prometheus() -> None:
-    tree = ast.parse((API_APP / "routers" / "battery.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "battery.py").read_text(encoding="utf-8"))
     imported_modules = {
         node.module
         for node in ast.walk(tree)
@@ -3086,7 +3113,7 @@ def test_sensor_health_publication_uses_metrics_port() -> None:
 
 
 def test_sensor_router_uses_shared_metrics_port_not_prometheus() -> None:
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     imported_modules = {
         node.module
         for node in ast.walk(tree)
@@ -3140,7 +3167,7 @@ def test_api_composition_uses_http_metrics_adapter_not_prometheus_instruments() 
 
 
 def test_system_router_uses_metrics_scraper_instead_of_prometheus_client() -> None:
-    tree = ast.parse((API_APP / "routers" / "system.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "system.py").read_text(encoding="utf-8"))
     imported_modules = {
         node.module
         for node in ast.walk(tree)
@@ -3152,7 +3179,7 @@ def test_system_router_uses_metrics_scraper_instead_of_prometheus_client() -> No
 
 
 def test_http_routers_do_not_import_prometheus_or_metric_instruments() -> None:
-    for router_path in (API_APP / "routers").glob("*.py"):
+    for router_path in (API_APP / "adapters" / "http" / "routers").glob("*.py"):
         tree = ast.parse(router_path.read_text(encoding="utf-8"))
         imported_modules = {
             node.module
@@ -3175,7 +3202,7 @@ def test_http_routers_do_not_import_prometheus_or_metric_instruments() -> None:
 
 
 def test_quality_router_depends_on_sensor_port_not_repository_adapter() -> None:
-    tree = ast.parse((API_APP / "routers" / "quality.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "quality.py").read_text(encoding="utf-8"))
     imported_modules = {
         node.module
         for node in ast.walk(tree)
@@ -3187,7 +3214,7 @@ def test_quality_router_depends_on_sensor_port_not_repository_adapter() -> None:
 
 
 def test_fleet_telemetry_router_depends_on_application_port_not_repository_adapter() -> None:
-    tree = ast.parse((API_APP / "routers" / "telemetry.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "telemetry.py").read_text(encoding="utf-8"))
     imported_modules = {
         node.module
         for node in ast.walk(tree)
@@ -3199,7 +3226,7 @@ def test_fleet_telemetry_router_depends_on_application_port_not_repository_adapt
 
 
 def test_movement_route_uses_injected_reader_and_not_repository_constructor() -> None:
-    tree = ast.parse((API_APP / "routers" / "analytics.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "analytics.py").read_text(encoding="utf-8"))
     route = next(
         node for node in tree.body
         if isinstance(node, ast.FunctionDef) and node.name == "buoy_movement_analysis"
@@ -3215,7 +3242,7 @@ def test_movement_route_uses_injected_reader_and_not_repository_constructor() ->
 
 
 def test_pressure_analysis_route_uses_injected_reader_not_repository_constructor() -> None:
-    tree = ast.parse((API_APP / "routers" / "analytics.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "analytics.py").read_text(encoding="utf-8"))
     route = next(
         node for node in tree.body
         if isinstance(node, ast.FunctionDef) and node.name == "pressure_analysis"
@@ -3231,7 +3258,7 @@ def test_pressure_analysis_route_uses_injected_reader_not_repository_constructor
 
 
 def test_wave_analysis_route_uses_injected_reader_not_repository_constructor() -> None:
-    tree = ast.parse((API_APP / "routers" / "analytics.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "analytics.py").read_text(encoding="utf-8"))
     route = next(
         node for node in tree.body
         if isinstance(node, ast.FunctionDef) and node.name == "buoy_wave_analysis"
@@ -3248,7 +3275,7 @@ def test_wave_analysis_route_uses_injected_reader_not_repository_constructor() -
 
 
 def test_temperature_analysis_route_uses_injected_reader_not_repository_constructor() -> None:
-    tree = ast.parse((API_APP / "routers" / "analytics.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "analytics.py").read_text(encoding="utf-8"))
     route = next(
         node for node in tree.body
         if isinstance(node, ast.FunctionDef) and node.name == "temperature_analysis"
@@ -3264,7 +3291,7 @@ def test_temperature_analysis_route_uses_injected_reader_not_repository_construc
 
 
 def test_temperature_alerts_route_delegates_to_application_service() -> None:
-    tree = ast.parse((API_APP / "routers" / "analytics.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "analytics.py").read_text(encoding="utf-8"))
     route = next(
         node for node in tree.body
         if isinstance(node, ast.FunctionDef) and node.name == "temperature_alerts"
@@ -3280,7 +3307,7 @@ def test_temperature_alerts_route_delegates_to_application_service() -> None:
 
 
 def test_persisted_temperature_alert_routes_use_application_services() -> None:
-    tree = ast.parse((API_APP / "routers" / "alerts.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "alerts.py").read_text(encoding="utf-8"))
     calls_by_route = {
         node.name: {
             child.func.id
@@ -3298,7 +3325,7 @@ def test_persisted_temperature_alert_routes_use_application_services() -> None:
 
 
 def test_analytics_router_has_no_database_or_repository_dependency() -> None:
-    tree = ast.parse((API_APP / "routers" / "analytics.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "analytics.py").read_text(encoding="utf-8"))
     imported_modules = {
         node.module
         for node in ast.walk(tree)
@@ -3311,7 +3338,7 @@ def test_analytics_router_has_no_database_or_repository_dependency() -> None:
 
 
 def test_device_router_has_no_database_or_repository_dependency() -> None:
-    tree = ast.parse((API_APP / "routers" / "devices.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "devices.py").read_text(encoding="utf-8"))
     imported_modules = {
         node.module
         for node in ast.walk(tree)
@@ -3325,7 +3352,7 @@ def test_device_router_has_no_database_or_repository_dependency() -> None:
 
 
 def test_maintenance_notification_route_delegates_evaluation_and_enqueue() -> None:
-    tree = ast.parse((API_APP / "routers" / "maintenance.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "maintenance.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body
@@ -3343,7 +3370,7 @@ def test_maintenance_notification_route_delegates_evaluation_and_enqueue() -> No
 
 
 def test_maintenance_notification_status_route_uses_application_query() -> None:
-    tree = ast.parse((API_APP / "routers" / "maintenance.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "maintenance.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body
@@ -3360,7 +3387,7 @@ def test_maintenance_notification_status_route_uses_application_query() -> None:
 
 
 def test_device_registration_route_delegates_heartbeat_to_application() -> None:
-    tree = ast.parse((API_APP / "routers" / "devices.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "devices.py").read_text(encoding="utf-8"))
     domain_imports = {
         alias.name
         for node in ast.walk(tree)
@@ -3399,7 +3426,7 @@ def test_device_registration_route_delegates_heartbeat_to_application() -> None:
 
 
 def test_device_status_route_delegates_buoy_validation_to_application() -> None:
-    tree = ast.parse((API_APP / "routers" / "devices.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "devices.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body
@@ -3416,7 +3443,7 @@ def test_device_status_route_delegates_buoy_validation_to_application() -> None:
 
 
 def test_device_listing_route_delegates_buoy_validation_to_application() -> None:
-    tree = ast.parse((API_APP / "routers" / "devices.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "devices.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body
@@ -3433,7 +3460,7 @@ def test_device_listing_route_delegates_buoy_validation_to_application() -> None
 
 
 def test_device_health_route_delegates_buoy_validation_to_application() -> None:
-    tree = ast.parse((API_APP / "routers" / "devices.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "devices.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body
@@ -3450,7 +3477,7 @@ def test_device_health_route_delegates_buoy_validation_to_application() -> None:
 
 
 def test_buoy_location_routes_delegate_to_application_service():
-    tree = ast.parse((API_APP / "routers" / "buoys.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "buoys.py").read_text(encoding="utf-8"))
     routes = {
         node.name: {
             child.func.id
@@ -3471,7 +3498,7 @@ def test_buoy_location_routes_delegate_to_application_service():
 
 
 def test_stale_buoy_route_delegates_to_application_service():
-    tree = ast.parse((API_APP / "routers" / "buoys.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "buoys.py").read_text(encoding="utf-8"))
     route = next(
         node for node in tree.body
         if isinstance(node, ast.FunctionDef) and node.name == "stale_buoys"
@@ -3487,7 +3514,7 @@ def test_stale_buoy_route_delegates_to_application_service():
 
 
 def test_buoy_status_route_delegates_to_application_service():
-    tree = ast.parse((API_APP / "routers" / "buoys.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "buoys.py").read_text(encoding="utf-8"))
     route = next(
         node for node in tree.body
         if isinstance(node, ast.FunctionDef) and node.name == "update_buoy_status"
@@ -3503,7 +3530,7 @@ def test_buoy_status_route_delegates_to_application_service():
 
 
 def test_buoy_location_update_route_delegates_to_application_service():
-    tree = ast.parse((API_APP / "routers" / "buoys.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "buoys.py").read_text(encoding="utf-8"))
     route = next(
         node for node in tree.body
         if isinstance(node, ast.FunctionDef) and node.name == "update_buoy_location"
@@ -3525,7 +3552,7 @@ def test_buoy_location_update_route_delegates_to_application_service():
 
 
 def test_buoy_creation_route_delegates_to_application_service():
-    tree = ast.parse((API_APP / "routers" / "buoys.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "buoys.py").read_text(encoding="utf-8"))
     route = next(
         node for node in tree.body
         if isinstance(node, ast.FunctionDef) and node.name == "create_buoy"
@@ -3542,7 +3569,7 @@ def test_buoy_creation_route_delegates_to_application_service():
 
 
 def test_buoy_summary_route_delegates_query_to_application():
-    tree = ast.parse((API_APP / "routers" / "buoys.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "buoys.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body
@@ -3564,7 +3591,7 @@ def test_buoy_summary_route_delegates_query_to_application():
 
 
 def test_fleet_location_export_delegates_range_validation_to_application():
-    tree = ast.parse((API_APP / "routers" / "telemetry.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "telemetry.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body
@@ -3582,7 +3609,7 @@ def test_fleet_location_export_delegates_range_validation_to_application():
 
 
 def test_battery_routes_use_injected_telemetry_port():
-    tree = ast.parse((API_APP / "routers" / "battery.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "battery.py").read_text(encoding="utf-8"))
     imported_modules = {
         node.module
         for node in ast.walk(tree)
@@ -3600,7 +3627,7 @@ def test_battery_routes_use_injected_telemetry_port():
 
     assert "repository" not in imported_modules
     assert "database" not in imported_modules
-    assert "adapters.http.sensor_dependencies" in imported_modules
+    assert "sensor_dependencies" in imported_modules
     assert all("BuoyRepository" not in calls for calls in routes.values())
     assert "ingest_battery_reading" in routes["record_battery"]
     assert "domain.fleet.devices" not in imported_modules
@@ -3618,7 +3645,7 @@ def test_battery_routes_use_injected_telemetry_port():
 
 
 def test_temperature_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -3650,14 +3677,14 @@ def test_temperature_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_temperature_telemetry_gateway" in imported_dependencies
 
 
 def test_pressure_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -3682,7 +3709,7 @@ def test_pressure_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_pressure_telemetry_gateway" in imported_dependencies
@@ -3695,7 +3722,7 @@ def test_pressure_routes_use_injected_telemetry_gateway():
 
 
 def test_salinity_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -3727,14 +3754,14 @@ def test_salinity_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_salinity_telemetry_gateway" in imported_dependencies
 
 
 def test_imu_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -3759,7 +3786,7 @@ def test_imu_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_imu_telemetry_gateway" in imported_dependencies
@@ -3772,7 +3799,7 @@ def test_imu_routes_use_injected_telemetry_gateway():
 
 
 def test_ambient_light_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -3804,14 +3831,14 @@ def test_ambient_light_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_ambient_light_telemetry_gateway" in imported_dependencies
 
 
 def test_wind_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -3843,14 +3870,14 @@ def test_wind_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_wind_telemetry_gateway" in imported_dependencies
 
 
 def test_marine_current_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -3882,14 +3909,14 @@ def test_marine_current_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_marine_current_telemetry_gateway" in imported_dependencies
 
 
 def test_turbidity_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -3921,14 +3948,14 @@ def test_turbidity_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_turbidity_telemetry_gateway" in imported_dependencies
 
 
 def test_dissolved_oxygen_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -3960,14 +3987,14 @@ def test_dissolved_oxygen_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_dissolved_oxygen_telemetry_gateway" in imported_dependencies
 
 
 def test_ph_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -3999,14 +4026,14 @@ def test_ph_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_ph_telemetry_gateway" in imported_dependencies
 
 
 def test_conductivity_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -4038,14 +4065,14 @@ def test_conductivity_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_conductivity_telemetry_gateway" in imported_dependencies
 
 
 def test_chlorophyll_a_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -4077,14 +4104,14 @@ def test_chlorophyll_a_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_chlorophyll_a_telemetry_gateway" in imported_dependencies
 
 
 def test_rainfall_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -4116,14 +4143,14 @@ def test_rainfall_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_rainfall_telemetry_gateway" in imported_dependencies
 
 
 def test_humidity_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -4155,14 +4182,14 @@ def test_humidity_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_humidity_telemetry_gateway" in imported_dependencies
 
 
 def test_air_temperature_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -4194,14 +4221,14 @@ def test_air_temperature_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_air_temperature_telemetry_gateway" in imported_dependencies
 
 
 def test_atmospheric_pressure_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -4233,14 +4260,14 @@ def test_atmospheric_pressure_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_atmospheric_pressure_telemetry_gateway" in imported_dependencies
 
 
 def test_acoustic_altimeter_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -4272,14 +4299,14 @@ def test_acoustic_altimeter_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_acoustic_altimeter_telemetry_gateway" in imported_dependencies
 
 
 def test_underwater_acoustic_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -4311,14 +4338,14 @@ def test_underwater_acoustic_routes_use_injected_telemetry_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_underwater_acoustic_telemetry_gateway" in imported_dependencies
 
 
 def test_sensor_health_route_uses_injected_reader():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body
@@ -4341,14 +4368,14 @@ def test_sensor_health_route_uses_injected_reader():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_sensor_health_reader" in imported_dependencies
 
 
 def test_sensor_health_history_route_uses_injected_reader():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body
@@ -4372,14 +4399,14 @@ def test_sensor_health_history_route_uses_injected_reader():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_sensor_health_reader" in imported_dependencies
 
 
 def test_sensor_health_check_route_uses_injected_gateway():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body
@@ -4404,14 +4431,14 @@ def test_sensor_health_check_route_uses_injected_gateway():
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "adapters.http.sensor_dependencies"
+        and node.module == "sensor_dependencies"
         for alias in node.names
     }
     assert "get_sensor_health_check_gateway" in imported_dependencies
 
 
 def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application():
-    tree = ast.parse((API_APP / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -4450,7 +4477,7 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
 
 
 def test_buoy_analysis_routes_delegate_existence_check_to_application():
-    tree = ast.parse((API_APP / "routers" / "analytics.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "analytics.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body

@@ -493,7 +493,12 @@ def test_accepted_reading_counts_cover_all_supported_families() -> None:
 
 def test_ingestion_router_delegates_device_provenance_to_application() -> None:
     router_source = (
-        Path(__file__).parents[1] / "app" / "routers" / "ingestion.py"
+        Path(__file__).parents[1]
+        / "app"
+        / "adapters"
+        / "http"
+        / "routers"
+        / "ingestion.py"
     ).read_text(encoding="utf-8")
 
     assert 'reading_data["device_id"]' not in router_source

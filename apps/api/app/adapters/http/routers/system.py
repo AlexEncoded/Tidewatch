@@ -4,20 +4,20 @@ import logging
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import Response
-from ..adapters.http.system_dependencies import (
+from ..system_dependencies import (
     get_database_health_reader,
     get_metrics_scraper,
     get_telemetry_queue_metrics_reader,
     get_telemetry_queue_metrics_publisher,
 )
-from ..application.system.ports import DatabaseHealthReader, MetricsScraper
-from ..application.system.health import check_database_health
-from ..application.telemetry.ports import (
+from ....application.system.ports import DatabaseHealthReader, MetricsScraper
+from ....application.system.health import check_database_health
+from ....application.telemetry.ports import (
     TelemetryQueueMetricsUnavailable,
     TelemetryQueueMetricsPublisher,
     TelemetryQueueMetricsReader,
 )
-from ..application.telemetry.queue_metrics import refresh_telemetry_queue_metrics
+from ....application.telemetry.queue_metrics import refresh_telemetry_queue_metrics
 
 
 router = APIRouter()
