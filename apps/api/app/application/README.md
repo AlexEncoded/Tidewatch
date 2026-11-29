@@ -61,7 +61,8 @@ test: analytics may use sensor contracts; fleet may use analytics;
 maintenance may use analytics, fleet, and sensors; sensors may use the shared
 observability metrics port; telemetry may use analytics, fleet, sensors, and
 observability. Changes to this matrix
-should accompany a reviewed context-boundary decision.
+should accompany a reviewed context-boundary decision; the test also requires
+the resulting dependency graph to remain acyclic.
 The generic `TelemetryMetrics` contract lives in `observability/ports.py`, so
 sensor ingestion does not depend on the telemetry workflow context.
 Device registration coordinates buoy existence, domain uniqueness checks,

@@ -4498,6 +4498,7 @@ def test_application_context_imports_follow_the_approved_matrix() -> None:
         "telemetry": {"analytics", "fleet", "observability", "sensors"},
     }
     application = API_APP / "application"
+    graph = {context: set() for context in contexts}
 
     for path in application.rglob("*.py"):
         relative = path.relative_to(application)
@@ -4530,3 +4531,22 @@ def test_application_context_imports_follow_the_approved_matrix() -> None:
                     f"application/{source} imports application/{target} "
                     f"at {path.relative_to(API_APP)}:{node.lineno}"
                 )
+                graph[source].add(target)
+
+    visiting: set[str] = set()
+    visited: set[str] = set()
+
+    def visit(context: str) -> None:
+        assert context not in visiting, (
+            f"application context dependency cycle includes {context}"
+        )
+        if context in visited:
+            return
+        visiting.add(context)
+        for dependency in graph[context]:
+            visit(dependency)
+        visiting.remove(context)
+        visited.add(context)
+
+    for context in contexts:
+        visit(context)
