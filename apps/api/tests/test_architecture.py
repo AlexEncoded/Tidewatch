@@ -63,8 +63,8 @@ from app.adapters.postgres.sensors.acoustic_altimeter_repository import Acoustic
 from app.adapters.postgres.sensors.underwater_acoustic_repository import UnderwaterAcousticRepository
 from app.adapters.postgres.sensors.battery_repository import BatteryRepository
 from app.adapters.postgres.sensors.sensor_health_repository import SensorHealthRepository
-from app.adapters.postgres.quality_summary_repository import QualitySummaryRepository
-from app.adapters.postgres.telemetry_ingestion import TelemetryIngestionRepository
+from app.adapters.postgres.telemetry.quality_summary_repository import QualitySummaryRepository
+from app.adapters.postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepository
 from app.adapters.postgres.maintenance_repository import MaintenanceRepository
 from app.adapters.postgres.wave_analysis import WaveAnalysisRepository
 
@@ -200,16 +200,17 @@ def test_maintenance_worker_depends_on_job_port_not_database_adapters() -> None:
 
 
 def test_telemetry_postgres_adapters_are_grouped_under_the_adapter_package() -> None:
-    from app.adapters.postgres.telemetry_ingestion import TelemetryIngestionRepository
-    from app.adapters.postgres.telemetry_jobs import TelemetryIngestionJobRepository
-    from app.adapters.postgres.telemetry_unit_of_work import (
+    from app.adapters.postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepository
+    from app.adapters.postgres.telemetry.telemetry_jobs import TelemetryIngestionJobRepository
+    from app.adapters.postgres.telemetry.telemetry_unit_of_work import (
         SQLAlchemyTelemetryBatchUnitOfWork,
     )
 
-    expected_module = "app.adapters.postgres"
+    expected_module = "app.adapters.postgres.telemetry"
     assert TelemetryIngestionRepository.__module__.startswith(expected_module)
     assert TelemetryIngestionJobRepository.__module__.startswith(expected_module)
     assert SQLAlchemyTelemetryBatchUnitOfWork.__module__.startswith(expected_module)
+    assert (API_APP / "adapters" / "postgres" / "telemetry" / "__init__.py").is_file()
     assert not (API_APP / "telemetry_ingestion_repository.py").exists()
     assert not (API_APP / "telemetry_ingestion_job_repository.py").exists()
     assert not (API_APP / "sqlalchemy_telemetry_unit_of_work.py").exists()
@@ -377,11 +378,13 @@ def test_orm_entity_modules_are_grouped_under_postgres_adapters() -> None:
         "fleet_entities.py",
         "maintenance_entities.py",
         "sensor_entities.py",
-        "telemetry_entities.py",
+        "telemetry/telemetry_entities.py",
     )
 
     for module in modules:
         assert (API_APP / "adapters" / "postgres" / module).is_file()
+        if "/" in module:
+            assert not (API_APP / "adapters" / "postgres" / Path(module).name).exists()
         assert not (API_APP / module).exists()
 
 
@@ -583,7 +586,7 @@ def test_public_repository_contracts_do_not_expose_orm_entities() -> None:
 
 
 def test_location_ingestion_gateway_returns_domain_snapshot_not_orm_entity() -> None:
-    source = (API_APP / "adapters" / "postgres" / "telemetry_ingestion.py").read_text(
+    source = (API_APP / "adapters" / "postgres" / "telemetry" / "telemetry_ingestion.py").read_text(
         encoding="utf-8"
     )
     tree = ast.parse(source)
@@ -901,9 +904,10 @@ def test_sensor_health_postgres_adapter_is_grouped_under_sensors() -> None:
     assert not (API_APP / module).exists()
 
 
-def test_quality_summary_postgres_adapter_is_grouped_under_postgres() -> None:
+def test_quality_summary_postgres_adapter_is_grouped_under_telemetry() -> None:
     module = "quality_summary_repository.py"
-    assert (API_APP / "adapters" / "postgres" / module).is_file()
+    assert (API_APP / "adapters" / "postgres" / "telemetry" / module).is_file()
+    assert not (API_APP / "adapters" / "postgres" / module).exists()
     assert not (API_APP / module).exists()
 
 
@@ -977,10 +981,10 @@ def test_acoustic_postgres_adapters_are_grouped_under_the_adapter_package() -> N
 
 def test_alert_and_ingestion_job_entities_are_grouped_by_context() -> None:
     from app.adapters.postgres.alert_entities import TemperatureAlertEntity
-    from app.adapters.postgres.telemetry_entities import TelemetryIngestionJobEntity
+    from app.adapters.postgres.telemetry.telemetry_entities import TelemetryIngestionJobEntity
 
     assert TemperatureAlertEntity.__module__ == "app.adapters.postgres.alert_entities"
-    assert TelemetryIngestionJobEntity.__module__ == "app.adapters.postgres.telemetry_entities"
+    assert TelemetryIngestionJobEntity.__module__ == "app.adapters.postgres.telemetry.telemetry_entities"
 
 
 def test_telemetry_domain_contracts_are_grouped_by_context() -> None:
@@ -1497,13 +1501,18 @@ def test_alembic_registers_context_entities_without_compatibility_facade() -> No
     }
 
     assert "entities" not in imported_contexts
+    assert any(
+        isinstance(node, ast.ImportFrom)
+        and node.module == "app.adapters.postgres.telemetry"
+        and any(alias.name == "telemetry_entities" for alias in node.names)
+        for node in ast.walk(migration_env)
+    )
     assert imported_contexts.issuperset(
         {
             "alert_entities",
             "fleet_entities",
             "maintenance_entities",
             "sensor_entities",
-            "telemetry_entities",
         }
     )
 
@@ -1592,7 +1601,7 @@ def test_telemetry_job_http_port_is_implemented_by_sql_adapter() -> None:
     assert isinstance(adapter, TelemetryIngestionJobStore)
     assert isinstance(adapter, TelemetryIngestionWorkerStore)
     route_source = (API_APP / "adapters" / "http" / "routers" / "ingestion.py").read_text(encoding="utf-8")
-    assert "from ..adapters.postgres.telemetry_jobs import" not in route_source
+    assert "from ..adapters.postgres.telemetry.telemetry_jobs import" not in route_source
 
 
 def test_temperature_telemetry_uses_the_dedicated_adapter() -> None:

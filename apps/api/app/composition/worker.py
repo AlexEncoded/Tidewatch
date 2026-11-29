@@ -8,9 +8,9 @@ from ..adapters.postgres.database import SessionLocal
 from ..adapters.postgres.maintenance_notification_job_repository import (
     MaintenanceNotificationJobRepository,
 )
-from ..adapters.postgres.telemetry_ingestion import TelemetryIngestionRepository
-from ..adapters.postgres.telemetry_jobs import TelemetryIngestionJobRepository
-from ..adapters.postgres.telemetry_unit_of_work import (
+from ..adapters.postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepository
+from ..adapters.postgres.telemetry.telemetry_jobs import TelemetryIngestionJobRepository
+from ..adapters.postgres.telemetry.telemetry_unit_of_work import (
     SQLAlchemyTelemetryBatchUnitOfWork,
 )
 from ..adapters.webhook.maintenance_notifications import (

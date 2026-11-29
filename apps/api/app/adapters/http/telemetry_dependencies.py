@@ -8,9 +8,9 @@ from ...application.telemetry.ports import (
     TelemetryMetrics,
 )
 from ..postgres.database import get_db
-from ..postgres.telemetry_ingestion import TelemetryIngestionRepository
-from ..postgres.telemetry_jobs import TelemetryIngestionJobRepository
-from ..postgres.telemetry_unit_of_work import SQLAlchemyTelemetryBatchUnitOfWork
+from ..postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepository
+from ..postgres.telemetry.telemetry_jobs import TelemetryIngestionJobRepository
+from ..postgres.telemetry.telemetry_unit_of_work import SQLAlchemyTelemetryBatchUnitOfWork
 from ..prometheus.telemetry_metrics import PrometheusTelemetryMetrics
 
 

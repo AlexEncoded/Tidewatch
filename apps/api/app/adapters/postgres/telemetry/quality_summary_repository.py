@@ -3,10 +3,10 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ...application.telemetry.quality_ports import QualitySummaryReader
-from ...domain.sensors.reading_quality import ReadingQuality
-from .fleet.buoy_registry_repository import BuoyRegistryRepository
-from .sensor_entities import (
+from ....application.telemetry.quality_ports import QualitySummaryReader
+from ....domain.sensors.reading_quality import ReadingQuality
+from ..fleet.buoy_registry_repository import BuoyRegistryRepository
+from ..sensor_entities import (
     AcousticAltimeterReadingEntity,
     AirTemperatureReadingEntity,
     AmbientLightReadingEntity,

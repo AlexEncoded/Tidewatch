@@ -11,10 +11,10 @@ from sqlalchemy.orm import sessionmaker
 from app.adapters.postgres.database import Base, TidewatchSession, engine
 from app.adapters.postgres.fleet_entities import BuoyEntity, DeviceEntity
 from app.adapters.postgres.sensor_entities import TemperatureReadingEntity
-from app.adapters.postgres.telemetry_unit_of_work import SQLAlchemyTelemetryBatchUnitOfWork
-from app.adapters.postgres.telemetry_jobs import TelemetryIngestionJobRepository
-from app.adapters.postgres.telemetry_ingestion import TelemetryIngestionRepository
-from app.adapters.postgres.telemetry_entities import TelemetryIngestionJobEntity
+from app.adapters.postgres.telemetry.telemetry_unit_of_work import SQLAlchemyTelemetryBatchUnitOfWork
+from app.adapters.postgres.telemetry.telemetry_jobs import TelemetryIngestionJobRepository
+from app.adapters.postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepository
+from app.adapters.postgres.telemetry.telemetry_entities import TelemetryIngestionJobEntity
 from app.adapters.prometheus.telemetry_metrics import PrometheusTelemetryMetrics
 from app.application.telemetry.ports import TelemetryQueueMetricsUnavailable
 from app.domain.telemetry.job import TelemetryJobIdempotencyConflict
