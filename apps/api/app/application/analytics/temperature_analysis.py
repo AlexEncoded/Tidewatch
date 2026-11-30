@@ -2,24 +2,25 @@
 
 from ...domain.sensors.temperature import (
     TemperatureAnalysisSnapshot,
+    TemperatureTelemetrySnapshot,
     analyze_temperature_samples,
     valid_temperature_readings,
 )
-from ..sensors.marine_water_ports import TemperatureTelemetryReader
+from .ports import TemperatureAnalysisReader
 
 
 def list_valid_temperature_readings(
-    reader: TemperatureTelemetryReader,
+    reader: TemperatureAnalysisReader,
     buoy_id: str,
     window: int,
-) -> list:
+) -> list[TemperatureTelemetrySnapshot]:
     """Read a temperature window while excluding invalid telemetry."""
     return valid_temperature_readings(reader.list_temperatures(buoy_id, window))
 
 
 def analyze_temperature_readings(
     buoy_id: str,
-    readings: list,
+    readings: list[TemperatureTelemetrySnapshot],
     threshold: float,
 ) -> TemperatureAnalysisSnapshot:
     """Map valid temperature readings into the public analysis contract."""
@@ -27,7 +28,7 @@ def analyze_temperature_readings(
 
 
 def analyze_temperature_for_buoy(
-    reader: TemperatureTelemetryReader,
+    reader: TemperatureAnalysisReader,
     buoy_id: str,
     window: int,
     threshold: float,

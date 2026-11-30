@@ -1,11 +1,11 @@
 """Application service for the pressure-analysis use case."""
 
 from ...domain.sensors.pressure import PressureAnalysisSnapshot, estimate_pressure
-from ..sensors.marine_water_ports import PressureTelemetryReader
+from .ports import PressureAnalysisReader
 
 
 def analyze_pressure_for_buoy(
-    reader: PressureTelemetryReader,
+    reader: PressureAnalysisReader,
     buoy_id: str,
     window: int,
 ) -> PressureAnalysisSnapshot:

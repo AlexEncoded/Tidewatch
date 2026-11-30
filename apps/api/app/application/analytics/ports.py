@@ -4,23 +4,38 @@ from datetime import datetime
 from typing import Protocol
 
 from ...domain.analytics.wave import WaveAnalysisSnapshot
+from ...domain.fleet.devices import SensorChannel
 from ...domain.fleet.location import LocationTelemetrySnapshot
-from ..sensors.motion_ports import ImuTelemetryReader
-from ..sensors.marine_water_ports import (
-    PressureTelemetryReader,
-    TemperatureTelemetryReader,
-)
+from ...domain.sensors.imu import ImuTelemetrySnapshot
+from ...domain.sensors.pressure import PressureTelemetrySnapshot
+from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
 
 
-class PressureAnalysisReader(PressureTelemetryReader, Protocol):
+class PressureAnalysisReader(Protocol):
     """Read pressure telemetry required by sea-state analysis."""
+
+    def list_pressures(
+        self,
+        buoy_id: str,
+        limit: int,
+        sensor_channel: SensorChannel | None = "A",
+    ) -> list[PressureTelemetrySnapshot]:
+        ...
 
     def buoy_exists(self, buoy_id: str) -> bool:
         ...
 
 
-class TemperatureAnalysisReader(TemperatureTelemetryReader, Protocol):
+class TemperatureAnalysisReader(Protocol):
     """Read temperature telemetry required by temperature analysis."""
+
+    def list_temperatures(
+        self,
+        buoy_id: str,
+        limit: int,
+        sensor_channel: SensorChannel | None = "A",
+    ) -> list[TemperatureTelemetrySnapshot]:
+        ...
 
     def buoy_exists(self, buoy_id: str) -> bool:
         ...
@@ -39,8 +54,16 @@ class LocationAnalysisReader(Protocol):
         ...
 
 
-class WaveAnalysisReader(ImuTelemetryReader, LocationAnalysisReader, Protocol):
+class WaveAnalysisReader(LocationAnalysisReader, Protocol):
     """Compose sensor and fleet reads required by wave analysis."""
+
+    def list_imu(
+        self,
+        buoy_id: str,
+        limit: int,
+        sensor_channel: SensorChannel | None = "A",
+    ) -> list[ImuTelemetrySnapshot]:
+        ...
 
     def buoy_exists(self, buoy_id: str) -> bool:
         ...
