@@ -27,7 +27,7 @@ from app.application.analytics.wave_analysis import (
     analyze_wave_for_buoy,
 )
 from app.domain.analytics.wave import WaveAnalysisSnapshot
-from app.application.analytics.movement_analysis import analyze_movement_for_buoy
+from app.application.fleet.movement_analysis import analyze_movement_for_buoy
 from app.domain.fleet.movement import MovementAnalysisSnapshot
 from app.application.analytics.pressure_analysis import analyze_pressure_for_buoy
 from app.domain.sensors.pressure import PressureAnalysisSnapshot

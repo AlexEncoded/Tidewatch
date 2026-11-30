@@ -39,11 +39,6 @@ class LocationAnalysisReader(Protocol):
         ...
 
 
-class MovementAnalysisReader(LocationAnalysisReader, Protocol):
-    def buoy_exists(self, buoy_id: str) -> bool:
-        ...
-
-
 class WaveAnalysisReader(ImuTelemetryReader, LocationAnalysisReader, Protocol):
     """Compose sensor and fleet reads required by wave analysis."""
 

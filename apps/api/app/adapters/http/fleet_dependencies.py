@@ -9,7 +9,7 @@ from ...application.fleet.device_ports import (
     DeviceRegistry,
     DeviceStatusRegistry,
 )
-from ...application.analytics.ports import MovementAnalysisReader
+from ...application.fleet.ports import MovementAnalysisReader
 from ...application.fleet.ports import (
     BuoyLocationHistoryReader,
     BuoyLocationUpdater,

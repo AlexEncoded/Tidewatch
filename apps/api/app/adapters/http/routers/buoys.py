@@ -32,7 +32,7 @@ from ....application.fleet.ports import (
     BuoyRegistrar,
     FleetMetrics,
 )
-from ....application.analytics.ports import MovementAnalysisReader
+from ....application.fleet.ports import MovementAnalysisReader
 from ....application.fleet.buoy_status import update_buoy_status as change_buoy_status
 from ....application.fleet.buoy_summaries import list_buoy_summaries
 from ....domain.fleet.buoy import BuoyLocationCommand, BuoyRegistrationCommand, BuoyStatusCommand
