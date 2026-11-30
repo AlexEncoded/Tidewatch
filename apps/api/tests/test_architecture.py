@@ -1419,7 +1419,8 @@ def test_database_health_reader_is_grouped_with_system_ports() -> None:
     assert (API_APP / "application" / "system" / "health.py").is_file()
     assert not (API_APP / "application" / "system_ports.py").exists()
     assert not (API_APP / "application" / "system_health.py").exists()
-    assert (API_APP / "adapters" / "postgres" / "database_health.py").is_file()
+    assert (API_APP / "adapters" / "postgres" / "system" / "database_health.py").is_file()
+    assert not (API_APP / "adapters" / "postgres" / "database_health.py").exists()
     assert not (API_APP / "database_health.py").exists()
 
 
