@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ....domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnapshot
 from ....domain.fleet.devices import SensorChannel
-from ..sensor_entities import AcousticAltimeterReadingEntity
+from .entities import AcousticAltimeterReadingEntity
 
 
 class AcousticAltimeterRepository:

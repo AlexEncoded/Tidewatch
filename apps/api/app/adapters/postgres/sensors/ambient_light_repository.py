@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ....domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
 from ....domain.fleet.devices import SensorChannel
-from ..sensor_entities import AmbientLightReadingEntity
+from .entities import AmbientLightReadingEntity
 
 
 class AmbientLightRepository:

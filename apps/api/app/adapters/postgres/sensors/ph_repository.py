@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ....domain.sensors.ph import PHTelemetrySnapshot
 from ....domain.fleet.devices import SensorChannel
-from ..sensor_entities import PHReadingEntity
+from .entities import PHReadingEntity
 
 
 class PHRepository:

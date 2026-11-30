@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ....domain.sensors.dissolved_oxygen import DissolvedOxygenTelemetrySnapshot
 from ....domain.fleet.devices import SensorChannel
-from ..sensor_entities import DissolvedOxygenReadingEntity
+from .entities import DissolvedOxygenReadingEntity
 
 
 class DissolvedOxygenRepository:

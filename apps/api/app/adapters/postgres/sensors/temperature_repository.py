@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ....domain.sensors.temperature import TemperatureTelemetrySnapshot
-from ..sensor_entities import TemperatureReadingEntity
+from .entities import TemperatureReadingEntity
 from ....domain.fleet.devices import SensorChannel
 
 

@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ....domain.sensors.marine_current import MarineCurrentTelemetrySnapshot
 from ....domain.fleet.devices import SensorChannel
-from ..sensor_entities import MarineCurrentReadingEntity
+from .entities import MarineCurrentReadingEntity
 
 
 class MarineCurrentRepository:

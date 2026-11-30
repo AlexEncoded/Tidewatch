@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ....domain.sensors.humidity import HumidityTelemetrySnapshot
 from ....domain.fleet.devices import SensorChannel
-from ..sensor_entities import HumidityReadingEntity
+from .entities import HumidityReadingEntity
 
 
 class HumidityRepository:

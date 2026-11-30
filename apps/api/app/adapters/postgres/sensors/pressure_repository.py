@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ....domain.sensors.pressure import PressureTelemetrySnapshot
 from ....domain.fleet.devices import SensorChannel
-from ..sensor_entities import PressureReadingEntity
+from .entities import PressureReadingEntity
 
 
 class PressureRepository:
