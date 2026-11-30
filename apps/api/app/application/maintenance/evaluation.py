@@ -5,7 +5,7 @@ from datetime import datetime
 
 from ..sensors.battery_health import analyze_battery_health_for_buoy
 from ..fleet.device_health import summarize_device_health_for_buoy
-from ..analytics.movement_analysis import analyze_movement_for_buoy
+from ..fleet.movement_analysis import analyze_movement_for_buoy
 from .ports import MaintenanceMetrics, MaintenanceReader
 from ..sensors.sensor_health import evaluate_sensor_health_snapshot
 from ...domain.sensors.battery_health import BatteryHealthSnapshot

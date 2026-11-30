@@ -1096,6 +1096,7 @@ def test_fleet_application_services_are_grouped_by_context() -> None:
         "device_status.py",
         "fleet_locations.py",
         "location_queries.py",
+        "movement_analysis.py",
         "ports.py",
         "stale_buoys.py",
     ):
@@ -1126,14 +1127,15 @@ def test_fleet_application_services_are_grouped_by_context() -> None:
 def test_analysis_ports_are_grouped_by_context() -> None:
     from app.application.analytics.ports import (
         LocationAnalysisReader,
-        MovementAnalysisReader,
         PressureAnalysisReader,
         TemperatureAnalysisReader,
         WaveAnalysisReader,
     )
+    from app.application.fleet.ports import MovementAnalysisReader
+
+    assert MovementAnalysisReader.__module__ == "app.application.fleet.ports"
     for port in (
         LocationAnalysisReader,
-        MovementAnalysisReader,
         PressureAnalysisReader,
         TemperatureAnalysisReader,
         WaveAnalysisReader,
@@ -1142,9 +1144,10 @@ def test_analysis_ports_are_grouped_by_context() -> None:
 
     analytics = API_APP / "application" / "analytics"
     application = API_APP / "application"
+    assert (API_APP / "application" / "fleet" / "movement_analysis.py").is_file()
+    assert not (analytics / "movement_analysis.py").exists()
     for module in (
         "analysis_queries.py",
-        "movement_analysis.py",
         "ports.py",
         "pressure_analysis.py",
         "temperature_analysis.py",
@@ -4572,12 +4575,12 @@ def test_application_context_imports_follow_the_approved_matrix() -> None:
     }
     allowed = {
         "analytics": {"sensors"},
-        "fleet": {"analytics"},
+        "fleet": set(),
         "maintenance": {"analytics", "fleet", "sensors"},
         "observability": set(),
         "sensors": {"observability"},
         "system": set(),
-        "telemetry": {"analytics", "fleet", "observability", "sensors"},
+        "telemetry": {"fleet", "observability", "sensors"},
     }
     application = API_APP / "application"
     graph = {context: set() for context in contexts}
