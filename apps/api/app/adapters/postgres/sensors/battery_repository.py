@@ -9,7 +9,7 @@ from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ..fleet.device_repository import DeviceRepository
 from ....domain.fleet.devices import DeviceSnapshot
 from ....domain.sensors.battery import BatteryTelemetrySnapshot
-from ..fleet_entities import BatteryReadingEntity
+from .entities import BatteryReadingEntity
 
 
 class BatteryRepository:

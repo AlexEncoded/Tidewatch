@@ -3,7 +3,7 @@
 from datetime import datetime
 
 from sqlalchemy import DateTime, Float, ForeignKey, JSON, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..database import Base
 
@@ -297,3 +297,21 @@ class SensorHealthCheckEntity(Base):
     missing_sensors: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
     decisions: Mapped[dict[str, str]] = mapped_column(JSON, nullable=False, default=dict)
     checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+
+
+class BatteryReadingEntity(Base):
+    __tablename__ = "battery_readings"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    buoy_id: Mapped[str] = mapped_column(
+        ForeignKey("buoys.id", ondelete="CASCADE"), index=True
+    )
+    device_id: Mapped[str] = mapped_column(String(1), nullable=False, default="A")
+    physical_device_id: Mapped[str | None] = mapped_column(
+        ForeignKey("devices.device_id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    battery_percent: Mapped[float] = mapped_column(Float, nullable=False)
+    measured_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, index=True
+    )
+    buoy: Mapped["BuoyEntity"] = relationship("BuoyEntity", back_populates="battery_readings")

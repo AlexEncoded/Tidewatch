@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.application.fleet.availability_metrics import initialize_availability_metrics
 from app.adapters.postgres.database import Base
-from app.adapters.postgres.fleet_entities import BuoyEntity, DeviceEntity
+from app.adapters.postgres.fleet.entities import BuoyEntity, DeviceEntity
 from app.adapters.postgres.fleet.buoy_registry_repository import BuoyRegistryRepository
 from app.adapters.postgres.fleet.device_repository import DeviceRepository
 from app.adapters.prometheus.fleet_metrics import PrometheusFleetMetrics
