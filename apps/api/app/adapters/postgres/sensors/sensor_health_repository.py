@@ -30,7 +30,7 @@ from ....domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
 
 from .entities import SensorHealthCheckEntity
 from .sensor_telemetry_repositories import SensorTelemetryRepositories
-from ..persistence_mappers import sensor_health_check_snapshot
+from .mappers import sensor_health_check_snapshot
 from ....domain.fleet.devices import SensorChannel
 
 

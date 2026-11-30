@@ -1435,10 +1435,13 @@ def test_database_health_reader_is_grouped_with_system_ports() -> None:
     assert not (API_APP / "database_health.py").exists()
 
 
-def test_persistence_helpers_are_grouped_with_postgres_adapters() -> None:
-    for module in ("persistence_mappers.py", "persistence_utils.py"):
-        assert (API_APP / "adapters" / "postgres" / module).is_file()
-        assert not (API_APP / module).exists()
+def test_persistence_helpers_are_grouped_by_context_or_shared_scope() -> None:
+    postgres = API_APP / "adapters" / "postgres"
+    assert (postgres / "fleet" / "mappers.py").is_file()
+    assert (postgres / "sensors" / "mappers.py").is_file()
+    assert (postgres / "persistence_utils.py").is_file()
+    assert not (postgres / "persistence_mappers.py").exists()
+    assert not (API_APP / "persistence_utils.py").exists()
 
 
 def test_core_sensor_persistence_entities_are_grouped_by_context() -> None:
