@@ -9,7 +9,7 @@ from ...application.analytics.ports import (
     WaveAnalysisMetrics,
     WaveAnalysisReader,
 )
-from ..postgres.database import get_db
+from ..postgres.shared.database import get_db
 from ..postgres.maintenance.temperature_alert_repository import TemperatureAlertRepository
 from ..postgres.sensors.temperature_repository import TemperatureRepository
 from ..postgres.sensors.pressure_repository import PressureRepository

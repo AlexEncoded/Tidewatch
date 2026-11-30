@@ -7,7 +7,7 @@ from ...application.telemetry.ports import (
     TelemetryIngestionGateway,
     TelemetryMetrics,
 )
-from ..postgres.database import get_db
+from ..postgres.shared.database import get_db
 from ..postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepository
 from ..postgres.telemetry.telemetry_jobs import TelemetryIngestionJobRepository
 from ..postgres.telemetry.telemetry_unit_of_work import SQLAlchemyTelemetryBatchUnitOfWork

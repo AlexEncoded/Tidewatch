@@ -12,7 +12,7 @@ from ..application.fleet.availability_metrics import initialize_availability_met
 from ..adapters.postgres.fleet.buoy_registry_repository import BuoyRegistryRepository
 from ..adapters.postgres.fleet.device_repository import DeviceRepository
 from ..adapters.opentelemetry.tracing import configure_telemetry
-from ..adapters.postgres.database import SessionLocal
+from ..adapters.postgres.shared.database import SessionLocal
 from ..adapters.prometheus.fleet_metrics import PrometheusFleetMetrics
 from ..adapters.prometheus.http_request_metrics import PrometheusHttpRequestMetrics
 from ..adapters.http.routers.alerts import router as alerts_router

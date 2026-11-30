@@ -4,7 +4,7 @@ import logging
 import os
 import time
 
-from ..adapters.postgres.database import SessionLocal
+from ..adapters.postgres.shared.database import SessionLocal
 from ..adapters.postgres.maintenance.maintenance_notification_job_repository import (
     MaintenanceNotificationJobRepository,
 )

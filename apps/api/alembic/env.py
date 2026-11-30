@@ -7,7 +7,7 @@ from sqlalchemy import engine_from_config, pool
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from app.adapters.postgres.database import Base  # noqa: E402
+from app.adapters.postgres.shared.database import Base  # noqa: E402
 from app.adapters.postgres.fleet import entities as fleet_entities  # noqa: E402, F401
 from app.adapters.postgres.telemetry import telemetry_entities  # noqa: E402, F401
 from app.adapters.postgres.sensors import entities as sensor_entities  # noqa: E402, F401
