@@ -377,7 +377,7 @@ def test_orm_entity_modules_are_grouped_under_postgres_adapters() -> None:
         "maintenance/alert_entities.py",
         "fleet_entities.py",
         "maintenance/maintenance_entities.py",
-        "sensor_entities.py",
+        "sensors/entities.py",
         "telemetry/telemetry_entities.py",
     )
 
@@ -466,7 +466,7 @@ def test_dependency_facade_reexports_context_specific_providers() -> None:
 
 
 def test_sensor_orm_mappings_keep_foreign_keys_without_fleet_relationships() -> None:
-    from app.adapters.postgres import sensor_entities
+    from app.adapters.postgres.sensors import entities as sensor_entities
 
     sensor_mappings = [
         mapping
@@ -1439,7 +1439,7 @@ def test_persistence_helpers_are_grouped_with_postgres_adapters() -> None:
 
 
 def test_core_sensor_persistence_entities_are_grouped_by_context() -> None:
-    from app.adapters.postgres.sensor_entities import (
+    from app.adapters.postgres.sensors.entities import (
         AcousticAltimeterReadingEntity,
         AirTemperatureReadingEntity,
         AmbientLightReadingEntity,
@@ -1461,25 +1461,25 @@ def test_core_sensor_persistence_entities_are_grouped_by_context() -> None:
         WindReadingEntity,
     )
 
-    assert AmbientLightReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert AcousticAltimeterReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert AirTemperatureReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert AtmosphericPressureReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert ChlorophyllAReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert ConductivityReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert DissolvedOxygenReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert HumidityReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert PressureReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert RainfallReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert SalinityReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert SensorHealthCheckEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert TemperatureReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert TurbidityReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert UnderwaterAcousticReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert ImuReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert MarineCurrentReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert PHReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
-    assert WindReadingEntity.__module__ == "app.adapters.postgres.sensor_entities"
+    assert AmbientLightReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert AcousticAltimeterReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert AirTemperatureReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert AtmosphericPressureReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert ChlorophyllAReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert ConductivityReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert DissolvedOxygenReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert HumidityReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert PressureReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert RainfallReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert SalinityReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert SensorHealthCheckEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert TemperatureReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert TurbidityReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert UnderwaterAcousticReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert ImuReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert MarineCurrentReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert PHReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert WindReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
 
 
 def test_orm_compatibility_facade_is_removed_and_never_imported() -> None:
@@ -1495,7 +1495,7 @@ def test_orm_compatibility_facade_is_removed_and_never_imported() -> None:
                 node
                 for node in ast.walk(tree)
                 if isinstance(node, ast.ImportFrom)
-                and node.module in {"entities", "app.entities"}
+                and (node.module == "app.entities" or (node.module == "entities" and node.level == 0))
             ]
             assert not compatibility_imports, path.relative_to(API_APP.parent)
 
@@ -1526,6 +1526,12 @@ def test_alembic_registers_context_entities_without_compatibility_facade() -> No
     )
     assert any(
         isinstance(node, ast.ImportFrom)
+        and node.module == "app.adapters.postgres.sensors"
+        and any(alias.name == "entities" for alias in node.names)
+        for node in ast.walk(migration_env)
+    )
+    assert any(
+        isinstance(node, ast.ImportFrom)
         and node.module == "app.adapters.postgres.telemetry"
         and any(alias.name == "telemetry_entities" for alias in node.names)
         for node in ast.walk(migration_env)
@@ -1533,7 +1539,6 @@ def test_alembic_registers_context_entities_without_compatibility_facade() -> No
     assert imported_contexts.issuperset(
         {
             "fleet_entities",
-            "sensor_entities",
         }
     )
 

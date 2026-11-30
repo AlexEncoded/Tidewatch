@@ -5,7 +5,7 @@ from ...domain.fleet.devices import DeviceSnapshot
 from ...domain.sensors.sensor_completeness import MissingSensorChannelLabel
 from ...domain.sensors.sensor_health import SensorHealthCheckSnapshot
 from .fleet_entities import BuoyEntity, DeviceEntity
-from .sensor_entities import SensorHealthCheckEntity
+from .sensors.entities import SensorHealthCheckEntity
 
 
 def sensor_health_check_snapshot(

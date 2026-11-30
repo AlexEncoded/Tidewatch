@@ -10,9 +10,9 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from app.adapters.postgres.database import Base  # noqa: E402
 from app.adapters.postgres import (  # noqa: E402, F401
     fleet_entities,
-    sensor_entities,
 )
 from app.adapters.postgres.telemetry import telemetry_entities  # noqa: E402, F401
+from app.adapters.postgres.sensors import entities as sensor_entities  # noqa: E402, F401
 from app.adapters.postgres.maintenance import (
     alert_entities,
     maintenance_entities,

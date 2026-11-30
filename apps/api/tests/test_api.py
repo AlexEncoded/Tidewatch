@@ -10,7 +10,7 @@ from fastapi import FastAPI
 from sqlalchemy import delete
 
 from app.adapters.postgres.database import SessionLocal, create_tables, resolve_database_url
-from app.adapters.postgres.sensor_entities import (
+from app.adapters.postgres.sensors.entities import (
     AcousticAltimeterReadingEntity,
     AirTemperatureReadingEntity,
     AmbientLightReadingEntity,

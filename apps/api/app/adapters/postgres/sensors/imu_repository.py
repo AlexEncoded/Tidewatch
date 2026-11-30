@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ....domain.sensors.imu import ImuTelemetrySnapshot
 from ....domain.fleet.devices import SensorChannel
-from ..sensor_entities import ImuReadingEntity
+from .entities import ImuReadingEntity
 
 
 class ImuRepository:

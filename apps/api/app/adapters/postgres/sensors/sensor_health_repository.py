@@ -28,7 +28,7 @@ from ....domain.sensors.marine_current import MarineCurrentTelemetrySnapshot
 from ....domain.sensors.wind import WindTelemetrySnapshot
 from ....domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
 
-from ..sensor_entities import SensorHealthCheckEntity
+from .entities import SensorHealthCheckEntity
 from .sensor_telemetry_repositories import SensorTelemetryRepositories
 from ..persistence_mappers import sensor_health_check_snapshot
 from ....domain.fleet.devices import SensorChannel

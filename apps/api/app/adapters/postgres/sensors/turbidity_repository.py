@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ....domain.sensors.turbidity import TurbidityTelemetrySnapshot
-from ..sensor_entities import TurbidityReadingEntity
+from .entities import TurbidityReadingEntity
 from ....domain.fleet.devices import SensorChannel
 
 
