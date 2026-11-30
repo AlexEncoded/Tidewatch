@@ -3,11 +3,8 @@ from types import SimpleNamespace
 
 from app.domain.fleet.buoy import BuoySnapshot
 from app.domain.fleet.devices import DeviceSnapshot
-from app.adapters.postgres.persistence_mappers import (
-    buoy_snapshot,
-    device_snapshot,
-    sensor_health_check_snapshot,
-)
+from app.adapters.postgres.fleet.mappers import buoy_snapshot, device_snapshot
+from app.adapters.postgres.sensors.mappers import sensor_health_check_snapshot
 
 
 def test_buoy_entity_mapper_returns_domain_snapshot_without_losing_fields() -> None:

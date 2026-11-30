@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from ....domain.fleet.buoy import BuoyLocationCommand, BuoySnapshot
 from ....domain.fleet.location import LocationTelemetrySnapshot
 from .entities import BuoyEntity, BuoyLocationReadingEntity
-from ..persistence_mappers import buoy_snapshot
+from .mappers import buoy_snapshot
 
 
 class BuoyLocationRepository:

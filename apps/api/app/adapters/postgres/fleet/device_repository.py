@@ -13,7 +13,7 @@ from ....domain.fleet.devices import (
     DeviceStatusCommand,
 )
 from .entities import BuoyEntity, DeviceEntity
-from ..persistence_mappers import device_snapshot
+from .mappers import device_snapshot
 from ..persistence_utils import is_newer_timestamp
 
 
