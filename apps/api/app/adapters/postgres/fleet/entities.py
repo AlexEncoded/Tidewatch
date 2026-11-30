@@ -5,7 +5,8 @@ from datetime import datetime
 from sqlalchemy import DateTime, Float, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from .database import Base
+from ..database import Base
+from ..sensors.entities import BatteryReadingEntity  # noqa: F401
 
 
 class BuoyEntity(Base):
@@ -66,21 +67,3 @@ class BuoyLocationReadingEntity(Base):
         DateTime(timezone=True), nullable=False, index=True
     )
     buoy: Mapped[BuoyEntity] = relationship(back_populates="location_readings")
-
-
-class BatteryReadingEntity(Base):
-    __tablename__ = "battery_readings"
-
-    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
-    buoy_id: Mapped[str] = mapped_column(
-        ForeignKey("buoys.id", ondelete="CASCADE"), index=True
-    )
-    device_id: Mapped[str] = mapped_column(String(1), nullable=False, default="A")
-    physical_device_id: Mapped[str | None] = mapped_column(
-        ForeignKey("devices.device_id", ondelete="SET NULL"), nullable=True, index=True
-    )
-    battery_percent: Mapped[float] = mapped_column(Float, nullable=False)
-    measured_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, index=True
-    )
-    buoy: Mapped[BuoyEntity] = relationship(back_populates="battery_readings")

@@ -353,18 +353,19 @@ def test_analytics_domain_types_are_grouped_by_context() -> None:
 
 
 def test_fleet_persistence_entities_are_grouped_by_context() -> None:
-    from app.adapters.postgres.fleet_entities import BuoyEntity
-    from app.adapters.postgres.fleet_entities import (
-        BatteryReadingEntity,
+    from app.adapters.postgres.sensors.entities import BatteryReadingEntity
+    from app.adapters.postgres.fleet.entities import (
         BuoyEntity,
         BuoyLocationReadingEntity,
         DeviceEntity,
     )
 
-    assert BuoyEntity.__module__ == "app.adapters.postgres.fleet_entities"
-    assert DeviceEntity.__module__ == "app.adapters.postgres.fleet_entities"
-    assert BuoyLocationReadingEntity.__module__ == "app.adapters.postgres.fleet_entities"
-    assert BatteryReadingEntity.__module__ == "app.adapters.postgres.fleet_entities"
+    assert BuoyEntity.__module__ == "app.adapters.postgres.fleet.entities"
+    assert DeviceEntity.__module__ == "app.adapters.postgres.fleet.entities"
+    assert BuoyLocationReadingEntity.__module__ == "app.adapters.postgres.fleet.entities"
+    assert BatteryReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
+    assert not (API_APP / "adapters" / "postgres" / "fleet_entities.py").exists()
+    assert not (API_APP / "adapters" / "postgres" / "sensor_entities.py").exists()
     assert set(BuoyEntity.__mapper__.relationships.keys()) == {
         "battery_readings",
         "devices",
@@ -375,7 +376,7 @@ def test_fleet_persistence_entities_are_grouped_by_context() -> None:
 def test_orm_entity_modules_are_grouped_under_postgres_adapters() -> None:
     modules = (
         "maintenance/alert_entities.py",
-        "fleet_entities.py",
+        "fleet/entities.py",
         "maintenance/maintenance_entities.py",
         "sensors/entities.py",
         "telemetry/telemetry_entities.py",
@@ -473,9 +474,11 @@ def test_sensor_orm_mappings_keep_foreign_keys_without_fleet_relationships() -> 
         for mapping in vars(sensor_entities).values()
         if getattr(mapping, "__module__", None) == sensor_entities.__name__
         and hasattr(mapping, "__table__")
+        and mapping is not sensor_entities.BatteryReadingEntity
     ]
 
     assert sensor_mappings
+    assert set(sensor_entities.BatteryReadingEntity.__mapper__.relationships.keys()) == {"buoy"}
     for mapping in sensor_mappings:
         assert not mapping.__mapper__.relationships
         assert mapping.__table__.c.buoy_id.foreign_keys
@@ -1511,7 +1514,7 @@ def test_alembic_registers_context_entities_without_compatibility_facade() -> No
         for alias in node.names
     }
 
-    assert "entities" not in imported_contexts
+    assert not imported_contexts
     assert any(
         isinstance(node, ast.ImportFrom)
         and node.module == "app.adapters.postgres.maintenance"
@@ -1532,14 +1535,15 @@ def test_alembic_registers_context_entities_without_compatibility_facade() -> No
     )
     assert any(
         isinstance(node, ast.ImportFrom)
+        and node.module == "app.adapters.postgres.fleet"
+        and any(alias.name == "entities" for alias in node.names)
+        for node in ast.walk(migration_env)
+    )
+    assert any(
+        isinstance(node, ast.ImportFrom)
         and node.module == "app.adapters.postgres.telemetry"
         and any(alias.name == "telemetry_entities" for alias in node.names)
         for node in ast.walk(migration_env)
-    )
-    assert imported_contexts.issuperset(
-        {
-            "fleet_entities",
-        }
     )
 
 

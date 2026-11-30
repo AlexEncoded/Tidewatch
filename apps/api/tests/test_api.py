@@ -31,12 +31,12 @@ from app.adapters.postgres.sensors.entities import (
     UnderwaterAcousticReadingEntity,
     WindReadingEntity,
 )
-from app.adapters.postgres.fleet_entities import (
+from app.adapters.postgres.fleet.entities import (
     BuoyEntity,
-    BatteryReadingEntity,
     DeviceEntity,
     BuoyLocationReadingEntity,
 )
+from app.adapters.postgres.sensors.entities import BatteryReadingEntity
 from app.adapters.postgres.telemetry.telemetry_entities import TelemetryIngestionJobEntity
 from app.main import app
 from app.config.settings import configured_wave_imu_factor
