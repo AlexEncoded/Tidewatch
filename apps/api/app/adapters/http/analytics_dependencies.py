@@ -14,7 +14,7 @@ from ..postgres.maintenance.temperature_alert_repository import TemperatureAlert
 from ..postgres.sensors.temperature_repository import TemperatureRepository
 from ..postgres.sensors.pressure_repository import PressureRepository
 from ..prometheus.wave_analysis import PrometheusWaveAnalysisMetrics
-from ..postgres.wave_analysis import WaveAnalysisRepository
+from ..postgres.analytics.wave_analysis import WaveAnalysisRepository
 
 
 
