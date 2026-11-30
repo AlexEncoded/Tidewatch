@@ -8,7 +8,7 @@ from ...application.telemetry.ports import (
     TelemetryQueueMetricsPublisher,
     TelemetryQueueMetricsReader,
 )
-from ..postgres.database import get_db
+from ..postgres.shared.database import get_db
 from ..postgres.system.database_health import SQLDatabaseHealthReader
 from ..postgres.telemetry.telemetry_jobs import TelemetryIngestionJobRepository
 from ..prometheus.metrics_scraper import PrometheusMetricsScraper

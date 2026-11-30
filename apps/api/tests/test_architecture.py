@@ -390,7 +390,8 @@ def test_orm_entity_modules_are_grouped_under_postgres_adapters() -> None:
 
 
 def test_sqlalchemy_database_configuration_is_grouped_with_postgres_adapters() -> None:
-    assert (API_APP / "adapters" / "postgres" / "database.py").is_file()
+    assert (API_APP / "adapters" / "postgres" / "shared" / "database.py").is_file()
+    assert not (API_APP / "adapters" / "postgres" / "database.py").exists()
     assert not (API_APP / "database.py").exists()
 
 

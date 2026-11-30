@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from ...application.maintenance.ports import MaintenanceMetrics, MaintenanceReader
 from ...application.maintenance.notification_ports import MaintenanceNotificationJobStore
 from ...application.telemetry.quality_ports import QualitySummaryReader
-from ..postgres.database import get_db
+from ..postgres.shared.database import get_db
 from ..postgres.telemetry.quality_summary_repository import QualitySummaryRepository
 from ..postgres.maintenance.maintenance_notification_job_repository import (
     MaintenanceNotificationJobRepository,

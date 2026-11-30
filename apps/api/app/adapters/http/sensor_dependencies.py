@@ -33,7 +33,7 @@ from ...application.sensors.water_quality_ports import (
     PHTelemetryGateway,
     TurbidityTelemetryGateway,
 )
-from ..postgres.database import get_db
+from ..postgres.shared.database import get_db
 from ..postgres.sensors.temperature_repository import TemperatureRepository
 from ..postgres.sensors.pressure_repository import PressureRepository
 from ..postgres.sensors.salinity_repository import SalinityRepository
