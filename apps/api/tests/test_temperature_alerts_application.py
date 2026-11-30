@@ -66,3 +66,18 @@ def test_temperature_alert_evaluation_is_idempotent_through_store_port() -> None
     assert len(first) == len(second) == 1
     assert first[0].id == second[0].id
     assert store.create_calls == 1
+
+
+def test_temperature_alerts_ignore_invalid_quality_readings() -> None:
+    class ReaderWithInvalidOutlier(FakeTemperatureAlertsReader):
+        def list_temperatures(self, buoy_id, limit, sensor_channel="A"):
+            readings = super().list_temperatures(buoy_id, limit, sensor_channel)
+            readings[0] = TemperatureTelemetrySnapshot(
+                buoy_id=buoy_id,
+                temperature_celsius=30.0,
+                measured_at=readings[0].measured_at,
+                quality="invalid",
+            )
+            return readings
+
+    assert find_temperature_anomalies(ReaderWithInvalidOutlier(), 2.0, 10) == []
