@@ -1439,8 +1439,9 @@ def test_persistence_helpers_are_grouped_by_context_or_shared_scope() -> None:
     postgres = API_APP / "adapters" / "postgres"
     assert (postgres / "fleet" / "mappers.py").is_file()
     assert (postgres / "sensors" / "mappers.py").is_file()
-    assert (postgres / "persistence_utils.py").is_file()
+    assert (postgres / "fleet" / "utils.py").is_file()
     assert not (postgres / "persistence_mappers.py").exists()
+    assert not (postgres / "persistence_utils.py").exists()
     assert not (API_APP / "persistence_utils.py").exists()
 
 

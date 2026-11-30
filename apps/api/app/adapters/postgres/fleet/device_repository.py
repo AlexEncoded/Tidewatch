@@ -14,7 +14,7 @@ from ....domain.fleet.devices import (
 )
 from .entities import BuoyEntity, DeviceEntity
 from .mappers import device_snapshot
-from ..persistence_utils import is_newer_timestamp
+from .utils import is_newer_timestamp
 
 
 class DeviceRepository:
