@@ -66,7 +66,7 @@ from app.adapters.postgres.sensors.sensor_health_repository import SensorHealthR
 from app.adapters.postgres.telemetry.quality_summary_repository import QualitySummaryRepository
 from app.adapters.postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepository
 from app.adapters.postgres.maintenance.maintenance_repository import MaintenanceRepository
-from app.adapters.postgres.wave_analysis import WaveAnalysisRepository
+from app.adapters.postgres.analytics.wave_analysis import WaveAnalysisRepository
 
 
 API_APP = Path(__file__).parents[1] / "app"
@@ -1365,6 +1365,14 @@ def test_maintenance_application_service_uses_metrics_port_not_prometheus() -> N
     assert "record_evaluation" in calls
 
 
+def test_wave_analysis_postgres_adapter_is_grouped_by_context() -> None:
+    from app.adapters.postgres.analytics.wave_analysis import WaveAnalysisRepository
+
+    assert WaveAnalysisRepository.__module__ == "app.adapters.postgres.analytics.wave_analysis"
+    assert (API_APP / "adapters" / "postgres" / "analytics" / "wave_analysis.py").is_file()
+    assert not (API_APP / "adapters" / "postgres" / "wave_analysis.py").exists()
+
+
 def test_wave_analysis_reader_is_grouped_with_cross_context_analysis_ports() -> None:
     from app.application.analytics.ports import WaveAnalysisMetrics, WaveAnalysisReader
     from app.adapters.prometheus.wave_analysis import PrometheusWaveAnalysisMetrics
@@ -1587,7 +1595,7 @@ def test_buoy_location_updates_use_the_location_adapter() -> None:
     assert isinstance(get_fleet_location_reader(session), BuoyLocationRepository)
     assert isinstance(get_movement_analysis_reader(session), BuoyLocationRepository)
     wave_reader = get_wave_analysis_reader(session)
-    assert WaveAnalysisRepository.__module__ == "app.adapters.postgres.wave_analysis"
+    assert WaveAnalysisRepository.__module__ == "app.adapters.postgres.analytics.wave_analysis"
     assert isinstance(wave_reader, WaveAnalysisRepository)
     assert callable(wave_reader.list_imu)
     assert callable(wave_reader.list_locations)
