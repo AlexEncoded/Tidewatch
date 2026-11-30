@@ -4576,7 +4576,7 @@ def test_application_context_imports_follow_the_approved_matrix() -> None:
     allowed = {
         "analytics": {"sensors"},
         "fleet": set(),
-        "maintenance": {"analytics", "fleet", "sensors"},
+        "maintenance": {"fleet", "sensors"},
         "observability": set(),
         "sensors": {"observability"},
         "system": set(),

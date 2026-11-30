@@ -1,5 +1,6 @@
 """Application use cases and mappings for temperature alerts."""
 
+from ...domain.sensors.temperature import analyze_temperature_samples, valid_temperature_readings
 from ...domain.maintenance.temperature_alert import (
     TemperatureAlertSnapshot,
     TemperatureAlertStatus,
@@ -7,7 +8,6 @@ from ...domain.maintenance.temperature_alert import (
     build_temperature_anomaly,
 )
 from .alert_ports import TemperatureAlertsReader, TemperatureAlertStore
-from ..analytics.temperature_analysis import analyze_temperature_readings, list_valid_temperature_readings
 
 
 def find_temperature_anomalies(
@@ -18,8 +18,10 @@ def find_temperature_anomalies(
     """Find anomalous recent temperatures across all buoy identities."""
     alerts = []
     for buoy in reader.list_buoy_identities():
-        readings = list_valid_temperature_readings(reader, buoy.buoy_id, window)
-        analysis = analyze_temperature_readings(buoy.buoy_id, readings, threshold)
+        readings = valid_temperature_readings(
+            reader.list_temperatures(buoy.buoy_id, window)
+        )
+        analysis = analyze_temperature_samples(buoy.buoy_id, readings, threshold)
         if readings:
             anomaly = build_temperature_anomaly(
                 buoy.buoy_id,
