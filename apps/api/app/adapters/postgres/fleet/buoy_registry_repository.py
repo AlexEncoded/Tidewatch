@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from ....domain.fleet.buoy import BuoySnapshot, BuoyStatusCommand
 from .entities import BuoyEntity
 from .mappers import buoy_snapshot
-from ..persistence_utils import is_newer_timestamp
+from .utils import is_newer_timestamp
 
 
 class BuoyRegistryRepository:
