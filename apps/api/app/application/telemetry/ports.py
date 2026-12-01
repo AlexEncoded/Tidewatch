@@ -13,7 +13,6 @@ from ...domain.sensors.sensor_family import SensorFamily
 from ...domain.telemetry.job import TelemetryIngestionJobSnapshot
 from ..observability.ports import TelemetryMetric, TelemetryMetrics, TelemetryMetricSample
 from ..sensors.battery_ports import BatteryTelemetryReader
-from ..fleet.ports import LocationTelemetryReader
 from ..sensors.ambient_light_ports import AmbientLightTelemetryGateway
 from ..sensors.motion_ports import ImuTelemetryGateway
 from ..sensors.flow_ports import MarineCurrentTelemetryGateway, WindTelemetryGateway
@@ -136,7 +135,6 @@ class TelemetryIngestionGateway(
     AcousticAltimeterTelemetryGateway,
     UnderwaterAcousticTelemetryGateway,
     BatteryTelemetryReader,
-    LocationTelemetryReader,
     Protocol,
 ):
     """Write batch telemetry and support heartbeat/movement use cases."""
@@ -144,6 +142,15 @@ class TelemetryIngestionGateway(
     def add_location(
         self, reading: LocationTelemetrySnapshot
     ) -> LocationTelemetrySnapshot:
+        ...
+
+    def list_locations(
+        self,
+        buoy_id: str,
+        limit: int,
+        since: datetime | None = None,
+        until: datetime | None = None,
+    ) -> list[LocationTelemetrySnapshot]:
         ...
 
     def get_device_snapshot(self, device_id: str) -> DeviceSnapshot | None:
