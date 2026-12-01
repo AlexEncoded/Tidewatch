@@ -7,6 +7,7 @@ from app.application.maintenance.evaluation import (
     evaluate_maintenance_issues,
 )
 from app.domain.fleet.buoy import BuoySnapshot
+from app.domain.sensors.battery import BatteryTelemetrySnapshot
 
 
 def test_maintenance_evaluation_coordinates_application_services() -> None:
@@ -57,8 +58,56 @@ def test_maintenance_evaluation_uses_domain_fleet_rules_directly() -> None:
 
     assert ("domain.fleet.device_health", 3) in imported_modules
     assert ("domain.fleet.movement", 3) in imported_modules
+    assert ("domain.sensors.battery_health", 3) in imported_modules
+    assert ("sensors.battery_health", 2) not in imported_modules
     assert ("fleet.device_health", 2) not in imported_modules
     assert ("fleet.movement_analysis", 2) not in imported_modules
+
+
+def test_maintenance_battery_health_reuses_latest_channel_reads() -> None:
+    now = datetime.now(timezone.utc)
+    readings = {
+        "A": BatteryTelemetrySnapshot("buoy-1", 80, "A", now),
+        "B": BatteryTelemetrySnapshot("buoy-1", 65, "B", now),
+    }
+
+    class Reader:
+        def __init__(self):
+            self.battery_queries = []
+
+        def latest_battery(self, buoy_id, device_id):
+            self.battery_queries.append((buoy_id, device_id))
+            return readings[device_id]
+
+        def list_locations(self, buoy_id, limit):
+            return []
+
+        def list_device_snapshots(self, buoy_id):
+            return []
+
+        def __getattr__(self, name):
+            if name.startswith("list_"):
+                return lambda buoy_id, limit, channel=None: []
+            raise AttributeError(name)
+
+    reader = Reader()
+    buoy = BuoySnapshot(
+        buoy_id="buoy-1",
+        name="North buoy",
+        latitude=None,
+        longitude=None,
+        status="active",
+        last_seen_at=now,
+        created_at=now,
+    )
+
+    result = evaluate_maintenance_buoy(reader, buoy, now, 30, 1)
+
+    assert result.battery_health.status == "degraded"
+    assert result.battery_health.delta_percent == 15
+    assert result.battery_health.degraded_devices == ("B",)
+    assert result.battery_health.checked_at == now
+    assert reader.battery_queries == [("buoy-1", "A"), ("buoy-1", "B")]
 
 
 def test_maintenance_fleet_evaluation_reads_buoys_through_the_port() -> None:

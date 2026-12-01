@@ -3,10 +3,12 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-from ..sensors.battery_health import analyze_battery_health_for_buoy
 from .ports import MaintenanceMetrics, MaintenanceReader
 from ..sensors.sensor_health import evaluate_sensor_health_snapshot
-from ...domain.sensors.battery_health import BatteryHealthSnapshot
+from ...domain.sensors.battery_health import (
+    BatteryHealthSnapshot,
+    estimate_battery_health,
+)
 from ...domain.fleet.buoy import BuoySnapshot
 from ...domain.fleet.device_health import summarize_device_health
 from ...domain.fleet.movement import estimate_movement
@@ -78,11 +80,24 @@ def evaluate_maintenance_buoy(
         "pressure": reader.list_pressures(buoy_id, 1),
         "salinity": reader.list_salinity(buoy_id, 1),
     }
-    battery_health = analyze_battery_health_for_buoy(reader, buoy_id, 10)
     latest_batteries = {
         device_id: reader.latest_battery(buoy_id, device_id)
         for device_id in ("A", "B")
     }
+    battery_estimate = estimate_battery_health(
+        latest_batteries["A"].battery_percent if latest_batteries["A"] else None,
+        latest_batteries["B"].battery_percent if latest_batteries["B"] else None,
+        threshold=10,
+    )
+    battery_health = BatteryHealthSnapshot(
+        buoy_id=buoy_id,
+        status=battery_estimate.status,
+        device_a_percent=battery_estimate.device_a_percent,
+        device_b_percent=battery_estimate.device_b_percent,
+        delta_percent=battery_estimate.delta_percent,
+        degraded_devices=battery_estimate.degraded_devices,
+        checked_at=now,
+    )
     movement = estimate_movement(reader.list_locations(buoy_id, 50))
     device_health = summarize_device_health(
         reader.list_device_snapshots(buoy_id), now, max_age_minutes * 60
