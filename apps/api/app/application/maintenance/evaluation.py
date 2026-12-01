@@ -3,8 +3,11 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-from .ports import MaintenanceMetrics, MaintenanceReader
-from ..sensors.sensor_health import evaluate_sensor_health_snapshot
+from .ports import (
+    MaintenanceMetrics,
+    MaintenanceReader,
+    MaintenanceSensorHealthEvaluator,
+)
 from ...domain.sensors.battery_health import (
     BatteryHealthSnapshot,
     estimate_battery_health,
@@ -30,13 +33,19 @@ def evaluate_maintenance_fleet(
     now: datetime,
     max_age_minutes: float,
     drift_speed_mps: float,
+    sensor_health_evaluator: MaintenanceSensorHealthEvaluator,
 ) -> list[tuple[BuoySnapshot, MaintenanceBuoyEvaluation]]:
     """Evaluate every buoy through the maintenance input port."""
     return [
         (
             buoy,
             evaluate_maintenance_buoy(
-                reader, buoy, now, max_age_minutes, drift_speed_mps
+                reader,
+                buoy,
+                now,
+                max_age_minutes,
+                drift_speed_mps,
+                sensor_health_evaluator,
             ),
         )
         for buoy in reader.list_buoy_snapshots()
@@ -49,11 +58,12 @@ def evaluate_maintenance_issues(
     now: datetime,
     max_age_minutes: float,
     drift_speed_mps: float,
+    sensor_health_evaluator: MaintenanceSensorHealthEvaluator,
 ) -> list[MaintenanceIssueSnapshot]:
     """Evaluate the fleet, publish operational metrics, and collect issues."""
     issues = []
     for buoy, evaluation in evaluate_maintenance_fleet(
-        reader, now, max_age_minutes, drift_speed_mps
+        reader, now, max_age_minutes, drift_speed_mps, sensor_health_evaluator
     ):
         metrics.record_evaluation(
             buoy.buoy_id, evaluation.battery_health, evaluation.average_speed_mps
@@ -68,10 +78,11 @@ def evaluate_maintenance_buoy(
     now: datetime,
     max_age_minutes: float,
     drift_speed_mps: float,
+    sensor_health_evaluator: MaintenanceSensorHealthEvaluator,
 ) -> MaintenanceBuoyEvaluation:
     """Evaluate all maintenance rules for one buoy through application ports."""
     buoy_id = buoy.buoy_id
-    sensor_health_snapshot = evaluate_sensor_health_snapshot(
+    sensor_health_snapshot = sensor_health_evaluator(
         reader, buoy_id, max_age_minutes * 60, now
     )
     sensor_health = sensor_health_snapshot.health
