@@ -10,9 +10,9 @@ from .ports import (
     TelemetryDeviceHeartbeatRecorder,
     TelemetryIngestionJobStore,
     TelemetryMetrics,
+    TelemetrySensorMetricsRecorder,
 )
 from .ports import TelemetryIngestionGateway
-from ..sensors.sensor_reading_metrics import record_sensor_reading_metrics
 from .ingestion import (
     atomic_telemetry_batch,
     build_location_snapshot,
@@ -111,6 +111,7 @@ def process_telemetry_batch(
     metrics: TelemetryMetrics,
     record_battery: TelemetryBatteryRecorder,
     record_heartbeat: TelemetryDeviceHeartbeatRecorder,
+    record_sensor_metrics: TelemetrySensorMetricsRecorder,
     jobs: TelemetryIngestionJobStore | None = None,
     idempotency_key: str | None = None,
     queued_mode: bool = False,
@@ -253,7 +254,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_temperature(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "temperature", reading.sensor_channel, reading.quality,
             {"temperature_celsius": reading.temperature_celsius},
         )
@@ -265,7 +266,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_pressure(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "pressure", reading.sensor_channel, reading.quality,
             {"pressure_kpa": reading.pressure_kpa},
         )
@@ -277,7 +278,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_salinity(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "salinity", reading.sensor_channel, reading.quality,
             {"salinity_psu": reading.salinity_psu},
         )
@@ -289,7 +290,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_imu(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "imu", reading.sensor_channel, reading.quality,
             {
                 "acceleration_x_mps2": reading.acceleration_x_mps2,
@@ -308,7 +309,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_ambient_light(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "ambient_light", reading.sensor_channel, reading.quality,
             {"illuminance_lux": reading.illuminance_lux},
         )
@@ -320,7 +321,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_wind(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "wind", reading.sensor_channel, reading.quality,
             {
                 "wind_speed_mps": reading.wind_speed_mps,
@@ -335,7 +336,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_marine_current(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "marine_current", reading.sensor_channel, reading.quality,
             {
                 "current_speed_mps": reading.current_speed_mps,
@@ -350,7 +351,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_turbidity(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "turbidity", reading.sensor_channel, reading.quality,
             {"turbidity_ntu": reading.turbidity_ntu},
         )
@@ -362,7 +363,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_dissolved_oxygen(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "dissolved_oxygen", reading.sensor_channel,
             reading.quality, {"dissolved_oxygen_mg_l": reading.dissolved_oxygen_mg_l},
         )
@@ -374,7 +375,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_ph(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "ph", reading.sensor_channel, reading.quality,
             {"ph": reading.ph},
         )
@@ -386,7 +387,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_conductivity(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "conductivity", reading.sensor_channel,
             reading.quality, {"conductivity_us_cm": reading.conductivity_us_cm},
         )
@@ -398,7 +399,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_chlorophyll_a(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "chlorophyll_a", reading.sensor_channel,
             reading.quality, {"chlorophyll_a_ug_l": reading.chlorophyll_a_ug_l},
         )
@@ -410,7 +411,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_rainfall(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "rainfall", reading.sensor_channel, reading.quality,
             {"rainfall_mm_h": reading.rainfall_mm_h},
         )
@@ -422,7 +423,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_humidity(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "humidity", reading.sensor_channel, reading.quality,
             {"humidity_percent": reading.humidity_percent},
         )
@@ -434,7 +435,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_air_temperature(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "air_temperature", reading.sensor_channel, reading.quality,
             {"air_temperature_celsius": reading.air_temperature_celsius},
         )
@@ -446,7 +447,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_atmospheric_pressure(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "atmospheric_pressure", reading.sensor_channel,
             reading.quality, {"atmospheric_pressure_kpa": reading.atmospheric_pressure_kpa},
         )
@@ -458,7 +459,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_acoustic_altimeter(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "acoustic_altimeter", reading.sensor_channel,
             reading.quality, {"depth_meters": reading.depth_meters},
         )
@@ -470,7 +471,7 @@ def process_telemetry_batch(
             buoy_id, dict(reading_payload), payload.device_id
         )
         gateway.add_underwater_acoustic(reading)
-        record_sensor_reading_metrics(
+        record_sensor_metrics(
             metrics, buoy_id, "underwater_acoustic", reading.sensor_channel,
             reading.quality, {"echo_intensity_db": reading.echo_intensity_db},
         )
@@ -518,4 +519,3 @@ def process_telemetry_batch(
         accepted_readings=accepted,
         accepted_by_family=accepted_by_family,
     )
-
