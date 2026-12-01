@@ -43,6 +43,24 @@ def test_maintenance_evaluation_coordinates_application_services() -> None:
     assert result.average_speed_mps is None
 
 
+def test_maintenance_evaluation_uses_domain_fleet_rules_directly() -> None:
+    import ast
+    from pathlib import Path
+
+    source = Path(__file__).parents[1] / "app" / "application" / "maintenance" / "evaluation.py"
+    tree = ast.parse(source.read_text(encoding="utf-8"))
+    imported_modules = {
+        (node.module, node.level)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+    }
+
+    assert ("domain.fleet.device_health", 3) in imported_modules
+    assert ("domain.fleet.movement", 3) in imported_modules
+    assert ("fleet.device_health", 2) not in imported_modules
+    assert ("fleet.movement_analysis", 2) not in imported_modules
+
+
 def test_maintenance_fleet_evaluation_reads_buoys_through_the_port() -> None:
     class Reader:
         def list_buoy_snapshots(self):
