@@ -20,6 +20,7 @@ from ....application.telemetry.ports import (
 )
 from ....application.fleet.device_heartbeat import record_device_heartbeat
 from ....application.sensors.battery_ingestion import record_battery_reading
+from ....application.sensors.sensor_reading_metrics import record_sensor_reading_metrics
 from ....application.telemetry.batch import TelemetryBatchCommand
 from ....application.telemetry.batch_ingestion import (
     TelemetryBatchInvalid,
@@ -82,6 +83,7 @@ def ingest_telemetry(
             metrics=metrics,
             record_battery=record_battery_reading,
             record_heartbeat=record_device_heartbeat,
+            record_sensor_metrics=record_sensor_reading_metrics,
             jobs=jobs,
             idempotency_key=idempotency_key,
             queued_mode=queued_mode,

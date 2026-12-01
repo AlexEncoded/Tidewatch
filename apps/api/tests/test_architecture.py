@@ -3182,7 +3182,7 @@ def test_sensor_router_uses_shared_metrics_port_not_prometheus() -> None:
     assert "application.observability.ports" in imported_modules
 
 
-def test_batch_ingestion_reuses_sensor_reading_metrics_publisher() -> None:
+def test_batch_ingestion_uses_injected_sensor_reading_metrics_publisher() -> None:
     tree = ast.parse(
         (API_APP / "application" / "telemetry" / "batch_ingestion.py").read_text(
             encoding="utf-8"
@@ -3194,7 +3194,7 @@ def test_batch_ingestion_reuses_sensor_reading_metrics_publisher() -> None:
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
     }
 
-    assert "record_sensor_reading_metrics" in calls
+    assert "record_sensor_metrics" in calls
     assert "record_quality_metric" not in calls
 
 
@@ -4652,3 +4652,4 @@ def test_telemetry_batch_uses_domain_movement_rules_without_fleet_use_case() -> 
     assert ("fleet.movement_analysis", 2) not in imported_modules
     assert ("fleet.device_heartbeat", 2) not in imported_modules
     assert ("sensors.battery_ingestion", 2) not in imported_modules
+    assert ("sensors.sensor_reading_metrics", 2) not in imported_modules
