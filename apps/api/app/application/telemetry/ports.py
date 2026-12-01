@@ -29,7 +29,7 @@ from ...domain.sensors.turbidity import TurbidityTelemetrySnapshot
 from ...domain.sensors.underwater_acoustic import UnderwaterAcousticTelemetrySnapshot
 from ...domain.sensors.wind import WindTelemetrySnapshot
 from ...domain.telemetry.job import TelemetryIngestionJobSnapshot
-from ..observability.ports import TelemetryMetric, TelemetryMetrics, TelemetryMetricSample
+from ..shared.metrics import TelemetryMetric, TelemetryMetrics, TelemetryMetricSample
 
 T = TypeVar("T")
 

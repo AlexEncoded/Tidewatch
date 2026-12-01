@@ -12,8 +12,8 @@ from ..application.telemetry.ports import (
     TelemetryBatchUnitOfWork,
     TelemetryIngestionGateway,
     TelemetryIngestionWorkerStore,
-    TelemetryMetrics,
 )
+from ..application.shared.metrics import TelemetryMetrics
 from ..domain.telemetry.job_retry import telemetry_job_retry_delay_seconds
 
 logger = logging.getLogger(__name__)

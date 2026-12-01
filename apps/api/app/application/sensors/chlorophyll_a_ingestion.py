@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 from ...domain.sensors.chlorophyll_a import ChlorophyllATelemetrySnapshot
 from .sensor_reading_metrics import record_sensor_reading_metrics
-from ..observability.ports import TelemetryMetrics
+from ..shared.metrics import TelemetryMetrics
 from .water_quality_ports import ChlorophyllATelemetryGateway
 
 

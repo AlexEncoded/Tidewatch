@@ -5,8 +5,8 @@ from sqlalchemy.orm import Session
 from ...application.telemetry.ports import (
     TelemetryBatchUnitOfWork,
     TelemetryIngestionGateway,
-    TelemetryMetrics,
 )
+from ...application.shared.metrics import TelemetryMetrics
 from ..postgres.shared.database import get_db
 from ..postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepository
 from ..postgres.telemetry.telemetry_jobs import TelemetryIngestionJobRepository

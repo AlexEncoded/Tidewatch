@@ -16,8 +16,8 @@ from ....application.telemetry.ports import (
     TelemetryBatchUnitOfWork,
     TelemetryIngestionGateway,
     TelemetryIngestionJobStore,
-    TelemetryMetrics,
 )
+from ....application.shared.metrics import TelemetryMetrics
 from ....application.fleet.device_heartbeat import record_device_heartbeat
 from ....application.sensors.battery_ingestion import record_battery_reading
 from ....application.sensors.sensor_reading_metrics import record_sensor_reading_metrics

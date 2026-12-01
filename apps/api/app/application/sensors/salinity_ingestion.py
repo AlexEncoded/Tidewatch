@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from ...domain.sensors.salinity import SalinityTelemetrySnapshot
 from .marine_water_ports import SalinityTelemetryGateway
 from .sensor_reading_metrics import record_sensor_reading_metrics
-from ..observability.ports import TelemetryMetrics
+from ..shared.metrics import TelemetryMetrics
 
 
 def ingest_salinity_reading(

@@ -701,6 +701,8 @@ def test_external_adapters_depend_on_application_ports_not_use_cases() -> None:
         ]
         assert all(
             module.split(".")[-1].endswith("_ports")
+            or module == "application.shared.metrics"
+            or module.endswith(".application.shared.metrics")
             or module.endswith((".fleet.ports", ".analytics.ports", ".telemetry.ports", ".maintenance.ports", ".system.ports"))
             for module in application_imports
         ), path
@@ -1019,7 +1021,7 @@ def test_telemetry_ports_are_grouped_by_context() -> None:
     assert TelemetryBatchUnitOfWork.__module__ == "app.application.telemetry.ports"
     assert TelemetryIngestionJobStore.__module__ == "app.application.telemetry.ports"
     assert TelemetryIngestionWorkerStore.__module__ == "app.application.telemetry.ports"
-    assert TelemetryMetrics.__module__ == "app.application.observability.ports"
+    assert TelemetryMetrics.__module__ == "app.application.shared.metrics"
     assert TelemetryQueueMetricsReader.__module__ == "app.application.telemetry.ports"
     assert TelemetryIngestionGateway.__module__ == "app.application.telemetry.ports"
 
@@ -3179,7 +3181,7 @@ def test_sensor_router_uses_shared_metrics_port_not_prometheus() -> None:
     }
 
     assert "metrics" not in imported_modules
-    assert "application.observability.ports" in imported_modules
+    assert "application.shared.metrics" in imported_modules
 
 
 def test_batch_ingestion_uses_injected_sensor_reading_metrics_publisher() -> None:
@@ -4578,9 +4580,9 @@ def test_application_context_imports_follow_the_approved_matrix() -> None:
         "fleet": set(),
         "maintenance": {"fleet", "sensors"},
         "observability": set(),
-        "sensors": {"observability"},
+        "sensors": set(),
         "system": set(),
-        "telemetry": {"observability"},
+        "telemetry": set(),
     }
     application = API_APP / "application"
     graph = {context: set() for context in contexts}
