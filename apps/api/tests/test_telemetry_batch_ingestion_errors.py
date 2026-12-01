@@ -45,6 +45,8 @@ def test_batch_use_case_translates_idempotency_conflict_from_job_store() -> None
             gateway=Gateway(),
             unit_of_work=UnitOfWork(),
             metrics=Metrics(),
+            record_battery=lambda *args: None,
+            record_heartbeat=lambda *args: None,
             jobs=Jobs(),
             idempotency_key="request-1",
             queued_mode=True,

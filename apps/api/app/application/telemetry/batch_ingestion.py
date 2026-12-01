@@ -3,11 +3,11 @@
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
-from ..sensors.battery_ingestion import record_battery_reading
-from ..fleet.device_heartbeat import record_device_heartbeat
 from .batch import TelemetryBatchCommand
 from .ports import (
     TelemetryBatchUnitOfWork,
+    TelemetryBatteryRecorder,
+    TelemetryDeviceHeartbeatRecorder,
     TelemetryIngestionJobStore,
     TelemetryMetrics,
 )
@@ -109,6 +109,8 @@ def process_telemetry_batch(
     gateway: TelemetryIngestionGateway,
     unit_of_work: TelemetryBatchUnitOfWork,
     metrics: TelemetryMetrics,
+    record_battery: TelemetryBatteryRecorder,
+    record_heartbeat: TelemetryDeviceHeartbeatRecorder,
     jobs: TelemetryIngestionJobStore | None = None,
     idempotency_key: str | None = None,
     queued_mode: bool = False,
@@ -129,7 +131,7 @@ def process_telemetry_batch(
                 *sensor_channels,
                 *(reading["device_id"] for reading in payload.readings["battery"]),
             )
-            device, seen_at = record_device_heartbeat(
+            device, seen_at = record_heartbeat(
                 gateway,
                 buoy_id,
                 payload.device_id,
@@ -482,7 +484,7 @@ def process_telemetry_batch(
         battery = build_battery_snapshot(buoy_id, battery_data)
         battery_received_at = seen_at or datetime.now(timezone.utc)
         try:
-            saved_battery = record_battery_reading(
+            saved_battery = record_battery(
                 gateway, battery, battery_received_at
             )
         except DeviceOwnershipError as exc:

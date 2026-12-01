@@ -4650,3 +4650,5 @@ def test_telemetry_batch_uses_domain_movement_rules_without_fleet_use_case() -> 
 
     assert ("domain.fleet.movement", 3) in imported_modules
     assert ("fleet.movement_analysis", 2) not in imported_modules
+    assert ("fleet.device_heartbeat", 2) not in imported_modules
+    assert ("sensors.battery_ingestion", 2) not in imported_modules
