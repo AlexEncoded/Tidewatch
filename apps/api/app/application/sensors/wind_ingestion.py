@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from ...domain.sensors.wind import WindTelemetrySnapshot
 from .flow_ports import WindTelemetryGateway
 from .sensor_reading_metrics import record_sensor_reading_metrics
-from ..observability.ports import TelemetryMetrics
+from ..shared.metrics import TelemetryMetrics
 
 
 def ingest_wind_reading(

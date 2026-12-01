@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from ...domain.sensors.underwater_acoustic import UnderwaterAcousticTelemetrySnapshot
 from .acoustic_sensor_ports import UnderwaterAcousticTelemetryGateway
 from .sensor_reading_metrics import record_sensor_reading_metrics
-from ..observability.ports import TelemetryMetrics
+from ..shared.metrics import TelemetryMetrics
 
 
 def ingest_underwater_acoustic_reading(
