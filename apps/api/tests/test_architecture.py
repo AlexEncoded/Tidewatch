@@ -4580,7 +4580,7 @@ def test_application_context_imports_follow_the_approved_matrix() -> None:
         "observability": set(),
         "sensors": {"observability"},
         "system": set(),
-        "telemetry": {"observability", "sensors"},
+        "telemetry": {"observability"},
     }
     application = API_APP / "application"
     graph = {context: set() for context in contexts}
