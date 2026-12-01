@@ -5,7 +5,6 @@ from datetime import datetime, timezone
 
 from ..sensors.battery_ingestion import record_battery_reading
 from ..fleet.device_heartbeat import record_device_heartbeat
-from ..fleet.movement_analysis import analyze_movement_for_buoy
 from .batch import TelemetryBatchCommand
 from .ports import (
     TelemetryBatchUnitOfWork,
@@ -39,6 +38,7 @@ from .ingestion import (
     empty_accepted_reading_counts,
 )
 from ...domain.fleet.devices import DeviceOwnershipError
+from ...domain.fleet.movement import estimate_movement
 from ...domain.telemetry.family import TelemetryResultFamily
 from ...domain.telemetry.job import TelemetryJobIdempotencyConflict, TelemetryJobStatus
 
@@ -238,7 +238,7 @@ def process_telemetry_batch(
             metrics.metric("current_gnss_satellites").labels(
                 buoy_id=buoy_id
             ).set(location.satellites)
-        movement = analyze_movement_for_buoy(gateway, buoy_id, 50)
+        movement = estimate_movement(gateway.list_locations(buoy_id, 50))
         if movement.average_speed_mps is not None:
             metrics.metric("buoy_movement_speed_mps").labels(buoy_id=buoy_id).set(
                 movement.average_speed_mps

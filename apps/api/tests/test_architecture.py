@@ -4635,3 +4635,18 @@ def test_application_context_imports_follow_the_approved_matrix() -> None:
 
     for context in contexts:
         visit(context)
+
+
+def test_telemetry_batch_uses_domain_movement_rules_without_fleet_use_case() -> None:
+    import ast
+
+    ingestion = API_APP / "application" / "telemetry" / "batch_ingestion.py"
+    tree = ast.parse(ingestion.read_text(encoding="utf-8"))
+    imported_modules = {
+        (node.module, node.level)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+    }
+
+    assert ("domain.fleet.movement", 3) in imported_modules
+    assert ("fleet.movement_analysis", 2) not in imported_modules
