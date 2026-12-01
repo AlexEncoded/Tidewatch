@@ -1,11 +1,13 @@
 """Application ports for telemetry ingestion, queueing, and metrics."""
 
+from collections.abc import Callable, Iterable
 from datetime import datetime
-from typing import Callable, Protocol, TypeVar, runtime_checkable
+from typing import Protocol, TypeVar, runtime_checkable
 
 from ...domain.fleet.buoy import BuoySnapshot
-from ...domain.fleet.devices import DeviceSnapshot
+from ...domain.fleet.devices import DeviceSnapshot, SensorChannel
 from ...domain.fleet.location import LocationTelemetrySnapshot
+from ...domain.sensors.battery import BatteryTelemetrySnapshot
 from ...domain.telemetry.job import TelemetryIngestionJobSnapshot
 from ..observability.ports import TelemetryMetric, TelemetryMetrics, TelemetryMetricSample
 from ..sensors.battery_ports import BatteryTelemetryReader
@@ -154,3 +156,19 @@ class TelemetryIngestionGateway(
         self, buoy_id: str, seen_at: datetime
     ) -> BuoySnapshot | None:
         ...
+
+
+TelemetryBatteryRecorder = Callable[
+    [TelemetryIngestionGateway, BatteryTelemetrySnapshot, datetime | None],
+    BatteryTelemetrySnapshot,
+]
+TelemetryDeviceHeartbeatRecorder = Callable[
+    [
+        TelemetryIngestionGateway,
+        str,
+        str,
+        datetime | None,
+        Iterable[SensorChannel],
+    ],
+    tuple[DeviceSnapshot, datetime],
+]
