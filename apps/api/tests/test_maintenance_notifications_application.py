@@ -97,8 +97,10 @@ def test_maintenance_notification_use_case_evaluates_then_enqueues(monkeypatch) 
     events = []
     expected_job = object()
 
-    def evaluate(reader, metrics, now, max_age_minutes, drift_speed_mps):
-        events.append(("evaluate", reader, metrics, now, max_age_minutes, drift_speed_mps))
+    evaluator = lambda *args: None
+
+    def evaluate(reader, metrics, now, max_age_minutes, drift_speed_mps, sensor_health_evaluator):
+        events.append(("evaluate", reader, metrics, now, max_age_minutes, drift_speed_mps, sensor_health_evaluator))
         return [issue]
 
     def enqueue(jobs, issues, now, key):
@@ -115,12 +117,13 @@ def test_maintenance_notification_use_case_evaluates_then_enqueues(monkeypatch) 
     )
 
     result = evaluate_and_enqueue_maintenance_notification(
-        "reader", "metrics", "jobs", evaluated_at, requested_at, 45, 1.5, "key-1"
+        "reader", "metrics", "jobs", evaluated_at, requested_at, 45, 1.5,
+        evaluator, "key-1"
     )
 
     assert result is expected_job
     assert [event[0] for event in events] == ["evaluate", "enqueue"]
-    assert events[0][3:] == (evaluated_at, 45, 1.5)
+    assert events[0][3:] == (evaluated_at, 45, 1.5, evaluator)
     assert events[1][2:] == ([issue], requested_at, "key-1")
 
 

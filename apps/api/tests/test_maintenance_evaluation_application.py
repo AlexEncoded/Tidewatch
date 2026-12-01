@@ -6,6 +6,7 @@ from app.application.maintenance.evaluation import (
     evaluate_maintenance_fleet,
     evaluate_maintenance_issues,
 )
+from app.application.sensors.sensor_health import evaluate_sensor_health_snapshot
 from app.domain.fleet.buoy import BuoySnapshot
 from app.domain.sensors.battery import BatteryTelemetrySnapshot
 
@@ -37,7 +38,9 @@ def test_maintenance_evaluation_coordinates_application_services() -> None:
         created_at=now,
     )
 
-    result = evaluate_maintenance_buoy(Reader(), buoy, now, 30, 1)
+    result = evaluate_maintenance_buoy(
+        Reader(), buoy, now, 30, 1, evaluate_sensor_health_snapshot
+    )
 
     assert result.issues == []
     assert result.battery_health.status == "insufficient_data"
@@ -60,6 +63,7 @@ def test_maintenance_evaluation_uses_domain_fleet_rules_directly() -> None:
     assert ("domain.fleet.movement", 3) in imported_modules
     assert ("domain.sensors.battery_health", 3) in imported_modules
     assert ("sensors.battery_health", 2) not in imported_modules
+    assert ("sensors.sensor_health", 2) not in imported_modules
     assert ("fleet.device_health", 2) not in imported_modules
     assert ("fleet.movement_analysis", 2) not in imported_modules
 
@@ -101,7 +105,9 @@ def test_maintenance_battery_health_reuses_latest_channel_reads() -> None:
         created_at=now,
     )
 
-    result = evaluate_maintenance_buoy(reader, buoy, now, 30, 1)
+    result = evaluate_maintenance_buoy(
+        reader, buoy, now, 30, 1, evaluate_sensor_health_snapshot
+    )
 
     assert result.battery_health.status == "degraded"
     assert result.battery_health.delta_percent == 15
@@ -116,7 +122,7 @@ def test_maintenance_fleet_evaluation_reads_buoys_through_the_port() -> None:
             return []
 
     evaluations = evaluate_maintenance_fleet(
-        Reader(), datetime.now(timezone.utc), 30, 1
+        Reader(), datetime.now(timezone.utc), 30, 1, evaluate_sensor_health_snapshot
     )
 
     assert evaluations == []
@@ -161,7 +167,9 @@ def test_maintenance_issue_evaluation_publishes_metrics_and_collects_issues() ->
 
     metrics = Metrics()
 
-    issues = evaluate_maintenance_issues(Reader(), metrics, now, 30, 1)
+    issues = evaluate_maintenance_issues(
+        Reader(), metrics, now, 30, 1, evaluate_sensor_health_snapshot
+    )
 
     assert issues == []
     assert len(metrics.evaluations) == 1

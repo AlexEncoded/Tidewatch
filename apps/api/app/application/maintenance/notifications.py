@@ -9,7 +9,11 @@ from typing import Protocol, Sequence, runtime_checkable
 from ...domain.maintenance import MaintenanceIssueSnapshot
 from ...domain.maintenance.notification_job import MaintenanceNotificationJob
 from .evaluation import evaluate_maintenance_issues
-from .ports import MaintenanceMetrics, MaintenanceReader
+from .ports import (
+    MaintenanceMetrics,
+    MaintenanceReader,
+    MaintenanceSensorHealthEvaluator,
+)
 from .notification_ports import MaintenanceNotificationJobStore
 
 
@@ -71,11 +75,17 @@ def evaluate_and_enqueue_maintenance_notification(
     requested_at: datetime,
     max_age_minutes: float,
     drift_speed_mps: float,
+    sensor_health_evaluator: MaintenanceSensorHealthEvaluator,
     requested_key: str | None = None,
 ) -> MaintenanceNotificationJob:
     """Evaluate the fleet and enqueue its issues as one application use case."""
     issues = evaluate_maintenance_issues(
-        reader, metrics, evaluated_at, max_age_minutes, drift_speed_mps
+        reader,
+        metrics,
+        evaluated_at,
+        max_age_minutes,
+        drift_speed_mps,
+        sensor_health_evaluator,
     )
     return enqueue_maintenance_notification(jobs, issues, requested_at, requested_key)
 

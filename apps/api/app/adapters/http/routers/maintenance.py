@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 
 from ....application.maintenance.evaluation import evaluate_maintenance_issues
+from ....application.sensors.sensor_health import evaluate_sensor_health_snapshot
 from ....application.maintenance.notifications import (
     evaluate_and_enqueue_maintenance_notification,
     find_maintenance_notification_job,
@@ -42,7 +43,12 @@ def maintenance_issues(
     metrics: MaintenanceMetrics = Depends(get_maintenance_metrics),
 ) -> list[MaintenanceIssue]:
     issues = evaluate_maintenance_issues(
-        reader, metrics, datetime.now(timezone.utc), max_age_minutes, drift_speed_mps
+        reader,
+        metrics,
+        datetime.now(timezone.utc),
+        max_age_minutes,
+        drift_speed_mps,
+        evaluate_sensor_health_snapshot,
     )
     return [
         MaintenanceIssue.model_validate(issue, from_attributes=True) for issue in issues
@@ -85,6 +91,7 @@ def notify_maintenance(
             requested_at,
             max_age_minutes,
             drift_speed_mps,
+            evaluate_sensor_health_snapshot,
             idempotency_key,
         )
     except MaintenanceNotificationIdempotencyConflict as exc:
