@@ -4,12 +4,12 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from ..sensors.battery_health import analyze_battery_health_for_buoy
-from ..fleet.device_health import summarize_device_health_for_buoy
-from ..fleet.movement_analysis import analyze_movement_for_buoy
 from .ports import MaintenanceMetrics, MaintenanceReader
 from ..sensors.sensor_health import evaluate_sensor_health_snapshot
 from ...domain.sensors.battery_health import BatteryHealthSnapshot
 from ...domain.fleet.buoy import BuoySnapshot
+from ...domain.fleet.device_health import summarize_device_health
+from ...domain.fleet.movement import estimate_movement
 from ...domain.maintenance import MaintenanceIssueSnapshot
 from .issue_builder import build_maintenance_issues_for_buoy
 
@@ -83,9 +83,9 @@ def evaluate_maintenance_buoy(
         device_id: reader.latest_battery(buoy_id, device_id)
         for device_id in ("A", "B")
     }
-    movement = analyze_movement_for_buoy(reader, buoy_id, 50)
-    device_health = summarize_device_health_for_buoy(
-        reader, buoy_id, now, max_age_minutes * 60
+    movement = estimate_movement(reader.list_locations(buoy_id, 50))
+    device_health = summarize_device_health(
+        reader.list_device_snapshots(buoy_id), now, max_age_minutes * 60
     )
     issues = build_maintenance_issues_for_buoy(
         buoy_id,
