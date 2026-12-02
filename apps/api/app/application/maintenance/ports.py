@@ -5,8 +5,9 @@ from datetime import datetime
 from typing import Protocol, runtime_checkable
 
 from ...domain.fleet.buoy import BuoySnapshot
-from ...domain.fleet.devices import DeviceSnapshot, SensorChannel
+from ...domain.fleet.devices import DeviceSnapshot
 from ...domain.fleet.location import LocationTelemetrySnapshot
+from ...domain.shared.device import SensorChannel
 from ...domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnapshot
 from ...domain.sensors.air_temperature import AirTemperatureTelemetrySnapshot
 from ...domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
