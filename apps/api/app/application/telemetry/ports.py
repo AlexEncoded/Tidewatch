@@ -260,6 +260,9 @@ TelemetryBatteryRecorder = Callable[
     [TelemetryIngestionGateway, BatteryTelemetrySnapshot, datetime | None],
     BatteryTelemetrySnapshot,
 ]
+TelemetryMovementMetricsRecorder = Callable[
+    [TelemetryIngestionGateway, TelemetryMetrics, str], None
+]
 TelemetryDeviceHeartbeatRecorder = Callable[
     [
         TelemetryIngestionGateway,

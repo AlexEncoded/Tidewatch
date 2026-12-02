@@ -10,6 +10,7 @@ from .ports import (
     TelemetryDeviceHeartbeatRecorder,
     TelemetryIngestionJobStore,
     TelemetryMetrics,
+    TelemetryMovementMetricsRecorder,
     TelemetrySensorMetricsRecorder,
 )
 from .ports import TelemetryIngestionGateway
@@ -38,7 +39,6 @@ from .ingestion import (
     empty_accepted_reading_counts,
 )
 from ...domain.fleet.devices import DeviceOwnershipError
-from ...domain.fleet.movement import estimate_movement
 from ...domain.telemetry.family import TelemetryResultFamily
 from ...domain.telemetry.job import TelemetryJobIdempotencyConflict, TelemetryJobStatus
 
@@ -112,6 +112,7 @@ def process_telemetry_batch(
     record_battery: TelemetryBatteryRecorder,
     record_heartbeat: TelemetryDeviceHeartbeatRecorder,
     record_sensor_metrics: TelemetrySensorMetricsRecorder,
+    record_movement: TelemetryMovementMetricsRecorder,
     jobs: TelemetryIngestionJobStore | None = None,
     idempotency_key: str | None = None,
     queued_mode: bool = False,
@@ -241,11 +242,7 @@ def process_telemetry_batch(
             metrics.metric("current_gnss_satellites").labels(
                 buoy_id=buoy_id
             ).set(location.satellites)
-        movement = estimate_movement(gateway.list_locations(buoy_id, 50))
-        if movement.average_speed_mps is not None:
-            metrics.metric("buoy_movement_speed_mps").labels(buoy_id=buoy_id).set(
-                movement.average_speed_mps
-            )
+        record_movement(gateway, metrics, buoy_id)
 
     accepted = 0
     accepted_by_family = empty_accepted_reading_counts()
