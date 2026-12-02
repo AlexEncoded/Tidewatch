@@ -11,12 +11,12 @@ from app.domain.fleet.devices import (
     DeviceStatusCommand,
     DeviceSnapshot,
     SensorChannel,
-    DeviceOwnershipError,
     DeviceRegistrationConflict,
     validate_device_ownership,
     validate_device_registration,
     validate_telemetry_device_channel,
 )
+from app.domain.shared.device import DeviceOwnershipError
 from app.domain.fleet.staleness import stale_age_seconds
 from app.application.fleet.device_registration import register_device, register_device_for_buoy
 from app.application.fleet.device_listing import list_devices_for_buoy
@@ -172,6 +172,12 @@ def test_device_ownership_accepts_device_from_target_buoy() -> None:
 def test_device_ownership_rejects_unknown_or_foreign_device(device) -> None:
     with pytest.raises(DeviceOwnershipError, match="Device not found"):
         validate_device_ownership(device, "buoy-1")
+
+
+def test_fleet_reexports_shared_device_ownership_error() -> None:
+    from app.domain.fleet.devices import DeviceOwnershipError as FleetOwnershipError
+
+    assert FleetOwnershipError is DeviceOwnershipError
 
 
 def test_physical_device_channel_accepts_matching_telemetry_channel() -> None:

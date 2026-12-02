@@ -6,11 +6,11 @@ from typing import Protocol
 
 from ...domain.fleet.devices import (
     DeviceSnapshot,
-    DeviceOwnershipError,
     SensorChannel,
     validate_device_ownership,
     validate_telemetry_device_channel,
 )
+from ...domain.shared.device import DeviceOwnershipError
 
 
 class DeviceHeartbeatRegistry(Protocol):
