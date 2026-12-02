@@ -23,7 +23,7 @@ from app.domain.sensors.wind import WindTelemetrySnapshot
 from app.domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
 from app.domain.sensors.pressure import PressureTelemetrySnapshot
 from app.domain.sensors.temperature import TemperatureTelemetrySnapshot
-from app.domain.fleet.devices import resolve_telemetry_device_id
+from app.domain.telemetry.provenance import resolve_telemetry_device_id
 
 
 def test_telemetry_device_resolution_uses_batch_device_as_fallback() -> None:
