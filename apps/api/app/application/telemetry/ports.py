@@ -220,6 +220,11 @@ class TelemetryIngestionGateway(Protocol):
     def get_device_snapshot(self, device_id: str) -> DeviceSnapshot | None:
         ...
 
+    def get_device_snapshot_for_buoy(
+        self, buoy_id: str, device_id: str
+    ) -> DeviceSnapshot | None:
+        ...
+
     def mark_device_seen_by_id(
         self, device_id: str, seen_at: datetime
     ) -> DeviceSnapshot | None:

@@ -1948,6 +1948,21 @@ def test_non_fleet_applications_use_shared_sensor_channel_contract() -> None:
                     )
 
 
+def test_battery_application_validates_devices_through_scoped_reader_port() -> None:
+    for module_name in ("battery_ingestion.py", "battery_queries.py"):
+        source = (
+            API_APP / "application" / "sensors" / module_name
+        ).read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        imported_modules = {
+            (node.module, node.level)
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom)
+        }
+        assert ("domain.fleet.devices", 3) not in imported_modules
+        assert "get_device_snapshot_for_buoy" in source
+
+
 def test_fleet_domain_does_not_depend_on_sensor_context() -> None:
     modules = imported_modules(API_APP / "domain" / "fleet")
 
@@ -2616,7 +2631,7 @@ def test_battery_router_uses_scoped_http_contracts() -> None:
         for node in ast.walk(battery_queries)
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
     }
-    assert "get_device_snapshot" in query_calls
+    assert "get_device_snapshot_for_buoy" in query_calls
 
 
 def test_analytics_routers_use_scoped_http_contracts() -> None:

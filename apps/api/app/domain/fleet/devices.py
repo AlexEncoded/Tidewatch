@@ -13,6 +13,7 @@ from ..shared.device import (
     DeviceOwnershipError,
     SensorChannel,
     VALID_SENSOR_CHANNELS,
+    validate_sensor_channel_assignment,
 )
 
 DeviceSensorChannel = SensorChannel
@@ -84,11 +85,7 @@ def validate_telemetry_device_channel(
     telemetry_name: str = "Telemetry",
 ) -> None:
     """Ensure all telemetry channels match their registered physical device."""
-    if any(channel != device.sensor_channel for channel in channels):
-        raise ValueError(
-            f"{telemetry_name} channel must match physical device channel "
-            f"{device.sensor_channel}"
-        )
+    validate_sensor_channel_assignment(device.sensor_channel, channels, telemetry_name)
 
 
 def validate_device_registration(

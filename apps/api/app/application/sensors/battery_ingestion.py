@@ -2,11 +2,10 @@
 
 from datetime import datetime, timezone
 
-from ...domain.fleet.devices import (
-    validate_device_ownership,
-    validate_telemetry_device_channel,
+from ...domain.shared.device import (
+    DeviceOwnershipError,
+    validate_sensor_channel_assignment,
 )
-from ...domain.shared.device import DeviceOwnershipError
 from ...domain.sensors.battery import BatteryTelemetrySnapshot
 from .battery_errors import BatteryDeviceNotFound, BatteryTelemetryInvalid
 from .battery_ports import BatteryMetrics, BatteryTelemetryReader
@@ -20,9 +19,14 @@ def record_battery_reading(
     """Validate an optional physical-unit link before persisting battery data."""
     device = None
     if reading.physical_device_id is not None:
-        device = reader.get_device_snapshot(reading.physical_device_id)
-        validate_device_ownership(device, reading.buoy_id)
-        validate_telemetry_device_channel(device, (reading.device_id,), "Battery")
+        device = reader.get_device_snapshot_for_buoy(
+            reading.buoy_id, reading.physical_device_id
+        )
+        if device is None:
+            raise DeviceOwnershipError("Device not found")
+        validate_sensor_channel_assignment(
+            device.sensor_channel, (reading.device_id,), "Battery"
+        )
     saved_reading = reader.add_battery(reading)
     if device is not None:
         reader.mark_device_seen_by_id(

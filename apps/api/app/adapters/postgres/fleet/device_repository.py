@@ -87,6 +87,16 @@ class DeviceRepository:
         device = self._get_device_entity(device_id)
         return device_snapshot(device) if device is not None else None
 
+    def get_device_snapshot_for_buoy(
+        self, buoy_id: str, device_id: str
+    ) -> DeviceSnapshot | None:
+        query = select(DeviceEntity).where(
+            DeviceEntity.device_id == device_id,
+            DeviceEntity.buoy_id == buoy_id,
+        )
+        device = self.db.scalars(query).first()
+        return device_snapshot(device) if device is not None else None
+
     def mark_device_seen_by_id(
         self, device_id: str, seen_at: datetime
     ) -> DeviceSnapshot | None:

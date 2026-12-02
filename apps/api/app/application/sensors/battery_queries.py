@@ -1,6 +1,5 @@
 """Application queries for buoy-scoped battery telemetry."""
 
-from ...domain.fleet.devices import validate_device_ownership
 from ...domain.shared.device import DeviceOwnershipError
 from ...domain.sensors.battery import BatteryTelemetrySnapshot
 from .battery_errors import BatteryBuoyNotFound, BatteryDeviceNotFound
@@ -15,11 +14,9 @@ def _validate_query_target(
     if not reader.buoy_exists(buoy_id):
         raise BatteryBuoyNotFound(buoy_id)
     if physical_device_id is not None:
-        device = reader.get_device_snapshot(physical_device_id)
-        try:
-            validate_device_ownership(device, buoy_id)
-        except DeviceOwnershipError as exc:
-            raise BatteryDeviceNotFound(str(exc)) from exc
+        device = reader.get_device_snapshot_for_buoy(buoy_id, physical_device_id)
+        if device is None:
+            raise BatteryDeviceNotFound("Device not found")
 
 
 def get_latest_battery(

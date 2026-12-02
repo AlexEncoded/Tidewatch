@@ -14,7 +14,9 @@ class BatteryTelemetryReader(Protocol):
     def buoy_exists(self, buoy_id: str) -> bool:
         ...
 
-    def get_device_snapshot(self, device_id: str) -> DeviceSnapshot | None:
+    def get_device_snapshot_for_buoy(
+        self, buoy_id: str, device_id: str
+    ) -> DeviceSnapshot | None:
         ...
 
     def mark_device_seen_by_id(
