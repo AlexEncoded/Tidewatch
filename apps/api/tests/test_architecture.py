@@ -1099,6 +1099,7 @@ def test_fleet_application_services_are_grouped_by_context() -> None:
         "fleet_locations.py",
         "location_queries.py",
         "movement_analysis.py",
+        "movement_metrics.py",
         "ports.py",
         "stale_buoys.py",
     ):
@@ -4657,7 +4658,7 @@ def test_application_context_imports_follow_the_approved_matrix() -> None:
         visit(context)
 
 
-def test_telemetry_batch_uses_domain_movement_rules_without_fleet_use_case() -> None:
+def test_telemetry_batch_delegates_movement_metrics_to_fleet_port() -> None:
     import ast
 
     ingestion = API_APP / "application" / "telemetry" / "batch_ingestion.py"
@@ -4668,7 +4669,17 @@ def test_telemetry_batch_uses_domain_movement_rules_without_fleet_use_case() -> 
         if isinstance(node, ast.ImportFrom)
     }
 
-    assert ("domain.fleet.movement", 3) in imported_modules
+    assert ("domain.fleet.movement", 3) not in imported_modules
+    process_batch = next(
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.FunctionDef)
+        and node.name == "process_telemetry_batch"
+    )
+    assert "record_movement" in {
+        argument.arg
+        for argument in (*process_batch.args.args, *process_batch.args.kwonlyargs)
+    }
     assert ("fleet.movement_analysis", 2) not in imported_modules
     assert ("fleet.device_heartbeat", 2) not in imported_modules
     assert ("sensors.battery_ingestion", 2) not in imported_modules

@@ -4,6 +4,7 @@ import logging
 from datetime import datetime, timezone
 
 from ..application.fleet.device_heartbeat import record_device_heartbeat
+from ..application.fleet.movement_metrics import record_buoy_movement_metrics
 from ..application.sensors.battery_ingestion import record_battery_reading
 from ..application.sensors.sensor_reading_metrics import record_sensor_reading_metrics
 from ..application.telemetry.batch import TelemetryBatchCommand
@@ -47,6 +48,7 @@ def process_next_telemetry_job(
                 record_battery=record_battery_reading,
                 record_heartbeat=record_device_heartbeat,
                 record_sensor_metrics=record_sensor_reading_metrics,
+                record_movement=record_buoy_movement_metrics,
                 jobs=None,
                 clock_observation_at=(
                     job.created_at.replace(tzinfo=timezone.utc)
