@@ -3,7 +3,7 @@
 from typing import Protocol
 
 from ...domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
-from ...domain.fleet.devices import SensorChannel
+from ...domain.shared.device import SensorChannel
 
 
 class AmbientLightTelemetryGateway(Protocol):

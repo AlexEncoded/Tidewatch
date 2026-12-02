@@ -3,7 +3,7 @@
 from typing import Protocol
 
 from ...domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnapshot
-from ...domain.fleet.devices import SensorChannel
+from ...domain.shared.device import SensorChannel
 from ...domain.sensors.underwater_acoustic import UnderwaterAcousticTelemetrySnapshot
 
 
