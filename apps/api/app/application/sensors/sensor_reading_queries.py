@@ -3,7 +3,7 @@
 from collections.abc import Callable
 from typing import Protocol, TypeVar
 
-from ...domain.fleet.devices import SensorChannel
+from ...domain.shared.device import SensorChannel
 from ...domain.sensors.sensor_telemetry import SensorTelemetrySnapshot
 
 

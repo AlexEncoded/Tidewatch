@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping
 
-from ...domain.fleet.devices import SensorChannel
+from ...domain.shared.device import SensorChannel
 from ...domain.sensors.reading_quality import ReadingQuality
 from ...domain.sensors.sensor_family import SensorFamily
 from ..shared.metrics import TelemetryMetrics
