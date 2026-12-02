@@ -26,8 +26,8 @@ from ...domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
 
 from ...domain.sensors.pressure import PressureTelemetrySnapshot
 from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
-from ...domain.fleet.devices import resolve_telemetry_device_id
 from ...domain.telemetry.family import TELEMETRY_RESULT_FAMILIES, TelemetryResultFamily
+from ...domain.telemetry.provenance import resolve_telemetry_device_id
 
 F = TypeVar("F", bound=Callable)
 

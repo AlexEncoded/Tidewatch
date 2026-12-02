@@ -1963,6 +1963,7 @@ def test_telemetry_domain_does_not_depend_on_sensor_context() -> None:
     modules = imported_modules(API_APP / "domain" / "telemetry")
 
     assert not imports_package(modules, "app.domain.sensors")
+    assert not imports_package(modules, "app.domain.fleet")
 
 
 def test_analytics_domain_does_not_depend_on_fleet_or_sensor_contexts() -> None:
