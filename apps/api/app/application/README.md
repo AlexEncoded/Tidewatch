@@ -36,8 +36,9 @@ contracts in `maintenance/alert_ports.py`, and durable telemetry, queueing, metr
 unit-of-work contracts in `telemetry/ports.py`.
 The composite telemetry ingestion gateway is grouped there alongside its
 queueing, transaction, and metrics contracts.
-The composite read contract for maintenance evaluation lives in
-`maintenance/ports.py` and explicitly composes those contexts.
+The maintenance read contract lives in `maintenance/ports.py` and declares its
+required queries locally against domain snapshots, without importing ports from
+the fleet or sensor application contexts.
 Cross-context pressure, temperature, and wave analysis contracts, including
 wave analysis combining sensor and fleet reads, live in `analytics/ports.py`.
 `WaveAnalysisMetrics` is the output port for publishing analysis results; the
@@ -56,15 +57,11 @@ The database liveness/readiness contracts live in `system/ports.py`, and the
 readiness use case lives in `system/health.py`.
 The old generic `ports.py` facade has been removed; each context-specific port
 module is now the canonical contract.
-Current application-level context handoffs are restricted by an architecture
-test: analytics may use sensor contracts; fleet may use analytics;
-maintenance may use analytics, fleet, and sensors; sensors may use the shared
-observability metrics port; telemetry may use analytics, fleet, sensors, and
-observability. Changes to this matrix
-should accompany a reviewed context-boundary decision; the test also requires
-the resulting dependency graph to remain acyclic.
-The generic `TelemetryMetrics` contract lives in `observability/ports.py`, so
-sensor ingestion does not depend on the telemetry workflow context.
+An architecture test currently requires every application context to avoid
+imports from other application contexts. Cross-context data exchange uses
+domain snapshots and locally owned application ports; shared metric contracts
+live in `application/shared/metrics.py`. The test also requires the resulting
+dependency graph to remain acyclic.
 Device registration coordinates buoy existence, domain uniqueness checks,
 device persistence, and heartbeat publication through `DeviceRegistry` and
 `FleetMetrics` ports.
