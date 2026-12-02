@@ -5,7 +5,8 @@ import pytest
 
 from app.application.sensors.battery_ingestion import ingest_battery_reading, record_battery_reading
 from app.application.sensors.battery_errors import BatteryDeviceNotFound, BatteryTelemetryInvalid
-from app.domain.fleet.devices import DeviceOwnershipError, DeviceSnapshot
+from app.domain.fleet.devices import DeviceSnapshot
+from app.domain.shared.device import DeviceOwnershipError
 from app.domain.sensors.battery import BatteryTelemetrySnapshot
 
 

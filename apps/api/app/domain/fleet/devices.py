@@ -10,6 +10,7 @@ from ..shared.device import (
     DEVICE_ID_MAX_LENGTH,
     DEVICE_ID_MIN_LENGTH,
     SENSOR_ID_MAX_LENGTH,
+    DeviceOwnershipError,
     SensorChannel,
     VALID_SENSOR_CHANNELS,
 )
@@ -20,10 +21,6 @@ DeviceOperationalStatus = Literal["active", "maintenance", "inactive"]
 
 class DeviceRegistrationConflict(ValueError):
     """Raised when a device registration violates a buoy invariant."""
-
-
-class DeviceOwnershipError(ValueError):
-    """Raised when telemetry references an unknown or foreign device."""
 
 
 @dataclass(frozen=True)

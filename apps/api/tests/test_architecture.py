@@ -4670,6 +4670,8 @@ def test_telemetry_batch_delegates_movement_metrics_to_fleet_port() -> None:
     }
 
     assert ("domain.fleet.movement", 3) not in imported_modules
+    assert ("domain.shared.device", 3) in imported_modules
+    assert ("domain.fleet.devices", 3) not in imported_modules
     process_batch = next(
         node
         for node in ast.walk(tree)
