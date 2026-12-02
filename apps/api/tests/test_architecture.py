@@ -1933,7 +1933,7 @@ def test_bounded_contexts_depend_only_on_themselves_and_shared() -> None:
 def test_non_fleet_applications_use_shared_sensor_channel_contract() -> None:
     import ast
 
-    for context in ("analytics", "sensors"):
+    for context in ("analytics", "sensors", "telemetry"):
         application_context = API_APP / "application" / context
         for path in application_context.rglob("*.py"):
             tree = ast.parse(path.read_text(encoding="utf-8"))
