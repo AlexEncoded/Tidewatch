@@ -26,6 +26,11 @@ class BatteryRepository:
     def get_device_snapshot(self, device_id: str) -> DeviceSnapshot | None:
         return self.devices.get_device_snapshot(device_id)
 
+    def get_device_snapshot_for_buoy(
+        self, buoy_id: str, device_id: str
+    ) -> DeviceSnapshot | None:
+        return self.devices.get_device_snapshot_for_buoy(buoy_id, device_id)
+
     def mark_device_seen_by_id(
         self, device_id: str, seen_at: datetime
     ) -> DeviceSnapshot | None:

@@ -2615,6 +2615,48 @@ def test_missing_redundant_battery_device_creates_maintenance_issue() -> None:
     assert "device B" in missing_issue["message"]
 
 
+def test_battery_physical_device_must_belong_to_buoy_and_match_channel() -> None:
+    owner = client.post("/api/v1/buoys", json={"name": "Battery Owner"}).json()["id"]
+    other = client.post("/api/v1/buoys", json={"name": "Battery Other"}).json()["id"]
+    client.post(
+        f"/api/v1/buoys/{owner}/devices",
+        json={"device_id": "battery-unit-a", "sensor_channel": "A"},
+    )
+    client.post(
+        f"/api/v1/buoys/{other}/devices",
+        json={"device_id": "battery-unit-b", "sensor_channel": "B"},
+    )
+
+    accepted = client.post(
+        f"/api/v1/buoys/{owner}/battery",
+        json={
+            "battery_percent": 80,
+            "device_id": "A",
+            "physical_device_id": "battery-unit-a",
+        },
+    )
+    foreign = client.post(
+        f"/api/v1/buoys/{owner}/battery",
+        json={
+            "battery_percent": 70,
+            "device_id": "B",
+            "physical_device_id": "battery-unit-b",
+        },
+    )
+    mismatch = client.post(
+        f"/api/v1/buoys/{owner}/battery",
+        json={
+            "battery_percent": 60,
+            "device_id": "B",
+            "physical_device_id": "battery-unit-a",
+        },
+    )
+
+    assert accepted.status_code == 201
+    assert foreign.status_code == 404
+    assert mismatch.status_code == 422
+
+
 def test_battery_analysis_estimates_discharge_rate() -> None:
     buoy_id = client.post("/api/v1/buoys", json={"name": "Battery Analysis Buoy"}).json()["id"]
     now = datetime.now(timezone.utc)

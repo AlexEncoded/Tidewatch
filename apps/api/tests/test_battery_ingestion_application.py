@@ -37,8 +37,8 @@ def test_battery_ingestion_uses_domain_snapshot_and_persists_before_heartbeat() 
     calls = []
 
     class Reader:
-        def get_device_snapshot(self, device_id):
-            calls.append(("get_device_snapshot", device_id))
+        def get_device_snapshot_for_buoy(self, buoy_id, device_id):
+            calls.append(("get_device_snapshot_for_buoy", buoy_id, device_id))
             return _device()
 
         def add_battery(self, reading):
@@ -52,7 +52,7 @@ def test_battery_ingestion_uses_domain_snapshot_and_persists_before_heartbeat() 
 
     assert saved == _reading()
     assert [call[0] for call in calls] == [
-        "get_device_snapshot",
+        "get_device_snapshot_for_buoy",
         "add_battery",
         "mark_device_seen_by_id",
     ]
@@ -76,8 +76,8 @@ def test_battery_ingestion_rejects_invalid_device_before_persisting(
     device, error, message
 ) -> None:
     class Reader:
-        def get_device_snapshot(self, device_id):
-            return device
+        def get_device_snapshot_for_buoy(self, buoy_id, device_id):
+            return device if device.buoy_id == buoy_id else None
 
         def add_battery(self, reading):
             raise AssertionError("invalid device must not persist telemetry")
@@ -97,8 +97,8 @@ def test_battery_ingestion_coordinates_buoy_persistence_device_and_metrics() -> 
             calls.append(("buoy_exists", buoy_id))
             return True
 
-        def get_device_snapshot(self, device_id):
-            calls.append(("get_device_snapshot", device_id))
+        def get_device_snapshot_for_buoy(self, buoy_id, device_id):
+            calls.append(("get_device_snapshot_for_buoy", buoy_id, device_id))
             return _device()
 
         def add_battery(self, reading):
@@ -117,7 +117,7 @@ def test_battery_ingestion_coordinates_buoy_persistence_device_and_metrics() -> 
     assert saved == _reading()
     assert [call[0] for call in calls] == [
         "buoy_exists",
-        "get_device_snapshot",
+        "get_device_snapshot_for_buoy",
         "add_battery",
         "mark_device_seen_by_id",
         "record_reading",
@@ -159,8 +159,8 @@ def test_battery_ingestion_translates_domain_ownership_error() -> None:
         def buoy_exists(self, buoy_id):
             return True
 
-        def get_device_snapshot(self, device_id):
-            return _device("other-buoy")
+        def get_device_snapshot_for_buoy(self, buoy_id, device_id):
+            return None
 
         def add_battery(self, reading):
             raise AssertionError("foreign device must not persist telemetry")
@@ -178,7 +178,7 @@ def test_battery_ingestion_translates_domain_channel_error() -> None:
         def buoy_exists(self, buoy_id):
             return True
 
-        def get_device_snapshot(self, device_id):
+        def get_device_snapshot_for_buoy(self, buoy_id, device_id):
             return SimpleNamespace(
                 buoy_id="buoy-1", device_id=device_id, sensor_channel="B"
             )

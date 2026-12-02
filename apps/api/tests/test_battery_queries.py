@@ -38,8 +38,8 @@ def test_latest_battery_query_checks_physical_device_ownership() -> None:
         def buoy_exists(self, buoy_id):
             return True
 
-        def get_device_snapshot(self, device_id):
-            return SimpleNamespace(buoy_id="other-buoy")
+        def get_device_snapshot_for_buoy(self, buoy_id, device_id):
+            return None
 
         def latest_battery(self, *args):
             raise AssertionError("foreign device must not query a reading")
@@ -55,7 +55,7 @@ def test_battery_history_query_forwards_filters_after_validation() -> None:
         def buoy_exists(self, buoy_id):
             return True
 
-        def get_device_snapshot(self, device_id):
+        def get_device_snapshot_for_buoy(self, buoy_id, device_id):
             return SimpleNamespace(buoy_id="buoy-1")
 
         def list_batteries(self, *args):
