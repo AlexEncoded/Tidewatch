@@ -1930,20 +1930,21 @@ def test_bounded_contexts_depend_only_on_themselves_and_shared() -> None:
         )
 
 
-def test_sensor_application_uses_shared_sensor_channel_contract() -> None:
+def test_non_fleet_applications_use_shared_sensor_channel_contract() -> None:
     import ast
 
-    sensor_application = API_APP / "application" / "sensors"
-    for path in sensor_application.rglob("*.py"):
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
-            if not isinstance(node, ast.ImportFrom):
-                continue
-            if node.level and node.module == "domain.fleet.devices":
-                assert "SensorChannel" not in {alias.name for alias in node.names}, (
-                    f"{path.relative_to(API_APP)} imports SensorChannel from fleet; "
-                    "use domain.shared.device instead"
-                )
+    for context in ("analytics", "sensors"):
+        application_context = API_APP / "application" / context
+        for path in application_context.rglob("*.py"):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if not isinstance(node, ast.ImportFrom):
+                    continue
+                if node.level and node.module == "domain.fleet.devices":
+                    assert "SensorChannel" not in {alias.name for alias in node.names}, (
+                        f"{path.relative_to(API_APP)} imports SensorChannel from "
+                        "fleet; use domain.shared.device instead"
+                    )
 
 
 def test_fleet_domain_does_not_depend_on_sensor_context() -> None:
