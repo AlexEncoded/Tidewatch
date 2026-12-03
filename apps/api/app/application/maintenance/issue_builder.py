@@ -10,7 +10,7 @@ from ...domain.shared.buoy_status import BuoyOperationalStatus
 from ...domain.shared.device import SensorChannel
 from ...domain.sensors.sensor_health_rules import SENSOR_DEGRADATION_THRESHOLDS
 from ...domain.maintenance.policy import is_buoy_drifting, is_buoy_silent
-from ...domain.fleet.device_health import DeviceHealthSnapshot
+from ...domain.shared.device import DeviceHealthSnapshot
 from ...domain.sensors.reading_quality import MeasuredReading, classify_latest_readings
 from ...domain.sensors.sensor_family import SensorFamily
 from ...domain.sensors.sensor_telemetry import SensorTelemetrySnapshot

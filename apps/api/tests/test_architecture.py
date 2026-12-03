@@ -1966,6 +1966,13 @@ def test_non_fleet_modules_use_shared_domain_contracts() -> None:
                         "LocationTelemetrySnapshot from fleet; use "
                         "domain.shared.location instead"
                     )
+                if node.level and node.module == "domain.fleet.device_health":
+                    assert "DeviceHealthSnapshot" not in {
+                        alias.name for alias in node.names
+                    }, (
+                        f"{path.relative_to(API_APP)} imports DeviceHealthSnapshot "
+                        "from fleet; use domain.shared.device instead"
+                    )
                 if node.level and node.module == "domain.fleet.buoy":
                     imported_names = {alias.name for alias in node.names}
                     assert "BuoyIdentitySnapshot" not in imported_names, (
@@ -2109,6 +2116,11 @@ def test_telemetry_schemas_and_domain_snapshots_share_channel_and_quality_types(
 
     assert BuoyIdentitySnapshot.__module__ == "app.domain.shared.buoy"
     assert FleetBuoyIdentitySnapshot is BuoyIdentitySnapshot
+    from app.domain.fleet.device_health import DeviceHealthSnapshot as FleetDeviceHealthSnapshot
+    from app.domain.shared.device import DeviceHealthSnapshot
+
+    assert DeviceHealthSnapshot.__module__ == "app.domain.shared.device"
+    assert FleetDeviceHealthSnapshot is DeviceHealthSnapshot
     assert ImuTelemetrySnapshot.__module__ == "app.domain.sensors.imu"
     assert AmbientLightTelemetrySnapshot.__module__ == "app.domain.sensors.ambient_light"
     assert WindTelemetrySnapshot.__module__ == "app.domain.sensors.wind"

@@ -4,19 +4,9 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from collections.abc import Sequence
 
-from .devices import DeviceOperationalStatus, DeviceSensorChannel, DeviceSnapshot
+from .devices import DeviceOperationalStatus, DeviceSnapshot
+from ..shared.device import DeviceHealthSnapshot
 from ..shared.time_rules import require_positive_finite_seconds
-
-
-@dataclass(frozen=True)
-class DeviceHealthSnapshot:
-    buoy_id: str
-    device_id: str
-    sensor_channel: DeviceSensorChannel
-    status: DeviceOperationalStatus
-    is_stale: bool
-    last_seen_at: datetime | None = None
-    age_seconds: float | None = None
 
 
 @dataclass(frozen=True)
