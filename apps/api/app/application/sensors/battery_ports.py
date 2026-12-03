@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Protocol
 
-from ...domain.fleet.devices import DeviceSnapshot
+from ...domain.shared.device import DeviceSnapshot
 from ...domain.shared.device import SensorChannel
 from ...domain.sensors.battery import BatteryTelemetrySnapshot
 

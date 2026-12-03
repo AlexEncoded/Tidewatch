@@ -1,6 +1,8 @@
 """Shared physical-device identity constraints and telemetry channels."""
 
 from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import datetime
 from typing import Literal, get_args
 
 SensorChannel = Literal["A", "B"]
@@ -9,6 +11,20 @@ DEVICE_ID_MIN_LENGTH = 1
 DEVICE_ID_MAX_LENGTH = 100
 SENSOR_ID_MAX_LENGTH = 100
 DEVICE_FIRMWARE_MAX_LENGTH = 50
+DeviceOperationalStatus = Literal["active", "maintenance", "inactive"]
+
+
+@dataclass(frozen=True)
+class DeviceSnapshot:
+    """Shared view of a registered physical device."""
+
+    buoy_id: str
+    device_id: str
+    sensor_channel: SensorChannel
+    registered_at: datetime
+    firmware_version: str | None = None
+    status: DeviceOperationalStatus = "active"
+    last_seen_at: datetime | None = None
 
 
 class DeviceOwnershipError(ValueError):

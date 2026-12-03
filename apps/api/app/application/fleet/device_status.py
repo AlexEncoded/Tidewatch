@@ -1,6 +1,7 @@
 """Application service for changing the operational state of a device."""
 
-from ...domain.fleet.devices import DeviceSnapshot, DeviceStatusCommand
+from ...domain.fleet.devices import DeviceStatusCommand
+from ...domain.shared.device import DeviceSnapshot
 from .device_errors import DeviceNotFound
 from .device_ports import DeviceStatusRegistry
 

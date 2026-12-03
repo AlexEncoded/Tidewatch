@@ -3,21 +3,21 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal
 
 from ..shared.device import (
     DEVICE_FIRMWARE_MAX_LENGTH,
     DEVICE_ID_MAX_LENGTH,
     DEVICE_ID_MIN_LENGTH,
     SENSOR_ID_MAX_LENGTH,
+    DeviceOperationalStatus,
     DeviceOwnershipError,
+    DeviceSnapshot,
     SensorChannel,
     VALID_SENSOR_CHANNELS,
     validate_sensor_channel_assignment,
 )
 
 DeviceSensorChannel = SensorChannel
-DeviceOperationalStatus = Literal["active", "maintenance", "inactive"]
 
 
 class DeviceRegistrationConflict(ValueError):
@@ -58,19 +58,6 @@ class DeviceStatusCommand:
     def __post_init__(self) -> None:
         if self.status not in ("active", "maintenance", "inactive"):
             raise ValueError(f"Unsupported device status {self.status!r}")
-
-
-@dataclass(frozen=True)
-class DeviceSnapshot:
-    """Domain view of a registered physical device."""
-
-    buoy_id: str
-    device_id: str
-    sensor_channel: DeviceSensorChannel
-    registered_at: datetime
-    firmware_version: str | None = None
-    status: DeviceOperationalStatus = "active"
-    last_seen_at: datetime | None = None
 
 
 def validate_device_ownership(device: DeviceSnapshot | None, buoy_id: str) -> None:

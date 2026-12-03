@@ -26,7 +26,7 @@ from ....domain.sensors.marine_current import MarineCurrentTelemetrySnapshot
 from ....domain.sensors.wind import WindTelemetrySnapshot
 from ....domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
 
-from ....domain.fleet.devices import DeviceSnapshot
+from ....domain.shared.device import DeviceSnapshot
 from ....domain.fleet.buoy import BuoySnapshot
 from ..sensors.sensor_telemetry_repositories import SensorTelemetryRepositories
 from ..sensors.battery_repository import BatteryRepository

@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from typing import Iterable
 
 from ...domain.fleet.buoy import BuoySnapshot
-from ...domain.fleet.devices import DeviceSnapshot
+from ...domain.shared.device import DeviceSnapshot
 from .ports import AvailabilityMetrics
 
 
