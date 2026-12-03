@@ -1,8 +1,6 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal
-
 from ..shared.device import SensorChannel
 from .sensor_family import SensorFamily
 from .sensor_completeness import MissingSensorChannelLabel, missing_sensor_channels
@@ -14,9 +12,7 @@ from .sensor_health_rules import (
 from .sensor_status import SensorHealthStatus, sensor_health_status
 from .sensor_selection import preferred_sensor_channel
 from ..shared.reading_quality import MeasuredReading, ReadingQuality
-
-
-ChannelDecision = Literal["average", "fallback_a", "fallback_b", "invalid"]
+from ..shared.sensor_health import ChannelDecision
 
 
 @dataclass(frozen=True)

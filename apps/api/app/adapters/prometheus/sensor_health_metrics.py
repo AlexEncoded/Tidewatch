@@ -5,8 +5,10 @@ from collections.abc import Mapping
 from ...domain.shared.device import SensorChannel
 from ...domain.shared.sensor_family import SensorFamily
 from ...domain.shared.reading_quality import MeasuredReading
-from ...domain.sensors.sensor_completeness import MissingSensorChannelLabel
-from ...domain.sensors.sensor_health import ChannelDecision
+from ...domain.shared.sensor_health import (
+    ChannelDecision,
+    MissingSensorChannelLabel,
+)
 from ...domain.sensors.sensor_health_rules import DegradedSensorName
 
 from ...application.sensors.sensor_health_ports import SensorHealthMetrics

@@ -2304,18 +2304,23 @@ def test_sensor_health_results_keep_domain_status_and_decision_types() -> None:
     from app.domain.shared.reading_quality import MeasuredReading
     from app.domain.fleet.devices import SensorChannel
     from app.domain.sensors.sensor_family import SensorFamily
-    from app.domain.sensors.sensor_health import (
+    from app.domain.sensors.sensor_health import SensorHealthEvaluation, SensorHealthSnapshot
+    from app.domain.sensors.sensor_status import sensor_health_status
+    from app.domain.shared.sensor_health import (
         ChannelDecision,
-        SensorHealthEvaluation,
-        SensorHealthSnapshot,
+        SensorHealthStatus,
     )
-    from app.domain.sensors.sensor_status import SensorHealthStatus, sensor_health_status
     from app.application.sensors.sensor_health_ports import SensorHealthMetrics
     from app.adapters.prometheus.sensor_health_metrics import PrometheusSensorHealthMetrics
 
     assert get_type_hints(sensor_health_status)["return"] is SensorHealthStatus
     assert get_type_hints(SensorHealthEvaluation)["status"] is SensorHealthStatus
     assert get_type_hints(SensorHealthSnapshot)["status"] is SensorHealthStatus
+    from app.domain.sensors.sensor_health import ChannelDecision as LegacyDecision
+    from app.domain.sensors.sensor_status import SensorHealthStatus as LegacyStatus
+
+    assert LegacyDecision is ChannelDecision
+    assert LegacyStatus is SensorHealthStatus
     assert get_type_hints(SensorHealthEvaluation)["decisions"] == dict[SensorFamily, ChannelDecision]
     assert (
         get_type_hints(SensorHealthSnapshot)["decisions"]
@@ -2343,10 +2348,8 @@ def test_sensor_health_calculations_use_explicit_key_types() -> None:
     from collections.abc import Mapping, Sequence
 
     from app.domain.fleet.devices import SensorChannel
-    from app.domain.sensors.sensor_completeness import (
-        MissingSensorChannelLabel,
-        missing_sensor_channels,
-    )
+    from app.domain.sensors.sensor_completeness import missing_sensor_channels
+    from app.domain.shared.sensor_health import MissingSensorChannelLabel
     from app.domain.sensors.sensor_family import SensorFamily
     from app.domain.shared.reading_quality import MeasuredReading
     from app.domain.sensors.sensor_health_analysis import calculate_sensor_health_deltas
@@ -2551,9 +2554,9 @@ def test_http_schemas_preserve_domain_value_types() -> None:
     from app.domain.fleet.buoy import BuoyOperationalStatus
     from app.domain.maintenance import MaintenanceIssueType, MaintenanceSeverity
     from app.domain.sensors.sensor_family import SensorFamily
-    from app.domain.sensors.sensor_health import ChannelDecision
+    from app.domain.shared.sensor_health import ChannelDecision
     from app.domain.sensors.sensor_health_rules import DegradedSensorName
-    from app.domain.sensors.sensor_status import SensorHealthStatus
+    from app.domain.shared.sensor_health import SensorHealthStatus
     from app.domain.sensors.temperature import TemperatureTrend
     from app.domain.maintenance.temperature_alert import TemperatureAlertSeverity, TemperatureAlertStatus
     from app.domain.analytics.wave import WaveConfidence

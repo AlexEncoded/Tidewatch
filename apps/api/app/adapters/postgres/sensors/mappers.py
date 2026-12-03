@@ -1,6 +1,6 @@
 """Map sensor persistence entities to domain snapshots."""
 
-from ....domain.sensors.sensor_completeness import MissingSensorChannelLabel
+from ....domain.shared.sensor_health import MissingSensorChannelLabel
 from ....domain.sensors.sensor_health import SensorHealthCheckSnapshot
 from .entities import SensorHealthCheckEntity
 
