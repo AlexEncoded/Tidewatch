@@ -4,16 +4,14 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from .ports import (
+    MaintenanceBatteryHealthEvaluator,
     MaintenanceDeviceHealthEvaluator,
     MaintenanceMetrics,
     MaintenanceMovementEstimator,
     MaintenanceReader,
     MaintenanceSensorHealthEvaluator,
 )
-from ...domain.sensors.battery_health import (
-    BatteryHealthSnapshot,
-    estimate_battery_health,
-)
+from ...domain.sensors.battery_health import BatteryHealthSnapshot
 from ...domain.shared.buoy import BuoySnapshot
 from ...domain.maintenance import MaintenanceIssueSnapshot
 from .issue_builder import build_maintenance_issues_for_buoy
@@ -34,6 +32,7 @@ def evaluate_maintenance_fleet(
     max_age_minutes: float,
     drift_speed_mps: float,
     sensor_health_evaluator: MaintenanceSensorHealthEvaluator,
+    battery_health_evaluator: MaintenanceBatteryHealthEvaluator,
     movement_estimator: MaintenanceMovementEstimator,
     device_health_evaluator: MaintenanceDeviceHealthEvaluator,
 ) -> list[tuple[BuoySnapshot, MaintenanceBuoyEvaluation]]:
@@ -48,6 +47,7 @@ def evaluate_maintenance_fleet(
                 max_age_minutes,
                 drift_speed_mps,
                 sensor_health_evaluator,
+                battery_health_evaluator,
                 movement_estimator,
                 device_health_evaluator,
             ),
@@ -63,6 +63,7 @@ def evaluate_maintenance_issues(
     max_age_minutes: float,
     drift_speed_mps: float,
     sensor_health_evaluator: MaintenanceSensorHealthEvaluator,
+    battery_health_evaluator: MaintenanceBatteryHealthEvaluator,
     movement_estimator: MaintenanceMovementEstimator,
     device_health_evaluator: MaintenanceDeviceHealthEvaluator,
 ) -> list[MaintenanceIssueSnapshot]:
@@ -74,6 +75,7 @@ def evaluate_maintenance_issues(
         max_age_minutes,
         drift_speed_mps,
         sensor_health_evaluator,
+        battery_health_evaluator,
         movement_estimator,
         device_health_evaluator,
     ):
@@ -91,6 +93,7 @@ def evaluate_maintenance_buoy(
     max_age_minutes: float,
     drift_speed_mps: float,
     sensor_health_evaluator: MaintenanceSensorHealthEvaluator,
+    battery_health_evaluator: MaintenanceBatteryHealthEvaluator,
     movement_estimator: MaintenanceMovementEstimator,
     device_health_evaluator: MaintenanceDeviceHealthEvaluator,
 ) -> MaintenanceBuoyEvaluation:
@@ -109,19 +112,8 @@ def evaluate_maintenance_buoy(
         device_id: reader.latest_battery(buoy_id, device_id)
         for device_id in ("A", "B")
     }
-    battery_estimate = estimate_battery_health(
-        latest_batteries["A"].battery_percent if latest_batteries["A"] else None,
-        latest_batteries["B"].battery_percent if latest_batteries["B"] else None,
-        threshold=10,
-    )
-    battery_health = BatteryHealthSnapshot(
-        buoy_id=buoy_id,
-        status=battery_estimate.status,
-        device_a_percent=battery_estimate.device_a_percent,
-        device_b_percent=battery_estimate.device_b_percent,
-        delta_percent=battery_estimate.delta_percent,
-        degraded_devices=battery_estimate.degraded_devices,
-        checked_at=now,
+    battery_health = battery_health_evaluator(
+        buoy_id, latest_batteries["A"], latest_batteries["B"], now, 10
     )
     movement = movement_estimator(reader, buoy_id, 50)
     device_health = device_health_evaluator(
