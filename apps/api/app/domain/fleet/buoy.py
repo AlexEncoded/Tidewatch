@@ -5,15 +5,16 @@ from datetime import datetime
 from typing import get_args
 
 from ..shared.buoy_status import BuoyOperationalStatus
+from ..shared.location import (
+    LATITUDE_MAX,
+    LATITUDE_MIN,
+    LONGITUDE_MAX,
+    LONGITUDE_MIN,
+)
 
 BUOY_STATUSES = frozenset(get_args(BuoyOperationalStatus))
 BUOY_NAME_MIN_LENGTH = 1
 BUOY_NAME_MAX_LENGTH = 100
-
-LATITUDE_MIN = -90
-LATITUDE_MAX = 90
-LONGITUDE_MIN = -180
-LONGITUDE_MAX = 180
 
 
 @dataclass(frozen=True)

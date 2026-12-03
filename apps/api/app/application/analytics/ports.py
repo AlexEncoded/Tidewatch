@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Protocol
 
 from ...domain.analytics.wave import WaveAnalysisSnapshot
-from ...domain.fleet.location import LocationTelemetrySnapshot
+from ...domain.shared.location import LocationTelemetrySnapshot
 from ...domain.shared.device import SensorChannel
 from ...domain.sensors.imu import ImuTelemetrySnapshot
 from ...domain.sensors.pressure import PressureTelemetrySnapshot

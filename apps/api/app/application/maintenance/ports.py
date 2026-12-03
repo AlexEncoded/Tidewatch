@@ -6,7 +6,7 @@ from typing import Protocol, runtime_checkable
 
 from ...domain.fleet.buoy import BuoySnapshot
 from ...domain.shared.device import DeviceSnapshot
-from ...domain.fleet.location import LocationTelemetrySnapshot
+from ...domain.shared.location import LocationTelemetrySnapshot
 from ...domain.shared.device import SensorChannel
 from ...domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnapshot
 from ...domain.sensors.air_temperature import AirTemperatureTelemetrySnapshot

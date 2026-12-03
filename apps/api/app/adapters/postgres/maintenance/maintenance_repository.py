@@ -11,7 +11,7 @@ from ....domain.fleet.buoy import BuoySnapshot
 from ....domain.shared.device import DeviceSnapshot
 from ....domain.shared.device import SensorChannel
 from ....domain.sensors.battery import BatteryTelemetrySnapshot
-from ....domain.fleet.location import LocationTelemetrySnapshot
+from ....domain.shared.location import LocationTelemetrySnapshot
 from ..sensors.sensor_health_repository import SensorHealthRepository
 from ....application.maintenance.ports import MaintenanceReader
 from ....domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnapshot

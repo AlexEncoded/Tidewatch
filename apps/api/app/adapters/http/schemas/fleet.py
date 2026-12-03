@@ -7,14 +7,14 @@ from pydantic import BaseModel, Field
 from ....domain.fleet.buoy import (
     BUOY_NAME_MAX_LENGTH,
     BUOY_NAME_MIN_LENGTH,
+    BuoyOperationalStatus,
+)
+from ....domain.shared.device import DEVICE_ID_MAX_LENGTH, DEVICE_ID_MIN_LENGTH
+from ....domain.shared.location import (
     LATITUDE_MAX,
     LATITUDE_MIN,
     LONGITUDE_MAX,
     LONGITUDE_MIN,
-    BuoyOperationalStatus,
-)
-from ....domain.shared.device import DEVICE_ID_MAX_LENGTH, DEVICE_ID_MIN_LENGTH
-from ....domain.fleet.location import (
     GNSS_ALTITUDE_MAX_METERS,
     GNSS_ALTITUDE_MIN_METERS,
     GNSS_HDOP_MAX,

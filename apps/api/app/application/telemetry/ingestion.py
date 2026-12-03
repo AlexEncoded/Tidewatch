@@ -6,7 +6,7 @@ from typing import Callable, TypeVar, cast
 
 from .ports import TelemetryBatchUnitOfWork
 from ...domain.sensors.battery import BatteryTelemetrySnapshot
-from ...domain.fleet.location import LocationTelemetrySnapshot
+from ...domain.shared.location import LocationTelemetrySnapshot
 from ...domain.sensors.imu import ImuTelemetrySnapshot
 from ...domain.sensors.underwater_acoustic import UnderwaterAcousticTelemetrySnapshot
 from ...domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnapshot

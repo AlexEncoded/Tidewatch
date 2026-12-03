@@ -8,7 +8,7 @@ from ..fleet.buoy_location_repository import BuoyLocationRepository
 from ....domain.sensors.pressure import PressureTelemetrySnapshot
 from ....domain.sensors.temperature import TemperatureTelemetrySnapshot
 from ....domain.sensors.battery import BatteryTelemetrySnapshot
-from ....domain.fleet.location import LocationTelemetrySnapshot
+from ....domain.shared.location import LocationTelemetrySnapshot
 from ....domain.sensors.imu import ImuTelemetrySnapshot
 from ....domain.sensors.underwater_acoustic import UnderwaterAcousticTelemetrySnapshot
 from ....domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnapshot

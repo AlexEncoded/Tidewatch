@@ -11,7 +11,7 @@ from ...domain.analytics.wave import (
     estimate_fused_wave_period,
     estimate_wave,
 )
-from ...domain.fleet.location import LocationTelemetrySnapshot
+from ...domain.shared.location import LocationTelemetrySnapshot
 from ...domain.sensors.imu import ImuTelemetrySnapshot
 from .ports import WaveAnalysisMetrics, WaveAnalysisReader
 
