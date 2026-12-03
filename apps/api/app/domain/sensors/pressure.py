@@ -4,7 +4,7 @@ from statistics import fmean
 
 from ..shared.analysis import AnalysisConfidence, SeaState
 from .sensor_telemetry import SensorTelemetrySnapshot
-from .reading_quality import ReadingQuality
+from ..shared.reading_quality import ReadingQuality
 from ..shared.device import SensorChannel
 
 KPA_TO_METRES_OF_WATER = 0.102

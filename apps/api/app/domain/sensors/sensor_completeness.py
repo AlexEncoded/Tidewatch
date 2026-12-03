@@ -3,7 +3,7 @@ from typing import NewType
 
 from ..shared.device import SensorChannel
 from .sensor_family import SensorFamily
-from .reading_quality import MeasuredReading
+from ..shared.reading_quality import MeasuredReading
 
 MissingSensorChannelLabel = NewType("MissingSensorChannelLabel", str)
 

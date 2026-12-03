@@ -11,7 +11,7 @@ from ...domain.sensors.sensor_health import (
     evaluate_sensor_health,
 )
 from ...domain.shared.device import SensorChannel
-from ...domain.sensors.reading_quality import MeasuredReading, latest_usable_reading
+from ...domain.shared.reading_quality import MeasuredReading, latest_usable_reading
 from ...domain.sensors.sensor_family import SensorFamily
 from ...domain.sensors.sensor_health_analysis import calculate_sensor_health_deltas
 from ...domain.sensors.sensor_health_rules import SensorHealthDeltaName

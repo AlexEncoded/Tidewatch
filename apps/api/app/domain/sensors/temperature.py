@@ -6,7 +6,7 @@ from statistics import fmean
 from typing import Literal
 
 from .sensor_telemetry import SensorTelemetrySnapshot
-from .reading_quality import ReadingQuality
+from ..shared.reading_quality import ReadingQuality
 from ..shared.device import SensorChannel
 
 SEA_TEMPERATURE_MIN_CELSIUS = -5
