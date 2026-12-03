@@ -26,7 +26,7 @@ from ...domain.sensors.rainfall import RainfallTelemetrySnapshot
 from ...domain.sensors.salinity import SalinityTelemetrySnapshot
 from ...domain.shared.sensor_family import SensorFamily
 from ...domain.sensors.sensor_health import SensorHealthCheckSnapshot, SensorHealthSnapshot
-from ...domain.sensors.sensor_telemetry import SensorTelemetrySnapshot
+from ...domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
 from ...domain.sensors.turbidity import TurbidityTelemetrySnapshot
 from ...domain.sensors.underwater_acoustic import UnderwaterAcousticTelemetrySnapshot

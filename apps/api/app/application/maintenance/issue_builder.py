@@ -12,7 +12,7 @@ from ...domain.maintenance.policy import is_buoy_drifting, is_buoy_silent
 from ...domain.shared.device import DeviceHealthSnapshot
 from ...domain.shared.reading_quality import MeasuredReading, classify_latest_readings
 from ...domain.shared.sensor_family import SensorFamily
-from ...domain.sensors.sensor_telemetry import SensorTelemetrySnapshot
+from ...domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 from ...domain.maintenance.policy import (
     MaintenanceIssueSnapshot,
     low_battery_severity,
