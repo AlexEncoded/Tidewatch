@@ -2526,7 +2526,7 @@ def test_sensor_family_catalog_matches_metric_adapters() -> None:
         _SENSOR_METRICS,
         record_sensor_reading_metrics,
     )
-    from app.domain.sensors.sensor_family import SensorFamily, VALID_SENSOR_FAMILIES
+    from app.domain.shared.sensor_family import SensorFamily, VALID_SENSOR_FAMILIES
 
     catalog = set(get_args(SensorFamily))
     assert catalog == set(VALID_SENSOR_FAMILIES)
@@ -2535,6 +2535,9 @@ def test_sensor_family_catalog_matches_metric_adapters() -> None:
         get_type_hints(record_sensor_reading_metrics)["sensor_family"]
         is SensorFamily
     )
+    from app.domain.sensors.sensor_family import SensorFamily as LegacySensorFamily
+
+    assert LegacySensorFamily is SensorFamily
 
 
 def test_http_schemas_preserve_domain_value_types() -> None:

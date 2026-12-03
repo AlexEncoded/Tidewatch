@@ -24,7 +24,7 @@ from ...domain.sensors.ph import PHTelemetrySnapshot
 from ...domain.sensors.pressure import PressureTelemetrySnapshot
 from ...domain.sensors.rainfall import RainfallTelemetrySnapshot
 from ...domain.sensors.salinity import SalinityTelemetrySnapshot
-from ...domain.sensors.sensor_family import SensorFamily
+from ...domain.shared.sensor_family import SensorFamily
 from ...domain.sensors.sensor_health import SensorHealthCheckSnapshot, SensorHealthSnapshot
 from ...domain.sensors.sensor_telemetry import SensorTelemetrySnapshot
 from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
