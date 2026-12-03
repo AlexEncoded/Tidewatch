@@ -1977,6 +1977,11 @@ def test_non_fleet_modules_use_shared_domain_contracts() -> None:
                         f"{path.relative_to(API_APP)} imports BuoySnapshot from "
                         "fleet; use domain.shared.buoy instead"
                     )
+                    assert "BuoyOperationalStatus" not in imported_names, (
+                        f"{path.relative_to(API_APP)} imports "
+                        "BuoyOperationalStatus from fleet; use "
+                        "domain.shared.buoy_status instead"
+                    )
 
 
 def test_battery_application_validates_devices_through_scoped_reader_port() -> None:
