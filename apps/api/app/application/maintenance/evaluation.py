@@ -4,7 +4,9 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from .ports import (
+    MaintenanceDeviceHealthEvaluator,
     MaintenanceMetrics,
+    MaintenanceMovementEstimator,
     MaintenanceReader,
     MaintenanceSensorHealthEvaluator,
 )
@@ -13,8 +15,6 @@ from ...domain.sensors.battery_health import (
     estimate_battery_health,
 )
 from ...domain.shared.buoy import BuoySnapshot
-from ...domain.fleet.device_health import summarize_device_health
-from ...domain.fleet.movement import estimate_movement
 from ...domain.maintenance import MaintenanceIssueSnapshot
 from .issue_builder import build_maintenance_issues_for_buoy
 
@@ -34,6 +34,8 @@ def evaluate_maintenance_fleet(
     max_age_minutes: float,
     drift_speed_mps: float,
     sensor_health_evaluator: MaintenanceSensorHealthEvaluator,
+    movement_estimator: MaintenanceMovementEstimator,
+    device_health_evaluator: MaintenanceDeviceHealthEvaluator,
 ) -> list[tuple[BuoySnapshot, MaintenanceBuoyEvaluation]]:
     """Evaluate every buoy through the maintenance input port."""
     return [
@@ -46,6 +48,8 @@ def evaluate_maintenance_fleet(
                 max_age_minutes,
                 drift_speed_mps,
                 sensor_health_evaluator,
+                movement_estimator,
+                device_health_evaluator,
             ),
         )
         for buoy in reader.list_buoy_snapshots()
@@ -59,11 +63,19 @@ def evaluate_maintenance_issues(
     max_age_minutes: float,
     drift_speed_mps: float,
     sensor_health_evaluator: MaintenanceSensorHealthEvaluator,
+    movement_estimator: MaintenanceMovementEstimator,
+    device_health_evaluator: MaintenanceDeviceHealthEvaluator,
 ) -> list[MaintenanceIssueSnapshot]:
     """Evaluate the fleet, publish operational metrics, and collect issues."""
     issues = []
     for buoy, evaluation in evaluate_maintenance_fleet(
-        reader, now, max_age_minutes, drift_speed_mps, sensor_health_evaluator
+        reader,
+        now,
+        max_age_minutes,
+        drift_speed_mps,
+        sensor_health_evaluator,
+        movement_estimator,
+        device_health_evaluator,
     ):
         metrics.record_evaluation(
             buoy.buoy_id, evaluation.battery_health, evaluation.average_speed_mps
@@ -79,6 +91,8 @@ def evaluate_maintenance_buoy(
     max_age_minutes: float,
     drift_speed_mps: float,
     sensor_health_evaluator: MaintenanceSensorHealthEvaluator,
+    movement_estimator: MaintenanceMovementEstimator,
+    device_health_evaluator: MaintenanceDeviceHealthEvaluator,
 ) -> MaintenanceBuoyEvaluation:
     """Evaluate all maintenance rules for one buoy through application ports."""
     buoy_id = buoy.buoy_id
@@ -109,9 +123,9 @@ def evaluate_maintenance_buoy(
         degraded_devices=battery_estimate.degraded_devices,
         checked_at=now,
     )
-    movement = estimate_movement(reader.list_locations(buoy_id, 50))
-    device_health = summarize_device_health(
-        reader.list_device_snapshots(buoy_id), now, max_age_minutes * 60
+    movement = movement_estimator(reader, buoy_id, 50)
+    device_health = device_health_evaluator(
+        reader, buoy_id, now, max_age_minutes * 60
     )
     issues = build_maintenance_issues_for_buoy(
         buoy_id,

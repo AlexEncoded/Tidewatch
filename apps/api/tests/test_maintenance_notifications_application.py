@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
 
+from app.application.fleet.movement_analysis import analyze_movement_for_buoy
+from app.application.fleet.device_health import summarize_device_health_for_buoy
 from app.application.maintenance.notifications import (
     MaintenanceNotificationTransport,
     build_maintenance_notification_payload,
@@ -99,8 +101,14 @@ def test_maintenance_notification_use_case_evaluates_then_enqueues(monkeypatch) 
 
     evaluator = lambda *args: None
 
-    def evaluate(reader, metrics, now, max_age_minutes, drift_speed_mps, sensor_health_evaluator):
-        events.append(("evaluate", reader, metrics, now, max_age_minutes, drift_speed_mps, sensor_health_evaluator))
+    def evaluate(
+        reader, metrics, now, max_age_minutes, drift_speed_mps,
+        sensor_health_evaluator, movement_estimator, device_health_evaluator,
+    ):
+        events.append((
+            "evaluate", reader, metrics, now, max_age_minutes, drift_speed_mps,
+            sensor_health_evaluator, movement_estimator, device_health_evaluator,
+        ))
         return [issue]
 
     def enqueue(jobs, issues, now, key):
@@ -118,12 +126,15 @@ def test_maintenance_notification_use_case_evaluates_then_enqueues(monkeypatch) 
 
     result = evaluate_and_enqueue_maintenance_notification(
         "reader", "metrics", "jobs", evaluated_at, requested_at, 45, 1.5,
-        evaluator, "key-1"
+        evaluator, analyze_movement_for_buoy, summarize_device_health_for_buoy, "key-1"
     )
 
     assert result is expected_job
     assert [event[0] for event in events] == ["evaluate", "enqueue"]
-    assert events[0][3:] == (evaluated_at, 45, 1.5, evaluator)
+    assert events[0][3:] == (
+        evaluated_at, 45, 1.5, evaluator,
+        analyze_movement_for_buoy, summarize_device_health_for_buoy,
+    )
     assert events[1][2:] == ([issue], requested_at, "key-1")
 
 
