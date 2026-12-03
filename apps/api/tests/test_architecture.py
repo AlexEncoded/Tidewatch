@@ -1931,12 +1931,19 @@ def test_bounded_contexts_depend_only_on_themselves_and_shared() -> None:
         )
 
 
-def test_non_fleet_applications_use_shared_sensor_channel_contract() -> None:
+def test_non_fleet_modules_use_shared_sensor_channel_contract() -> None:
     import ast
 
-    for context in ("analytics", "maintenance", "sensors", "telemetry"):
-        application_context = API_APP / "application" / context
-        for path in application_context.rglob("*.py"):
+    contexts = ("analytics", "maintenance", "sensors", "telemetry")
+    module_roots = [API_APP / "application" / context for context in contexts]
+    module_roots.append(API_APP / "adapters" / "http")
+    module_roots.extend(
+        API_APP / "adapters" / "postgres" / context for context in contexts
+    )
+    module_roots.append(API_APP / "adapters" / "prometheus")
+
+    for module_root in module_roots:
+        for path in module_root.rglob("*.py"):
             tree = ast.parse(path.read_text(encoding="utf-8"))
             for node in ast.walk(tree):
                 if not isinstance(node, ast.ImportFrom):

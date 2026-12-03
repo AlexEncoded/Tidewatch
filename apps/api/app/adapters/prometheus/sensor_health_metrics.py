@@ -2,7 +2,7 @@
 
 from collections.abc import Mapping
 
-from ...domain.fleet.devices import SensorChannel
+from ...domain.shared.device import SensorChannel
 from ...domain.sensors.sensor_family import SensorFamily
 from ...domain.sensors.reading_quality import MeasuredReading
 from ...domain.sensors.sensor_completeness import MissingSensorChannelLabel

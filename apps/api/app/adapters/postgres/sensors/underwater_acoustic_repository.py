@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ....domain.sensors.underwater_acoustic import UnderwaterAcousticTelemetrySnapshot
 from .entities import UnderwaterAcousticReadingEntity
-from ....domain.fleet.devices import SensorChannel
+from ....domain.shared.device import SensorChannel
 
 
 class UnderwaterAcousticRepository:
