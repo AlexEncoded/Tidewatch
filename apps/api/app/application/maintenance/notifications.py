@@ -10,7 +10,9 @@ from ...domain.maintenance import MaintenanceIssueSnapshot
 from ...domain.maintenance.notification_job import MaintenanceNotificationJob
 from .evaluation import evaluate_maintenance_issues
 from .ports import (
+    MaintenanceDeviceHealthEvaluator,
     MaintenanceMetrics,
+    MaintenanceMovementEstimator,
     MaintenanceReader,
     MaintenanceSensorHealthEvaluator,
 )
@@ -76,6 +78,8 @@ def evaluate_and_enqueue_maintenance_notification(
     max_age_minutes: float,
     drift_speed_mps: float,
     sensor_health_evaluator: MaintenanceSensorHealthEvaluator,
+    movement_estimator: MaintenanceMovementEstimator,
+    device_health_evaluator: MaintenanceDeviceHealthEvaluator,
     requested_key: str | None = None,
 ) -> MaintenanceNotificationJob:
     """Evaluate the fleet and enqueue its issues as one application use case."""
@@ -86,6 +90,8 @@ def evaluate_and_enqueue_maintenance_notification(
         max_age_minutes,
         drift_speed_mps,
         sensor_health_evaluator,
+        movement_estimator,
+        device_health_evaluator,
     )
     return enqueue_maintenance_notification(jobs, issues, requested_at, requested_key)
 

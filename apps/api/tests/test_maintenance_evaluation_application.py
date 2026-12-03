@@ -7,6 +7,8 @@ from app.application.maintenance.evaluation import (
     evaluate_maintenance_issues,
 )
 from app.application.sensors.sensor_health import evaluate_sensor_health_snapshot
+from app.application.fleet.movement_analysis import analyze_movement_for_buoy
+from app.application.fleet.device_health import summarize_device_health_for_buoy
 from app.domain.fleet.buoy import BuoySnapshot
 from app.domain.sensors.battery import BatteryTelemetrySnapshot
 
@@ -39,7 +41,8 @@ def test_maintenance_evaluation_coordinates_application_services() -> None:
     )
 
     result = evaluate_maintenance_buoy(
-        Reader(), buoy, now, 30, 1, evaluate_sensor_health_snapshot
+        Reader(), buoy, now, 30, 1, evaluate_sensor_health_snapshot,
+        analyze_movement_for_buoy, summarize_device_health_for_buoy
     )
 
     assert result.issues == []
@@ -47,7 +50,7 @@ def test_maintenance_evaluation_coordinates_application_services() -> None:
     assert result.average_speed_mps is None
 
 
-def test_maintenance_evaluation_uses_domain_fleet_rules_directly() -> None:
+def test_maintenance_evaluation_uses_injected_fleet_services() -> None:
     import ast
     from pathlib import Path
 
@@ -59,8 +62,8 @@ def test_maintenance_evaluation_uses_domain_fleet_rules_directly() -> None:
         if isinstance(node, ast.ImportFrom)
     }
 
-    assert ("domain.fleet.device_health", 3) in imported_modules
-    assert ("domain.fleet.movement", 3) in imported_modules
+    assert ("domain.fleet.device_health", 3) not in imported_modules
+    assert ("domain.fleet.movement", 3) not in imported_modules
     assert ("domain.sensors.battery_health", 3) in imported_modules
     assert ("sensors.battery_health", 2) not in imported_modules
     assert ("sensors.sensor_health", 2) not in imported_modules
@@ -106,7 +109,8 @@ def test_maintenance_battery_health_reuses_latest_channel_reads() -> None:
     )
 
     result = evaluate_maintenance_buoy(
-        reader, buoy, now, 30, 1, evaluate_sensor_health_snapshot
+        reader, buoy, now, 30, 1, evaluate_sensor_health_snapshot,
+        analyze_movement_for_buoy, summarize_device_health_for_buoy
     )
 
     assert result.battery_health.status == "degraded"
@@ -122,7 +126,8 @@ def test_maintenance_fleet_evaluation_reads_buoys_through_the_port() -> None:
             return []
 
     evaluations = evaluate_maintenance_fleet(
-        Reader(), datetime.now(timezone.utc), 30, 1, evaluate_sensor_health_snapshot
+        Reader(), datetime.now(timezone.utc), 30, 1, evaluate_sensor_health_snapshot,
+        analyze_movement_for_buoy, summarize_device_health_for_buoy
     )
 
     assert evaluations == []
@@ -168,7 +173,8 @@ def test_maintenance_issue_evaluation_publishes_metrics_and_collects_issues() ->
     metrics = Metrics()
 
     issues = evaluate_maintenance_issues(
-        Reader(), metrics, now, 30, 1, evaluate_sensor_health_snapshot
+        Reader(), metrics, now, 30, 1, evaluate_sensor_health_snapshot,
+        analyze_movement_for_buoy, summarize_device_health_for_buoy
     )
 
     assert issues == []

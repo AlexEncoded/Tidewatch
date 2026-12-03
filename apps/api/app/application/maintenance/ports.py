@@ -5,7 +5,7 @@ from datetime import datetime
 from typing import Protocol, runtime_checkable
 
 from ...domain.shared.buoy import BuoySnapshot
-from ...domain.shared.device import DeviceSnapshot
+from ...domain.shared.device import DeviceHealthSnapshot, DeviceSnapshot
 from ...domain.shared.location import LocationTelemetrySnapshot
 from ...domain.shared.device import SensorChannel
 from ...domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnapshot
@@ -202,4 +202,18 @@ class MaintenanceSensorHealthResult(Protocol):
 
 MaintenanceSensorHealthEvaluator = Callable[
     [MaintenanceReader, str, float, datetime], MaintenanceSensorHealthResult
+]
+
+
+class MaintenanceMovementResult(Protocol):
+    """Movement-analysis fields consumed by maintenance rules."""
+
+    average_speed_mps: float | None
+
+
+MaintenanceMovementEstimator = Callable[
+    [MaintenanceReader, str, int], MaintenanceMovementResult
+]
+MaintenanceDeviceHealthEvaluator = Callable[
+    [MaintenanceReader, str, datetime, float], Sequence[DeviceHealthSnapshot]
 ]
