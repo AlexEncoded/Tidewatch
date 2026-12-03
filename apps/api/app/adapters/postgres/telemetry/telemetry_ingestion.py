@@ -31,7 +31,7 @@ from ....domain.fleet.buoy import BuoySnapshot
 from ..sensors.sensor_telemetry_repositories import SensorTelemetryRepositories
 from ..sensors.battery_repository import BatteryRepository
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
-from ....domain.fleet.devices import SensorChannel
+from ....domain.shared.device import SensorChannel
 
 
 class TelemetryIngestionRepository:

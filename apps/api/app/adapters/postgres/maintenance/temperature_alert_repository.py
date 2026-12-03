@@ -16,7 +16,7 @@ from ....domain.maintenance.temperature_alert import (
 from .alert_entities import TemperatureAlertEntity
 from ..fleet.entities import BuoyEntity
 from ..sensors.temperature_repository import TemperatureRepository
-from ....domain.fleet.devices import SensorChannel
+from ....domain.shared.device import SensorChannel
 
 
 class TemperatureAlertRepository(TemperatureAlertStore):

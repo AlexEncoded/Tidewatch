@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ....domain.sensors.wind import WindTelemetrySnapshot
 from .entities import WindReadingEntity
-from ....domain.fleet.devices import SensorChannel
+from ....domain.shared.device import SensorChannel
 
 
 class WindRepository:

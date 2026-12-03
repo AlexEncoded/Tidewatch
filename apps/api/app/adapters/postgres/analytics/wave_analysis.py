@@ -5,7 +5,7 @@ from datetime import datetime
 from sqlalchemy.orm import Session
 
 from ..fleet.buoy_location_repository import BuoyLocationRepository
-from ....domain.fleet.devices import SensorChannel
+from ....domain.shared.device import SensorChannel
 from ....domain.sensors.imu import ImuTelemetrySnapshot
 from ....domain.fleet.location import LocationTelemetrySnapshot
 from ..sensors.imu_repository import ImuRepository
