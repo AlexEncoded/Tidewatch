@@ -5,17 +5,19 @@ from datetime import datetime, timezone
 from pydantic import BaseModel, Field, model_validator
 
 from ....domain.fleet.devices import (
+    DeviceOperationalStatus,
+)
+from ....domain.shared.device import (
     DEVICE_FIRMWARE_MAX_LENGTH,
     DEVICE_ID_MAX_LENGTH,
     DEVICE_ID_MIN_LENGTH,
-    DeviceOperationalStatus,
-    DeviceSensorChannel,
+    SensorChannel,
 )
 
 
 class DeviceCreate(BaseModel):
     device_id: str = Field(min_length=DEVICE_ID_MIN_LENGTH, max_length=DEVICE_ID_MAX_LENGTH)
-    sensor_channel: DeviceSensorChannel
+    sensor_channel: SensorChannel
     firmware_version: str | None = Field(default=None, max_length=DEVICE_FIRMWARE_MAX_LENGTH)
 
 
@@ -54,7 +56,7 @@ class DeviceCommunicationTelemetry(BaseModel):
 class Device(BaseModel):
     buoy_id: str
     device_id: str
-    sensor_channel: DeviceSensorChannel
+    sensor_channel: SensorChannel
     firmware_version: str | None = None
     status: DeviceOperationalStatus = "active"
     registered_at: datetime
@@ -66,7 +68,7 @@ class Device(BaseModel):
 class DeviceHealth(BaseModel):
     buoy_id: str
     device_id: str
-    sensor_channel: DeviceSensorChannel
+    sensor_channel: SensorChannel
     status: DeviceOperationalStatus
     last_seen_at: datetime | None = None
     age_seconds: float | None = None
