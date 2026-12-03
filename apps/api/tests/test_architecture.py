@@ -7,7 +7,7 @@ from app.domain.sensors.reading_quality import latest_usable_reading
 from app.domain.sensors.pressure import PressureTelemetrySnapshot
 from app.domain.sensors.temperature import TemperatureTelemetrySnapshot
 from app.domain.sensors.battery import BatteryTelemetrySnapshot, validate_battery_percentage
-from app.domain.fleet.location import LocationTelemetrySnapshot
+from app.domain.shared.location import LocationTelemetrySnapshot
 from app.domain.sensors.imu import ImuTelemetrySnapshot
 from app.domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
 from app.domain.sensors.wind import WindTelemetrySnapshot
@@ -1958,6 +1958,14 @@ def test_non_fleet_modules_use_shared_device_contracts() -> None:
                         f"{path.relative_to(API_APP)} imports DeviceSnapshot from "
                         "fleet; use domain.shared.device instead"
                     )
+                if node.level and node.module == "domain.fleet.location":
+                    assert "LocationTelemetrySnapshot" not in {
+                        alias.name for alias in node.names
+                    }, (
+                        f"{path.relative_to(API_APP)} imports "
+                        "LocationTelemetrySnapshot from fleet; use "
+                        "domain.shared.location instead"
+                    )
 
 
 def test_battery_application_validates_devices_through_scoped_reader_port() -> None:
@@ -2076,7 +2084,10 @@ def test_telemetry_schemas_and_domain_snapshots_share_channel_and_quality_types(
     assert BatteryReadingCreate.model_fields["device_id"].annotation is SensorChannel
     assert BatteryTelemetrySnapshot.__module__ == "app.domain.sensors.battery"
     assert validate_battery_percentage.__module__ == "app.domain.sensors.battery"
-    assert LocationTelemetrySnapshot.__module__ == "app.domain.fleet.location"
+    assert LocationTelemetrySnapshot.__module__ == "app.domain.shared.location"
+    from app.domain.fleet.location import LocationTelemetrySnapshot as FleetLocationSnapshot
+
+    assert FleetLocationSnapshot is LocationTelemetrySnapshot
     assert ImuTelemetrySnapshot.__module__ == "app.domain.sensors.imu"
     assert AmbientLightTelemetrySnapshot.__module__ == "app.domain.sensors.ambient_light"
     assert WindTelemetrySnapshot.__module__ == "app.domain.sensors.wind"
