@@ -3,7 +3,7 @@
 from typing import TypeVar
 
 from ..shared.device import SensorChannel
-from .reading_quality import ReadingQuality
+from ..shared.reading_quality import ReadingQuality
 
 ReadingT = TypeVar("ReadingT")
 

@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import get_type_hints
 
 from app.domain.sensors.sensor_telemetry import SensorTelemetrySnapshot
-from app.domain.sensors.reading_quality import latest_usable_reading
+from app.domain.shared.reading_quality import latest_usable_reading
 from app.domain.sensors.pressure import PressureTelemetrySnapshot
 from app.domain.sensors.temperature import TemperatureTelemetrySnapshot
 from app.domain.sensors.battery import BatteryTelemetrySnapshot, validate_battery_percentage
@@ -24,7 +24,7 @@ from app.domain.sensors.air_temperature import AirTemperatureTelemetrySnapshot
 from app.domain.sensors.atmospheric_pressure import AtmosphericPressureTelemetrySnapshot
 from app.domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnapshot
 from app.domain.sensors.underwater_acoustic import UnderwaterAcousticTelemetrySnapshot
-from app.domain.sensors.reading_quality import ReadingQuality
+from app.domain.shared.reading_quality import ReadingQuality
 from app.domain.fleet.devices import SensorChannel
 from app.adapters.http.schemas import telemetry as telemetry_schemas
 from app.adapters.http.schemas.battery import BatteryReadingCreate
@@ -1948,6 +1948,11 @@ def test_non_fleet_modules_use_shared_domain_contracts() -> None:
             for node in ast.walk(tree):
                 if not isinstance(node, ast.ImportFrom):
                     continue
+                if node.level and node.module == "domain.sensors.reading_quality":
+                    raise AssertionError(
+                        f"{path.relative_to(API_APP)} imports shared reading-quality "
+                        "contracts from sensors; use domain.shared.reading_quality"
+                    )
                 if node.level and node.module == "domain.fleet.devices":
                     imported_names = {alias.name for alias in node.names}
                     assert "SensorChannel" not in imported_names, (
@@ -2058,7 +2063,7 @@ def test_domain_does_not_depend_on_api_or_persistence_frameworks() -> None:
     modules = imported_modules(API_APP / "domain")
 
     assert "app.domain.fleet.devices" in modules
-    assert "app.domain.sensors.reading_quality" in modules
+    assert "app.domain.shared.reading_quality" in modules
     assert "app.domain.telemetry_types" not in modules
     assert not any(
         module == "app"
@@ -2088,6 +2093,24 @@ def test_application_does_not_depend_on_http_or_database_frameworks() -> None:
     assert not imports_package(modules, "sqlalchemy")
     assert not imports_package(modules, "pydantic")
     assert "os" not in modules
+
+
+def test_sensor_reading_quality_contracts_reexport_from_shared_domain() -> None:
+    from app.domain.shared.reading_quality import (
+        MeasuredReading,
+        classify_latest_readings,
+        latest_usable_reading,
+    )
+    from app.domain.sensors.reading_quality import (
+        MeasuredReading as SensorMeasuredReading,
+        classify_latest_readings as classify_sensor_readings,
+        latest_usable_reading as latest_sensor_reading,
+    )
+
+    assert SensorMeasuredReading is MeasuredReading
+    assert classify_sensor_readings is classify_latest_readings
+    assert latest_sensor_reading is latest_usable_reading
+    assert classify_latest_readings.__module__ == "app.domain.shared.reading_quality"
 
 
 def test_telemetry_schemas_and_domain_snapshots_share_channel_and_quality_types() -> None:
@@ -2138,7 +2161,7 @@ def test_telemetry_schemas_and_domain_snapshots_share_channel_and_quality_types(
     assert AcousticAltimeterTelemetrySnapshot.__module__ == "app.domain.sensors.acoustic_altimeter"
     assert UnderwaterAcousticTelemetrySnapshot.__module__ == "app.domain.sensors.underwater_acoustic"
     assert SensorTelemetrySnapshot.__module__ == "app.domain.sensors.sensor_telemetry"
-    assert latest_usable_reading.__module__ == "app.domain.sensors.reading_quality"
+    assert latest_usable_reading.__module__ == "app.domain.shared.reading_quality"
 
     sensor_snapshots = (
         PressureTelemetrySnapshot,
@@ -2273,7 +2296,7 @@ def test_temperature_alert_status_uses_domain_type() -> None:
 def test_sensor_health_results_keep_domain_status_and_decision_types() -> None:
     from collections.abc import Mapping
 
-    from app.domain.sensors.reading_quality import MeasuredReading
+    from app.domain.shared.reading_quality import MeasuredReading
     from app.domain.fleet.devices import SensorChannel
     from app.domain.sensors.sensor_family import SensorFamily
     from app.domain.sensors.sensor_health import (
@@ -2320,7 +2343,7 @@ def test_sensor_health_calculations_use_explicit_key_types() -> None:
         missing_sensor_channels,
     )
     from app.domain.sensors.sensor_family import SensorFamily
-    from app.domain.sensors.reading_quality import MeasuredReading
+    from app.domain.shared.reading_quality import MeasuredReading
     from app.domain.sensors.sensor_health_analysis import calculate_sensor_health_deltas
     from app.domain.sensors.sensor_telemetry import SensorTelemetrySnapshot
     from app.domain.sensors.sensor_health_rules import (

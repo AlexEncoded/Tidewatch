@@ -8,7 +8,7 @@ from ..shared.device import (
     SensorChannel,
     VALID_SENSOR_CHANNELS,
 )
-from .reading_quality import (
+from ..shared.reading_quality import (
     ReadingQuality,
     VALID_READING_QUALITIES,
 )

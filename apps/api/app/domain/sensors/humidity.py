@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from .sensor_telemetry import SensorTelemetrySnapshot
-from .reading_quality import ReadingQuality
+from ..shared.reading_quality import ReadingQuality
 from ..shared.device import SensorChannel
 
 HUMIDITY_MIN_PERCENT = 0

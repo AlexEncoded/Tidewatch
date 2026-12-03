@@ -5,7 +5,7 @@ from datetime import datetime
 
 from .sensor_telemetry import SensorTelemetrySnapshot
 from ..shared.directions import DIRECTION_MAX_DEGREES, DIRECTION_MIN_DEGREES
-from .reading_quality import ReadingQuality
+from ..shared.reading_quality import ReadingQuality
 from ..shared.device import SensorChannel
 
 MARINE_CURRENT_SPEED_MIN_MPS = 0

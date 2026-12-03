@@ -22,7 +22,7 @@ from ...domain.sensors.marine_current import MarineCurrentTelemetrySnapshot
 from ...domain.sensors.ph import PHTelemetrySnapshot
 from ...domain.sensors.pressure import PressureTelemetrySnapshot
 from ...domain.sensors.rainfall import RainfallTelemetrySnapshot
-from ...domain.sensors.reading_quality import ReadingQuality
+from ...domain.shared.reading_quality import ReadingQuality
 from ...domain.sensors.salinity import SalinityTelemetrySnapshot
 from ...domain.sensors.sensor_family import SensorFamily
 from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
