@@ -1,7 +1,7 @@
 """Map fleet persistence entities to domain snapshots."""
 
 from ....domain.fleet.buoy import BuoySnapshot
-from ....domain.fleet.devices import DeviceSnapshot
+from ....domain.shared.device import DeviceSnapshot
 from .entities import BuoyEntity, DeviceEntity
 
 

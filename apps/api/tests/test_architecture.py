@@ -1931,7 +1931,7 @@ def test_bounded_contexts_depend_only_on_themselves_and_shared() -> None:
         )
 
 
-def test_non_fleet_modules_use_shared_sensor_channel_contract() -> None:
+def test_non_fleet_modules_use_shared_device_contracts() -> None:
     import ast
 
     contexts = ("analytics", "maintenance", "sensors", "telemetry")
@@ -1949,8 +1949,13 @@ def test_non_fleet_modules_use_shared_sensor_channel_contract() -> None:
                 if not isinstance(node, ast.ImportFrom):
                     continue
                 if node.level and node.module == "domain.fleet.devices":
-                    assert "SensorChannel" not in {alias.name for alias in node.names}, (
+                    imported_names = {alias.name for alias in node.names}
+                    assert "SensorChannel" not in imported_names, (
                         f"{path.relative_to(API_APP)} imports SensorChannel from "
+                        "fleet; use domain.shared.device instead"
+                    )
+                    assert "DeviceSnapshot" not in imported_names, (
+                        f"{path.relative_to(API_APP)} imports DeviceSnapshot from "
                         "fleet; use domain.shared.device instead"
                     )
 
