@@ -2,8 +2,36 @@
 
 from datetime import datetime, timezone
 
-from ...domain.sensors.battery_health import BatteryHealthSnapshot, estimate_battery_health
+from ...domain.sensors.battery import BatteryTelemetrySnapshot
+from ...domain.sensors.battery_health import (
+    BatteryHealthSnapshot,
+    estimate_battery_health,
+)
 from .battery_ports import BatteryMetrics, BatteryTelemetryReader
+
+
+def build_battery_health_snapshot(
+    buoy_id: str,
+    device_a: BatteryTelemetrySnapshot | None,
+    device_b: BatteryTelemetrySnapshot | None,
+    checked_at: datetime,
+    threshold: float,
+) -> BatteryHealthSnapshot:
+    """Build a validated battery-health projection from existing readings."""
+    estimate = estimate_battery_health(
+        device_a.battery_percent if device_a else None,
+        device_b.battery_percent if device_b else None,
+        threshold,
+    )
+    return BatteryHealthSnapshot(
+        buoy_id=buoy_id,
+        status=estimate.status,
+        device_a_percent=estimate.device_a_percent,
+        device_b_percent=estimate.device_b_percent,
+        delta_percent=estimate.delta_percent,
+        degraded_devices=estimate.degraded_devices,
+        checked_at=checked_at,
+    )
 
 
 def analyze_battery_health_for_buoy(
@@ -16,19 +44,8 @@ def analyze_battery_health_for_buoy(
         device_id: reader.latest_battery(buoy_id, device_id)
         for device_id in ("A", "B")
     }
-    estimate = estimate_battery_health(
-        readings["A"].battery_percent if readings["A"] else None,
-        readings["B"].battery_percent if readings["B"] else None,
-        threshold,
-    )
-    return BatteryHealthSnapshot(
-        buoy_id=buoy_id,
-        status=estimate.status,
-        device_a_percent=estimate.device_a_percent,
-        device_b_percent=estimate.device_b_percent,
-        delta_percent=estimate.delta_percent,
-        degraded_devices=estimate.degraded_devices,
-        checked_at=datetime.now(timezone.utc),
+    return build_battery_health_snapshot(
+        buoy_id, readings["A"], readings["B"], datetime.now(timezone.utc), threshold
     )
 
 

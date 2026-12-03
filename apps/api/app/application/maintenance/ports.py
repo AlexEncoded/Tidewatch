@@ -217,3 +217,14 @@ MaintenanceMovementEstimator = Callable[
 MaintenanceDeviceHealthEvaluator = Callable[
     [MaintenanceReader, str, datetime, float], Sequence[DeviceHealthSnapshot]
 ]
+
+MaintenanceBatteryHealthEvaluator = Callable[
+    [
+        str,
+        BatteryTelemetrySnapshot | None,
+        BatteryTelemetrySnapshot | None,
+        datetime,
+        float,
+    ],
+    BatteryHealthSnapshot,
+]
