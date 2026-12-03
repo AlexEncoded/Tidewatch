@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import get_args
 
+from ..shared.buoy import BuoyIdentitySnapshot
 from ..shared.buoy_status import BuoyOperationalStatus
 from ..shared.location import (
     LATITUDE_MAX,
@@ -15,14 +16,6 @@ from ..shared.location import (
 BUOY_STATUSES = frozenset(get_args(BuoyOperationalStatus))
 BUOY_NAME_MIN_LENGTH = 1
 BUOY_NAME_MAX_LENGTH = 100
-
-
-@dataclass(frozen=True)
-class BuoyIdentitySnapshot:
-    """Minimal buoy identity needed by fleet-level application queries."""
-
-    buoy_id: str
-    name: str
 
 
 @dataclass(frozen=True)

@@ -1931,7 +1931,7 @@ def test_bounded_contexts_depend_only_on_themselves_and_shared() -> None:
         )
 
 
-def test_non_fleet_modules_use_shared_device_contracts() -> None:
+def test_non_fleet_modules_use_shared_domain_contracts() -> None:
     import ast
 
     contexts = ("analytics", "maintenance", "sensors", "telemetry")
@@ -1965,6 +1965,14 @@ def test_non_fleet_modules_use_shared_device_contracts() -> None:
                         f"{path.relative_to(API_APP)} imports "
                         "LocationTelemetrySnapshot from fleet; use "
                         "domain.shared.location instead"
+                    )
+                if node.level and node.module == "domain.fleet.buoy":
+                    assert "BuoyIdentitySnapshot" not in {
+                        alias.name for alias in node.names
+                    }, (
+                        f"{path.relative_to(API_APP)} imports "
+                        "BuoyIdentitySnapshot from fleet; use "
+                        "domain.shared.buoy instead"
                     )
 
 
@@ -2088,6 +2096,11 @@ def test_telemetry_schemas_and_domain_snapshots_share_channel_and_quality_types(
     from app.domain.fleet.location import LocationTelemetrySnapshot as FleetLocationSnapshot
 
     assert FleetLocationSnapshot is LocationTelemetrySnapshot
+    from app.domain.fleet.buoy import BuoyIdentitySnapshot as FleetBuoyIdentitySnapshot
+    from app.domain.shared.buoy import BuoyIdentitySnapshot
+
+    assert BuoyIdentitySnapshot.__module__ == "app.domain.shared.buoy"
+    assert FleetBuoyIdentitySnapshot is BuoyIdentitySnapshot
     assert ImuTelemetrySnapshot.__module__ == "app.domain.sensors.imu"
     assert AmbientLightTelemetrySnapshot.__module__ == "app.domain.sensors.ambient_light"
     assert WindTelemetrySnapshot.__module__ == "app.domain.sensors.wind"
