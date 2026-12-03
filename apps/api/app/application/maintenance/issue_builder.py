@@ -8,7 +8,6 @@ from ...domain.sensors.battery_health import BatteryHealthSnapshot
 from ...domain.sensors.sensor_health import SensorHealthSnapshot
 from ...domain.shared.buoy_status import BuoyOperationalStatus
 from ...domain.shared.device import SensorChannel
-from ...domain.sensors.sensor_health_rules import SENSOR_DEGRADATION_THRESHOLDS
 from ...domain.maintenance.policy import is_buoy_drifting, is_buoy_silent
 from ...domain.shared.device import DeviceHealthSnapshot
 from ...domain.shared.reading_quality import MeasuredReading, classify_latest_readings
@@ -118,6 +117,7 @@ def _describe_degraded_sensors(
     last_valid_readings: (
         LastValidSensorReadings | None
     ) = None,
+    degradation_thresholds: Mapping[str, float] | None = None,
 ) -> str:
     degraded = health.degraded_sensors or []
     descriptions = []
@@ -138,10 +138,11 @@ def _describe_degraded_sensors(
 
         attribute, unit, family = details
         delta = getattr(health, attribute)
-        threshold = SENSOR_DEGRADATION_THRESHOLDS[sensor]
+        threshold = (degradation_thresholds or {}).get(sensor)
         decision = (health.decisions or {}).get(family)
         description = sensor
-        if delta is not None:
+        has_comparison = delta is not None and threshold is not None
+        if has_comparison:
             description += (
                 f" (A/B delta {delta:g} {unit} > tolerance "
                 f"{threshold:g} {unit}"
@@ -179,7 +180,7 @@ def _describe_degraded_sensors(
                 )
             if channel_values:
                 description += f"; last good: {', '.join(channel_values)}"
-        if delta is not None:
+        if has_comparison:
             description += ")"
         descriptions.append(description)
     return ", ".join(descriptions)
@@ -331,6 +332,7 @@ def build_sensor_health_maintenance_issues(
     last_valid_readings: (
         LastValidSensorReadings | None
     ) = None,
+    degradation_thresholds: Mapping[str, float] | None = None,
 ) -> list[MaintenanceIssueSnapshot]:
     """Build maintenance issues for degraded or missing sensor channels."""
     if health.status != "degraded":
@@ -346,7 +348,7 @@ def build_sensor_health_maintenance_issues(
                 severity="warning",
                 message=(
                     "Degraded sensors: "
-                    f"{_describe_degraded_sensors(health, last_valid_readings)}"
+                    f"{_describe_degraded_sensors(health, last_valid_readings, degradation_thresholds)}"
                 ),
             )
         )
@@ -405,10 +407,15 @@ def build_maintenance_issues_for_buoy(
     last_valid_readings: (
         LastValidSensorReadings | None
     ) = None,
+    degradation_thresholds: Mapping[str, float] | None = None,
 ) -> list[MaintenanceIssueSnapshot]:
     """Compose all maintenance issue types for one buoy snapshot."""
     issues = build_sensor_health_maintenance_issues(
-        buoy_id, buoy_name, sensor_health, last_valid_readings
+        buoy_id,
+        buoy_name,
+        sensor_health,
+        last_valid_readings,
+        degradation_thresholds,
     )
     issues.extend(build_device_maintenance_issues(buoy_id, buoy_name, device_health))
     issues.extend(build_reading_quality_issues(buoy_id, buoy_name, latest_readings))

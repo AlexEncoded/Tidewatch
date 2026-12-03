@@ -137,7 +137,8 @@ def test_sensor_health_maintenance_service_reports_degraded_channels() -> None:
     }
 
     issues = build_sensor_health_maintenance_issues(
-        "buoy-1", "North buoy", health, last_valid_readings
+        "buoy-1", "North buoy", health, last_valid_readings,
+        SENSOR_DEGRADATION_THRESHOLDS,
     )
 
     assert [issue.issue_type for issue in issues] == [
@@ -162,7 +163,10 @@ def test_degraded_sensor_message_does_not_guess_channel_when_delta_is_ambiguous(
         checked_at=datetime.now(timezone.utc),
     )
 
-    issues = build_sensor_health_maintenance_issues("buoy-1", "North buoy", health)
+    issues = build_sensor_health_maintenance_issues(
+        "buoy-1", "North buoy", health,
+        degradation_thresholds=SENSOR_DEGRADATION_THRESHOLDS,
+    )
 
     assert (
         "temperature (A/B delta 1.2 °C > tolerance 0.5 °C; no channel selected)"

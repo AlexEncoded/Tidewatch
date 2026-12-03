@@ -14,7 +14,10 @@ from ...domain.shared.device import SensorChannel
 from ...domain.shared.reading_quality import MeasuredReading, latest_usable_reading
 from ...domain.sensors.sensor_family import SensorFamily
 from ...domain.sensors.sensor_health_analysis import calculate_sensor_health_deltas
-from ...domain.sensors.sensor_health_rules import SensorHealthDeltaName
+from ...domain.sensors.sensor_health_rules import (
+    SENSOR_DEGRADATION_THRESHOLDS,
+    SensorHealthDeltaName,
+)
 from ...domain.sensors.sensor_telemetry import SensorTelemetrySnapshot
 from ...domain.telemetry.family import TelemetryInputFamily
 from .sensor_health_ports import (
@@ -61,6 +64,7 @@ class SensorHealthSnapshot:
     evaluation: SensorHealthEvaluation
     health: DomainSensorHealthSnapshot
     last_valid_readings: SensorHealthReadings
+    degradation_thresholds: Mapping[SensorHealthDeltaName, float]
 
 
 def assess_sensor_health(
@@ -119,7 +123,12 @@ def evaluate_sensor_health_snapshot(
         checked_at=now,
     )
     return SensorHealthSnapshot(
-        readings, deltas, evaluation, health, last_valid_readings
+        readings,
+        deltas,
+        evaluation,
+        health,
+        last_valid_readings,
+        SENSOR_DEGRADATION_THRESHOLDS,
     )
 
 
