@@ -18,7 +18,7 @@ from ...domain.sensors.sensor_health_rules import (
     SENSOR_DEGRADATION_THRESHOLDS,
     SensorHealthDeltaName,
 )
-from ...domain.sensors.sensor_telemetry import SensorTelemetrySnapshot
+from ...domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 from ...domain.telemetry.family import TelemetryInputFamily
 from .sensor_health_ports import (
     SensorHealthCheckGateway,

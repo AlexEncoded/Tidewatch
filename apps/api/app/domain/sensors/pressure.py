@@ -3,7 +3,7 @@ from datetime import datetime
 from statistics import fmean
 
 from ..shared.analysis import AnalysisConfidence, SeaState
-from .sensor_telemetry import SensorTelemetrySnapshot
+from ..shared.sensor_telemetry import SensorTelemetrySnapshot
 from ..shared.reading_quality import ReadingQuality
 from ..shared.device import SensorChannel
 

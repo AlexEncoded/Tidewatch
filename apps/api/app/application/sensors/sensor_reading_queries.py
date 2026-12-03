@@ -4,7 +4,7 @@ from collections.abc import Callable
 from typing import Protocol, TypeVar
 
 from ...domain.shared.device import SensorChannel
-from ...domain.sensors.sensor_telemetry import SensorTelemetrySnapshot
+from ...domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 
 
 class SensorReadingReader(Protocol):

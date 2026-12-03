@@ -84,7 +84,7 @@ from ....application.sensors.sensor_reading_queries import (
     list_sensor_readings as query_sensor_readings,
 )
 from ....domain.shared.device import SensorChannel
-from ....domain.sensors.sensor_telemetry import SensorTelemetrySnapshot
+from ....domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 from ....application.sensors.sensor_health import (
     evaluate_and_persist_sensor_health_check,
     evaluate_and_publish_sensor_health,

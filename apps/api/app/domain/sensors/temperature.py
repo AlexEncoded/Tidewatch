@@ -5,7 +5,7 @@ from math import isfinite
 from statistics import fmean
 from typing import Literal
 
-from .sensor_telemetry import SensorTelemetrySnapshot
+from ..shared.sensor_telemetry import SensorTelemetrySnapshot
 from ..shared.reading_quality import ReadingQuality
 from ..shared.device import SensorChannel
 

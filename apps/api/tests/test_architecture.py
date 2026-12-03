@@ -2,7 +2,7 @@ import ast
 from pathlib import Path
 from typing import get_type_hints
 
-from app.domain.sensors.sensor_telemetry import SensorTelemetrySnapshot
+from app.domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 from app.domain.shared.reading_quality import latest_usable_reading
 from app.domain.sensors.pressure import PressureTelemetrySnapshot
 from app.domain.sensors.temperature import TemperatureTelemetrySnapshot
@@ -2160,7 +2160,12 @@ def test_telemetry_schemas_and_domain_snapshots_share_channel_and_quality_types(
     assert AtmosphericPressureTelemetrySnapshot.__module__ == "app.domain.sensors.atmospheric_pressure"
     assert AcousticAltimeterTelemetrySnapshot.__module__ == "app.domain.sensors.acoustic_altimeter"
     assert UnderwaterAcousticTelemetrySnapshot.__module__ == "app.domain.sensors.underwater_acoustic"
-    assert SensorTelemetrySnapshot.__module__ == "app.domain.sensors.sensor_telemetry"
+    assert SensorTelemetrySnapshot.__module__ == "app.domain.shared.sensor_telemetry"
+    from app.domain.sensors.sensor_telemetry import (
+        SensorTelemetrySnapshot as LegacySensorTelemetrySnapshot,
+    )
+
+    assert LegacySensorTelemetrySnapshot is SensorTelemetrySnapshot
     assert latest_usable_reading.__module__ == "app.domain.shared.reading_quality"
 
     sensor_snapshots = (
@@ -2345,7 +2350,7 @@ def test_sensor_health_calculations_use_explicit_key_types() -> None:
     from app.domain.sensors.sensor_family import SensorFamily
     from app.domain.shared.reading_quality import MeasuredReading
     from app.domain.sensors.sensor_health_analysis import calculate_sensor_health_deltas
-    from app.domain.sensors.sensor_telemetry import SensorTelemetrySnapshot
+    from app.domain.shared.sensor_telemetry import SensorTelemetrySnapshot
     from app.domain.sensors.sensor_health_rules import (
         DegradedSensorName,
         SensorHealthDeltaName,
