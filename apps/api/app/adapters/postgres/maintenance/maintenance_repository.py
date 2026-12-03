@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from ..sensors.battery_repository import BatteryRepository
 from ..fleet.buoy_location_repository import BuoyLocationRepository
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
-from ....domain.fleet.buoy import BuoySnapshot
+from ....domain.shared.buoy import BuoySnapshot
 from ....domain.shared.device import DeviceSnapshot
 from ....domain.shared.device import SensorChannel
 from ....domain.sensors.battery import BatteryTelemetrySnapshot

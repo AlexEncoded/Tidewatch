@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import get_args
 
-from ..shared.buoy import BuoyIdentitySnapshot
+from ..shared.buoy import BuoyIdentitySnapshot, BuoySnapshot
 from ..shared.buoy_status import BuoyOperationalStatus
 from ..shared.location import (
     LATITUDE_MAX,
@@ -37,19 +37,6 @@ class StaleBuoySnapshot:
     status: BuoyOperationalStatus
     last_seen_at: datetime
     age_seconds: float
-
-
-@dataclass(frozen=True)
-class BuoySnapshot:
-    """Domain representation of buoy identity and current operational state."""
-
-    buoy_id: str
-    name: str
-    latitude: float | None
-    longitude: float | None
-    status: BuoyOperationalStatus
-    last_seen_at: datetime | None
-    created_at: datetime
 
 
 @dataclass(frozen=True)
