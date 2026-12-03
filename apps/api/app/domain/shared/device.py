@@ -42,3 +42,16 @@ def validate_sensor_channel_assignment(
             f"{telemetry_name} channel must match physical device channel "
             f"{registered_channel}"
         )
+
+
+@dataclass(frozen=True)
+class DeviceHealthSnapshot:
+    """Shared device identity and heartbeat-health projection."""
+
+    buoy_id: str
+    device_id: str
+    sensor_channel: SensorChannel
+    status: DeviceOperationalStatus
+    is_stale: bool
+    last_seen_at: datetime | None = None
+    age_seconds: float | None = None
