@@ -2472,6 +2472,15 @@ def test_maintenance_issue_contracts_use_domain_value_types() -> None:
         get_type_hints(build_maintenance_issues_for_buoy)["sensor_health"]
         is SensorHealthSnapshot
     )
+    issue_builder_path = (
+        API_APP / "application" / "maintenance" / "issue_builder.py"
+    )
+    issue_builder_ast = ast.parse(issue_builder_path.read_text(encoding="utf-8"))
+    assert not any(
+        isinstance(node, ast.ImportFrom)
+        and node.module == "app.domain.sensors.sensor_health_rules"
+        for node in ast.walk(issue_builder_ast)
+    )
 
 
 def test_basic_analytics_use_domain_confidence_and_sea_state_types() -> None:

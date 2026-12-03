@@ -198,6 +198,7 @@ class MaintenanceSensorHealthResult(Protocol):
     last_valid_readings: Mapping[
         SensorFamily, Mapping[SensorChannel, Sequence[SensorTelemetrySnapshot]]
     ]
+    degradation_thresholds: Mapping[str, float]
 
 
 MaintenanceSensorHealthEvaluator = Callable[
