@@ -1,7 +1,6 @@
-from typing import Literal
+from ..shared.sensor_health import SensorHealthStatus
 
-
-SensorHealthStatus = Literal["consistent", "degraded", "insufficient_data"]
+__all__ = ["SensorHealthStatus", "sensor_health_status"]
 
 
 def sensor_health_status(
