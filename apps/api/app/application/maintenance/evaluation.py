@@ -12,7 +12,7 @@ from ...domain.sensors.battery_health import (
     BatteryHealthSnapshot,
     estimate_battery_health,
 )
-from ...domain.fleet.buoy import BuoySnapshot
+from ...domain.shared.buoy import BuoySnapshot
 from ...domain.fleet.device_health import summarize_device_health
 from ...domain.fleet.movement import estimate_movement
 from ...domain.maintenance import MaintenanceIssueSnapshot

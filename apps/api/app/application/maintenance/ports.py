@@ -4,7 +4,7 @@ from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 from typing import Protocol, runtime_checkable
 
-from ...domain.fleet.buoy import BuoySnapshot
+from ...domain.shared.buoy import BuoySnapshot
 from ...domain.shared.device import DeviceSnapshot
 from ...domain.shared.location import LocationTelemetrySnapshot
 from ...domain.shared.device import SensorChannel

@@ -1967,12 +1967,15 @@ def test_non_fleet_modules_use_shared_domain_contracts() -> None:
                         "domain.shared.location instead"
                     )
                 if node.level and node.module == "domain.fleet.buoy":
-                    assert "BuoyIdentitySnapshot" not in {
-                        alias.name for alias in node.names
-                    }, (
+                    imported_names = {alias.name for alias in node.names}
+                    assert "BuoyIdentitySnapshot" not in imported_names, (
                         f"{path.relative_to(API_APP)} imports "
                         "BuoyIdentitySnapshot from fleet; use "
                         "domain.shared.buoy instead"
+                    )
+                    assert "BuoySnapshot" not in imported_names, (
+                        f"{path.relative_to(API_APP)} imports BuoySnapshot from "
+                        "fleet; use domain.shared.buoy instead"
                     )
 
 
@@ -2387,6 +2390,10 @@ def test_buoy_status_uses_domain_operational_type() -> None:
     from app.domain.fleet.staleness import stale_age_seconds
 
     assert get_type_hints(BuoySnapshot)["status"] is BuoyOperationalStatus
+    from app.domain.shared.buoy import BuoySnapshot as SharedBuoySnapshot
+
+    assert BuoySnapshot.__module__ == "app.domain.shared.buoy"
+    assert SharedBuoySnapshot is BuoySnapshot
     assert get_type_hints(StaleBuoySnapshot)["status"] is BuoyOperationalStatus
     assert get_type_hints(BuoyStatusCommand)["status"] is BuoyOperationalStatus
     assert get_type_hints(stale_age_seconds)["status"] is BuoyOperationalStatus

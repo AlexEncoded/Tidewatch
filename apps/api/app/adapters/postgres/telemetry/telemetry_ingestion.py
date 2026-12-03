@@ -27,7 +27,7 @@ from ....domain.sensors.wind import WindTelemetrySnapshot
 from ....domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
 
 from ....domain.shared.device import DeviceSnapshot
-from ....domain.fleet.buoy import BuoySnapshot
+from ....domain.shared.buoy import BuoySnapshot
 from ..sensors.sensor_telemetry_repositories import SensorTelemetryRepositories
 from ..sensors.battery_repository import BatteryRepository
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
