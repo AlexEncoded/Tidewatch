@@ -13,7 +13,7 @@ from ...domain.fleet.buoy import (
 )
 from ...domain.fleet.location import LocationTelemetrySnapshot
 from ...domain.sensors.battery import BatteryTelemetrySnapshot
-from ...domain.sensors.sensor_family import SensorFamily
+from ...domain.shared.sensor_family import SensorFamily
 from ...domain.sensors.sensor_telemetry import SensorTelemetrySnapshot
 
 BuoySummaryFamily = SensorFamily | Literal["battery"]

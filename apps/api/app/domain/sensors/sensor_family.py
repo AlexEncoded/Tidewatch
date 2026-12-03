@@ -1,26 +1,5 @@
-"""Supported individual sensor families in the telemetry domain."""
+"""Compatibility exports for sensor-family contracts in the shared domain."""
 
-from typing import Literal, get_args
+from ..shared.sensor_family import SensorFamily, VALID_SENSOR_FAMILIES
 
-
-SensorFamily = Literal[
-    "imu",
-    "wind",
-    "ambient_light",
-    "temperature",
-    "pressure",
-    "salinity",
-    "marine_current",
-    "turbidity",
-    "dissolved_oxygen",
-    "ph",
-    "conductivity",
-    "chlorophyll_a",
-    "rainfall",
-    "humidity",
-    "air_temperature",
-    "atmospheric_pressure",
-    "acoustic_altimeter",
-    "underwater_acoustic",
-]
-VALID_SENSOR_FAMILIES = frozenset(get_args(SensorFamily))
+__all__ = ["SensorFamily", "VALID_SENSOR_FAMILIES"]
