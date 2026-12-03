@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Protocol
 
-from ...domain.fleet.buoy import BuoyIdentitySnapshot
+from ...domain.shared.buoy import BuoyIdentitySnapshot
 from ...domain.shared.device import SensorChannel
 from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
 from ...domain.maintenance.temperature_alert import (
