@@ -13,7 +13,7 @@ from ....domain.fleet.buoy import (
     LONGITUDE_MIN,
     BuoyOperationalStatus,
 )
-from ....domain.fleet.devices import DEVICE_ID_MAX_LENGTH, DEVICE_ID_MIN_LENGTH
+from ....domain.shared.device import DEVICE_ID_MAX_LENGTH, DEVICE_ID_MIN_LENGTH
 from ....domain.fleet.location import (
     GNSS_ALTITUDE_MAX_METERS,
     GNSS_ALTITUDE_MIN_METERS,

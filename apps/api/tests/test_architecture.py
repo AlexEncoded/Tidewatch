@@ -1963,6 +1963,21 @@ def test_battery_application_validates_devices_through_scoped_reader_port() -> N
         assert "get_device_snapshot_for_buoy" in source
 
 
+def test_http_adapters_import_shared_device_contracts_from_shared_domain() -> None:
+    for path in (API_APP / "adapters" / "http").rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ImportFrom):
+                continue
+            if node.level and node.module == "domain.fleet.devices":
+                names = {alias.name for alias in node.names}
+                assert "SensorChannel" not in names
+                assert "DeviceSensorChannel" not in names
+                assert "DEVICE_ID_MAX_LENGTH" not in names
+                assert "DEVICE_ID_MIN_LENGTH" not in names
+                assert "DEVICE_FIRMWARE_MAX_LENGTH" not in names
+
+
 def test_fleet_domain_does_not_depend_on_sensor_context() -> None:
     modules = imported_modules(API_APP / "domain" / "fleet")
 
