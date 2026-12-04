@@ -28,7 +28,6 @@ from ....domain.sensors.ph import PHTelemetrySnapshot
 from ....domain.sensors.pressure import PressureTelemetrySnapshot
 from ....domain.sensors.rainfall import RainfallTelemetrySnapshot
 from ....domain.sensors.salinity import SalinityTelemetrySnapshot
-from ....domain.sensors.sensor_health import SensorHealthCheckSnapshot
 from ....domain.sensors.temperature import TemperatureTelemetrySnapshot
 from ....domain.sensors.turbidity import TurbidityTelemetrySnapshot
 from ....domain.sensors.underwater_acoustic import UnderwaterAcousticTelemetrySnapshot
@@ -36,7 +35,7 @@ from ....domain.sensors.wind import WindTelemetrySnapshot
 
 
 class MaintenanceRepository(MaintenanceReader):
-    """Compose sensor-health history with fleet and device maintenance reads."""
+    """Compose telemetry, fleet and device reads for maintenance evaluation."""
 
     def __init__(self, db: Session) -> None:
         self.sensor_health = SensorHealthRepository(db)
@@ -47,11 +46,6 @@ class MaintenanceRepository(MaintenanceReader):
 
     def buoy_exists(self, buoy_id: str) -> bool:
         return self.registry.buoy_exists(buoy_id)
-
-    def list_sensor_health_checks(
-        self, buoy_id: str, limit: int
-    ) -> list[SensorHealthCheckSnapshot]:
-        return self.sensor_health.list_sensor_health_checks(buoy_id, limit)
 
     def list_temperatures(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"

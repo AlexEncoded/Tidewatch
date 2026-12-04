@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from ...domain.shared.device import SensorChannel
 from ...domain.sensors.sensor_family import SensorFamily
 from ...domain.shared.reading_quality import MeasuredReading
-from ..shared.sensor_telemetry_reader import SensorHealthInputReader
+from ..shared.sensor_telemetry_reader import SensorHealthEvaluationReader
 from ...domain.shared.sensor_health import ChannelDecision, MissingSensorChannelLabel
 from ...domain.sensors.sensor_health import (
     SensorHealthCheckSnapshot,
@@ -31,10 +31,13 @@ class SensorHealthMetrics(Protocol):
 
 
 @runtime_checkable
-class SensorHealthReader(SensorHealthInputReader, Protocol):
+class SensorHealthReader(SensorHealthEvaluationReader, Protocol):
     """Read sensor telemetry and persisted redundant-health checks."""
 
-    pass
+    def list_sensor_health_checks(
+        self, buoy_id: str, limit: int
+    ) -> list[SensorHealthCheckSnapshot]:
+        ...
 
 
 class SensorHealthCheckGateway(SensorHealthReader, Protocol):
