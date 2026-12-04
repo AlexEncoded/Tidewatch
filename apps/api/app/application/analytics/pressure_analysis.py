@@ -1,6 +1,6 @@
 """Application service for the pressure-analysis use case."""
 
-from ...domain.sensors.pressure import PressureAnalysisSnapshot, estimate_pressure
+from ...domain.analytics.pressure import PressureAnalysisSnapshot, estimate_pressure
 from .ports import PressureAnalysisReader
 
 
