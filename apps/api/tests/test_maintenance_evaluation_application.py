@@ -72,7 +72,7 @@ def test_maintenance_evaluation_uses_injected_fleet_services() -> None:
 
     assert ("domain.fleet.device_health", 3) not in imported_modules
     assert ("domain.fleet.movement", 3) not in imported_modules
-    assert ("domain.sensors.battery_health", 3) in imported_modules
+    assert ("domain.sensors.battery_health", 3) not in imported_modules
     assert "estimate_battery_health" not in {
         alias.name
         for node in ast.walk(tree)

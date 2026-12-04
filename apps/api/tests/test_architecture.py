@@ -2460,7 +2460,7 @@ def test_maintenance_issue_contracts_use_domain_value_types() -> None:
         build_operational_maintenance_issues,
         build_sensor_health_maintenance_issues,
     )
-    from app.domain.sensors.sensor_health import SensorHealthSnapshot
+    from app.application.maintenance.contracts import MaintenanceSensorHealth
 
     assert get_type_hints(MaintenanceIssueSnapshot)["issue_type"] is MaintenanceIssueType
     assert get_type_hints(MaintenanceIssueSnapshot)["severity"] is MaintenanceSeverity
@@ -2474,11 +2474,11 @@ def test_maintenance_issue_contracts_use_domain_value_types() -> None:
     )
     assert (
         get_type_hints(build_sensor_health_maintenance_issues)["health"]
-        is SensorHealthSnapshot
+        is MaintenanceSensorHealth
     )
     assert (
         get_type_hints(build_maintenance_issues_for_buoy)["sensor_health"]
-        is SensorHealthSnapshot
+        is MaintenanceSensorHealth
     )
     issue_builder_path = (
         API_APP / "application" / "maintenance" / "issue_builder.py"
@@ -2486,7 +2486,8 @@ def test_maintenance_issue_contracts_use_domain_value_types() -> None:
     issue_builder_ast = ast.parse(issue_builder_path.read_text(encoding="utf-8"))
     assert not any(
         isinstance(node, ast.ImportFrom)
-        and node.module == "app.domain.sensors.sensor_health_rules"
+        and node.module is not None
+        and node.module.startswith("app.domain.sensors.")
         for node in ast.walk(issue_builder_ast)
     )
 
