@@ -1,6 +1,9 @@
 """Application use cases and mappings for temperature alerts."""
 
-from ...domain.sensors.temperature import analyze_temperature_samples, valid_temperature_readings
+from ...domain.analytics.temperature import (
+    analyze_temperature_samples,
+    valid_temperature_readings,
+)
 from ...domain.maintenance.temperature_alert import (
     TemperatureAlertSnapshot,
     TemperatureAlertStatus,

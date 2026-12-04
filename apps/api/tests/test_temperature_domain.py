@@ -2,12 +2,12 @@ from datetime import datetime, timezone
 
 import pytest
 
-from app.domain.sensors.temperature import (
-    TemperatureTelemetrySnapshot,
+from app.domain.analytics.temperature import (
     analyze_temperature_samples,
     estimate_temperature,
     valid_temperature_readings,
 )
+from app.domain.sensors.temperature import TemperatureTelemetrySnapshot
 
 
 def _reading(value: float, quality: str = "good") -> TemperatureTelemetrySnapshot:

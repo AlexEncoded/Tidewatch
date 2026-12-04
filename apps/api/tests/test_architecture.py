@@ -2571,7 +2571,7 @@ def test_http_schemas_preserve_domain_value_types() -> None:
     from app.domain.shared.sensor_health import ChannelDecision
     from app.domain.sensors.sensor_health_rules import DegradedSensorName
     from app.domain.shared.sensor_health import SensorHealthStatus
-    from app.domain.sensors.temperature import TemperatureTrend
+    from app.domain.analytics.temperature import TemperatureTrend
     from app.domain.maintenance.temperature_alert import TemperatureAlertSeverity, TemperatureAlertStatus
     from app.domain.analytics.wave import WaveConfidence
     from app.adapters.http.schemas.analytics import (
