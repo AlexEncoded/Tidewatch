@@ -2512,7 +2512,7 @@ def test_basic_analytics_use_domain_confidence_and_sea_state_types() -> None:
         BatteryDischargeEstimate,
     )
     from app.domain.fleet.movement import MovementAnalysisSnapshot, MovementEstimate
-    from app.domain.sensors.pressure import PressureAnalysisSnapshot, PressureEstimate
+    from app.domain.analytics.pressure import PressureAnalysisSnapshot, PressureEstimate
 
     for model in (
         BatteryAnalysisSnapshot,
