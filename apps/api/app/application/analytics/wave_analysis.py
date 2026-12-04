@@ -12,15 +12,14 @@ from ...domain.analytics.wave import (
     estimate_wave,
 )
 from ...domain.shared.location import LocationTelemetrySnapshot
-from ...domain.sensors.imu import ImuTelemetrySnapshot
-from .ports import WaveAnalysisMetrics, WaveAnalysisReader
+from .ports import ImuWaveReading, WaveAnalysisMetrics, WaveAnalysisReader
 
 
 def synchronize_wave_readings(
-    imu_readings: Sequence[ImuTelemetrySnapshot],
+    imu_readings: Sequence[ImuWaveReading],
     locations: Sequence[LocationTelemetrySnapshot],
     max_gnss_hdop: float | None = None,
-) -> tuple[list[ImuTelemetrySnapshot], list[LocationTelemetrySnapshot]]:
+) -> tuple[list[ImuWaveReading], list[LocationTelemetrySnapshot]]:
     """Filter unusable readings and align both streams to their shared time span.
 
     A single available modality remains usable as a partial estimate. When both
@@ -111,7 +110,7 @@ def _utc_timestamp(value: datetime | None) -> datetime | None:
 
 def analyze_wave_samples(
     buoy_id: str,
-    imu_readings: Sequence[ImuTelemetrySnapshot],
+    imu_readings: Sequence[ImuWaveReading],
     locations: Sequence[LocationTelemetrySnapshot],
     imu_wave_height_factor: float = DEFAULT_IMU_WAVE_HEIGHT_FACTOR,
     max_gnss_hdop: float | None = None,
