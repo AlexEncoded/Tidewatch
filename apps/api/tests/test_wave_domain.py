@@ -400,9 +400,9 @@ def test_fused_wave_period_handles_independent_irregular_sensor_cadences() -> No
 
 def test_wave_input_contract_uses_imu_and_gnss_snapshots() -> None:
     from app.domain.fleet.location import LocationTelemetrySnapshot
-    from app.domain.sensors.imu import ImuTelemetrySnapshot
+    from app.application.analytics.ports import ImuWaveReading
 
     hints = get_type_hints(analyze_wave_samples)
 
-    assert hints["imu_readings"] == Sequence[ImuTelemetrySnapshot]
+    assert hints["imu_readings"] == Sequence[ImuWaveReading]
     assert hints["locations"] == Sequence[LocationTelemetrySnapshot]

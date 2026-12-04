@@ -4,11 +4,31 @@ from datetime import datetime
 from typing import Protocol
 
 from ...domain.analytics.wave import WaveAnalysisSnapshot
+from ...domain.shared.reading_quality import ReadingQuality
 from ...domain.shared.location import LocationTelemetrySnapshot
 from ...domain.shared.device import SensorChannel
-from ...domain.sensors.imu import ImuTelemetrySnapshot
-from ...domain.sensors.pressure import PressureTelemetrySnapshot
-from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
+
+
+class PressureAnalysisReading(Protocol):
+    """Pressure fields required by historical analysis."""
+
+    pressure_kpa: float
+    quality: ReadingQuality
+
+
+class TemperatureAnalysisReading(Protocol):
+    """Temperature fields required by historical analysis."""
+
+    temperature_celsius: float
+    quality: ReadingQuality
+
+
+class ImuWaveReading(Protocol):
+    """IMU fields required by wave analysis."""
+
+    acceleration_z_mps2: float
+    measured_at: datetime
+    quality: ReadingQuality
 
 
 class PressureAnalysisReader(Protocol):
@@ -19,7 +39,7 @@ class PressureAnalysisReader(Protocol):
         buoy_id: str,
         limit: int,
         sensor_channel: SensorChannel | None = "A",
-    ) -> list[PressureTelemetrySnapshot]:
+    ) -> list[PressureAnalysisReading]:
         ...
 
     def buoy_exists(self, buoy_id: str) -> bool:
@@ -34,7 +54,7 @@ class TemperatureAnalysisReader(Protocol):
         buoy_id: str,
         limit: int,
         sensor_channel: SensorChannel | None = "A",
-    ) -> list[TemperatureTelemetrySnapshot]:
+    ) -> list[TemperatureAnalysisReading]:
         ...
 
     def buoy_exists(self, buoy_id: str) -> bool:
@@ -62,7 +82,7 @@ class WaveAnalysisReader(LocationAnalysisReader, Protocol):
         buoy_id: str,
         limit: int,
         sensor_channel: SensorChannel | None = "A",
-    ) -> list[ImuTelemetrySnapshot]:
+    ) -> list[ImuWaveReading]:
         ...
 
     def buoy_exists(self, buoy_id: str) -> bool:

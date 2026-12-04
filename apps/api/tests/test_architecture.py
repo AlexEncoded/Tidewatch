@@ -2104,6 +2104,22 @@ def test_application_does_not_depend_on_http_or_database_frameworks() -> None:
     assert "os" not in modules
 
 
+def test_analytics_application_ports_use_structural_sensor_contracts() -> None:
+    modules = imported_modules(API_APP / "application" / "analytics")
+
+    assert not imports_package(modules, "app.domain.sensors")
+
+    from app.application.analytics.ports import (
+        ImuWaveReading,
+        PressureAnalysisReading,
+        TemperatureAnalysisReading,
+    )
+
+    assert ImuWaveReading.__module__ == "app.application.analytics.ports"
+    assert PressureAnalysisReading.__module__ == "app.application.analytics.ports"
+    assert TemperatureAnalysisReading.__module__ == "app.application.analytics.ports"
+
+
 def test_sensor_reading_quality_contracts_reexport_from_shared_domain() -> None:
     from app.domain.shared.reading_quality import (
         MeasuredReading,
