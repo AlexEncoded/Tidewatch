@@ -46,7 +46,7 @@ from app.domain.sensors.battery_health import BatteryHealthSnapshot
 from app.domain.sensors.sensor_health import decide_channel, evaluate_sensor_health
 from app.domain.maintenance import is_buoy_silent
 from app.domain.sensors.reading_quality import classify_latest_readings
-from app.domain.sensors.sensor_selection import select_summary_reading
+from app.domain.shared.reading_selection import select_summary_reading
 from app.domain.sensors.sensor_completeness import missing_sensor_channels
 from app.domain.sensors.reading_quality import latest_usable_reading
 from app.domain.shared.directions import circular_difference_degrees
@@ -729,6 +729,14 @@ def test_summary_selection_falls_back_when_a_is_missing() -> None:
     reading_b = SimpleNamespace(sensor_channel="B", quality="invalid")
 
     assert select_summary_reading(None, reading_b) is reading_b
+
+
+def test_sensor_selection_compatibility_export_is_shared_rule() -> None:
+    from app.domain.sensors.sensor_selection import (
+        select_summary_reading as legacy_select_summary_reading,
+    )
+
+    assert legacy_select_summary_reading is select_summary_reading
 
 
 def test_sensor_completeness_domain_lists_partial_redundancy() -> None:
