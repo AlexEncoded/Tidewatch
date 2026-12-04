@@ -11,9 +11,9 @@ from .ports import (
     MaintenanceReader,
     MaintenanceSensorHealthEvaluator,
 )
-from ...domain.sensors.battery_health import BatteryHealthSnapshot
 from ...domain.shared.buoy import BuoySnapshot
 from ...domain.maintenance import MaintenanceIssueSnapshot
+from .contracts import MaintenanceBatteryHealth
 from .issue_builder import build_maintenance_issues_for_buoy
 
 
@@ -22,7 +22,7 @@ class MaintenanceBuoyEvaluation:
     """Maintenance result plus values needed by the metrics adapter."""
 
     issues: list[MaintenanceIssueSnapshot]
-    battery_health: BatteryHealthSnapshot
+    battery_health: MaintenanceBatteryHealth
     average_speed_mps: float | None
 
 

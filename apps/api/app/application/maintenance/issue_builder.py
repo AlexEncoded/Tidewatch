@@ -3,9 +3,6 @@
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 
-from ...domain.sensors.battery import BatteryTelemetrySnapshot
-from ...domain.sensors.battery_health import BatteryHealthSnapshot
-from ...domain.sensors.sensor_health import SensorHealthSnapshot
 from ...domain.shared.buoy_status import BuoyOperationalStatus
 from ...domain.shared.device import SensorChannel
 from ...domain.maintenance.policy import is_buoy_drifting, is_buoy_silent
@@ -18,12 +15,17 @@ from ...domain.maintenance.policy import (
     low_battery_severity,
     missing_redundant_battery_device,
 )
+from .contracts import (
+    MaintenanceBatteryHealth,
+    MaintenanceBatteryReading,
+    MaintenanceSensorHealth,
+)
 
 SensorReadingHistory = Mapping[SensorFamily, Sequence[MeasuredReading]]
 LastValidSensorReadings = Mapping[
     SensorFamily, Mapping[SensorChannel, Sequence[SensorTelemetrySnapshot]]
 ]
-LatestBatteryReadings = Mapping[SensorChannel, BatteryTelemetrySnapshot | None]
+LatestBatteryReadings = Mapping[SensorChannel, MaintenanceBatteryReading | None]
 
 _SENSOR_DELTA_DETAILS = {
     "temperature": ("temperature_delta_celsius", "°C", "temperature"),
@@ -113,7 +115,7 @@ _SENSOR_READING_DETAILS = {
 
 
 def _describe_degraded_sensors(
-    health: SensorHealthSnapshot,
+    health: MaintenanceSensorHealth,
     last_valid_readings: (
         LastValidSensorReadings | None
     ) = None,
@@ -224,7 +226,7 @@ def build_battery_maintenance_issues(
     buoy_id: str,
     buoy_name: str,
     latest_batteries: LatestBatteryReadings,
-    health: BatteryHealthSnapshot,
+    health: MaintenanceBatteryHealth,
 ) -> list[MaintenanceIssueSnapshot]:
     """Build maintenance issues from redundant battery readings and health."""
     issues: list[MaintenanceIssueSnapshot] = []
@@ -328,7 +330,7 @@ def build_operational_maintenance_issues(
 def build_sensor_health_maintenance_issues(
     buoy_id: str,
     buoy_name: str,
-    health: SensorHealthSnapshot,
+    health: MaintenanceSensorHealth,
     last_valid_readings: (
         LastValidSensorReadings | None
     ) = None,
@@ -398,10 +400,10 @@ def build_maintenance_issues_for_buoy(
     now: datetime,
     max_age_minutes: float,
     drift_speed_mps: float,
-    sensor_health: SensorHealthSnapshot,
+    sensor_health: MaintenanceSensorHealth,
     latest_readings: SensorReadingHistory,
     latest_batteries: LatestBatteryReadings,
-    battery_health: BatteryHealthSnapshot,
+    battery_health: MaintenanceBatteryHealth,
     average_speed_mps: float | None,
     device_health: Sequence[DeviceHealthSnapshot] = (),
     last_valid_readings: (

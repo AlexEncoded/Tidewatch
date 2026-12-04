@@ -1,7 +1,9 @@
 """Prometheus adapter for maintenance evaluation results."""
 
-from ...application.maintenance.ports import MaintenanceMetrics
-from ...domain.sensors.battery_health import BatteryHealthSnapshot
+from ...application.maintenance.ports import (
+    MaintenanceBatteryHealth,
+    MaintenanceMetrics,
+)
 from .instruments import (
     battery_delta_percent,
     battery_device_percent,
@@ -16,7 +18,7 @@ class PrometheusMaintenanceMetrics(MaintenanceMetrics):
     def record_evaluation(
         self,
         buoy_id: str,
-        battery_health: BatteryHealthSnapshot,
+        battery_health: MaintenanceBatteryHealth,
         average_speed_mps: float | None,
     ) -> None:
         available_devices = []

@@ -13,7 +13,6 @@ from ...domain.sensors.air_temperature import AirTemperatureTelemetrySnapshot
 from ...domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
 from ...domain.sensors.atmospheric_pressure import AtmosphericPressureTelemetrySnapshot
 from ...domain.sensors.battery import BatteryTelemetrySnapshot
-from ...domain.sensors.battery_health import BatteryHealthSnapshot
 from ...domain.sensors.chlorophyll_a import ChlorophyllATelemetrySnapshot
 from ...domain.sensors.conductivity import ConductivityTelemetrySnapshot
 from ...domain.sensors.dissolved_oxygen import DissolvedOxygenTelemetrySnapshot
@@ -25,12 +24,13 @@ from ...domain.sensors.pressure import PressureTelemetrySnapshot
 from ...domain.sensors.rainfall import RainfallTelemetrySnapshot
 from ...domain.sensors.salinity import SalinityTelemetrySnapshot
 from ...domain.shared.sensor_family import SensorFamily
-from ...domain.sensors.sensor_health import SensorHealthCheckSnapshot, SensorHealthSnapshot
+from ...domain.sensors.sensor_health import SensorHealthCheckSnapshot
 from ...domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
 from ...domain.sensors.turbidity import TurbidityTelemetrySnapshot
 from ...domain.sensors.underwater_acoustic import UnderwaterAcousticTelemetrySnapshot
 from ...domain.sensors.wind import WindTelemetrySnapshot
+from .contracts import MaintenanceBatteryHealth, MaintenanceSensorHealth
 
 
 @runtime_checkable
@@ -185,7 +185,7 @@ class MaintenanceMetrics(Protocol):
     def record_evaluation(
         self,
         buoy_id: str,
-        battery_health: BatteryHealthSnapshot,
+        battery_health: MaintenanceBatteryHealth,
         average_speed_mps: float | None,
     ) -> None:
         ...
@@ -194,7 +194,7 @@ class MaintenanceMetrics(Protocol):
 class MaintenanceSensorHealthResult(Protocol):
     """Sensor-health details used to build maintenance issues."""
 
-    health: SensorHealthSnapshot
+    health: MaintenanceSensorHealth
     last_valid_readings: Mapping[
         SensorFamily, Mapping[SensorChannel, Sequence[SensorTelemetrySnapshot]]
     ]
@@ -227,5 +227,5 @@ MaintenanceBatteryHealthEvaluator = Callable[
         datetime,
         float,
     ],
-    BatteryHealthSnapshot,
+    MaintenanceBatteryHealth,
 ]
