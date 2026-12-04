@@ -8,8 +8,11 @@ import pytest
 
 from app.domain.fleet.movement import distance_between_points, estimate_movement
 from app.domain.sensors.battery_health import estimate_battery_health
-from app.domain.sensors.battery_analysis import BatterySample, estimate_battery_discharge
-from app.domain.sensors.battery_analysis import BatteryAnalysisSnapshot
+from app.domain.analytics.battery import (
+    BatteryAnalysisSnapshot,
+    BatterySample,
+    estimate_battery_discharge,
+)
 from app.domain.analytics.temperature import estimate_temperature
 from app.domain.analytics.pressure import estimate_pressure
 from app.domain.analytics.wave import (

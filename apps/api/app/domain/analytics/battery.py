@@ -1,9 +1,11 @@
+"""Battery discharge analytics for physical buoy devices."""
+
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from ..shared.analysis import AnalysisConfidence
-from .battery import validate_battery_percentage
+from ..shared.percentages import validate_percentage
 
 
 @dataclass(frozen=True)
@@ -12,7 +14,7 @@ class BatterySample:
     measured_at: datetime
 
     def __post_init__(self) -> None:
-        validate_battery_percentage(self.battery_percent)
+        validate_percentage(self.battery_percent, "Battery percentage")
         if self.measured_at.tzinfo is None:
             object.__setattr__(
                 self, "measured_at", self.measured_at.replace(tzinfo=timezone.utc)

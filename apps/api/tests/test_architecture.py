@@ -275,7 +275,6 @@ def test_sensor_health_domain_types_are_grouped_by_context() -> None:
         "sensor_status.py",
         "sensor_telemetry.py",
         "battery.py",
-        "battery_analysis.py",
         "battery_health.py",
         "acoustic_altimeter.py",
         "air_temperature.py",
@@ -2507,7 +2506,7 @@ def test_maintenance_issue_contracts_use_domain_value_types() -> None:
 
 def test_basic_analytics_use_domain_confidence_and_sea_state_types() -> None:
     from app.domain.shared.analysis import AnalysisConfidence, SeaState
-    from app.domain.sensors.battery_analysis import (
+    from app.domain.analytics.battery import (
         BatteryAnalysisSnapshot,
         BatteryDischargeEstimate,
     )
