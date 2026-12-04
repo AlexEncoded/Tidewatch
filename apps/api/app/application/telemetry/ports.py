@@ -12,7 +12,7 @@ from ...domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnaps
 from ...domain.sensors.air_temperature import AirTemperatureTelemetrySnapshot
 from ...domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
 from ...domain.sensors.atmospheric_pressure import AtmosphericPressureTelemetrySnapshot
-from ...domain.sensors.battery import BatteryTelemetrySnapshot
+from ...domain.shared.battery import BatteryTelemetrySnapshot
 from ...domain.sensors.chlorophyll_a import ChlorophyllATelemetrySnapshot
 from ...domain.sensors.conductivity import ConductivityTelemetrySnapshot
 from ...domain.sensors.dissolved_oxygen import DissolvedOxygenTelemetrySnapshot

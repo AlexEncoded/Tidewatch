@@ -5,7 +5,7 @@ from inspect import signature
 from typing import Callable, TypeVar, cast
 
 from .ports import TelemetryBatchUnitOfWork
-from ...domain.sensors.battery import BatteryTelemetrySnapshot
+from ...domain.shared.battery import BatteryTelemetrySnapshot
 from ...domain.shared.location import LocationTelemetrySnapshot
 from ...domain.sensors.imu import ImuTelemetrySnapshot
 from ...domain.sensors.underwater_acoustic import UnderwaterAcousticTelemetrySnapshot

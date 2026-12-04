@@ -6,7 +6,8 @@ from app.domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 from app.domain.shared.reading_quality import latest_usable_reading
 from app.domain.sensors.pressure import PressureTelemetrySnapshot
 from app.domain.sensors.temperature import TemperatureTelemetrySnapshot
-from app.domain.sensors.battery import BatteryTelemetrySnapshot, validate_battery_percentage
+from app.domain.shared.battery import BatteryTelemetrySnapshot
+from app.domain.sensors.battery import validate_battery_percentage
 from app.domain.shared.location import LocationTelemetrySnapshot
 from app.domain.sensors.imu import ImuTelemetrySnapshot
 from app.domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
@@ -2137,7 +2138,10 @@ def test_telemetry_schemas_and_domain_snapshots_share_channel_and_quality_types(
         assert model.model_fields["quality"].annotation is ReadingQuality
 
     assert BatteryReadingCreate.model_fields["device_id"].annotation is SensorChannel
-    assert BatteryTelemetrySnapshot.__module__ == "app.domain.sensors.battery"
+    assert BatteryTelemetrySnapshot.__module__ == "app.domain.shared.battery"
+    from app.domain.sensors.battery import BatteryTelemetrySnapshot as LegacyBatterySnapshot
+
+    assert LegacyBatterySnapshot is BatteryTelemetrySnapshot
     assert validate_battery_percentage.__module__ == "app.domain.sensors.battery"
     assert LocationTelemetrySnapshot.__module__ == "app.domain.shared.location"
     from app.domain.fleet.location import LocationTelemetrySnapshot as FleetLocationSnapshot

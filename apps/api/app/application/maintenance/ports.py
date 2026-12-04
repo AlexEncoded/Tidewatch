@@ -8,7 +8,7 @@ from ...domain.shared.buoy import BuoySnapshot
 from ...domain.shared.device import DeviceHealthSnapshot, DeviceSnapshot
 from ...domain.shared.location import LocationTelemetrySnapshot
 from ...domain.shared.device import SensorChannel
-from ...domain.sensors.battery import BatteryTelemetrySnapshot
+from ...domain.shared.battery import BatteryTelemetrySnapshot
 from ...domain.sensors.pressure import PressureTelemetrySnapshot
 from ...domain.sensors.salinity import SalinityTelemetrySnapshot
 from ...domain.shared.sensor_family import SensorFamily
