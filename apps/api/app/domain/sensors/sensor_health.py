@@ -10,7 +10,7 @@ from .sensor_health_rules import (
     degraded_sensor_names,
 )
 from .sensor_status import SensorHealthStatus, sensor_health_status
-from .sensor_selection import preferred_sensor_channel
+from ..shared.reading_selection import preferred_sensor_channel
 from ..shared.reading_quality import MeasuredReading, ReadingQuality
 from ..shared.sensor_health import ChannelDecision
 

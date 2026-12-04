@@ -1,6 +1,6 @@
 """Application query for buoy fleet summaries."""
 
-from ...domain.sensors.sensor_selection import select_summary_reading
+from ...domain.shared.reading_selection import select_summary_reading
 from .ports import BuoySummaryReader, BuoySummarySnapshot
 
 
