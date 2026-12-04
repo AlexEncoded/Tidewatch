@@ -15,11 +15,11 @@ from ...domain.shared.sensor_family import SensorFamily
 from ...domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
 from .contracts import MaintenanceBatteryHealth, MaintenanceSensorHealth
-from ..shared.sensor_telemetry_reader import SensorHealthInputReader
+from ..shared.sensor_telemetry_reader import SensorHealthEvaluationReader
 
 
 @runtime_checkable
-class MaintenanceReader(SensorHealthInputReader, Protocol):
+class MaintenanceReader(SensorHealthEvaluationReader, Protocol):
     """Read the fleet and telemetry needed to evaluate maintenance state."""
 
     def list_buoy_snapshots(self) -> list[BuoySnapshot]:
@@ -106,7 +106,7 @@ class MaintenanceSensorHealthResult(Protocol):
 
 
 MaintenanceSensorHealthEvaluator = Callable[
-    [SensorHealthInputReader, str, float, datetime], MaintenanceSensorHealthResult
+    [SensorHealthEvaluationReader, str, float, datetime], MaintenanceSensorHealthResult
 ]
 
 

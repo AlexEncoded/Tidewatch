@@ -21,7 +21,6 @@ from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
 from ...domain.sensors.turbidity import TurbidityTelemetrySnapshot
 from ...domain.sensors.underwater_acoustic import UnderwaterAcousticTelemetrySnapshot
 from ...domain.sensors.wind import WindTelemetrySnapshot
-from ...domain.sensors.sensor_health import SensorHealthCheckSnapshot
 
 
 @runtime_checkable
@@ -120,13 +119,8 @@ class SensorTelemetryReader(Protocol):
 
 
 @runtime_checkable
-class SensorHealthInputReader(SensorTelemetryReader, Protocol):
-    """Telemetry and identity inputs required for redundant health evaluation."""
+class SensorHealthEvaluationReader(SensorTelemetryReader, Protocol):
+    """Telemetry and identity inputs required for health evaluation."""
 
     def buoy_exists(self, buoy_id: str) -> bool:
-        ...
-
-    def list_sensor_health_checks(
-        self, buoy_id: str, limit: int
-    ) -> list[SensorHealthCheckSnapshot]:
         ...

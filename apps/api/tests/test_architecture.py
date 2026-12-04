@@ -1325,12 +1325,12 @@ def test_maintenance_reader_is_grouped_with_maintenance_ports() -> None:
         MaintenanceReader,
         MaintenanceSensorHealthEvaluator,
     )
-    from app.application.shared.sensor_telemetry_reader import SensorHealthInputReader
+    from app.application.shared.sensor_telemetry_reader import SensorHealthEvaluationReader
 
     assert MaintenanceReader.__module__ == "app.application.maintenance.ports"
     assert MaintenanceMetrics.__module__ == "app.application.maintenance.ports"
-    assert issubclass(MaintenanceReader, SensorHealthInputReader)
-    assert get_args(MaintenanceSensorHealthEvaluator)[0][0] is SensorHealthInputReader
+    assert issubclass(MaintenanceReader, SensorHealthEvaluationReader)
+    assert get_args(MaintenanceSensorHealthEvaluator)[0][0] is SensorHealthEvaluationReader
 
     maintenance = API_APP / "application" / "maintenance"
     application = API_APP / "application"
