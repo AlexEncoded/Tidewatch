@@ -10,7 +10,7 @@ from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ....domain.shared.buoy import BuoySnapshot
 from ....domain.shared.device import DeviceSnapshot
 from ....domain.shared.device import SensorChannel
-from ....domain.sensors.battery import BatteryTelemetrySnapshot
+from ....domain.shared.battery import BatteryTelemetrySnapshot
 from ....domain.shared.location import LocationTelemetrySnapshot
 from ..sensors.sensor_health_repository import SensorHealthRepository
 from ....application.maintenance.ports import MaintenanceReader

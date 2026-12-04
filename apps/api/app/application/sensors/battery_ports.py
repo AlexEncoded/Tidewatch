@@ -5,7 +5,7 @@ from typing import Protocol
 
 from ...domain.shared.device import DeviceSnapshot
 from ...domain.shared.device import SensorChannel
-from ...domain.sensors.battery import BatteryTelemetrySnapshot
+from ...domain.shared.battery import BatteryTelemetrySnapshot
 
 
 class BatteryTelemetryReader(Protocol):

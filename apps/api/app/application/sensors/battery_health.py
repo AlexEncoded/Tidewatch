@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 
-from ...domain.sensors.battery import BatteryTelemetrySnapshot
+from ...domain.shared.battery import BatteryTelemetrySnapshot
 from ...domain.sensors.battery_health import (
     BatteryHealthSnapshot,
     estimate_battery_health,

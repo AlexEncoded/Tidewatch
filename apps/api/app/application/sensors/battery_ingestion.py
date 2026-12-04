@@ -6,7 +6,7 @@ from ...domain.shared.device import (
     DeviceOwnershipError,
     validate_sensor_channel_assignment,
 )
-from ...domain.sensors.battery import BatteryTelemetrySnapshot
+from ...domain.shared.battery import BatteryTelemetrySnapshot
 from .battery_errors import BatteryDeviceNotFound, BatteryTelemetryInvalid
 from .battery_ports import BatteryMetrics, BatteryTelemetryReader
 

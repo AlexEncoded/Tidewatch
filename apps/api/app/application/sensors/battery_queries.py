@@ -1,7 +1,7 @@
 """Application queries for buoy-scoped battery telemetry."""
 
 from ...domain.shared.device import DeviceOwnershipError
-from ...domain.sensors.battery import BatteryTelemetrySnapshot
+from ...domain.shared.battery import BatteryTelemetrySnapshot
 from .battery_errors import BatteryBuoyNotFound, BatteryDeviceNotFound
 from .battery_ports import BatteryTelemetryReader
 
