@@ -1,11 +1,11 @@
 """Application service for historical temperature analysis."""
 
-from ...domain.sensors.temperature import (
+from ...domain.analytics.temperature import (
     TemperatureAnalysisSnapshot,
-    TemperatureTelemetrySnapshot,
     analyze_temperature_samples,
     valid_temperature_readings,
 )
+from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
 from .ports import TemperatureAnalysisReader
 
 

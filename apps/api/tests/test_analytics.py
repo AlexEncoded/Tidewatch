@@ -10,7 +10,7 @@ from app.domain.fleet.movement import distance_between_points, estimate_movement
 from app.domain.sensors.battery_health import estimate_battery_health
 from app.domain.sensors.battery_analysis import BatterySample, estimate_battery_discharge
 from app.domain.sensors.battery_analysis import BatteryAnalysisSnapshot
-from app.domain.sensors.temperature import estimate_temperature
+from app.domain.analytics.temperature import estimate_temperature
 from app.domain.analytics.pressure import estimate_pressure
 from app.domain.analytics.wave import (
     estimate_fused_wave_period,
@@ -37,7 +37,7 @@ from app.application.analytics.temperature_analysis import (
     analyze_temperature_readings,
     list_valid_temperature_readings,
 )
-from app.domain.sensors.temperature import TemperatureAnalysisSnapshot
+from app.domain.analytics.temperature import TemperatureAnalysisSnapshot
 from app.application.sensors.battery_health import (
     analyze_battery_health_for_buoy,
     evaluate_battery_health_for_buoy,

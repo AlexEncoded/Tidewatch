@@ -17,7 +17,7 @@ from ....domain.sensors.ph import PH_MAX, PH_MIN
 from ....domain.sensors.rainfall import RAINFALL_MAX_MM_H, RAINFALL_MIN_MM_H
 from ....domain.sensors.salinity import SALINITY_MAX_PSU, SALINITY_MIN_PSU
 from ....domain.sensors.humidity import HUMIDITY_MAX_PERCENT, HUMIDITY_MIN_PERCENT
-from ....domain.sensors.temperature import (
+from ....domain.shared.temperature import (
     SEA_TEMPERATURE_MAX_CELSIUS,
     SEA_TEMPERATURE_MIN_CELSIUS,
 )
