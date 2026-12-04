@@ -28,4 +28,3 @@ class PressureTelemetrySnapshot(SensorTelemetrySnapshot):
                 f"Water pressure must be between {WATER_PRESSURE_MIN_KPA} "
                 f"and {WATER_PRESSURE_MAX_KPA} kPa"
             )
-
