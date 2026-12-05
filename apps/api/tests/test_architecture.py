@@ -1,4 +1,5 @@
 import ast
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import get_type_hints
@@ -2197,7 +2198,7 @@ def test_shared_sensor_reader_uses_the_shared_telemetry_snapshot() -> None:
     )
     for method_name in reader_methods:
         method = getattr(SensorTelemetryReader, method_name)
-        assert get_type_hints(method)["return"] == list[SensorTelemetrySnapshot]
+        assert get_type_hints(method)["return"] == Sequence[SensorTelemetrySnapshot]
 
 
 def test_sensor_reading_quality_contracts_reexport_from_shared_domain() -> None:
