@@ -2088,6 +2088,25 @@ def test_domain_does_not_depend_on_api_or_persistence_frameworks() -> None:
     assert not imports_package(modules, "pydantic")
 
 
+def test_domain_functions_declare_return_annotations() -> None:
+    untyped_functions = []
+    for source_file in (API_APP / "domain").rglob("*.py"):
+        tree = ast.parse(source_file.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                and node.returns is None
+            ):
+                untyped_functions.append(
+                    f"{source_file.relative_to(API_APP)}:{node.lineno}:{node.name}"
+                )
+
+    assert not untyped_functions, (
+        "Domain functions must declare return types: "
+        f"{', '.join(untyped_functions)}"
+    )
+
+
 def test_application_does_not_depend_on_http_or_database_frameworks() -> None:
     modules = imported_modules(API_APP / "application")
 

@@ -16,7 +16,9 @@ def calculate_sensor_health_deltas(
 ) -> dict[SensorHealthDeltaName, float | None]:
     """Calculate A/B sensor deltas from the latest usable channel readings."""
 
-    def value(family: SensorFamily, channel: SensorChannel, attribute: str):
+    def value(
+        family: SensorFamily, channel: SensorChannel, attribute: str
+    ) -> float | None:
         channel_readings = readings[family][channel]
         return getattr(channel_readings[0], attribute) if channel_readings else None
 
