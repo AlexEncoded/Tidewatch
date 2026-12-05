@@ -25,10 +25,20 @@ def _serialize_issue(issue: MaintenanceIssueSnapshot) -> dict:
 
 
 @runtime_checkable
+class MaintenanceNotificationResponse(Protocol):
+    """Minimal response behavior required by the notification use case."""
+
+    def raise_for_status(self) -> object:
+        ...
+
+
+@runtime_checkable
 class MaintenanceNotificationTransport(Protocol):
     """Port used to deliver a maintenance notification payload."""
 
-    def __call__(self, url: str, *, json: dict, timeout: float):
+    def __call__(
+        self, url: str, *, json: dict, timeout: float
+    ) -> MaintenanceNotificationResponse:
         ...
 
 

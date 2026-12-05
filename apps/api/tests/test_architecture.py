@@ -2124,6 +2124,41 @@ def test_domain_functions_declare_input_and_return_annotations() -> None:
     )
 
 
+def test_application_functions_declare_input_and_return_annotations() -> None:
+    untyped_signatures = []
+    for source_file in (API_APP / "application").rglob("*.py"):
+        tree = ast.parse(source_file.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            arguments = [
+                *node.args.posonlyargs,
+                *node.args.args,
+                *node.args.kwonlyargs,
+            ]
+            if node.args.vararg is not None:
+                arguments.append(node.args.vararg)
+            if node.args.kwarg is not None:
+                arguments.append(node.args.kwarg)
+            missing_parameters = [
+                argument.arg
+                for argument in arguments
+                if argument.arg not in {"self", "cls"}
+                and argument.annotation is None
+            ]
+            if missing_parameters or node.returns is None:
+                untyped_signatures.append(
+                    f"{source_file.relative_to(API_APP)}:{node.lineno}:"
+                    f"{node.name} (parameters={missing_parameters}, "
+                    f"return={node.returns is None})"
+                )
+
+    assert not untyped_signatures, (
+        "Application functions must type all inputs and outputs: "
+        f"{', '.join(untyped_signatures)}"
+    )
+
+
 def test_application_does_not_depend_on_http_or_database_frameworks() -> None:
     modules = imported_modules(API_APP / "application")
 

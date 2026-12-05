@@ -2,7 +2,7 @@
 
 from functools import wraps
 from inspect import signature
-from typing import Callable, TypeVar, cast
+from typing import Callable, ParamSpec, TypeVar, cast
 
 from .ports import TelemetryBatchUnitOfWork
 from ...domain.shared.battery import BatteryTelemetrySnapshot
@@ -29,15 +29,16 @@ from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
 from ...domain.telemetry.family import TELEMETRY_RESULT_FAMILIES, TelemetryResultFamily
 from ...domain.telemetry.provenance import resolve_telemetry_device_id
 
-F = TypeVar("F", bound=Callable)
+P = ParamSpec("P")
+R = TypeVar("R")
 
 
-def atomic_telemetry_batch(function: F) -> F:
+def atomic_telemetry_batch(function: Callable[P, R]) -> Callable[P, R]:
     """Execute one ingestion operation through its transaction port."""
     function_signature = signature(function)
 
     @wraps(function)
-    def wrapped(*args, **kwargs):
+    def wrapped(*args: P.args, **kwargs: P.kwargs) -> R:
         bound = function_signature.bind_partial(*args, **kwargs)
         unit_of_work = bound.arguments.get("unit_of_work")
         if unit_of_work is None:
@@ -46,7 +47,7 @@ def atomic_telemetry_batch(function: F) -> F:
             TelemetryBatchUnitOfWork, unit_of_work
         ).run_atomically(lambda: function(*args, **kwargs))
 
-    return cast(F, wrapped)
+    return cast(Callable[P, R], wrapped)
 
 
 TELEMETRY_FAMILIES = TELEMETRY_RESULT_FAMILIES
