@@ -5,12 +5,12 @@ from typing import Protocol
 
 from ...domain.shared.buoy import BuoyIdentitySnapshot
 from ...domain.shared.device import SensorChannel
-from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
 from ...domain.maintenance.temperature_alert import (
     TemperatureAlertSnapshot,
     TemperatureAnomalySnapshot,
     TemperatureAlertStatus,
 )
+from .contracts import MaintenanceTemperatureReading
 
 
 class TemperatureAlertsReader(Protocol):
@@ -21,7 +21,7 @@ class TemperatureAlertsReader(Protocol):
         buoy_id: str,
         limit: int,
         sensor_channel: SensorChannel | None = "A",
-    ) -> list[TemperatureTelemetrySnapshot]:
+    ) -> list[MaintenanceTemperatureReading]:
         ...
 
     def list_buoy_identities(self) -> list[BuoyIdentitySnapshot]:
