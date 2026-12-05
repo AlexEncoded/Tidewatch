@@ -76,6 +76,23 @@ def test_movement_domain_service_is_independent_from_persistence_models() -> Non
     assert estimate.confidence == "experimental"
 
 
+def test_movement_estimator_exposes_a_structural_location_contract() -> None:
+    from collections.abc import Sequence
+    from typing import get_type_hints
+
+    from app.domain.fleet.movement import MovementLocation
+
+    assert (
+        get_type_hints(estimate_movement)["locations"]
+        == Sequence[MovementLocation]
+    )
+    assert MovementLocation.__annotations__ == {
+        "latitude": float,
+        "longitude": float,
+        "measured_at": datetime,
+    }
+
+
 def test_movement_domain_normalizes_mixed_datetime_awareness() -> None:
     locations = [
         SimpleNamespace(
