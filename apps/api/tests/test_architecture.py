@@ -2088,22 +2088,39 @@ def test_domain_does_not_depend_on_api_or_persistence_frameworks() -> None:
     assert not imports_package(modules, "pydantic")
 
 
-def test_domain_functions_declare_return_annotations() -> None:
-    untyped_functions = []
+def test_domain_functions_declare_input_and_return_annotations() -> None:
+    untyped_signatures = []
     for source_file in (API_APP / "domain").rglob("*.py"):
         tree = ast.parse(source_file.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
-            if (
-                isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-                and node.returns is None
-            ):
-                untyped_functions.append(
-                    f"{source_file.relative_to(API_APP)}:{node.lineno}:{node.name}"
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            arguments = [
+                *node.args.posonlyargs,
+                *node.args.args,
+                *node.args.kwonlyargs,
+            ]
+            if node.args.vararg is not None:
+                arguments.append(node.args.vararg)
+            if node.args.kwarg is not None:
+                arguments.append(node.args.kwarg)
+            missing_parameters = [
+                argument.arg
+                for argument in arguments
+                if argument.arg not in {"self", "cls"}
+                and argument.annotation is None
+            ]
+            missing_return = node.returns is None
+            if missing_parameters or missing_return:
+                untyped_signatures.append(
+                    f"{source_file.relative_to(API_APP)}:{node.lineno}:"
+                    f"{node.name} (parameters={missing_parameters}, "
+                    f"return={missing_return})"
                 )
 
-    assert not untyped_functions, (
-        "Domain functions must declare return types: "
-        f"{', '.join(untyped_functions)}"
+    assert not untyped_signatures, (
+        "Domain functions must type all inputs and outputs: "
+        f"{', '.join(untyped_signatures)}"
     )
 
 
