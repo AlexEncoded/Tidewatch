@@ -3,24 +3,7 @@
 from typing import Protocol, runtime_checkable
 
 from ...domain.shared.device import SensorChannel
-from ...domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnapshot
-from ...domain.sensors.air_temperature import AirTemperatureTelemetrySnapshot
-from ...domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
-from ...domain.sensors.atmospheric_pressure import AtmosphericPressureTelemetrySnapshot
-from ...domain.sensors.chlorophyll_a import ChlorophyllATelemetrySnapshot
-from ...domain.sensors.conductivity import ConductivityTelemetrySnapshot
-from ...domain.sensors.dissolved_oxygen import DissolvedOxygenTelemetrySnapshot
-from ...domain.sensors.humidity import HumidityTelemetrySnapshot
-from ...domain.sensors.imu import ImuTelemetrySnapshot
-from ...domain.sensors.marine_current import MarineCurrentTelemetrySnapshot
-from ...domain.sensors.ph import PHTelemetrySnapshot
-from ...domain.sensors.pressure import PressureTelemetrySnapshot
-from ...domain.sensors.rainfall import RainfallTelemetrySnapshot
-from ...domain.sensors.salinity import SalinityTelemetrySnapshot
-from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
-from ...domain.sensors.turbidity import TurbidityTelemetrySnapshot
-from ...domain.sensors.underwater_acoustic import UnderwaterAcousticTelemetrySnapshot
-from ...domain.sensors.wind import WindTelemetrySnapshot
+from ...domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 
 
 @runtime_checkable
@@ -29,92 +12,92 @@ class SensorTelemetryReader(Protocol):
 
     def list_temperatures(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[TemperatureTelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
     def list_pressures(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[PressureTelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
     def list_salinity(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SalinityTelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
     def list_imu(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[ImuTelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
     def list_ambient_light(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[AmbientLightTelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
     def list_wind(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[WindTelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
     def list_marine_current(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[MarineCurrentTelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
     def list_turbidity(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[TurbidityTelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
     def list_dissolved_oxygen(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[DissolvedOxygenTelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
     def list_ph(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[PHTelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
     def list_conductivity(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[ConductivityTelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
     def list_chlorophyll_a(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[ChlorophyllATelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
     def list_rainfall(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[RainfallTelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
     def list_humidity(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[HumidityTelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
     def list_air_temperature(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[AirTemperatureTelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
     def list_atmospheric_pressure(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[AtmosphericPressureTelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
     def list_acoustic_altimeter(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[AcousticAltimeterTelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
     def list_underwater_acoustic(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[UnderwaterAcousticTelemetrySnapshot]:
+    ) -> list[SensorTelemetrySnapshot]:
         ...
 
 
