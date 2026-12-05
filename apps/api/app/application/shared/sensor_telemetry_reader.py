@@ -1,5 +1,6 @@
 """Shared read port for the telemetry families used by application contexts."""
 
+from collections.abc import Sequence
 from typing import Protocol, runtime_checkable
 
 from ...domain.shared.device import SensorChannel
@@ -12,92 +13,92 @@ class SensorTelemetryReader(Protocol):
 
     def list_temperatures(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
     def list_pressures(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
     def list_salinity(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
     def list_imu(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
     def list_ambient_light(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
     def list_wind(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
     def list_marine_current(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
     def list_turbidity(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
     def list_dissolved_oxygen(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
     def list_ph(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
     def list_conductivity(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
     def list_chlorophyll_a(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
     def list_rainfall(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
     def list_humidity(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
     def list_air_temperature(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
     def list_atmospheric_pressure(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
     def list_acoustic_altimeter(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
     def list_underwater_acoustic(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SensorTelemetrySnapshot]:
+    ) -> Sequence[SensorTelemetrySnapshot]:
         ...
 
 
