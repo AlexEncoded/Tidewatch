@@ -1,5 +1,6 @@
 """Pressure-derived analytics for wave-height estimation."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import fmean
 
@@ -35,7 +36,7 @@ class PressureAnalysisSnapshot:
     sea_state: SeaState = "unknown"
 
 
-def estimate_pressure(values: list[float]) -> PressureEstimate:
+def estimate_pressure(values: Sequence[float]) -> PressureEstimate:
     """Estimate pressure variation and an educational wave-height proxy."""
     if not values:
         return PressureEstimate(sample_count=0)

@@ -141,6 +141,13 @@ def test_pressure_domain_service_estimates_wave_height_and_sea_state() -> None:
     assert estimate.confidence == "experimental"
 
 
+def test_pressure_estimator_accepts_immutable_sequences() -> None:
+    estimate = estimate_pressure((101.3, 102.0, 101.5))
+
+    assert estimate.sample_count == 3
+    assert estimate.latest_pressure_kpa == 101.3
+
+
 def test_pressure_application_service_filters_invalid_readings() -> None:
     class FakeReader:
         def list_pressures(self, buoy_id, limit, sensor_channel="A"):
@@ -1071,6 +1078,13 @@ def test_temperature_domain_service_detects_rising_anomaly() -> None:
     assert estimate.average_temperature == 23.33
     assert estimate.is_anomaly is True
     assert estimate.anomaly_reason is not None
+
+
+def test_temperature_estimator_accepts_immutable_sequences() -> None:
+    estimate = estimate_temperature((30.0, 20.0, 20.0), threshold=2.0)
+
+    assert estimate.sample_count == 3
+    assert estimate.latest_temperature == 30.0
 
 
 def test_temperature_application_service_filters_invalid_readings() -> None:
