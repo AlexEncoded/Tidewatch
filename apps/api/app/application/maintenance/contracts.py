@@ -4,12 +4,19 @@ from collections.abc import Mapping, Sequence
 from typing import Protocol
 
 from ...domain.shared.device import SensorChannel
+from ...domain.shared.reading_quality import MeasuredReading
 
 
 class MaintenanceBatteryReading(Protocol):
     """Battery values needed to report low charge."""
 
     battery_percent: float | None
+
+
+class MaintenanceTemperatureReading(MeasuredReading, Protocol):
+    """Temperature fields needed by maintenance alert and quality rules."""
+
+    temperature_celsius: float
 
 
 class MaintenanceBatteryHealth(Protocol):

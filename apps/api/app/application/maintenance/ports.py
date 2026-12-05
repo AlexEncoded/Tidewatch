@@ -9,12 +9,14 @@ from ...domain.shared.device import DeviceHealthSnapshot, DeviceSnapshot
 from ...domain.shared.location import LocationTelemetrySnapshot
 from ...domain.shared.device import SensorChannel
 from ...domain.shared.battery import BatteryTelemetrySnapshot
-from ...domain.sensors.pressure import PressureTelemetrySnapshot
-from ...domain.sensors.salinity import SalinityTelemetrySnapshot
 from ...domain.shared.sensor_family import SensorFamily
 from ...domain.shared.sensor_telemetry import SensorTelemetrySnapshot
-from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
-from .contracts import MaintenanceBatteryHealth, MaintenanceSensorHealth
+from ...domain.shared.reading_quality import MeasuredReading
+from .contracts import (
+    MaintenanceBatteryHealth,
+    MaintenanceSensorHealth,
+    MaintenanceTemperatureReading,
+)
 from ..shared.sensor_telemetry_reader import SensorHealthEvaluationReader
 
 
@@ -67,17 +69,17 @@ class MaintenanceReader(SensorHealthEvaluationReader, Protocol):
 
     def list_temperatures(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[TemperatureTelemetrySnapshot]:
+    ) -> list[MaintenanceTemperatureReading]:
         ...
 
     def list_pressures(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[PressureTelemetrySnapshot]:
+    ) -> list[MeasuredReading]:
         ...
 
     def list_salinity(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SalinityTelemetrySnapshot]:
+    ) -> list[MeasuredReading]:
         ...
 
 

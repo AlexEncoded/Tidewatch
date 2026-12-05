@@ -2120,6 +2120,19 @@ def test_analytics_application_ports_use_structural_sensor_contracts() -> None:
     assert TemperatureAnalysisReading.__module__ == "app.application.analytics.ports"
 
 
+def test_maintenance_application_ports_use_structural_sensor_contracts() -> None:
+    modules = imported_modules(API_APP / "application" / "maintenance")
+
+    assert not imports_package(modules, "app.domain.sensors")
+
+    from app.application.maintenance.contracts import MaintenanceTemperatureReading
+
+    assert (
+        MaintenanceTemperatureReading.__module__
+        == "app.application.maintenance.contracts"
+    )
+
+
 def test_sensor_reading_quality_contracts_reexport_from_shared_domain() -> None:
     from app.domain.shared.reading_quality import (
         MeasuredReading,
