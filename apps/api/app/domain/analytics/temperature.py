@@ -54,7 +54,7 @@ class TemperatureAnalysisSnapshot:
     anomaly_reason: str | None = None
 
 
-def estimate_temperature(values: list[float], threshold: float) -> TemperatureEstimate:
+def estimate_temperature(values: Sequence[float], threshold: float) -> TemperatureEstimate:
     """Calculate trend and outlier status from newest-first temperatures."""
     if not isfinite(threshold) or threshold <= 0:
         raise ValueError("Temperature anomaly threshold must be a positive finite number")
