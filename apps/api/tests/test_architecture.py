@@ -2133,6 +2133,40 @@ def test_maintenance_application_ports_use_structural_sensor_contracts() -> None
     )
 
 
+def test_shared_sensor_reader_uses_the_shared_telemetry_snapshot() -> None:
+    from typing import get_type_hints
+
+    from app.application.shared.sensor_telemetry_reader import SensorTelemetryReader
+    from app.domain.shared.sensor_telemetry import SensorTelemetrySnapshot
+
+    modules = imported_modules(API_APP / "application" / "shared")
+    assert not imports_package(modules, "app.domain.sensors")
+
+    reader_methods = (
+        "list_temperatures",
+        "list_pressures",
+        "list_salinity",
+        "list_imu",
+        "list_ambient_light",
+        "list_wind",
+        "list_marine_current",
+        "list_turbidity",
+        "list_dissolved_oxygen",
+        "list_ph",
+        "list_conductivity",
+        "list_chlorophyll_a",
+        "list_rainfall",
+        "list_humidity",
+        "list_air_temperature",
+        "list_atmospheric_pressure",
+        "list_acoustic_altimeter",
+        "list_underwater_acoustic",
+    )
+    for method_name in reader_methods:
+        method = getattr(SensorTelemetryReader, method_name)
+        assert get_type_hints(method)["return"] == list[SensorTelemetrySnapshot]
+
+
 def test_sensor_reading_quality_contracts_reexport_from_shared_domain() -> None:
     from app.domain.shared.reading_quality import (
         MeasuredReading,
