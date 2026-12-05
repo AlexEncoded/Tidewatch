@@ -963,7 +963,9 @@ def test_maintenance_postgres_adapters_are_grouped_under_the_adapter_package() -
 
 def test_maintenance_repository_composes_sensor_health_instead_of_inheriting() -> None:
     from app.adapters.postgres.maintenance.maintenance_repository import MaintenanceRepository
-    from app.adapters.postgres.sensors.sensor_health_repository import SensorHealthRepository
+    from app.adapters.postgres.sensors.sensor_health_repository import (
+        SensorHealthRepository,
+    )
 
     assert not issubclass(MaintenanceRepository, SensorHealthRepository)
 
@@ -2136,8 +2138,9 @@ def test_maintenance_application_ports_use_structural_sensor_contracts() -> None
 
 
 def test_shared_sensor_reader_uses_the_shared_telemetry_snapshot() -> None:
-    from typing import get_type_hints
+    from typing import get_args, get_origin, get_type_hints
 
+    from app.adapters.postgres.sensors.sensor_health_repository import SensorHealthRepository
     from app.application.shared.sensor_telemetry_reader import SensorTelemetryReader
     from app.domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 
@@ -2199,6 +2202,11 @@ def test_shared_sensor_reader_uses_the_shared_telemetry_snapshot() -> None:
     for method_name in reader_methods:
         method = getattr(SensorTelemetryReader, method_name)
         assert get_type_hints(method)["return"] == Sequence[SensorTelemetrySnapshot]
+        adapter_method = getattr(SensorHealthRepository, method_name)
+        adapter_return = get_type_hints(adapter_method)["return"]
+        assert get_origin(adapter_return) is list
+        concrete_snapshot = get_args(adapter_return)[0]
+        assert issubclass(concrete_snapshot, SensorTelemetrySnapshot)
 
 
 def test_sensor_reading_quality_contracts_reexport_from_shared_domain() -> None:
