@@ -2151,6 +2151,29 @@ def test_shared_sensor_reader_uses_the_shared_telemetry_snapshot() -> None:
         "sensor_id": str | None,
         "firmware_version": str | None,
     }
+    sensor_snapshots = (
+        TemperatureTelemetrySnapshot,
+        PressureTelemetrySnapshot,
+        SalinityTelemetrySnapshot,
+        ImuTelemetrySnapshot,
+        AmbientLightTelemetrySnapshot,
+        WindTelemetrySnapshot,
+        MarineCurrentTelemetrySnapshot,
+        TurbidityTelemetrySnapshot,
+        DissolvedOxygenTelemetrySnapshot,
+        PHTelemetrySnapshot,
+        ConductivityTelemetrySnapshot,
+        ChlorophyllATelemetrySnapshot,
+        RainfallTelemetrySnapshot,
+        HumidityTelemetrySnapshot,
+        AirTemperatureTelemetrySnapshot,
+        AtmosphericPressureTelemetrySnapshot,
+        AcousticAltimeterTelemetrySnapshot,
+        UnderwaterAcousticTelemetrySnapshot,
+    )
+    assert all(
+        issubclass(snapshot, SensorTelemetrySnapshot) for snapshot in sensor_snapshots
+    )
 
     reader_methods = (
         "list_temperatures",
