@@ -1,5 +1,7 @@
 """Shared invariants for telemetry snapshots from physical devices."""
 
+from datetime import datetime
+
 from ..shared.device import (
     DEVICE_ID_MAX_LENGTH,
     DEVICE_ID_MIN_LENGTH,
@@ -17,8 +19,13 @@ from ..shared.reading_quality import (
 class SensorTelemetrySnapshot:
     """Runtime invariants shared by snapshots for redundant sensors."""
 
+    buoy_id: str
+    measured_at: datetime
     sensor_channel: SensorChannel
     quality: ReadingQuality
+    device_id: str | None
+    sensor_id: str | None
+    firmware_version: str | None
 
     def __post_init__(self) -> None:
         if self.sensor_channel not in VALID_SENSOR_CHANNELS:

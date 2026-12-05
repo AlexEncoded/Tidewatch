@@ -1,4 +1,5 @@
 import ast
+from datetime import datetime
 from pathlib import Path
 from typing import get_type_hints
 
@@ -2141,6 +2142,15 @@ def test_shared_sensor_reader_uses_the_shared_telemetry_snapshot() -> None:
 
     modules = imported_modules(API_APP / "application" / "shared")
     assert not imports_package(modules, "app.domain.sensors")
+    assert get_type_hints(SensorTelemetrySnapshot) == {
+        "buoy_id": str,
+        "measured_at": datetime,
+        "sensor_channel": SensorChannel,
+        "quality": ReadingQuality,
+        "device_id": str | None,
+        "sensor_id": str | None,
+        "firmware_version": str | None,
+    }
 
     reader_methods = (
         "list_temperatures",
