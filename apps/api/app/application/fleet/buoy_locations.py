@@ -1,5 +1,6 @@
 """Application queries for a buoy's location history."""
 
+from collections.abc import Sequence
 from datetime import datetime
 from typing import Protocol
 
@@ -34,7 +35,7 @@ def list_buoy_locations(
     limit: int,
     since: datetime | None = None,
     until: datetime | None = None,
-) -> list[LocationTelemetrySnapshot] | None:
+) -> Sequence[LocationTelemetrySnapshot] | None:
     """Return filtered location history, or ``None`` if the buoy is unknown."""
     validate_location_time_range(since, until)
     if not reader.buoy_exists(buoy_id):

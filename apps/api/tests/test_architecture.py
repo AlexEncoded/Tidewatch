@@ -1113,6 +1113,24 @@ def test_fleet_ports_are_grouped_by_context() -> None:
         assert port.__module__ == "app.application.fleet.ports"
 
 
+def test_location_reader_port_accepts_sequences_while_postgres_returns_lists() -> None:
+    from collections.abc import Sequence
+    from typing import get_type_hints
+
+    from app.adapters.postgres.fleet.buoy_location_repository import (
+        BuoyLocationRepository,
+    )
+    from app.application.fleet.ports import LocationTelemetryReader
+    from app.domain.shared.location import LocationTelemetrySnapshot
+
+    assert get_type_hints(LocationTelemetryReader.list_locations)["return"] == (
+        Sequence[LocationTelemetrySnapshot]
+    )
+    assert get_type_hints(BuoyLocationRepository.list_locations)["return"] == (
+        list[LocationTelemetrySnapshot]
+    )
+
+
 def test_fleet_application_services_are_grouped_by_context() -> None:
     fleet = API_APP / "application" / "fleet"
     application = API_APP / "application"

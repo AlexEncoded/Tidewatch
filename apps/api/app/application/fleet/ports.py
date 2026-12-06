@@ -1,5 +1,6 @@
 """Application ports for fleet identity, status, and location operations."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal, Protocol, runtime_checkable
@@ -117,7 +118,7 @@ class LocationTelemetryReader(Protocol):
         limit: int,
         since: datetime | None = None,
         until: datetime | None = None,
-    ) -> list[LocationTelemetrySnapshot]:
+    ) -> Sequence[LocationTelemetrySnapshot]:
         ...
 
 
