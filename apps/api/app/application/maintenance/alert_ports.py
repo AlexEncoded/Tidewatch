@@ -1,5 +1,6 @@
 """Application ports for temperature-anomaly detection and alert storage."""
 
+from collections.abc import Sequence
 from datetime import datetime
 from typing import Protocol
 
@@ -21,10 +22,10 @@ class TemperatureAlertsReader(Protocol):
         buoy_id: str,
         limit: int,
         sensor_channel: SensorChannel | None = "A",
-    ) -> list[MaintenanceTemperatureReading]:
+    ) -> Sequence[MaintenanceTemperatureReading]:
         ...
 
-    def list_buoy_identities(self) -> list[BuoyIdentitySnapshot]:
+    def list_buoy_identities(self) -> Sequence[BuoyIdentitySnapshot]:
         ...
 
 
@@ -45,7 +46,7 @@ class TemperatureAlertStore(TemperatureAlertsReader, Protocol):
 
     def list_alerts(
         self, status: TemperatureAlertStatus = "open"
-    ) -> list[TemperatureAlertSnapshot]:
+    ) -> Sequence[TemperatureAlertSnapshot]:
         ...
 
     def resolve_alert(self, alert_id: int) -> TemperatureAlertSnapshot | None:

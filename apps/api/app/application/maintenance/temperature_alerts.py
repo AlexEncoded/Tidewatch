@@ -1,5 +1,7 @@
 """Application use cases and mappings for temperature alerts."""
 
+from collections.abc import Sequence
+
 from ...domain.analytics.temperature import (
     analyze_temperature_samples,
     valid_temperature_readings,
@@ -60,7 +62,7 @@ def evaluate_and_store_temperature_alerts(
 def list_stored_temperature_alerts(
     store: TemperatureAlertStore,
     status: TemperatureAlertStatus = "open",
-) -> list[TemperatureAlertSnapshot]:
+) -> Sequence[TemperatureAlertSnapshot]:
     """List persisted temperature-alert snapshots through the output port."""
     return store.list_alerts(status)
 

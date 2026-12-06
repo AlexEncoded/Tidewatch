@@ -1184,6 +1184,52 @@ def test_fleet_read_ports_accept_sequences_and_postgres_adapters_return_lists() 
         assert actual.__args__ == (item_type,)
 
 
+def test_maintenance_read_ports_accept_sequences_and_postgres_returns_lists() -> None:
+    from collections.abc import Sequence
+    from typing import get_origin, get_type_hints
+
+    from app.adapters.postgres.maintenance.maintenance_repository import (
+        MaintenanceRepository,
+    )
+    from app.adapters.postgres.maintenance.temperature_alert_repository import (
+        TemperatureAlertRepository,
+    )
+    from app.application.maintenance.alert_ports import (
+        TemperatureAlertsReader,
+        TemperatureAlertStore,
+    )
+    from app.application.maintenance.ports import MaintenanceReader
+
+    maintenance_reads = (
+        "list_buoy_snapshots",
+        "list_batteries",
+        "list_device_snapshots",
+        "list_locations",
+        "list_temperatures",
+        "list_pressures",
+        "list_salinity",
+    )
+    alert_reads = ("list_temperatures", "list_buoy_identities")
+    for method_name in maintenance_reads:
+        assert get_origin(
+            get_type_hints(getattr(MaintenanceReader, method_name))["return"]
+        ) is Sequence
+        assert get_origin(
+            get_type_hints(getattr(MaintenanceRepository, method_name))["return"]
+        ) is list
+    for method_name in alert_reads:
+        assert get_origin(
+            get_type_hints(getattr(TemperatureAlertsReader, method_name))["return"]
+        ) is Sequence
+        assert get_origin(
+            get_type_hints(getattr(TemperatureAlertRepository, method_name))["return"]
+        ) is list
+    assert get_origin(get_type_hints(TemperatureAlertStore.list_alerts)["return"]) is Sequence
+    assert get_origin(
+        get_type_hints(TemperatureAlertRepository.list_alerts)["return"]
+    ) is list
+
+
 def test_fleet_application_services_are_grouped_by_context() -> None:
     fleet = API_APP / "application" / "fleet"
     application = API_APP / "application"

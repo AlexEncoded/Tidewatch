@@ -24,7 +24,7 @@ from ..shared.sensor_telemetry_reader import SensorHealthEvaluationReader
 class MaintenanceReader(SensorHealthEvaluationReader, Protocol):
     """Read the fleet and telemetry needed to evaluate maintenance state."""
 
-    def list_buoy_snapshots(self) -> list[BuoySnapshot]:
+    def list_buoy_snapshots(self) -> Sequence[BuoySnapshot]:
         ...
 
     def get_device_snapshot(self, device_id: str) -> DeviceSnapshot | None:
@@ -44,7 +44,7 @@ class MaintenanceReader(SensorHealthEvaluationReader, Protocol):
         limit: int,
         device_id: str | None = None,
         physical_device_id: str | None = None,
-    ) -> list[BatteryTelemetrySnapshot]:
+    ) -> Sequence[BatteryTelemetrySnapshot]:
         ...
 
     def latest_battery(
@@ -55,7 +55,7 @@ class MaintenanceReader(SensorHealthEvaluationReader, Protocol):
     ) -> BatteryTelemetrySnapshot | None:
         ...
 
-    def list_device_snapshots(self, buoy_id: str) -> list[DeviceSnapshot]:
+    def list_device_snapshots(self, buoy_id: str) -> Sequence[DeviceSnapshot]:
         ...
 
     def list_locations(
@@ -64,22 +64,22 @@ class MaintenanceReader(SensorHealthEvaluationReader, Protocol):
         limit: int,
         since: datetime | None = None,
         until: datetime | None = None,
-    ) -> list[LocationTelemetrySnapshot]:
+    ) -> Sequence[LocationTelemetrySnapshot]:
         ...
 
     def list_temperatures(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[MaintenanceTemperatureReading]:
+    ) -> Sequence[MaintenanceTemperatureReading]:
         ...
 
     def list_pressures(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[MeasuredReading]:
+    ) -> Sequence[MeasuredReading]:
         ...
 
     def list_salinity(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[MeasuredReading]:
+    ) -> Sequence[MeasuredReading]:
         ...
 
 
