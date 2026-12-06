@@ -1,5 +1,6 @@
 """Application input ports for physical-device use cases."""
 
+from collections.abc import Sequence
 from typing import Protocol
 
 from ...domain.fleet.devices import DeviceRegistrationCommand, DeviceSnapshot, DeviceStatusCommand
@@ -8,7 +9,7 @@ from ...domain.fleet.devices import DeviceRegistrationCommand, DeviceSnapshot, D
 class DeviceListingReader(Protocol):
     """Read registered devices assigned to a buoy."""
 
-    def list_device_snapshots(self, buoy_id: str) -> list[DeviceSnapshot]:
+    def list_device_snapshots(self, buoy_id: str) -> Sequence[DeviceSnapshot]:
         ...
 
     def buoy_exists(self, buoy_id: str) -> bool:
@@ -18,7 +19,7 @@ class DeviceListingReader(Protocol):
 class DeviceHealthReader(Protocol):
     """Read the registered-device health summary."""
 
-    def list_device_snapshots(self, buoy_id: str) -> list[DeviceSnapshot]:
+    def list_device_snapshots(self, buoy_id: str) -> Sequence[DeviceSnapshot]:
         ...
 
     def buoy_exists(self, buoy_id: str) -> bool:
@@ -32,7 +33,7 @@ class DeviceRegistry(Protocol):
     def get_device_snapshot(self, device_id: str) -> DeviceSnapshot | None:
         ...
 
-    def list_device_snapshots(self, buoy_id: str) -> list[DeviceSnapshot]:
+    def list_device_snapshots(self, buoy_id: str) -> Sequence[DeviceSnapshot]:
         ...
 
     def create_device_snapshot(

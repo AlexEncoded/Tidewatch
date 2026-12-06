@@ -39,12 +39,12 @@ class FleetLocationReader(Protocol):
         limit: int,
         since: datetime | None = None,
         until: datetime | None = None,
-    ) -> list[LocationTelemetrySnapshot]:
+    ) -> Sequence[LocationTelemetrySnapshot]:
         ...
 
 
 class StaleBuoyReader(Protocol):
-    def list_buoy_activity(self) -> list[BuoyActivitySnapshot]:
+    def list_buoy_activity(self) -> Sequence[BuoyActivitySnapshot]:
         ...
 
 
@@ -107,7 +107,7 @@ class AvailabilityMetrics(Protocol):
 
 @runtime_checkable
 class BuoySummaryReader(Protocol):
-    def list_buoy_summaries(self) -> list[BuoySummarySnapshot]:
+    def list_buoy_summaries(self) -> Sequence[BuoySummarySnapshot]:
         ...
 
 

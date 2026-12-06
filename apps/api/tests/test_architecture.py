@@ -1131,6 +1131,59 @@ def test_location_reader_port_accepts_sequences_while_postgres_returns_lists() -
     )
 
 
+def test_fleet_read_ports_accept_sequences_and_postgres_adapters_return_lists() -> None:
+    from collections.abc import Sequence
+    from typing import get_type_hints
+
+    from app.adapters.postgres.fleet.buoy_activity_repository import (
+        BuoyActivityRepository,
+    )
+    from app.adapters.postgres.fleet.buoy_summary_repository import (
+        BuoySummaryRepository,
+    )
+    from app.adapters.postgres.fleet.device_repository import DeviceRepository
+    from app.adapters.postgres.fleet.buoy_location_repository import (
+        BuoyLocationRepository,
+    )
+    from app.application.fleet.device_ports import (
+        DeviceHealthReader,
+        DeviceListingReader,
+        DeviceRegistry,
+    )
+    from app.application.fleet.ports import (
+        BuoySummarySnapshot,
+        BuoySummaryReader,
+        FleetLocationReader,
+        StaleBuoyReader,
+    )
+    from app.domain.fleet.buoy import BuoyActivitySnapshot
+    from app.domain.shared.device import DeviceSnapshot
+    from app.domain.shared.location import LocationTelemetrySnapshot
+
+    expected_port_returns = (
+        (FleetLocationReader.list_all_locations, Sequence[LocationTelemetrySnapshot]),
+        (StaleBuoyReader.list_buoy_activity, Sequence[BuoyActivitySnapshot]),
+        (BuoySummaryReader.list_buoy_summaries, Sequence[BuoySummarySnapshot]),
+        (DeviceListingReader.list_device_snapshots, Sequence[DeviceSnapshot]),
+        (DeviceHealthReader.list_device_snapshots, Sequence[DeviceSnapshot]),
+        (DeviceRegistry.list_device_snapshots, Sequence[DeviceSnapshot]),
+    )
+    for method, expected in expected_port_returns:
+        actual = get_type_hints(method)["return"]
+        assert actual == expected
+
+    expected_adapter_returns = (
+        (BuoyLocationRepository.list_all_locations, LocationTelemetrySnapshot),
+        (BuoyActivityRepository.list_buoy_activity, BuoyActivitySnapshot),
+        (BuoySummaryRepository.list_buoy_summaries, BuoySummarySnapshot),
+        (DeviceRepository.list_device_snapshots, DeviceSnapshot),
+    )
+    for method, item_type in expected_adapter_returns:
+        actual = get_type_hints(method)["return"]
+        assert actual.__origin__ is list
+        assert actual.__args__ == (item_type,)
+
+
 def test_fleet_application_services_are_grouped_by_context() -> None:
     fleet = API_APP / "application" / "fleet"
     application = API_APP / "application"
