@@ -3246,55 +3246,21 @@ def test_http_routers_do_not_import_domain_exceptions() -> None:
     )
 
 
-def test_device_router_delegates_domain_command_construction_to_application() -> None:
-    tree = ast.parse(
-        (API_APP / "adapters" / "http" / "routers" / "devices.py").read_text(
-            encoding="utf-8"
+def test_http_routers_use_application_contracts_instead_of_domain_models() -> None:
+    for path in (API_APP / "adapters" / "http" / "routers").glob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        domain_imports = {
+            node.module
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom)
+            and node.module is not None
+            and node.module.startswith("domain.")
+        }
+
+        assert not domain_imports, (
+            f"HTTP router {path.name} imports domain contracts directly: "
+            f"{sorted(domain_imports)}"
         )
-    )
-    domain_imports = {
-        node.module
-        for node in ast.walk(tree)
-        if isinstance(node, ast.ImportFrom)
-        and node.module is not None
-        and node.module.startswith("domain.")
-    }
-
-    assert "domain.fleet.devices" not in domain_imports
-
-
-def test_buoy_router_delegates_domain_command_construction_to_application() -> None:
-    tree = ast.parse(
-        (API_APP / "adapters" / "http" / "routers" / "buoys.py").read_text(
-            encoding="utf-8"
-        )
-    )
-    domain_imports = {
-        node.module
-        for node in ast.walk(tree)
-        if isinstance(node, ast.ImportFrom)
-        and node.module is not None
-        and node.module.startswith("domain.")
-    }
-
-    assert "domain.fleet.buoy" not in domain_imports
-
-
-def test_sensor_router_uses_application_reading_contracts() -> None:
-    tree = ast.parse(
-        (API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(
-            encoding="utf-8"
-        )
-    )
-    domain_imports = {
-        node.module
-        for node in ast.walk(tree)
-        if isinstance(node, ast.ImportFrom)
-        and node.module is not None
-        and node.module.startswith("domain.")
-    }
-
-    assert not domain_imports
 
 
 def test_http_routers_do_not_import_sqlalchemy() -> None:

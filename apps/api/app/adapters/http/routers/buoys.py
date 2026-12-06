@@ -1,7 +1,8 @@
 """HTTP routes for core buoy operations."""
 
-from datetime import datetime, timezone
+from collections.abc import Sequence
 from csv import DictWriter
+from datetime import datetime, timezone
 from io import StringIO
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -10,6 +11,7 @@ from fastapi.responses import Response
 from ....application.fleet.buoy_location_update import update_buoy_location_and_publish_movement
 from ....application.fleet.buoy_registration import register_buoy_and_publish_heartbeat
 from ....application.fleet.buoy_locations import (
+    BuoyLocationRecord,
     InvalidBuoyLocationTimeRange,
     list_buoy_locations as query_buoy_locations,
 )
@@ -35,7 +37,6 @@ from ....application.fleet.ports import (
 from ....application.fleet.ports import MovementAnalysisReader
 from ....application.fleet.buoy_status import update_buoy_status as change_buoy_status
 from ....application.fleet.buoy_summaries import list_buoy_summaries
-from ....domain.shared.location import LocationTelemetrySnapshot
 from ....application.fleet.stale_buoys import find_stale_buoys
 from ..schemas.fleet_summary import BuoySummary
 from ..schemas.fleet import (
@@ -57,7 +58,7 @@ def _read_buoy_locations(
     limit: int,
     since: datetime | None,
     until: datetime | None,
-) -> list[LocationTelemetrySnapshot] | None:
+) -> Sequence[BuoyLocationRecord] | None:
     try:
         return query_buoy_locations(reader, buoy_id, limit, since, until)
     except InvalidBuoyLocationTimeRange as exc:
@@ -201,7 +202,7 @@ def list_buoy_locations(
     since: datetime | None = Query(default=None),
     until: datetime | None = Query(default=None),
     reader: BuoyLocationHistoryReader = Depends(get_buoy_location_history_reader),
-) -> list[BuoyLocationReading]:
+) -> Sequence[BuoyLocationRecord]:
     locations = _read_buoy_locations(reader, buoy_id, limit, since, until)
     if locations is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found")
