@@ -1246,6 +1246,51 @@ def test_sensor_read_ports_accept_sequences() -> None:
             )
 
 
+def test_analytics_and_telemetry_read_ports_accept_sequences() -> None:
+    from collections.abc import Sequence
+    from typing import get_origin, get_type_hints
+
+    from app.adapters.postgres.analytics.wave_analysis import (
+        WaveAnalysisRepository,
+    )
+    from app.adapters.postgres.sensors.pressure_repository import PressureRepository
+    from app.adapters.postgres.sensors.temperature_repository import (
+        TemperatureRepository,
+    )
+    from app.adapters.postgres.telemetry.telemetry_ingestion import (
+        TelemetryIngestionRepository,
+    )
+    from app.application.analytics.ports import (
+        LocationAnalysisReader,
+        PressureAnalysisReader,
+        TemperatureAnalysisReader,
+        WaveAnalysisReader,
+    )
+    from app.application.telemetry.ports import TelemetryIngestionGateway
+
+    read_ports = (
+        (PressureAnalysisReader.list_pressures, Sequence),
+        (TemperatureAnalysisReader.list_temperatures, Sequence),
+        (LocationAnalysisReader.list_locations, Sequence),
+        (WaveAnalysisReader.list_imu, Sequence),
+        (TelemetryIngestionGateway.list_locations, Sequence),
+        (TelemetryIngestionGateway.list_batteries, Sequence),
+    )
+    for method, _ in read_ports:
+        assert get_origin(get_type_hints(method)["return"]) is Sequence
+
+    concrete_adapters = (
+        (PressureRepository.list_pressures, list),
+        (TemperatureRepository.list_temperatures, list),
+        (WaveAnalysisRepository.list_imu, list),
+        (WaveAnalysisRepository.list_locations, list),
+        (TelemetryIngestionRepository.list_locations, list),
+        (TelemetryIngestionRepository.list_batteries, list),
+    )
+    for method, expected in concrete_adapters:
+        assert get_origin(get_type_hints(method)["return"]) is expected
+
+
 def test_fleet_application_services_are_grouped_by_context() -> None:
     fleet = API_APP / "application" / "fleet"
     application = API_APP / "application"

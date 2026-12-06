@@ -1,5 +1,6 @@
 """Composite input ports for cross-context analysis use cases."""
 
+from collections.abc import Sequence
 from datetime import datetime
 from typing import Protocol
 
@@ -39,7 +40,7 @@ class PressureAnalysisReader(Protocol):
         buoy_id: str,
         limit: int,
         sensor_channel: SensorChannel | None = "A",
-    ) -> list[PressureAnalysisReading]:
+    ) -> Sequence[PressureAnalysisReading]:
         ...
 
     def buoy_exists(self, buoy_id: str) -> bool:
@@ -54,7 +55,7 @@ class TemperatureAnalysisReader(Protocol):
         buoy_id: str,
         limit: int,
         sensor_channel: SensorChannel | None = "A",
-    ) -> list[TemperatureAnalysisReading]:
+    ) -> Sequence[TemperatureAnalysisReading]:
         ...
 
     def buoy_exists(self, buoy_id: str) -> bool:
@@ -70,7 +71,7 @@ class LocationAnalysisReader(Protocol):
         limit: int,
         since: datetime | None = None,
         until: datetime | None = None,
-    ) -> list[LocationTelemetrySnapshot]:
+    ) -> Sequence[LocationTelemetrySnapshot]:
         ...
 
 
@@ -82,7 +83,7 @@ class WaveAnalysisReader(LocationAnalysisReader, Protocol):
         buoy_id: str,
         limit: int,
         sensor_channel: SensorChannel | None = "A",
-    ) -> list[ImuWaveReading]:
+    ) -> Sequence[ImuWaveReading]:
         ...
 
     def buoy_exists(self, buoy_id: str) -> bool:

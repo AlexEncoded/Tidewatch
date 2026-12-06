@@ -1,6 +1,6 @@
 """Application ports for telemetry ingestion, queueing, and metrics."""
 
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from datetime import datetime
 from typing import Protocol, TypeVar, runtime_checkable
 
@@ -125,7 +125,7 @@ class TelemetryIngestionGateway(Protocol):
         limit: int,
         since: datetime | None = None,
         until: datetime | None = None,
-    ) -> list[LocationTelemetrySnapshot]:
+    ) -> Sequence[LocationTelemetrySnapshot]:
         ...
 
     def add_temperature(
@@ -236,7 +236,7 @@ class TelemetryIngestionGateway(Protocol):
         limit: int,
         device_id: str | None = None,
         physical_device_id: str | None = None,
-    ) -> list[BatteryTelemetrySnapshot]:
+    ) -> Sequence[BatteryTelemetrySnapshot]:
         ...
 
     def latest_battery(
