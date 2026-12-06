@@ -34,9 +34,11 @@ def update_buoy_location_and_publish_movement(
     movement_reader: MovementAnalysisReader,
     metrics: FleetMetrics,
     buoy_id: str,
-    command: BuoyLocationCommand,
+    latitude: float,
+    longitude: float,
 ) -> BuoyLocationUpdateResult | None:
     """Update location, analyze movement, and publish a known speed metric."""
+    command = BuoyLocationCommand(latitude, longitude)
     result = update_buoy_location(updater, movement_reader, buoy_id, command)
     if result is None:
         return None

@@ -27,9 +27,12 @@ def register_buoy(
 def register_buoy_and_publish_heartbeat(
     registrar: BuoyRegistrar,
     metrics: FleetMetrics,
-    command: BuoyRegistrationCommand,
+    name: str,
+    latitude: float | None = None,
+    longitude: float | None = None,
 ) -> BuoySnapshot:
     """Register a buoy and publish its initial heartbeat through the port."""
+    command = BuoyRegistrationCommand(name, latitude, longitude)
     buoy = register_buoy(registrar, command)
     metrics.record_buoy_heartbeat(buoy.buoy_id, buoy.last_seen_at)
     return buoy

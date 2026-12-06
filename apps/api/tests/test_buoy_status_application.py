@@ -23,7 +23,7 @@ def test_buoy_status_use_case_forwards_command_to_registry():
     registry = FakeBuoyStatusRegistry(updated)
     command = BuoyStatusCommand("maintenance")
 
-    result = update_buoy_status(registry, "TW-123", command)
+    result = update_buoy_status(registry, "TW-123", command.status)
 
     assert result is updated
     assert registry.buoy_id == "TW-123"
@@ -33,7 +33,7 @@ def test_buoy_status_use_case_forwards_command_to_registry():
 def test_buoy_status_use_case_preserves_missing_buoy_result():
     registry = FakeBuoyStatusRegistry(None)
 
-    assert update_buoy_status(registry, "missing", BuoyStatusCommand("inactive")) is None
+    assert update_buoy_status(registry, "missing", "inactive") is None
 
 
 def test_buoy_status_command_rejects_unknown_status():

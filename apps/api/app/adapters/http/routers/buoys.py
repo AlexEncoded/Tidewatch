@@ -35,7 +35,6 @@ from ....application.fleet.ports import (
 from ....application.fleet.ports import MovementAnalysisReader
 from ....application.fleet.buoy_status import update_buoy_status as change_buoy_status
 from ....application.fleet.buoy_summaries import list_buoy_summaries
-from ....domain.fleet.buoy import BuoyLocationCommand, BuoyRegistrationCommand, BuoyStatusCommand
 from ....domain.shared.location import LocationTelemetrySnapshot
 from ....application.fleet.stale_buoys import find_stale_buoys
 from ..schemas.fleet_summary import BuoySummary
@@ -77,11 +76,9 @@ def create_buoy(
     buoy = register_buoy_and_publish_heartbeat(
         registrar,
         metrics,
-        BuoyRegistrationCommand(
-            name=payload.name,
-            latitude=payload.latitude,
-            longitude=payload.longitude,
-        ),
+        payload.name,
+        payload.latitude,
+        payload.longitude,
     )
     return Buoy(
         id=buoy.buoy_id,
@@ -101,7 +98,7 @@ def update_buoy_status(
     registry: BuoyStatusRegistry = Depends(get_buoy_status_registry),
 ) -> Buoy:
     buoy = change_buoy_status(
-        registry, buoy_id, BuoyStatusCommand(status=payload.status)
+        registry, buoy_id, payload.status
     )
     if buoy is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found")
@@ -129,7 +126,8 @@ def update_buoy_location(
         movement_reader,
         metrics,
         buoy_id,
-        BuoyLocationCommand(latitude=payload.latitude, longitude=payload.longitude),
+        payload.latitude,
+        payload.longitude,
     )
     if result is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found")

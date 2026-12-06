@@ -1,13 +1,14 @@
 """Application use case for changing a buoy's operational status."""
 
 from ...domain.fleet.buoy import BuoySnapshot, BuoyStatusCommand
+from ...domain.shared.buoy_status import BuoyOperationalStatus
 from .ports import BuoyStatusRegistry
 
 
 def update_buoy_status(
     registry: BuoyStatusRegistry,
     buoy_id: str,
-    command: BuoyStatusCommand,
+    status: BuoyOperationalStatus,
 ) -> BuoySnapshot | None:
     """Update the buoy status, returning ``None`` when it does not exist."""
-    return registry.update_buoy_status(buoy_id, command)
+    return registry.update_buoy_status(buoy_id, BuoyStatusCommand(status))

@@ -46,7 +46,7 @@ def test_registration_publishes_initial_heartbeat_after_persisting():
             events.append(("record_buoy_heartbeat", buoy_id, last_seen_at))
 
     buoy = register_buoy_and_publish_heartbeat(
-        Registrar(), Metrics(), BuoyRegistrationCommand("New buoy", 36.7, 3.1)
+        Registrar(), Metrics(), "New buoy", 36.7, 3.1
     )
 
     assert buoy.buoy_id.startswith("TW-")

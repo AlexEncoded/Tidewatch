@@ -86,7 +86,8 @@ def test_location_update_publishes_movement_through_metrics_port(monkeypatch):
         reader,
         metrics,
         "TW-123",
-        BuoyLocationCommand(36.2, 3.1),
+        36.2,
+        3.1,
     )
 
     assert result is not None
