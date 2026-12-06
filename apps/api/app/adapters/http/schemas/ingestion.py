@@ -59,7 +59,7 @@ class TelemetryBatchCreate(BaseModel):
 
     @field_validator("battery", mode="before")
     @classmethod
-    def normalize_battery_payload(cls, value):
+    def normalize_battery_payload(cls, value: object) -> object:
         if value is None:
             return []
         return [value] if isinstance(value, dict) else value

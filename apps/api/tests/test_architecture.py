@@ -75,6 +75,37 @@ from app.adapters.postgres.analytics.wave_analysis import WaveAnalysisRepository
 API_APP = Path(__file__).parents[1] / "app"
 
 
+def untyped_function_signatures(directory: Path) -> list[str]:
+    untyped_signatures = []
+    for source_file in directory.rglob("*.py"):
+        tree = ast.parse(source_file.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            arguments = [
+                *node.args.posonlyargs,
+                *node.args.args,
+                *node.args.kwonlyargs,
+            ]
+            if node.args.vararg is not None:
+                arguments.append(node.args.vararg)
+            if node.args.kwarg is not None:
+                arguments.append(node.args.kwarg)
+            missing_parameters = [
+                argument.arg
+                for argument in arguments
+                if argument.arg not in {"self", "cls"}
+                and argument.annotation is None
+            ]
+            if missing_parameters or node.returns is None:
+                untyped_signatures.append(
+                    f"{source_file.relative_to(API_APP)}:{node.lineno}:"
+                    f"{node.name} (parameters={missing_parameters}, "
+                    f"return={node.returns is None})"
+                )
+    return untyped_signatures
+
+
 def test_legacy_analytics_adapter_module_is_removed() -> None:
     assert not (API_APP / "analytics.py").exists()
 
@@ -2089,34 +2120,7 @@ def test_domain_does_not_depend_on_api_or_persistence_frameworks() -> None:
 
 
 def test_domain_functions_declare_input_and_return_annotations() -> None:
-    untyped_signatures = []
-    for source_file in (API_APP / "domain").rglob("*.py"):
-        tree = ast.parse(source_file.read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
-            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                continue
-            arguments = [
-                *node.args.posonlyargs,
-                *node.args.args,
-                *node.args.kwonlyargs,
-            ]
-            if node.args.vararg is not None:
-                arguments.append(node.args.vararg)
-            if node.args.kwarg is not None:
-                arguments.append(node.args.kwarg)
-            missing_parameters = [
-                argument.arg
-                for argument in arguments
-                if argument.arg not in {"self", "cls"}
-                and argument.annotation is None
-            ]
-            missing_return = node.returns is None
-            if missing_parameters or missing_return:
-                untyped_signatures.append(
-                    f"{source_file.relative_to(API_APP)}:{node.lineno}:"
-                    f"{node.name} (parameters={missing_parameters}, "
-                    f"return={missing_return})"
-                )
+    untyped_signatures = untyped_function_signatures(API_APP / "domain")
 
     assert not untyped_signatures, (
         "Domain functions must type all inputs and outputs: "
@@ -2125,37 +2129,24 @@ def test_domain_functions_declare_input_and_return_annotations() -> None:
 
 
 def test_application_functions_declare_input_and_return_annotations() -> None:
-    untyped_signatures = []
-    for source_file in (API_APP / "application").rglob("*.py"):
-        tree = ast.parse(source_file.read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
-            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                continue
-            arguments = [
-                *node.args.posonlyargs,
-                *node.args.args,
-                *node.args.kwonlyargs,
-            ]
-            if node.args.vararg is not None:
-                arguments.append(node.args.vararg)
-            if node.args.kwarg is not None:
-                arguments.append(node.args.kwarg)
-            missing_parameters = [
-                argument.arg
-                for argument in arguments
-                if argument.arg not in {"self", "cls"}
-                and argument.annotation is None
-            ]
-            if missing_parameters or node.returns is None:
-                untyped_signatures.append(
-                    f"{source_file.relative_to(API_APP)}:{node.lineno}:"
-                    f"{node.name} (parameters={missing_parameters}, "
-                    f"return={node.returns is None})"
-                )
+    untyped_signatures = untyped_function_signatures(API_APP / "application")
 
     assert not untyped_signatures, (
         "Application functions must type all inputs and outputs: "
         f"{', '.join(untyped_signatures)}"
+    )
+
+
+def test_adapter_and_composition_functions_declare_input_and_return_annotations() -> None:
+    untyped_signatures = [
+        signature
+        for layer in ("adapters", "composition", "workers")
+        for signature in untyped_function_signatures(API_APP / layer)
+    ]
+
+    assert not untyped_signatures, (
+        "Adapter, composition, and worker functions must type all inputs and "
+        f"outputs: {', '.join(untyped_signatures)}"
     )
 
 

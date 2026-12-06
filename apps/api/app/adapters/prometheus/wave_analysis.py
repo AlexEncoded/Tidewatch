@@ -2,6 +2,8 @@
 
 from time import time
 
+from prometheus_client.metrics import Gauge
+
 from ...application.analytics.ports import WaveAnalysisMetrics
 from ...domain.analytics.wave import WaveAnalysisSnapshot
 from .instruments import (
@@ -45,7 +47,9 @@ class PrometheusWaveAnalysisMetrics(WaveAnalysisMetrics):
         )
 
     @staticmethod
-    def _set_or_remove(metric, buoy_id: str, value: float | None) -> None:
+    def _set_or_remove(
+        metric: Gauge, buoy_id: str, value: float | None
+    ) -> None:
         if value is not None:
             metric.labels(buoy_id=buoy_id).set(value)
             return

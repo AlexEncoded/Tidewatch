@@ -1,12 +1,14 @@
 """FastAPI application composition root."""
 
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 import logging
 import time
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import SQLAlchemyError
+from starlette.middleware.base import RequestResponseEndpoint
 
 from ..application.fleet.availability_metrics import initialize_availability_metrics
 from ..adapters.postgres.fleet.buoy_registry_repository import BuoyRegistryRepository
@@ -36,7 +38,7 @@ def create_app() -> FastAPI:
     http_request_metrics = PrometheusHttpRequestMetrics()
 
     @asynccontextmanager
-    async def lifespan(_: FastAPI):
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         try:
             with SessionLocal() as session:
                 initialize_availability_metrics(
@@ -71,7 +73,9 @@ def create_app() -> FastAPI:
         app.include_router(router)
 
     @app.middleware("http")
-    async def request_logging_middleware(request, call_next):
+    async def request_logging_middleware(
+        request: Request, call_next: RequestResponseEndpoint
+    ) -> Response:
         started_at = time.perf_counter()
         response = await call_next(request)
         duration_ms = round((time.perf_counter() - started_at) * 1000, 2)
