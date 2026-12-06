@@ -6,6 +6,7 @@ from ...domain.fleet.devices import (
     DeviceSnapshot,
     validate_device_registration,
 )
+from ...domain.shared.device import SensorChannel
 from .device_errors import DeviceRegistrationConflictError
 from .device_ports import DeviceRegistry
 from .ports import FleetMetrics
@@ -32,12 +33,19 @@ def register_device_for_buoy(
     registry: DeviceRegistry,
     metrics: FleetMetrics,
     buoy_id: str,
-    device: DeviceRegistrationCommand,
+    device_id: str,
+    sensor_channel: SensorChannel,
+    firmware_version: str | None = None,
 ) -> DeviceSnapshot | None:
     """Validate buoy existence, register its device, and publish its heartbeat."""
     if not registry.buoy_exists(buoy_id):
         return None
 
+    device = DeviceRegistrationCommand(
+        device_id=device_id,
+        sensor_channel=sensor_channel,
+        firmware_version=firmware_version,
+    )
     result = register_device(registry, buoy_id, device)
     metrics.record_device_heartbeat(
         buoy_id, result.device_id, result.sensor_channel, result.last_seen_at

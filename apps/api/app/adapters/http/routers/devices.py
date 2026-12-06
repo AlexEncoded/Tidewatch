@@ -14,10 +14,6 @@ from ..fleet_dependencies import (
 from ....application.fleet.device_registration import register_device_for_buoy
 from ....application.fleet.device_listing import list_devices_for_buoy
 from ....application.fleet.device_status import update_device_status_for_buoy
-from ....domain.fleet.devices import (
-    DeviceRegistrationCommand,
-    DeviceStatusCommand,
-)
 from ....application.fleet.device_errors import (
     DeviceNotFound,
     DeviceRegistrationConflictError,
@@ -49,12 +45,14 @@ def register_device(
     metrics: FleetMetrics = Depends(get_fleet_metrics),
 ) -> Device:
     try:
-        command = DeviceRegistrationCommand(
-            device_id=payload.device_id,
-            sensor_channel=payload.sensor_channel,
-            firmware_version=payload.firmware_version,
+        result = register_device_for_buoy(
+            registry,
+            metrics,
+            buoy_id,
+            payload.device_id,
+            payload.sensor_channel,
+            payload.firmware_version,
         )
-        result = register_device_for_buoy(registry, metrics, buoy_id, command)
         if result is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found")
         return Device.model_validate(result, from_attributes=True)
@@ -111,7 +109,7 @@ def update_device_status(
             registry,
             buoy_id,
             device_id,
-            DeviceStatusCommand(status=payload.status),
+            payload.status,
         )
         if result is None:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found")

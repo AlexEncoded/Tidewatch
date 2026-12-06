@@ -289,7 +289,9 @@ def test_device_registration_use_case_validates_buoy_and_publishes_heartbeat() -
             events.append(("record_device_heartbeat", *args))
 
     command = DeviceRegistrationCommand(device_id="device-new", sensor_channel="B")
-    result = register_device_for_buoy(Registry(), Metrics(), "buoy-1", command)
+    result = register_device_for_buoy(
+        Registry(), Metrics(), "buoy-1", command.device_id, command.sensor_channel
+    )
 
     assert result is not None
     assert result.device_id == "device-new"
@@ -315,7 +317,12 @@ def test_device_registration_use_case_skips_unknown_buoy() -> None:
             raise AssertionError("unknown buoy must not publish a heartbeat")
 
     command = DeviceRegistrationCommand(device_id="device-new", sensor_channel="B")
-    assert register_device_for_buoy(Registry(), Metrics(), "missing", command) is None
+    assert (
+        register_device_for_buoy(
+            Registry(), Metrics(), "missing", command.device_id, command.sensor_channel
+        )
+        is None
+    )
 
 
 @pytest.mark.parametrize(
@@ -427,7 +434,7 @@ def test_update_device_status_use_case_checks_buoy_before_device() -> None:
             )
 
     result = update_device_status_for_buoy(
-        Registry(), "buoy-1", "device-a", DeviceStatusCommand(status="maintenance")
+        Registry(), "buoy-1", "device-a", "maintenance"
     )
 
     assert result is not None
@@ -445,7 +452,7 @@ def test_update_device_status_use_case_skips_update_for_unknown_buoy() -> None:
 
     assert (
         update_device_status_for_buoy(
-            Registry(), "missing", "device-a", DeviceStatusCommand(status="active")
+            Registry(), "missing", "device-a", "active"
         )
         is None
     )
