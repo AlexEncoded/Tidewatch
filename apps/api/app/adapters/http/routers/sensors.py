@@ -80,11 +80,11 @@ from ....application.sensors.sensor_health_ports import (
 )
 from ....application.shared.metrics import TelemetryMetrics
 from ....application.sensors.sensor_reading_queries import (
+    SensorChannel,
     SensorReadingReader,
+    SensorReading,
     list_sensor_readings as query_sensor_readings,
 )
-from ....domain.shared.device import SensorChannel
-from ....domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 from ....application.sensors.sensor_health import (
     evaluate_and_persist_sensor_health_check,
     evaluate_and_publish_sensor_health,
@@ -150,7 +150,7 @@ from ..schemas.telemetry import (
     WindReadingCreate,
 )
 router = APIRouter()
-ReadingT = TypeVar("ReadingT", bound=SensorTelemetrySnapshot)
+ReadingT = TypeVar("ReadingT", bound=SensorReading)
 
 
 def _list_sensor_readings(

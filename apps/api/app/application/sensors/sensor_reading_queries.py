@@ -4,7 +4,6 @@ from collections.abc import Callable
 from typing import Protocol, TypeVar
 
 from ...domain.shared.device import SensorChannel
-from ...domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 
 
 class SensorReadingReader(Protocol):
@@ -14,7 +13,13 @@ class SensorReadingReader(Protocol):
         ...
 
 
-ReadingT = TypeVar("ReadingT", bound=SensorTelemetrySnapshot)
+class SensorReading(Protocol):
+    """Minimal reading contract required by channel-filtered HTTP queries."""
+
+    sensor_channel: SensorChannel
+
+
+ReadingT = TypeVar("ReadingT", bound=SensorReading)
 
 
 def list_sensor_readings(
