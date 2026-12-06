@@ -1,6 +1,6 @@
 """Application service for sensor-health evaluation."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
@@ -141,7 +141,7 @@ def persist_sensor_health_check(
 
 def list_sensor_health_check_history(
     reader: SensorHealthReader, buoy_id: str, limit: int
-) -> list[SensorHealthCheckSnapshot] | None:
+) -> Sequence[SensorHealthCheckSnapshot] | None:
     """Load persisted sensor-health checks for an existing buoy."""
     if not reader.buoy_exists(buoy_id):
         return None

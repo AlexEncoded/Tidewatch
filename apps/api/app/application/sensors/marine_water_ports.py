@@ -1,5 +1,6 @@
 """Application ports for core marine-water telemetry."""
 
+from collections.abc import Sequence
 from typing import Protocol
 
 from ...domain.shared.device import SensorChannel
@@ -14,7 +15,7 @@ class TemperatureTelemetryReader(Protocol):
         buoy_id: str,
         limit: int,
         sensor_channel: SensorChannel | None = "A",
-    ) -> list[TemperatureTelemetrySnapshot]:
+    ) -> Sequence[TemperatureTelemetrySnapshot]:
         ...
 
 
@@ -34,7 +35,7 @@ class PressureTelemetryReader(Protocol):
         buoy_id: str,
         limit: int,
         sensor_channel: SensorChannel | None = "A",
-    ) -> list[PressureTelemetrySnapshot]:
+    ) -> Sequence[PressureTelemetrySnapshot]:
         ...
 
 
@@ -59,5 +60,5 @@ class SalinityTelemetryGateway(Protocol):
 
     def list_salinity(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[SalinityTelemetrySnapshot]:
+    ) -> Sequence[SalinityTelemetrySnapshot]:
         ...

@@ -1,5 +1,6 @@
 """Application ports for battery telemetry and physical-device presence."""
 
+from collections.abc import Sequence
 from datetime import datetime
 from typing import Protocol
 
@@ -33,7 +34,7 @@ class BatteryTelemetryReader(Protocol):
         limit: int,
         device_id: str | None = None,
         physical_device_id: str | None = None,
-    ) -> list[BatteryTelemetrySnapshot]:
+    ) -> Sequence[BatteryTelemetrySnapshot]:
         ...
 
     def latest_battery(

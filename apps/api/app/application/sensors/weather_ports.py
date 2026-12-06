@@ -1,5 +1,6 @@
 """Application ports for weather telemetry."""
 
+from collections.abc import Sequence
 from typing import Protocol
 
 from ...domain.sensors.air_temperature import AirTemperatureTelemetrySnapshot
@@ -20,7 +21,7 @@ class RainfallTelemetryGateway(Protocol):
 
     def list_rainfall(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[RainfallTelemetrySnapshot]:
+    ) -> Sequence[RainfallTelemetrySnapshot]:
         ...
 
 
@@ -35,7 +36,7 @@ class HumidityTelemetryGateway(Protocol):
 
     def list_humidity(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[HumidityTelemetrySnapshot]:
+    ) -> Sequence[HumidityTelemetrySnapshot]:
         ...
 
 
@@ -50,7 +51,7 @@ class AirTemperatureTelemetryGateway(Protocol):
 
     def list_air_temperature(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[AirTemperatureTelemetrySnapshot]:
+    ) -> Sequence[AirTemperatureTelemetrySnapshot]:
         ...
 
 
@@ -65,5 +66,5 @@ class AtmosphericPressureTelemetryGateway(Protocol):
 
     def list_atmospheric_pressure(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[AtmosphericPressureTelemetrySnapshot]:
+    ) -> Sequence[AtmosphericPressureTelemetrySnapshot]:
         ...

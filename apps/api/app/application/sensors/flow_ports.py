@@ -1,5 +1,6 @@
 """Application ports for wind and marine-current flow telemetry."""
 
+from collections.abc import Sequence
 from typing import Protocol
 
 from ...domain.shared.device import SensorChannel
@@ -16,7 +17,7 @@ class WindTelemetryGateway(Protocol):
 
     def list_wind(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[WindTelemetrySnapshot]:
+    ) -> Sequence[WindTelemetrySnapshot]:
         ...
 
 
@@ -31,5 +32,5 @@ class MarineCurrentTelemetryGateway(Protocol):
 
     def list_marine_current(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[MarineCurrentTelemetrySnapshot]:
+    ) -> Sequence[MarineCurrentTelemetrySnapshot]:
         ...

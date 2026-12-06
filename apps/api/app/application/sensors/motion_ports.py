@@ -1,5 +1,6 @@
 """Application ports for inertial-motion telemetry."""
 
+from collections.abc import Sequence
 from typing import Protocol
 
 from ...domain.shared.device import SensorChannel
@@ -12,7 +13,7 @@ class ImuTelemetryReader(Protocol):
         buoy_id: str,
         limit: int,
         sensor_channel: SensorChannel | None = "A",
-    ) -> list[ImuTelemetrySnapshot]:
+    ) -> Sequence[ImuTelemetrySnapshot]:
         ...
 
 

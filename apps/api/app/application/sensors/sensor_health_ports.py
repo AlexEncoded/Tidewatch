@@ -1,7 +1,7 @@
 """Application ports for redundant-sensor health evaluation and history."""
 
+from collections.abc import Mapping, Sequence
 from typing import Protocol, runtime_checkable
-from collections.abc import Mapping
 
 from ...domain.shared.device import SensorChannel
 from ...domain.sensors.sensor_family import SensorFamily
@@ -36,7 +36,7 @@ class SensorHealthReader(SensorHealthEvaluationReader, Protocol):
 
     def list_sensor_health_checks(
         self, buoy_id: str, limit: int
-    ) -> list[SensorHealthCheckSnapshot]:
+    ) -> Sequence[SensorHealthCheckSnapshot]:
         ...
 
 

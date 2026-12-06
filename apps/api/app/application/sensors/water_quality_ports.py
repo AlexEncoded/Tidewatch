@@ -1,5 +1,6 @@
 """Application ports for water-quality telemetry."""
 
+from collections.abc import Sequence
 from typing import Protocol
 
 from ...domain.sensors.chlorophyll_a import ChlorophyllATelemetrySnapshot
@@ -21,7 +22,7 @@ class TurbidityTelemetryGateway(Protocol):
 
     def list_turbidity(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[TurbidityTelemetrySnapshot]:
+    ) -> Sequence[TurbidityTelemetrySnapshot]:
         ...
 
 
@@ -36,7 +37,7 @@ class DissolvedOxygenTelemetryGateway(Protocol):
 
     def list_dissolved_oxygen(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[DissolvedOxygenTelemetrySnapshot]:
+    ) -> Sequence[DissolvedOxygenTelemetrySnapshot]:
         ...
 
 
@@ -49,7 +50,7 @@ class PHTelemetryGateway(Protocol):
 
     def list_ph(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[PHTelemetrySnapshot]:
+    ) -> Sequence[PHTelemetrySnapshot]:
         ...
 
 
@@ -64,7 +65,7 @@ class ConductivityTelemetryGateway(Protocol):
 
     def list_conductivity(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[ConductivityTelemetrySnapshot]:
+    ) -> Sequence[ConductivityTelemetrySnapshot]:
         ...
 
 
@@ -79,5 +80,5 @@ class ChlorophyllATelemetryGateway(Protocol):
 
     def list_chlorophyll_a(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> list[ChlorophyllATelemetrySnapshot]:
+    ) -> Sequence[ChlorophyllATelemetrySnapshot]:
         ...

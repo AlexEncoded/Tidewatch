@@ -167,7 +167,7 @@ def _list_sensor_readings(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found"
         )
-    return readings
+    return list(readings)
 
 
 @router.get("/api/v1/buoys/{buoy_id}/sensor-health/history", response_model=list[SensorHealthCheck], tags=["sensors"])

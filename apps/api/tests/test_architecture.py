@@ -1230,6 +1230,22 @@ def test_maintenance_read_ports_accept_sequences_and_postgres_returns_lists() ->
     ) is list
 
 
+def test_sensor_read_ports_accept_sequences() -> None:
+    sensor_ports = API_APP / "application" / "sensors"
+    for path in sensor_ports.glob("*_ports.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            if not node.name.startswith("list_"):
+                continue
+            assert isinstance(node.returns, ast.Subscript), path
+            assert isinstance(node.returns.value, ast.Name), path
+            assert node.returns.value.id == "Sequence", (
+                f"{path.name}.{node.name} is a read port and should return Sequence"
+            )
+
+
 def test_fleet_application_services_are_grouped_by_context() -> None:
     fleet = API_APP / "application" / "fleet"
     application = API_APP / "application"
