@@ -9,6 +9,7 @@ from ....application.fleet.movement_analysis import analyze_movement_for_buoy
 from ....application.analytics.pressure_analysis import analyze_pressure_for_buoy
 from ....application.analytics.temperature_analysis import (
     analyze_temperature_for_buoy,
+    analyze_temperature_samples_for_alert,
 )
 from ....application.maintenance.temperature_alerts import find_temperature_anomalies
 from ....application.analytics.wave_analysis import analyze_and_publish_wave_for_buoy
@@ -134,5 +135,7 @@ def temperature_alerts(
 ) -> list[TemperatureAlert]:
     return [
         TemperatureAlert.model_validate(alert, from_attributes=True)
-        for alert in find_temperature_anomalies(reader, threshold, window)
+        for alert in find_temperature_anomalies(
+            reader, analyze_temperature_samples_for_alert, threshold, window
+        )
     ]

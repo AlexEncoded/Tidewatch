@@ -14,6 +14,27 @@ from ...domain.maintenance.temperature_alert import (
 from .contracts import MaintenanceTemperatureReading
 
 
+class TemperatureAnalysisResult(Protocol):
+    """Analysis fields needed to decide whether to create a temperature alert."""
+
+    is_anomaly: bool
+    latest_temperature: float | None
+    average_temperature: float | None
+    anomaly_reason: str | None
+
+
+class TemperatureAlertAnalyzer(Protocol):
+    """Analyze temperature readings without coupling maintenance to analytics."""
+
+    def __call__(
+        self,
+        buoy_id: str,
+        readings: Sequence[MaintenanceTemperatureReading],
+        threshold: float,
+    ) -> TemperatureAnalysisResult:
+        ...
+
+
 class TemperatureAlertsReader(Protocol):
     """Read temperature telemetry and buoy identities for anomaly analysis."""
 

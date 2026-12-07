@@ -8,6 +8,9 @@ from ....application.maintenance.temperature_alerts import (
     list_stored_temperature_alerts,
     resolve_stored_temperature_alert,
 )
+from ....application.analytics.temperature_analysis import (
+    analyze_temperature_samples_for_alert,
+)
 from ..schemas.analytics import StoredTemperatureAlert
 
 router = APIRouter()
@@ -21,7 +24,9 @@ def evaluate_temperature_alerts(
 ) -> list[StoredTemperatureAlert]:
     return [
         StoredTemperatureAlert.model_validate(alert, from_attributes=True)
-        for alert in evaluate_and_store_temperature_alerts(store, threshold, window)
+        for alert in evaluate_and_store_temperature_alerts(
+            store, analyze_temperature_samples_for_alert, threshold, window
+        )
     ]
 
 

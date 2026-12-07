@@ -1,5 +1,7 @@
 """Application service for historical temperature analysis."""
 
+from collections.abc import Sequence
+
 from ...domain.analytics.temperature import (
     TemperatureAnalysisSnapshot,
     analyze_temperature_samples,
@@ -23,6 +25,15 @@ def analyze_temperature_readings(
     threshold: float,
 ) -> TemperatureAnalysisSnapshot:
     """Map valid temperature readings into the public analysis contract."""
+    return analyze_temperature_samples(buoy_id, readings, threshold)
+
+
+def analyze_temperature_samples_for_alert(
+    buoy_id: str,
+    readings: Sequence[TemperatureAnalysisReading],
+    threshold: float,
+) -> TemperatureAnalysisSnapshot:
+    """Analyze a provided window for a consumer that owns alert decisions."""
     return analyze_temperature_samples(buoy_id, readings, threshold)
 
 

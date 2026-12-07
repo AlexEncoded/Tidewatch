@@ -2399,6 +2399,16 @@ def test_maintenance_application_ports_use_structural_sensor_contracts() -> None
     )
 
 
+def test_maintenance_application_does_not_depend_on_analytics_domain() -> None:
+    modules = imported_modules(API_APP / "application" / "maintenance")
+
+    assert not imports_package(modules, "app.domain.analytics")
+
+    from app.application.maintenance.alert_ports import TemperatureAlertAnalyzer
+
+    assert TemperatureAlertAnalyzer.__module__ == "app.application.maintenance.alert_ports"
+
+
 def test_shared_sensor_reader_uses_the_shared_telemetry_snapshot() -> None:
     from typing import get_args, get_origin, get_type_hints
 

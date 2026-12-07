@@ -3,6 +3,9 @@ from app.application.maintenance.temperature_alerts import (
     evaluate_and_store_temperature_alerts,
     find_temperature_anomalies,
 )
+from app.application.analytics.temperature_analysis import (
+    analyze_temperature_samples_for_alert,
+)
 from app.domain.fleet.buoy import BuoyIdentitySnapshot
 from app.domain.sensors.temperature import TemperatureTelemetrySnapshot
 from app.domain.maintenance.temperature_alert import TemperatureAlertSnapshot
@@ -49,7 +52,9 @@ class FakeTemperatureAlertStore(FakeTemperatureAlertsReader):
 
 
 def test_temperature_anomalies_are_built_through_reader_port() -> None:
-    alerts = find_temperature_anomalies(FakeTemperatureAlertsReader(), 2.0, 10)
+    alerts = find_temperature_anomalies(
+        FakeTemperatureAlertsReader(), analyze_temperature_samples_for_alert, 2.0, 10
+    )
 
     assert len(alerts) == 1
     assert alerts[0].buoy_id == "buoy-1"
@@ -60,8 +65,12 @@ def test_temperature_anomalies_are_built_through_reader_port() -> None:
 def test_temperature_alert_evaluation_is_idempotent_through_store_port() -> None:
     store = FakeTemperatureAlertStore()
 
-    first = evaluate_and_store_temperature_alerts(store, 2.0, 10)
-    second = evaluate_and_store_temperature_alerts(store, 2.0, 10)
+    first = evaluate_and_store_temperature_alerts(
+        store, analyze_temperature_samples_for_alert, 2.0, 10
+    )
+    second = evaluate_and_store_temperature_alerts(
+        store, analyze_temperature_samples_for_alert, 2.0, 10
+    )
 
     assert len(first) == len(second) == 1
     assert first[0].id == second[0].id
@@ -80,4 +89,9 @@ def test_temperature_alerts_ignore_invalid_quality_readings() -> None:
             )
             return readings
 
-    assert find_temperature_anomalies(ReaderWithInvalidOutlier(), 2.0, 10) == []
+    assert (
+        find_temperature_anomalies(
+            ReaderWithInvalidOutlier(), analyze_temperature_samples_for_alert, 2.0, 10
+        )
+        == []
+    )

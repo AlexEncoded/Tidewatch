@@ -2,31 +2,30 @@
 
 from collections.abc import Sequence
 
-from ...domain.analytics.temperature import (
-    analyze_temperature_samples,
-    valid_temperature_readings,
-)
 from ...domain.maintenance.temperature_alert import (
     TemperatureAlertSnapshot,
     TemperatureAlertStatus,
     TemperatureAnomalySnapshot,
     build_temperature_anomaly,
 )
-from .alert_ports import TemperatureAlertsReader, TemperatureAlertStore
+from .alert_ports import (
+    TemperatureAlertAnalyzer,
+    TemperatureAlertsReader,
+    TemperatureAlertStore,
+)
 
 
 def find_temperature_anomalies(
     reader: TemperatureAlertsReader,
+    analyze: TemperatureAlertAnalyzer,
     threshold: float,
     window: int,
 ) -> list[TemperatureAnomalySnapshot]:
     """Find anomalous recent temperatures across all buoy identities."""
     alerts = []
     for buoy in reader.list_buoy_identities():
-        readings = valid_temperature_readings(
-            reader.list_temperatures(buoy.buoy_id, window)
-        )
-        analysis = analyze_temperature_samples(buoy.buoy_id, readings, threshold)
+        readings = reader.list_temperatures(buoy.buoy_id, window)
+        analysis = analyze(buoy.buoy_id, readings, threshold)
         if readings:
             anomaly = build_temperature_anomaly(
                 buoy.buoy_id,
@@ -44,12 +43,13 @@ def find_temperature_anomalies(
 
 def evaluate_and_store_temperature_alerts(
     store: TemperatureAlertStore,
+    analyze: TemperatureAlertAnalyzer,
     threshold: float,
     window: int,
 ) -> list[TemperatureAlertSnapshot]:
     """Persist new anomalies once and return the matching stored snapshots."""
     stored = []
-    for anomaly in find_temperature_anomalies(store, threshold, window):
+    for anomaly in find_temperature_anomalies(store, analyze, threshold, window):
         existing = store.find_alert(anomaly.buoy_id, anomaly.created_at)
         stored.append(
             existing
