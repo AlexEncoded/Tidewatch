@@ -242,6 +242,7 @@ try {
     $script:AzExitCode = 0
 
     Write-Host "PostgreSQL backup and restore safety tests passed."
+    $global:LASTEXITCODE = 0
 }
 finally {
     if ($null -eq $previousDatabaseUrl) {
