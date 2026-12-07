@@ -1,6 +1,6 @@
 """Prometheus adapter for redundant sensor-health metrics."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 from ...domain.shared.device import SensorChannel
 from ...domain.shared.sensor_family import SensorFamily
@@ -22,8 +22,8 @@ class PrometheusSensorHealthMetrics(SensorHealthMetrics):
         self,
         buoy_id: str,
         readings: Mapping[SensorFamily, Mapping[SensorChannel, MeasuredReading | None]],
-        degraded_sensors: list[DegradedSensorName],
-        missing_sensors: list[MissingSensorChannelLabel],
+        degraded_sensors: Sequence[DegradedSensorName],
+        missing_sensors: Sequence[MissingSensorChannelLabel],
         decisions: Mapping[SensorFamily, ChannelDecision],
     ) -> None:
         for sensor, channels in readings.items():

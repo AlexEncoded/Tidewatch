@@ -1246,6 +1246,24 @@ def test_sensor_read_ports_accept_sequences() -> None:
             )
 
 
+def test_sensor_health_metrics_accept_immutable_sequences() -> None:
+    from collections.abc import Sequence
+    from typing import get_type_hints
+
+    from app.adapters.prometheus.sensor_health_metrics import (
+        PrometheusSensorHealthMetrics,
+    )
+    from app.application.sensors.sensor_health_ports import SensorHealthMetrics
+
+    for method in (
+        SensorHealthMetrics.record_evaluation,
+        PrometheusSensorHealthMetrics.record_evaluation,
+    ):
+        annotations = get_type_hints(method)
+        assert annotations["degraded_sensors"].__origin__ is Sequence
+        assert annotations["missing_sensors"].__origin__ is Sequence
+
+
 def test_analytics_and_telemetry_read_ports_accept_sequences() -> None:
     from collections.abc import Sequence
     from typing import get_origin, get_type_hints

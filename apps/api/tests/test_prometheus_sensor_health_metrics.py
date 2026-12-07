@@ -30,8 +30,8 @@ def test_prometheus_sensor_health_metrics_publish_missing_and_decisions() -> Non
         metrics.record_evaluation(
             buoy_id,
             {"temperature": {"A": object(), "B": None}},
-            [],
-            ["temperature:B"],
+            (),
+            ("temperature:B",),
             {"temperature": "fallback_a"},
         )
 

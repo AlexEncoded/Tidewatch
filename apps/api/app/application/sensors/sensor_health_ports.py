@@ -23,8 +23,8 @@ class SensorHealthMetrics(Protocol):
         self,
         buoy_id: str,
         readings: Mapping[SensorFamily, Mapping[SensorChannel, MeasuredReading | None]],
-        degraded_sensors: list[DegradedSensorName],
-        missing_sensors: list[MissingSensorChannelLabel],
+        degraded_sensors: Sequence[DegradedSensorName],
+        missing_sensors: Sequence[MissingSensorChannelLabel],
         decisions: Mapping[SensorFamily, ChannelDecision],
     ) -> None:
         ...
