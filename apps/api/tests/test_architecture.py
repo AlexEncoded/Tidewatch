@@ -2841,12 +2841,14 @@ def test_sensor_health_collector_maps_batch_families_explicitly() -> None:
     from app.domain.sensors.sensor_health_rules import SensorHealthDeltaName
     from app.domain.shared.telemetry_family import TELEMETRY_READING_FAMILIES
 
+    batch_families = [batch for batch, _ in SENSOR_HEALTH_READING_FAMILIES]
+    sensor_families = [sensor for _, sensor in SENSOR_HEALTH_READING_FAMILIES]
+    assert len(batch_families) == len(set(batch_families))
+    assert len(sensor_families) == len(set(sensor_families))
     assert {batch for batch, _ in SENSOR_HEALTH_READING_FAMILIES} == (
         set(TELEMETRY_READING_FAMILIES) - {"battery"}
     )
-    assert {sensor for _, sensor in SENSOR_HEALTH_READING_FAMILIES} == set(
-        get_args(SensorFamily)
-    )
+    assert set(sensor_families) == set(get_args(SensorFamily))
     assert get_type_hints(collect_sensor_readings)["return"] == SensorHealthReadings
     assert get_type_hints(SensorHealthSnapshot)["readings"] == SensorHealthReadings
     assert get_type_hints(SensorHealthSnapshot)["deltas"] == dict[
