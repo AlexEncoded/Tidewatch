@@ -60,6 +60,18 @@ module "postgres" {
   tags                   = local.common_tags
 }
 
+module "backup_storage" {
+  source = "../modules/backup-storage"
+
+  name                   = var.backup_storage_account_name
+  container_name         = var.backup_container_name
+  version_retention_days = var.backup_blob_version_retention_days
+  replication_type       = var.backup_storage_replication_type
+  location               = azurerm_resource_group.main.location
+  resource_group_name    = azurerm_resource_group.main.name
+  tags                   = local.common_tags
+}
+
 module "aks" {
   source = "../modules/kubernetes"
 

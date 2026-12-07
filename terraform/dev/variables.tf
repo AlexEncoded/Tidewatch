@@ -66,3 +66,27 @@ variable "workload_identity_service_account" {
   type        = string
   default     = "tidewatch-api"
 }
+
+variable "backup_storage_account_name" {
+  description = "Globally unique Azure Storage Account name for PostgreSQL backups."
+  type        = string
+  default     = "tidewatchdevbackups"
+}
+
+variable "backup_container_name" {
+  description = "Private Blob container used for PostgreSQL backup archives."
+  type        = string
+  default     = "postgres-backups"
+}
+
+variable "backup_blob_version_retention_days" {
+  description = "Days to retain previous versions of PostgreSQL backup blobs."
+  type        = number
+  default     = 90
+}
+
+variable "backup_storage_replication_type" {
+  description = "Azure Storage replication for PostgreSQL backup blobs."
+  type        = string
+  default     = "LRS"
+}

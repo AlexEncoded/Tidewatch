@@ -12,6 +12,7 @@ Infraestructura de Azure gestionada con Terraform.
 | Secretos | Azure Key Vault |
 | Observabilidad | Log Analytics, Azure Monitor y Managed Prometheus |
 | Identidad | Microsoft Entra ID y Managed Identity |
+| Recuperación | Azure Blob privado con autenticación Entra, versionado y soft delete |
 
 ## Convenciones
 
@@ -37,3 +38,8 @@ configurar el backend según el entorno.
 La base de datos local de desarrollo se ejecuta mediante el `docker-compose.yml`
 de la raíz. En Azure se sustituirá por PostgreSQL Flexible Server sin cambiar el
 contrato de conexión de la aplicación.
+
+El entorno `dev` provisiona una cuenta dedicada para dumps PostgreSQL. Revisa
+`terraform/dev/README.md` para crear el contenedor privado y limitar los roles
+de datos al operador de backup/restore. El módulo no despliega recursos: hay que
+revisar presupuesto y conectividad antes de ejecutar `terraform apply`.

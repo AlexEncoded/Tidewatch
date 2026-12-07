@@ -9,6 +9,8 @@ producción. La configuración sensible se inyectará desde el entorno de ejecuc
 - Azure Container Registry para las imágenes de API y worker.
 - Log Analytics Workspace para la futura observabilidad de AKS.
 - PostgreSQL Flexible Server privado con Private DNS y backup.
+- Azure Storage para dumps PostgreSQL, con HTTPS/TLS 1.2, acceso Entra sin
+  Shared Key, versiones de blobs y retención limitada.
 - AKS con Azure CNI, Workload Identity y acceso de lectura al ACR.
 - Azure Key Vault con autorización RBAC.
 
@@ -28,6 +30,32 @@ El `apply` se hará después de revisar nombres, región y presupuesto. El ACR
 está configurado sin usuario administrador; el acceso futuro se realizará con
 Managed Identity. PostgreSQL y AKS requieren recursos con coste, por lo que no
 deben desplegarse hasta confirmar el presupuesto.
+
+El módulo de backups crea la cuenta y la política de retención, pero no crea el
+contenedor ni asigna permisos de datos. Un administrador debe crear el
+contenedor privado `postgres-backups`; después, asigna `Storage Blob Data
+Contributor` al operador que subirá backups o `Storage Blob Data Reader` a
+identidades que solo restaurarán. Limita la asignación al contenedor. Estas
+identidades y `az login` son las que usan los scripts de backup/restore.
+
+Para iniciar el contenedor tras aplicar Terraform:
+
+```powershell
+$storageAccount = terraform output -raw backup_storage_account_name
+$container = terraform output -raw backup_container_name
+az storage container create `
+  --account-name $storageAccount `
+  --name $container `
+  --auth-mode login `
+  --public-access off
+```
+
+La cuenta mantiene endpoint público con autorización Entra para permitir
+operaciones CLI desde el entorno del operador; el acceso anónimo y Shared Key
+están deshabilitados. Esta configuración no sustituye un Private Endpoint ni
+una recuperación verificada en Azure. Las versiones antiguas se eliminan tras
+90 días por defecto; ajustar retención y replicación según el RPO/RTO y el
+presupuesto antes de un despliegue real.
 
 Los secretos de PostgreSQL no se crean desde este módulo. El siguiente paso será
 conectar Key Vault con AKS mediante Workload Identity y Secrets Store CSI Driver.

@@ -43,6 +43,26 @@ output "key_vault_uri" {
   value       = module.key_vault.key_vault_uri
 }
 
+output "backup_storage_account_name" {
+  description = "Storage Account name for Azure Blob backup and restore scripts."
+  value       = module.backup_storage.storage_account_name
+}
+
+output "backup_storage_account_id" {
+  description = "Storage Account scope for assigning Blob data roles."
+  value       = module.backup_storage.storage_account_id
+}
+
+output "backup_blob_endpoint" {
+  description = "Blob endpoint for the PostgreSQL backup Storage Account."
+  value       = module.backup_storage.blob_endpoint
+}
+
+output "backup_container_name" {
+  description = "Private Blob container name to create for PostgreSQL backups."
+  value       = module.backup_storage.container_name
+}
+
 output "tidewatch_api_workload_identity_client_id" {
   description = "Client ID to configure on the Tidewatch API ServiceAccount."
   value       = azurerm_user_assigned_identity.tidewatch_api.client_id
