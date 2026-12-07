@@ -19,6 +19,12 @@ variable "container_name" {
   }
 }
 
+variable "allowed_ip_ranges" {
+  description = "Public IPv4 CIDR ranges allowed to reach the storage account; empty denies all public clients."
+  type        = list(string)
+  default     = []
+}
+
 variable "location" {
   description = "Azure region."
   type        = string

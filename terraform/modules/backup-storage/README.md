@@ -11,7 +11,7 @@ provisioning identity does not need broad blob data-plane access. The caller
 must create the container and assign a narrowly scoped Blob Data role before
 using `scripts/postgres-backup.ps1` or `scripts/postgres-restore.ps1`.
 
-The module does not deploy itself or configure a private endpoint. Public
-network access remains enabled for operator-driven CLI operations; data access
-still requires Entra authorization. Restrict network access when deploying in
-an environment with a configured private endpoint or approved network rules.
+Public network access is filtered by a deny-by-default firewall. Set
+`allowed_ip_ranges` to the operator's public IPv4 CIDR (usually `/32`) before
+using Azure CLI; an empty list blocks public clients. The module does not
+configure a private endpoint. Data access still requires Entra authorization.

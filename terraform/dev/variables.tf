@@ -79,6 +79,12 @@ variable "backup_container_name" {
   default     = "postgres-backups"
 }
 
+variable "backup_storage_allowed_ip_ranges" {
+  description = "Public IPv4 CIDR ranges allowed to access backup storage; set the operator IP as /32."
+  type        = list(string)
+  default     = []
+}
+
 variable "backup_blob_version_retention_days" {
   description = "Days to retain previous versions of PostgreSQL backup blobs."
   type        = number

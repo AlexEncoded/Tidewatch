@@ -36,7 +36,11 @@ contenedor ni asigna permisos de datos. Un administrador debe crear el
 contenedor privado `postgres-backups`; después, asigna `Storage Blob Data
 Contributor` al operador que subirá backups o `Storage Blob Data Reader` a
 identidades que solo restaurarán. Limita la asignación al contenedor. Estas
-identidades y `az login` son las que usan los scripts de backup/restore.
+identidades y `az login` son las que usan los scripts de backup/restore. El
+firewall de la cuenta deniega el tráfico por defecto: añade la IP pública del
+operador como CIDR `/32` en `backup_storage_allowed_ip_ranges` antes de aplicar
+Terraform. El valor de ejemplo `203.0.113.10/32` es reservado para documentación
+y se debe sustituir.
 
 Para iniciar el contenedor tras aplicar Terraform:
 
@@ -50,8 +54,8 @@ az storage container create `
   --public-access off
 ```
 
-La cuenta mantiene endpoint público con autorización Entra para permitir
-operaciones CLI desde el entorno del operador; el acceso anónimo y Shared Key
+La cuenta mantiene endpoint público con firewall `Deny` y permite solo las IPs
+de la lista configurada, con autorización Entra; el acceso anónimo y Shared Key
 están deshabilitados. Esta configuración no sustituye un Private Endpoint ni
 una recuperación verificada en Azure. Las versiones antiguas se eliminan tras
 90 días por defecto; ajustar retención y replicación según el RPO/RTO y el

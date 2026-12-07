@@ -13,6 +13,12 @@ resource "azurerm_storage_account" "backups" {
   shared_access_key_enabled       = false
   default_to_oauth_authentication  = true
 
+  network_rules {
+    default_action = "Deny"
+    bypass        = ["AzureServices"]
+    ip_rules      = var.allowed_ip_ranges
+  }
+
   blob_properties {
     versioning_enabled = true
 

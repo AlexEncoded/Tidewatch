@@ -7,5 +7,6 @@ postgres_admin_login               = "tidewatchadmin"
 postgres_admin_password            = "replace-with-a-secret"
 backup_storage_account_name        = "tidewatchdevbackups"
 backup_container_name              = "postgres-backups"
+backup_storage_allowed_ip_ranges   = ["203.0.113.10/32"]
 backup_blob_version_retention_days = 90
 backup_storage_replication_type    = "LRS"

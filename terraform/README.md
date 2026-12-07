@@ -39,7 +39,8 @@ La base de datos local de desarrollo se ejecuta mediante el `docker-compose.yml`
 de la raíz. En Azure se sustituirá por PostgreSQL Flexible Server sin cambiar el
 contrato de conexión de la aplicación.
 
-El entorno `dev` provisiona una cuenta dedicada para dumps PostgreSQL. Revisa
-`terraform/dev/README.md` para crear el contenedor privado y limitar los roles
-de datos al operador de backup/restore. El módulo no despliega recursos: hay que
-revisar presupuesto y conectividad antes de ejecutar `terraform apply`.
+El entorno `dev` provisiona una cuenta dedicada para dumps PostgreSQL con
+firewall `Deny` por defecto. Revisa `terraform/dev/README.md` para permitir la IP
+del operador, crear el contenedor privado y limitar los roles de datos. El
+módulo no despliega recursos: revisa presupuesto y conectividad antes de ejecutar
+`terraform apply`.
