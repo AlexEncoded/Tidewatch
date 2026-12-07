@@ -2396,6 +2396,40 @@ def test_application_does_not_depend_on_http_or_database_frameworks() -> None:
     assert "os" not in modules
 
 
+def test_application_context_domain_imports_follow_the_allowlist() -> None:
+    contexts = (
+        "analytics",
+        "fleet",
+        "maintenance",
+        "observability",
+        "sensors",
+        "system",
+        "telemetry",
+    )
+    allowed_cross_context_domain_imports = {("telemetry", "sensors")}
+
+    violations = []
+    for context in contexts:
+        modules = imported_modules(API_APP / "application" / context)
+        imported_contexts = {
+            module.split(".")[2]
+            for module in modules
+            if module.startswith("app.domain.")
+            and len(module.split(".")) > 2
+            and module.split(".")[2] not in {"shared", context}
+        }
+        violations.extend(
+            (context, imported_context)
+            for imported_context in imported_contexts
+            if (context, imported_context) not in allowed_cross_context_domain_imports
+        )
+
+    assert not violations, (
+        "Application contexts imported unapproved domain contexts: "
+        f"{sorted(violations)}"
+    )
+
+
 def test_analytics_application_ports_use_structural_sensor_contracts() -> None:
     modules = imported_modules(API_APP / "application" / "analytics")
 
