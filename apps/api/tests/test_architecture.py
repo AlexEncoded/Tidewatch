@@ -2406,6 +2406,8 @@ def test_application_context_domain_imports_follow_the_allowlist() -> None:
         "system",
         "telemetry",
     )
+    # Batch ingestion needs validated sensor snapshots and their typed fields
+    # to persist readings and publish per-family metrics.
     allowed_cross_context_domain_imports = {("telemetry", "sensors")}
 
     violations = []
