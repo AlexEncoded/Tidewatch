@@ -3,6 +3,8 @@ $script:DumpExitCode = 0
 $script:DumpCalls = 0
 $script:RestoreExitCodes = [System.Collections.Generic.Queue[int]]::new()
 $script:RestoreCalls = [System.Collections.Generic.List[string]]::new()
+$script:AzExitCode = 0
+$script:AzCalls = [System.Collections.Generic.List[string]]::new()
 
 function Assert-Equal($Actual, $Expected, $Message) {
     if ($Actual -ne $Expected) {
@@ -34,6 +36,19 @@ function pg_restore {
     param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Arguments)
     $script:RestoreCalls.Add(($Arguments -join " "))
     $global:LASTEXITCODE = $script:RestoreExitCodes.Dequeue()
+}
+
+function az {
+    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Arguments)
+    $script:AzCalls.Add(($Arguments -join " "))
+    if ($script:AzExitCode -eq 0 -and $Arguments -contains "download") {
+        $fileIndex = [array]::IndexOf($Arguments, "--file")
+        if ($fileIndex -lt 0 -or $fileIndex + 1 -ge $Arguments.Count) {
+            throw "Azure CLI mock did not receive a --file download path: $Arguments"
+        }
+        [System.IO.File]::WriteAllText($Arguments[$fileIndex + 1], "valid archive")
+    }
+    $global:LASTEXITCODE = $script:AzExitCode
 }
 
 $temporaryDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ("tidewatch-pg-test-" + [guid]::NewGuid().ToString("N"))
@@ -71,6 +86,35 @@ try {
     $script:DumpExitCode = 0
     . (Join-Path $PSScriptRoot "postgres-backup.ps1") -OutputFile $backup
     Assert-Equal ([System.IO.File]::ReadAllText($backup)) "valid archive" "A successful backup must replace the destination"
+
+    $dumpCallsBeforePartialRemoteBackup = $script:DumpCalls
+    $partialRemoteBackupRejected = $false
+    try {
+        . (Join-Path $PSScriptRoot "postgres-backup.ps1") -OutputFile $backup -StorageAccountName "teststorage"
+    }
+    catch {
+        $partialRemoteBackupRejected = $true
+    }
+    Assert-Equal $partialRemoteBackupRejected $true "Remote backup must reject incomplete Azure Blob configuration"
+    Assert-Equal $script:DumpCalls $dumpCallsBeforePartialRemoteBackup "Invalid remote backup settings must be rejected before pg_dump"
+
+    $script:AzCalls.Clear()
+    . (Join-Path $PSScriptRoot "postgres-backup.ps1") -OutputFile $backup -StorageAccountName "teststorage" -ContainerName "backups" -BlobName "daily/tidewatch.dump"
+    Assert-Equal $script:AzCalls.Count 1 "Remote backup must upload the completed archive"
+    Assert-Equal ($script:AzCalls[0].Contains("--auth-mode login")) $true "Azure backup upload must use the signed-in identity"
+    Assert-Equal ($script:AzCalls[0].Contains("--overwrite true")) $true "Azure backup upload must replace the selected blob"
+
+    $script:AzExitCode = 1
+    $remoteUploadFailed = $false
+    try {
+        . (Join-Path $PSScriptRoot "postgres-backup.ps1") -OutputFile $backup -StorageAccountName "teststorage" -ContainerName "backups" -BlobName "daily/tidewatch.dump"
+    }
+    catch {
+        $remoteUploadFailed = $true
+    }
+    Assert-Equal $remoteUploadFailed $true "An Azure upload failure must fail the backup command"
+    Assert-Equal ([System.IO.File]::ReadAllText($backup)) "valid archive" "An Azure upload failure must preserve the completed local backup"
+    $script:AzExitCode = 0
 
     Push-Location $temporaryDirectory
     try {
@@ -153,6 +197,49 @@ try {
     Assert-Equal ($script:RestoreCalls[1] -match "--single-transaction") $true "Restore must roll back instead of leaving a partial database"
     Assert-Equal ($script:RestoreCalls[0].Contains($backup)) $true "Restore must pass an absolute path to archive validation"
     Assert-Equal ($script:RestoreCalls[1].Contains($backup)) $true "Restore must pass an absolute path to pg_restore"
+
+    $script:RestoreCalls.Clear()
+    $script:AzCalls.Clear()
+    $remoteRestoreConfirmationRequired = $false
+    try {
+        . (Join-Path $PSScriptRoot "postgres-restore.ps1") -StorageAccountName "teststorage" -ContainerName "backups" -BlobName "daily/tidewatch.dump"
+    }
+    catch {
+        $remoteRestoreConfirmationRequired = $true
+    }
+    Assert-Equal $remoteRestoreConfirmationRequired $true "Remote restore must require explicit confirmation"
+    Assert-Equal $script:AzCalls.Count 0 "Remote restore without confirmation must not download an archive"
+    Assert-Equal $script:RestoreCalls.Count 0 "Remote restore without confirmation must not invoke pg_restore"
+
+    $script:AzCalls.Clear()
+    $script:RestoreExitCodes.Enqueue(0)
+    $script:RestoreExitCodes.Enqueue(0)
+    . (Join-Path $PSScriptRoot "postgres-restore.ps1") -StorageAccountName "teststorage" -ContainerName "backups" -BlobName "daily/tidewatch.dump" -ConfirmRestore
+    Assert-Equal $script:AzCalls.Count 1 "Remote restore must download the selected archive"
+    Assert-Equal ($script:AzCalls[0].Contains("--auth-mode login")) $true "Azure restore download must use the signed-in identity"
+    Assert-Equal $script:RestoreCalls.Count 2 "Downloaded archive must be validated before destructive restore"
+    Assert-Equal ($script:RestoreCalls[0] -match "tidewatch-restore-") $true "Remote restore must use an isolated temporary archive"
+    $remoteRestorePath = ($script:RestoreCalls[0] -split " ")[-1]
+    Assert-Equal (Test-Path -LiteralPath $remoteRestorePath) $false "Remote restore must remove its temporary archive after completion"
+
+    $script:RestoreCalls.Clear()
+    $script:AzCalls.Clear()
+    $script:AzExitCode = 1
+    $script:RestoreExitCodes.Enqueue(0)
+    $remoteDownloadFailed = $false
+    try {
+        . (Join-Path $PSScriptRoot "postgres-restore.ps1") -StorageAccountName "teststorage" -ContainerName "backups" -BlobName "daily/tidewatch.dump" -ConfirmRestore
+    }
+    catch {
+        $remoteDownloadFailed = $true
+    }
+    Assert-Equal $remoteDownloadFailed $true "A failed Azure download must fail the restore command"
+    Assert-Equal $script:RestoreCalls.Count 0 "A failed download must never invoke pg_restore"
+    $failedDownloadPath = [regex]::Match(
+        $script:AzCalls[0], "--file (.+?) --auth-mode"
+    ).Groups[1].Value
+    Assert-Equal (Test-Path -LiteralPath (Split-Path -Parent $failedDownloadPath)) $false "A failed remote download must remove its temporary directory"
+    $script:AzExitCode = 0
 
     Write-Host "PostgreSQL backup and restore safety tests passed."
 }

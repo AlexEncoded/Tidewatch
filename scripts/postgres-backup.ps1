@@ -1,8 +1,20 @@
 param(
-    [string]$OutputFile = "tidewatch-backup.dump"
+    [string]$OutputFile = "tidewatch-backup.dump",
+    [string]$StorageAccountName,
+    [string]$ContainerName,
+    [string]$BlobName
 )
 
 $ErrorActionPreference = "Stop"
+$remoteValues = @($StorageAccountName, $ContainerName, $BlobName)
+$remoteRequested = @($remoteValues | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }).Count -gt 0
+if ($remoteRequested -and @($remoteValues | Where-Object { [string]::IsNullOrWhiteSpace($_) }).Count -gt 0) {
+    throw "Azure upload requires StorageAccountName, ContainerName, and BlobName."
+}
+if ($remoteRequested -and -not (Get-Command az -ErrorAction SilentlyContinue)) {
+    throw "Azure CLI ('az') is required for remote backup upload."
+}
+
 $databaseUrl = $env:DATABASE_URL
 if ([string]::IsNullOrWhiteSpace($databaseUrl)) {
     throw "Define DATABASE_URL before creating a backup."
@@ -35,7 +47,24 @@ try {
     }
 
     [System.IO.File]::Move($temporaryFile, $destination, $true)
-    Write-Host "Backup created successfully. Store it in approved backup storage."
+    if ($remoteRequested) {
+        Write-Host "Uploading PostgreSQL backup to Azure Blob Storage."
+        az storage blob upload `
+            --account-name $StorageAccountName `
+            --container-name $ContainerName `
+            --name $BlobName `
+            --file $destination `
+            --auth-mode login `
+            --overwrite true `
+            --only-show-errors
+        if ($LASTEXITCODE -ne 0) {
+            throw "Backup exists locally, but Azure Blob upload failed with exit code $LASTEXITCODE."
+        }
+        Write-Host "Backup created locally and uploaded to Azure Blob Storage."
+    }
+    else {
+        Write-Host "Backup created successfully. Store it in approved backup storage."
+    }
 }
 finally {
     if (Test-Path -LiteralPath $temporaryFile) {

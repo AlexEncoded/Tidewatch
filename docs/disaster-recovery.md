@@ -47,6 +47,38 @@ cd apps/api
 alembic upgrade head
 ```
 
+## Azure Blob Storage
+
+Los mismos scripts pueden guardar un backup local y subirlo a un contenedor Blob,
+o descargar un blob a un directorio temporal para restaurarlo. Requieren Azure
+CLI, `az login`, un contenedor ya creado y una identidad con permisos de datos
+para la operación solicitada. Usan autenticación Microsoft Entra mediante
+`--auth-mode login`; no necesitan claves de cuenta ni SAS.
+
+```powershell
+az login
+./scripts/postgres-backup.ps1 `
+  -OutputFile ./.tmp/tidewatch-backup.dump `
+  -StorageAccountName <storage-account> `
+  -ContainerName <container> `
+  -BlobName backups/dev/tidewatch-backup.dump
+
+./scripts/postgres-restore.ps1 `
+  -StorageAccountName <storage-account> `
+  -ContainerName <container> `
+  -BlobName backups/dev/tidewatch-backup.dump `
+  -ConfirmRestore
+```
+
+El backup permanece local si falla la subida, y el comando informa del error.
+La restauración remota siempre descarga y valida el archivo antes de invocar
+`pg_restore`; exige `-ConfirmRestore` y elimina su copia temporal al terminar.
+La restauración remota no se ha ejecutado todavía contra una cuenta Azure real,
+por lo que los permisos, el acceso de red y el procedimiento del entorno deben
+validarse antes de considerarlo recuperación desplegada. Consulta la referencia
+de [Azure CLI para Blob Storage](https://learn.microsoft.com/cli/azure/storage/blob)
+para los parámetros actuales.
+
 Después de restaurar, ejecutar los smoke checks de `/health`, `/metrics`, una
 ingesta y una consulta. Los helpers no se ejecutan automáticamente ni apuntan
 a Azure por defecto.
@@ -56,9 +88,9 @@ a Azure por defecto.
 La CI ejecuta dos niveles de comprobación para los scripts:
 
 1. `pwsh -NoProfile -File scripts/test-postgres-operations.ps1` simula fallos
-   de `pg_dump` y de validación de `pg_restore`, verificando que un backup
-   fallido no sustituye el archivo anterior y que un archivo inválido no
-   inicia una restauración destructiva.
+   de `pg_dump`, `pg_restore` y Azure CLI; verifica que no se descargue sin
+   confirmación, que los fallos remotos no inicien una restauración destructiva
+   y que la copia local sobreviva a una subida fallida.
 2. `scripts/test-postgres-recovery-integration.ps1` usa un PostgreSQL 16
    efímero: crea una base aislada, aplica todas las migraciones de Tidewatch,
    inserta datos de prueba, genera un backup, altera la base, restaura y
