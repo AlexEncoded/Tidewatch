@@ -38,7 +38,7 @@ from .ingestion import (
     build_temperature_snapshot,
     empty_accepted_reading_counts,
 )
-from ...domain.telemetry.family import TelemetryResultFamily
+from ...domain.shared.telemetry_family import TelemetryResultFamily
 from ...domain.telemetry.job import TelemetryJobIdempotencyConflict, TelemetryJobStatus
 from ...domain.shared.device import DeviceOwnershipError
 

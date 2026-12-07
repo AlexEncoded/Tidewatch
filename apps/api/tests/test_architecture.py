@@ -2289,6 +2289,32 @@ def test_telemetry_domain_does_not_depend_on_sensor_context() -> None:
     assert not imports_package(modules, "app.domain.fleet")
 
 
+def test_telemetry_family_contract_is_shared_across_contexts() -> None:
+    from app.domain.shared.telemetry_family import (
+        TELEMETRY_READING_FAMILIES,
+        TELEMETRY_RESULT_FAMILIES,
+        TelemetryInputFamily,
+        TelemetryResultFamily,
+    )
+    from app.domain.telemetry.family import (
+        TELEMETRY_READING_FAMILIES as LegacyReadingFamilies,
+        TELEMETRY_RESULT_FAMILIES as LegacyResultFamilies,
+        TelemetryInputFamily as LegacyInputFamily,
+        TelemetryResultFamily as LegacyResultFamily,
+    )
+
+    assert LegacyReadingFamilies is TELEMETRY_READING_FAMILIES
+    assert LegacyResultFamilies is TELEMETRY_RESULT_FAMILIES
+    assert LegacyInputFamily is TelemetryInputFamily
+    assert LegacyResultFamily is TelemetryResultFamily
+    assert (API_APP / "domain" / "shared" / "telemetry_family.py").is_file()
+    assert (API_APP / "domain" / "telemetry" / "family.py").is_file()
+    assert not imports_package(
+        imported_modules(API_APP / "application" / "sensors"),
+        "app.domain.telemetry",
+    )
+
+
 def test_analytics_domain_does_not_depend_on_fleet_or_sensor_contexts() -> None:
     modules = imported_modules(API_APP / "domain" / "analytics")
 
@@ -2779,7 +2805,7 @@ def test_sensor_health_collector_maps_batch_families_explicitly() -> None:
     )
     from app.domain.sensors.sensor_family import SensorFamily
     from app.domain.sensors.sensor_health_rules import SensorHealthDeltaName
-    from app.domain.telemetry.family import TELEMETRY_READING_FAMILIES
+    from app.domain.shared.telemetry_family import TELEMETRY_READING_FAMILIES
 
     assert {batch for batch, _ in SENSOR_HEALTH_READING_FAMILIES} == (
         set(TELEMETRY_READING_FAMILIES) - {"battery"}
@@ -3042,7 +3068,7 @@ def test_telemetry_batch_family_keys_use_domain_catalog() -> None:
         TELEMETRY_READING_FAMILIES,
         TelemetryBatchCommand,
     )
-    from app.domain.telemetry.family import TelemetryInputFamily
+    from app.domain.shared.telemetry_family import TelemetryInputFamily
 
     assert TELEMETRY_READING_FAMILIES == get_args(TelemetryInputFamily)
     assert (
@@ -3059,7 +3085,10 @@ def test_telemetry_ingest_result_families_use_domain_catalog() -> None:
         TELEMETRY_FAMILIES,
         empty_accepted_reading_counts,
     )
-    from app.domain.telemetry.family import TELEMETRY_RESULT_FAMILIES, TelemetryResultFamily
+    from app.domain.shared.telemetry_family import (
+        TELEMETRY_RESULT_FAMILIES,
+        TelemetryResultFamily,
+    )
     from app.adapters.http.schemas.telemetry import TelemetryIngestResponse
 
     assert TELEMETRY_FAMILIES == TELEMETRY_RESULT_FAMILIES

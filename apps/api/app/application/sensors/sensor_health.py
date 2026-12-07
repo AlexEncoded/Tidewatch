@@ -19,7 +19,7 @@ from ...domain.sensors.sensor_health_rules import (
     SensorHealthDeltaName,
 )
 from ...domain.shared.sensor_telemetry import SensorTelemetrySnapshot
-from ...domain.telemetry.family import TelemetryInputFamily
+from ...domain.shared.telemetry_family import TelemetryInputFamily
 from .sensor_health_ports import (
     SensorHealthCheckGateway,
     SensorHealthCheckWriter,

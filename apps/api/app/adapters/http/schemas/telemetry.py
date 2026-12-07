@@ -63,7 +63,7 @@ from ....domain.sensors.conductivity import (
 
 from pydantic import BaseModel, Field
 
-from ....domain.telemetry.family import TelemetryResultFamily
+from ....domain.shared.telemetry_family import TelemetryResultFamily
 
 
 class TemperatureReadingCreate(BaseModel):

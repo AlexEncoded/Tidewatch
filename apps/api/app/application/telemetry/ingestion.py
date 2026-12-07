@@ -26,7 +26,10 @@ from ...domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
 
 from ...domain.sensors.pressure import PressureTelemetrySnapshot
 from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
-from ...domain.telemetry.family import TELEMETRY_RESULT_FAMILIES, TelemetryResultFamily
+from ...domain.shared.telemetry_family import (
+    TELEMETRY_RESULT_FAMILIES,
+    TelemetryResultFamily,
+)
 from ...domain.telemetry.provenance import resolve_telemetry_device_id
 
 P = ParamSpec("P")

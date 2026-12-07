@@ -1,6 +1,6 @@
 """Telemetry ingestion domain contracts."""
 
-from .family import (
+from ..shared.telemetry_family import (
     TELEMETRY_READING_FAMILIES,
     TELEMETRY_RESULT_FAMILIES,
     TelemetryInputFamily,
