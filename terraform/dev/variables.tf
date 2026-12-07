@@ -91,6 +91,12 @@ variable "backup_blob_version_retention_days" {
   default     = 90
 }
 
+variable "backup_blob_retention_days" {
+  description = "Days to retain PostgreSQL backup blobs before automatic deletion."
+  type        = number
+  default     = 90
+}
+
 variable "backup_storage_replication_type" {
   description = "Azure Storage replication for PostgreSQL backup blobs."
   type        = string

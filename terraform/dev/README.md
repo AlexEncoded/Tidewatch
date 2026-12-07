@@ -57,9 +57,9 @@ az storage container create `
 La cuenta mantiene endpoint público con firewall `Deny` y permite solo las IPs
 de la lista configurada, con autorización Entra; el acceso anónimo y Shared Key
 están deshabilitados. Esta configuración no sustituye un Private Endpoint ni
-una recuperación verificada en Azure. Las versiones antiguas se eliminan tras
-90 días por defecto; ajustar retención y replicación según el RPO/RTO y el
-presupuesto antes de un despliegue real.
+una recuperación verificada en Azure. Los backups vigentes y sus versiones
+antiguas se eliminan tras 90 días por defecto; ajustar ambas retenciones y
+replicación según el RPO/RTO y el presupuesto antes de un despliegue real.
 
 Los secretos de PostgreSQL no se crean desde este módulo. El siguiente paso será
 conectar Key Vault con AKS mediante Workload Identity y Secrets Store CSI Driver.

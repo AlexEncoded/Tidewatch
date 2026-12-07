@@ -3,8 +3,8 @@
 This module provisions a StorageV2 account for PostgreSQL dump files. It
 requires HTTPS and TLS 1.2, disables anonymous container access and Shared Key
 authorization, and enables Entra authentication, blob versioning, and soft
-delete. Previous backup versions are lifecycle-deleted after the configured
-retention period.
+delete. Current backup blobs and previous versions are lifecycle-deleted after
+their respective configured retention periods.
 
 The private container is created separately with Azure CLI so the Terraform
 provisioning identity does not need broad blob data-plane access. The caller

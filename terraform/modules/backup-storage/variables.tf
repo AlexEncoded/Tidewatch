@@ -79,6 +79,17 @@ variable "version_retention_days" {
   }
 }
 
+variable "backup_retention_days" {
+  description = "Days to retain current PostgreSQL backup blobs before lifecycle deletion."
+  type        = number
+  default     = 90
+
+  validation {
+    condition     = var.backup_retention_days >= 1 && var.backup_retention_days <= 36500
+    error_message = "backup_retention_days must be between 1 and 36500."
+  }
+}
+
 variable "tags" {
   description = "Tags applied to backup resources."
   type        = map(string)

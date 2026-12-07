@@ -66,6 +66,7 @@ module "backup_storage" {
   name                   = var.backup_storage_account_name
   container_name         = var.backup_container_name
   allowed_ip_ranges      = var.backup_storage_allowed_ip_ranges
+  backup_retention_days  = var.backup_blob_retention_days
   version_retention_days = var.backup_blob_version_retention_days
   replication_type       = var.backup_storage_replication_type
   location               = azurerm_resource_group.main.location

@@ -48,6 +48,10 @@ resource "azurerm_storage_management_policy" "backups" {
     }
 
     actions {
+      base_blob {
+        delete_after_days_since_modification_greater_than = var.backup_retention_days
+      }
+
       version {
         delete_after_days_since_creation = var.version_retention_days
       }
