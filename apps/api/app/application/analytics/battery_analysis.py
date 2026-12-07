@@ -5,16 +5,16 @@ from ...domain.analytics.battery import (
     BatterySample,
     estimate_battery_discharge,
 )
-from .battery_ports import BatteryTelemetryReader
+from .ports import BatteryAnalysisReader
 
 
 def analyze_battery_for_buoy(
-    reader: BatteryTelemetryReader,
+    reader: BatteryAnalysisReader,
     buoy_id: str,
     device_id: str,
     window: int,
 ) -> BatteryAnalysisSnapshot:
-    """Run battery analysis through a persistence port."""
+    """Run battery analysis through a structural telemetry port."""
     readings = reader.list_batteries(buoy_id, window, device_id)
     estimate = estimate_battery_discharge(
         [

@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from ....application.sensors.battery_analysis import analyze_battery_for_buoy
+from ....application.analytics.battery_analysis import analyze_battery_for_buoy
 from ....application.sensors.battery_ingestion import ingest_battery_reading
 from ....application.sensors.battery_health import evaluate_battery_health_for_buoy
 from ....application.sensors.battery_queries import (

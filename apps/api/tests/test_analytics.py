@@ -34,7 +34,7 @@ from app.application.fleet.movement_analysis import analyze_movement_for_buoy
 from app.domain.fleet.movement import MovementAnalysisSnapshot
 from app.application.analytics.pressure_analysis import analyze_pressure_for_buoy
 from app.domain.analytics.pressure import PressureAnalysisSnapshot
-from app.application.sensors.battery_analysis import analyze_battery_for_buoy
+from app.application.analytics.battery_analysis import analyze_battery_for_buoy
 from app.application.analytics.temperature_analysis import (
     analyze_temperature_for_buoy,
     analyze_temperature_readings,

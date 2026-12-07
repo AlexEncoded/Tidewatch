@@ -10,6 +10,25 @@ from ...domain.shared.location import LocationTelemetrySnapshot
 from ...domain.shared.device import SensorChannel
 
 
+class BatteryAnalysisReading(Protocol):
+    """Battery fields required by discharge analysis."""
+
+    battery_percent: float
+    measured_at: datetime
+
+
+class BatteryAnalysisReader(Protocol):
+    """Read battery telemetry needed for historical discharge analysis."""
+
+    def list_batteries(
+        self,
+        buoy_id: str,
+        limit: int,
+        device_id: str | None = None,
+    ) -> Sequence[BatteryAnalysisReading]:
+        ...
+
+
 class PressureAnalysisReading(Protocol):
     """Pressure fields required by historical analysis."""
 

@@ -366,7 +366,6 @@ def test_battery_application_services_are_grouped_by_sensor_context() -> None:
     sensors = application / "sensors"
 
     for module in (
-        "battery_analysis.py",
         "battery_errors.py",
         "battery_health.py",
         "battery_ingestion.py",
@@ -1279,6 +1278,7 @@ def test_analytics_and_telemetry_read_ports_accept_sequences() -> None:
         TelemetryIngestionRepository,
     )
     from app.application.analytics.ports import (
+        BatteryAnalysisReader,
         LocationAnalysisReader,
         PressureAnalysisReader,
         TemperatureAnalysisReader,
@@ -1287,6 +1287,7 @@ def test_analytics_and_telemetry_read_ports_accept_sequences() -> None:
     from app.application.telemetry.ports import TelemetryIngestionGateway
 
     read_ports = (
+        (BatteryAnalysisReader.list_batteries, Sequence),
         (PressureAnalysisReader.list_pressures, Sequence),
         (TemperatureAnalysisReader.list_temperatures, Sequence),
         (LocationAnalysisReader.list_locations, Sequence),
@@ -1360,6 +1361,7 @@ def test_fleet_application_services_are_grouped_by_context() -> None:
 
 def test_analysis_ports_are_grouped_by_context() -> None:
     from app.application.analytics.ports import (
+        BatteryAnalysisReader,
         LocationAnalysisReader,
         PressureAnalysisReader,
         TemperatureAnalysisReader,
@@ -1369,6 +1371,7 @@ def test_analysis_ports_are_grouped_by_context() -> None:
 
     assert MovementAnalysisReader.__module__ == "app.application.fleet.ports"
     for port in (
+        BatteryAnalysisReader,
         LocationAnalysisReader,
         PressureAnalysisReader,
         TemperatureAnalysisReader,
@@ -1382,6 +1385,7 @@ def test_analysis_ports_are_grouped_by_context() -> None:
     assert not (analytics / "movement_analysis.py").exists()
     for module in (
         "analysis_queries.py",
+        "battery_analysis.py",
         "ports.py",
         "pressure_analysis.py",
         "temperature_analysis.py",
