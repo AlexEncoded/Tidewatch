@@ -2192,6 +2192,49 @@ def imported_modules(directory: Path) -> set[str]:
     return modules
 
 
+def imported_application_contexts(
+    source: str, package: str, contexts: set[str]
+) -> set[str]:
+    import importlib.util
+
+    imported_contexts = set()
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Import):
+            imported_modules = (alias.name for alias in node.names)
+            for imported_module in imported_modules:
+                if imported_module == "app.application":
+                    imported_contexts.add("")
+                elif imported_module.startswith("app.application."):
+                    target = imported_module[len("app.application.") :].split(
+                        ".", 1
+                    )[0]
+                    if target in contexts:
+                        imported_contexts.add(target)
+            continue
+        if not isinstance(node, ast.ImportFrom):
+            continue
+
+        if node.level:
+            imported_module = importlib.util.resolve_name(
+                "." * node.level + (node.module or ""), package
+            )
+        else:
+            imported_module = node.module or ""
+        if imported_module == "app.application":
+            imported_contexts.update(
+                alias.name for alias in node.names if alias.name in contexts
+            )
+            if not any(alias.name in contexts for alias in node.names):
+                imported_contexts.add("")
+        elif imported_module.startswith("app.application."):
+            target = imported_module[len("app.application.") :].split(
+                ".", 1
+            )[0]
+            if target in contexts:
+                imported_contexts.add(target)
+    return imported_contexts
+
+
 def imports_package(modules: set[str], package: str) -> bool:
     return any(module == package or module.startswith(f"{package}.") for module in modules)
 
@@ -5300,8 +5343,6 @@ def test_buoy_analysis_routes_delegate_existence_check_to_application():
 
 
 def test_application_context_imports_follow_the_approved_matrix() -> None:
-    import importlib.util
-
     contexts = {
         "analytics",
         "fleet",
@@ -5334,25 +5375,13 @@ def test_application_context_imports_follow_the_approved_matrix() -> None:
             else relative.with_suffix("").parent.parts
         )
         package = "app.application." + ".".join(package_parts)
-        tree = ast.parse(path.read_text(encoding="utf-8"))
+        source_text = path.read_text(encoding="utf-8")
 
-        for node in ast.walk(tree):
-            if not isinstance(node, ast.ImportFrom):
-                continue
-            if node.level:
-                imported_module = importlib.util.resolve_name(
-                    "." * node.level + (node.module or ""), package
-                )
-            else:
-                imported_module = node.module or ""
-            prefix = "app.application."
-            if not imported_module.startswith(prefix):
-                continue
-            target = imported_module[len(prefix) :].split(".", maxsplit=1)[0]
-            if target in contexts and target != source:
+        for target in imported_application_contexts(source_text, package, contexts):
+            if target != source:
                 assert target in allowed[source], (
                     f"application/{source} imports application/{target} "
-                    f"at {path.relative_to(API_APP)}:{node.lineno}"
+                    f"at {path.relative_to(API_APP)}"
                 )
                 graph[source].add(target)
 
@@ -5373,6 +5402,32 @@ def test_application_context_imports_follow_the_approved_matrix() -> None:
 
     for context in contexts:
         visit(context)
+
+
+def test_application_context_guard_resolves_absolute_and_package_imports() -> None:
+    contexts = {
+        "analytics",
+        "fleet",
+        "maintenance",
+        "observability",
+        "sensors",
+        "system",
+        "telemetry",
+    }
+    source = "\n".join(
+        (
+            "import app.application.analytics",
+            "from app.application import maintenance",
+            "from ..telemetry.ports import TelemetryIngestionGateway",
+        )
+    )
+
+    assert imported_application_contexts(
+        source, "app.application.fleet", contexts
+    ) == {"analytics", "maintenance", "telemetry"}
+    assert imported_application_contexts(
+        "import app.application", "app.application.fleet", contexts
+    ) == {""}
 
 
 def test_telemetry_batch_delegates_movement_metrics_to_fleet_port() -> None:
