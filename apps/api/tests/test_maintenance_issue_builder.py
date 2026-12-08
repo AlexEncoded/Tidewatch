@@ -5,6 +5,7 @@ from typing import get_args, get_type_hints
 
 from app.application.sensors.sensor_health import SENSOR_HEALTH_READING_FAMILIES
 from app.application.maintenance.issue_builder import (
+    _SENSOR_DELTA_DETAILS,
     _SENSOR_READING_DETAILS,
     LastValidSensorReadings,
     LatestBatteryReadings,
@@ -58,6 +59,13 @@ def test_degraded_sensor_reading_details_cover_every_health_delta() -> None:
     supported_families = {family for _, family in SENSOR_HEALTH_READING_FAMILIES}
 
     assert set(_SENSOR_READING_DETAILS) == set(SENSOR_DEGRADATION_THRESHOLDS)
+    assert set(_SENSOR_DELTA_DETAILS) == set(SENSOR_DEGRADATION_THRESHOLDS)
+    health_fields = {field.name for field in fields(SensorHealthSnapshot)}
+    for sensor, (delta_attribute, unit, family) in _SENSOR_DELTA_DETAILS.items():
+        assert delta_attribute in health_fields, sensor
+        assert unit
+        assert family in supported_families, sensor
+
     for sensor, (family, value_attributes, _) in _SENSOR_READING_DETAILS.items():
         assert family in supported_families
         module_name, class_name = snapshot_types[family]
