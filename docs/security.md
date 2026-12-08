@@ -1,24 +1,26 @@
 # Security
 
-Modelo de seguridad, controles, amenazas y prácticas DevSecOps del proyecto.
+[English](security.md) | [Español](security.es.md)
 
-La identidad principal será Microsoft Entra ID. Se priorizarán Managed
-Identities y AKS Workload Identity frente a secretos estáticos.
+Security model, controls, threats, and DevSecOps practices for the project.
 
-## Controles actuales
+Microsoft Entra ID is the primary identity provider. Managed Identities and
+AKS Workload Identity are preferred over static secrets.
 
-- GitHub Actions ejecuta tests, compilación de contenedores, Terraform,
-  Gitleaks y Trivy.
-- Las imágenes API y worker ejecutan como usuarios no root.
-- Los deployments Helm usan `runAsNonRoot`, capacidades Linux vacías,
-  `allowPrivilegeEscalation: false` y filesystem de solo lectura.
-- Kyverno y las etiquetas Pod Security protegen los namespaces de Kubernetes.
-- AKS tiene RBAC y rangos autorizados para el API server definidos en Terraform.
-- Key Vault usa RBAC y ACL de red con acción por defecto `Deny`.
+## Current controls
 
-## Pendiente
+- GitHub Actions runs tests, builds containers, validates Terraform, and runs
+  Gitleaks and Trivy.
+- API and worker images run as non-root users.
+- Helm deployments use `runAsNonRoot`, empty Linux capabilities,
+  `allowPrivilegeEscalation: false`, and a read-only filesystem.
+- Kyverno and Pod Security labels protect Kubernetes namespaces.
+- Terraform defines RBAC and authorized API server IP ranges for AKS.
+- Key Vault uses RBAC and network ACLs with the default action set to `Deny`.
 
-- Completar Workload Identity y retirar secretos de configuración local.
-- Añadir notificaciones externas sin exponer datos de telemetría.
-- Incorporar escaneo y políticas de calidad de datos.
-- Revisar dependencias y versiones de acciones periódicamente.
+## Remaining work
+
+- Complete Workload Identity and remove secrets from local configuration.
+- Add external notifications without exposing telemetry data.
+- Add scanning and data quality policies.
+- Review dependencies and action versions regularly.

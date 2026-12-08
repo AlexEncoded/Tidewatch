@@ -227,7 +227,7 @@ desde el entorno de ejecución. No se almacenan secretos en el repositorio.
 - [API](docs/api.es.md)
 - [Operación local](docs/operations.md)
 - [Infraestructura Azure](terraform/README.md)
-- [Seguridad](docs/security.md)
+- [Seguridad](docs/security.es.md)
 - [Disaster recovery](docs/disaster-recovery.md)
 - [Runbooks](runbooks/)
 - [Load tests](load-tests/)
