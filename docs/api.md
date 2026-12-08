@@ -1,180 +1,176 @@
 # API reference
 
-La especificación completa está disponible en Swagger cuando la API está
-levantada: <http://localhost:8000/docs>.
+[English](api.md) | [Español](api.es.md)
 
-## Telemetría
+The full specification is available in Swagger when the API is running:
+<http://localhost:8000/docs>.
 
-Las lecturas ambientales de temperatura, presión y salinidad incluyen
-`measured_at`, `sensor_channel` (`A` o `B`), `sensor_id`,
-`firmware_version` y `quality` (`good`, `suspect` o `invalid`).
-`sensor_id` y `firmware_version` son opcionales para conservar compatibilidad
-con dispositivos antiguos. Las lecturas de batería usan `device_id` (`A` o
-`B`) y las posiciones usan `measured_at`.
+## Telemetry
 
-Las lecturas `invalid` se conservan para auditoría, pero no participan en los
-análisis de tendencia, oleaje ni generación de alertas.
-El análisis experimental de oleaje utiliza únicamente lecturas `good`; las
-`suspect` se mantienen para auditoría y revisión, pero no intervienen en la
-estimación de altura ni de período.
-`GET /api/v1/buoys/{id}/wave-analysis` devuelve estimaciones experimentales de
-altura y período a partir del movimiento vertical de GNSS e IMU. No estima ni
-publica dirección de ola: ese cálculo requiere señales direccionales y
-validación que el contrato actual de telemetría no garantiza. Los requisitos
-para habilitarlo están registrados en
+Environmental temperature, pressure, and salinity readings include
+`measured_at`, `sensor_channel` (`A` or `B`), `sensor_id`,
+`firmware_version`, and `quality` (`good`, `suspect`, or `invalid`).
+`sensor_id` and `firmware_version` are optional for compatibility with older
+devices. Battery readings use `device_id` (`A` or `B`), and locations use
+`measured_at`.
+
+`invalid` readings are retained for auditing but are excluded from trend and
+wave analysis and alert generation. Experimental wave analysis uses only
+`good` readings; `suspect` readings remain available for auditing and review,
+but do not contribute to height or period estimates.
+`GET /api/v1/buoys/{id}/wave-analysis` returns experimental height and period
+estimates based on vertical GNSS and IMU movement. It does not estimate or
+publish wave direction: that calculation requires directional signals and
+validation that the current telemetry contract does not guarantee. The
+requirements for enabling it are recorded in
 [ADR-0002](decisions/0002-directional-wave-estimation.md).
-Tampoco participan en la comparación de salud entre canales A/B; se utiliza la
-última lectura no inválida disponible. Esta regla aplica a las familias
-ambientales con `sensor_channel`, no a la batería, que tiene su propia
-comparación por `device_id`.
-La última lectura inválida de una familia de sensores genera además una
-incidencia `invalid_reading` en la cola de mantenimiento.
-La última lectura sospechosa genera una incidencia `suspect_reading` de
-severidad `warning` para revisión preventiva.
-Si una familia ambiental solo recibe datos de uno de sus canales, la salud
-devuelve `missing_sensors` con el formato `familia:canal` y mantenimiento crea
-una incidencia `missing_sensor_channel`.
+Invalid readings are also excluded from A/B channel health comparisons, which
+use the latest non-invalid reading. This rule applies to environmental
+families with `sensor_channel`, not to battery data, which has its own
+comparison by `device_id`.
+The latest invalid reading for a sensor family also creates an
+`invalid_reading` issue in the maintenance queue. The latest suspect reading
+creates a `suspect_reading` issue with `warning` severity for preventive
+review. If an environmental family receives data from only one channel, health
+reports `missing_sensors` in `family:channel` format and maintenance creates a
+`missing_sensor_channel` issue.
 
-| Método | Ruta | Propósito |
+| Method | Route | Purpose |
 |---|---|---|
-| `POST` | `/api/v1/buoys` | Registrar una boya |
-| `GET` | `/api/v1/buoys` | Resumen de la flota |
-| `POST` | `/api/v1/buoys/{id}/temperatures` | Registrar temperatura |
-| `GET` | `/api/v1/buoys/{id}/temperatures` | Consultar temperatura por canal |
-| `POST` | `/api/v1/buoys/{id}/pressures` | Registrar presión |
-| `GET` | `/api/v1/buoys/{id}/pressures` | Consultar presión por canal |
-| `GET` | `/api/v1/buoys/{id}/pressure-analysis` | Estimar oleaje y estado del mar |
-| `POST` | `/api/v1/buoys/{id}/salinity` | Registrar salinidad |
-| `GET` | `/api/v1/buoys/{id}/salinity` | Consultar salinidad por canal |
-| `POST` | `/api/v1/buoys/{id}/battery` | Registrar batería |
-| `POST` | `/api/v1/buoys/{id}/telemetry` | Ingerir un lote de telemetría no vacío |
-| `GET` | `/api/v1/telemetry/jobs/{job_id}` | Consultar el estado de un lote en cola |
-| `GET` | `/api/v1/buoys/{id}/battery` | Consultar última batería (`device_id` opcional) |
-| `GET` | `/api/v1/buoys/{id}/battery/history` | Consultar histórico de batería por unidad |
-| `GET` | `/api/v1/buoys/{id}/battery-analysis` | Estimar descarga y autonomía por unidad |
-| `GET` | `/api/v1/buoys/{id}/battery-health` | Comparar baterías A/B |
-| `GET` | `/api/v1/buoys/{id}/sensor-health` | Comparar canales A/B |
-| `GET` | `/api/v1/buoys/{id}/devices/health` | Estado y heartbeat de unidades físicas |
-| `POST` | `/api/v1/buoys/{id}/sensor-health/check` | Evaluar y persistir salud A/B |
-| `GET` | `/api/v1/buoys/{id}/sensor-health/history` | Consultar histórico de salud |
-| `GET` | `/api/v1/buoys/{id}/quality-summary` | Resumir calidad acumulada |
-| `GET` | `/api/v1/maintenance/issues` | Consultar incidencias, incluida deriva |
-| `POST` | `/api/v1/maintenance/notifications` | Encolar incidencias para el webhook configurado |
-| `GET` | `/api/v1/maintenance/notifications/{job_id}` | Consultar el estado de una notificación |
-| `GET` | `/api/v1/alerts/temperature` | Consultar anomalías de temperatura |
-| `POST` | `/api/v1/alerts/temperature/evaluate` | Persistir anomalías actuales |
-| `GET` | `/api/v1/alerts/temperature/stored` | Consultar alertas persistidas |
-| `POST` | `/api/v1/alerts/temperature/{id}/resolve` | Resolver una alerta |
+| `POST` | `/api/v1/buoys` | Register a buoy |
+| `GET` | `/api/v1/buoys` | Fleet summary |
+| `POST` | `/api/v1/buoys/{id}/temperatures` | Record temperature |
+| `GET` | `/api/v1/buoys/{id}/temperatures` | Read temperature by channel |
+| `POST` | `/api/v1/buoys/{id}/pressures` | Record pressure |
+| `GET` | `/api/v1/buoys/{id}/pressures` | Read pressure by channel |
+| `GET` | `/api/v1/buoys/{id}/pressure-analysis` | Estimate waves and sea state |
+| `POST` | `/api/v1/buoys/{id}/salinity` | Record salinity |
+| `GET` | `/api/v1/buoys/{id}/salinity` | Read salinity by channel |
+| `POST` | `/api/v1/buoys/{id}/battery` | Record battery level |
+| `POST` | `/api/v1/buoys/{id}/telemetry` | Ingest a non-empty telemetry batch |
+| `GET` | `/api/v1/telemetry/jobs/{job_id}` | Get the status of a queued batch |
+| `GET` | `/api/v1/buoys/{id}/battery` | Read the latest battery level (`device_id` optional) |
+| `GET` | `/api/v1/buoys/{id}/battery/history` | Read battery history by unit |
+| `GET` | `/api/v1/buoys/{id}/battery-analysis` | Estimate discharge and runtime by unit |
+| `GET` | `/api/v1/buoys/{id}/battery-health` | Compare batteries A/B |
+| `GET` | `/api/v1/buoys/{id}/sensor-health` | Compare channels A/B |
+| `GET` | `/api/v1/buoys/{id}/devices/health` | Physical unit status and heartbeat |
+| `POST` | `/api/v1/buoys/{id}/sensor-health/check` | Evaluate and persist A/B health |
+| `GET` | `/api/v1/buoys/{id}/sensor-health/history` | Read sensor health history |
+| `GET` | `/api/v1/buoys/{id}/quality-summary` | Summarize accumulated quality |
+| `GET` | `/api/v1/maintenance/issues` | Read issues, including drift |
+| `POST` | `/api/v1/maintenance/notifications` | Queue issues for the configured webhook |
+| `GET` | `/api/v1/maintenance/notifications/{job_id}` | Get notification status |
+| `GET` | `/api/v1/alerts/temperature` | Read temperature anomalies |
+| `POST` | `/api/v1/alerts/temperature/evaluate` | Persist current anomalies |
+| `GET` | `/api/v1/alerts/temperature/stored` | Read persisted alerts |
+| `POST` | `/api/v1/alerts/temperature/{id}/resolve` | Resolve an alert |
 
-## Operación
+## Operations
 
-| Método | Ruta | Propósito |
+| Method | Route | Purpose |
 |---|---|---|
-| `GET` | `/health` | Health check con acceso a base de datos |
-| `GET` | `/metrics` | Métricas Prometheus |
-| `GET` | `/api/v1/buoys/stale` | Boyas activas sin comunicación |
-| `PATCH` | `/api/v1/buoys/{id}/status` | Cambiar estado operativo |
-| `PATCH` | `/api/v1/buoys/{id}/location` | Actualizar coordenadas |
-| `GET` | `/api/v1/buoys/{id}/locations` | Consultar histórico de posiciones (`limit`, `since`, `until`) |
-| `GET` | `/api/v1/buoys/{id}/locations/export` | Exportar posiciones a CSV |
-| `GET` | `/api/v1/locations/export` | Exportar posiciones de toda la flota a CSV |
-| `GET` | `/api/v1/buoys/{id}/movement-analysis` | Estimar distancia y deriva |
+| `GET` | `/health` | Health check including database access |
+| `GET` | `/metrics` | Prometheus metrics |
+| `GET` | `/api/v1/buoys/stale` | Active buoys that have stopped communicating |
+| `PATCH` | `/api/v1/buoys/{id}/status` | Change operational status |
+| `PATCH` | `/api/v1/buoys/{id}/location` | Update coordinates |
+| `GET` | `/api/v1/buoys/{id}/locations` | Read location history (`limit`, `since`, `until`) |
+| `GET` | `/api/v1/buoys/{id}/locations/export` | Export locations to CSV |
+| `GET` | `/api/v1/locations/export` | Export locations for the whole fleet to CSV |
+| `GET` | `/api/v1/buoys/{id}/movement-analysis` | Estimate distance and drift |
 
-Con `TELEMETRY_INGESTION_MODE=sync`, la respuesta de ingestión incluye `accepted_readings` y el desglose
-`accepted_by_family` para confirmar cuántas lecturas de cada sensor se han
-procesado. `accepted_by_family` siempre contiene todas las familias de
-telemetría soportadas, aunque su contador sea `0`; una actualización que solo
-incluya `location` no incrementa ninguna familia. El lote puede incluir
-opcionalmente `location` para actualizar las
-coordenadas de la boya en la misma operación. También puede incluir hasta dos
-objetos `battery`, uno por `device_id` A/B; el formato antiguo de un único
-objeto sigue siendo compatible. Un lote no puede repetir el mismo
-`device_id` ni el mismo `sensor_channel` dentro de una familia ambiental.
-Cada posición se conserva con su marca temporal para reconstruir
-desplazamientos. `location` acepta además los campos opcionales
-`velocity_east_mps`, `velocity_north_mps` y `velocity_up_mps` para conservar la
-velocidad GNSS instantánea en los tres ejes. Los valores se incluyen en el
-histórico de ubicaciones y se exponen como gauges `tidewatch_current_gnss_velocity_*_mps`;
-los clientes antiguos pueden seguir omitiéndolos. Ambas exportaciones CSV de
-ubicaciones incluyen altitud, velocidad, componentes este/norte/arriba, HDOP,
-número de satélites e identificador del dispositivo cuando están disponibles.
+With `TELEMETRY_INGESTION_MODE=sync`, the ingestion response includes
+`accepted_readings` and the `accepted_by_family` breakdown to show how many
+readings were processed for each sensor. `accepted_by_family` always includes
+all supported telemetry families, even when a count is `0`; an update that
+contains only `location` does not increment any family. The batch may include
+an optional `location` to update the buoy coordinates in the same operation.
+It may also include up to two `battery` objects, one for each `device_id` A/B;
+the legacy single-object format remains supported. A batch cannot repeat a
+`device_id` or a `sensor_channel` within an environmental family. Each location
+is retained with its timestamp to reconstruct movement. `location` also
+accepts the optional fields `velocity_east_mps`, `velocity_north_mps`, and
+`velocity_up_mps` to retain instantaneous GNSS velocity on all three axes.
+These values appear in location history and as
+`tidewatch_current_gnss_velocity_*_mps` gauges; older clients can omit them.
+Both location CSV exports include altitude, speed, east/north/up components,
+HDOP, satellite count, and device identifier when available.
 
-Las unidades registradas también pueden incluir `device_runtime` en el lote,
-con `cpu_usage_percent` y `memory_usage_percent` entre 0 y 100. El reporte
-requiere `device_id`; sus valores se exponen como métricas Prometheus por unidad
-física para alertas y gráficas de operación.
-El objeto opcional `device_communications` acepta pérdida de paquetes en
-porcentaje, latencia round-trip en milisegundos, RSSI en dBm y relación
-señal/ruido en dB. Se asocia al `device_id` del lote y debe incluir al menos
-una medida. RSSI admite de −150 a 0 dBm y SNR de −30 a 100 dB; las cuatro
-medidas se publican como métricas Prometheus por boya y unidad física.
+Registered units may also include `device_runtime` in a batch, with
+`cpu_usage_percent` and `memory_usage_percent` between 0 and 100. This report
+requires `device_id`; its values are exposed as Prometheus metrics per physical
+unit for operational dashboards and alerts. The optional
+`device_communications` object accepts packet loss as a percentage, round-trip
+latency in milliseconds, RSSI in dBm, and signal-to-noise ratio in dB. It is
+associated with the batch `device_id` and must include at least one measure.
+RSSI accepts −150 to 0 dBm and SNR accepts −30 to 100 dB; all four measures
+are published as Prometheus metrics per buoy and physical unit.
 
-En modo `queued`, el mismo `POST` responde `202 Accepted` con `job_id`, estado
-inicial `pending` y `status_url`; el encabezado `Location` contiene esa URL.
-Consulta el endpoint de estado para seguir el trabajo hasta `completed` o
-`failed`. Por seguridad, la respuesta de estado no incluye el payload recibido.
+In `queued` mode, the same `POST` returns `202 Accepted` with a `job_id`, an
+initial `pending` status, and a `status_url`; the `Location` header contains
+that URL. Poll the status endpoint until the job reaches `completed` or
+`failed`. For security, the status response does not include the submitted
+payload.
 
-Las notificaciones de mantenimiento también responden `202 Accepted` y se
-guardan en PostgreSQL antes de responder. Se pueden deduplicar enviando
-`Idempotency-Key` (1–64 caracteres); reutilizar la misma clave con otro
-contenido devuelve `409 Conflict`. Sin esa cabecera, solicitudes con el mismo
-contenido se agrupan en ventanas de 15 minutos. El webhook recibe
-`notification_idempotency_key` para que el consumidor pueda reconocer un reenvío
-si el worker se interrumpe después de entregar el mensaje. Consulta
-`status_url` para conocer `pending`, `processing`, `sent` o `failed` y el número
-de intentos.
-Los clientes deberían enviar `Idempotency-Key` (hasta 64 caracteres) y
-reutilizarlo en las retransmisiones del mismo lote; la clave se limita a cada
-boya y devuelve el job original si la petición se repite. Reutilizarla con un
-lote distinto devuelve `409 Conflict`. Los valores `measured_at` generados por
-defecto no hacen que un reintento del mismo cuerpo se considere distinto.
+Maintenance notifications also return `202 Accepted` and are stored in
+PostgreSQL before the response is sent. They can be deduplicated by sending
+`Idempotency-Key` (1–64 characters); reusing the same key with different
+content returns `409 Conflict`. Without this header, requests with identical
+content are grouped into 15-minute windows. The webhook receives
+`notification_idempotency_key` so consumers can recognize a redelivery if a
+worker is interrupted after delivering the message. Check `status_url` for
+`pending`, `processing`, `sent`, or `failed` and the attempt count.
+Clients should send `Idempotency-Key` (up to 64 characters) and reuse it when
+retrying the same batch. The key is scoped to each buoy and returns the
+original job when the request is repeated. Reusing it with a different batch
+returns `409 Conflict`. Default-generated `measured_at` values do not cause a
+retry of the same body to be treated as different.
 
-`/api/v1/maintenance/issues` acepta `drift_speed_mps` para configurar el límite
-de velocidad media que dispara la incidencia `drift_detected`.
+`/api/v1/maintenance/issues` accepts `drift_speed_mps` to configure the
+average-speed threshold that triggers the `drift_detected` issue.
 
-`/api/v1/maintenance/notifications` usa `MAINTENANCE_WEBHOOK_URL` para enviar
-el listado actual de incidencias como JSON. Devuelve `503` si no hay webhook
-configurado y `502` si el destino rechaza o no recibe la petición.
+`/api/v1/maintenance/notifications` uses `MAINTENANCE_WEBHOOK_URL` to send the
+current list of issues as JSON. It returns `503` if no webhook is configured
+and `502` if the destination rejects or does not receive the request.
 
-La salud energética se consulta con `battery-health?threshold=10`. Si ambas
-unidades están disponibles, devuelve los porcentajes A/B, su diferencia y la
-unidad sospechosa cuando supera el umbral. El endpoint de batería acepta
-`device_id=A|B`; los registros antiguos se consideran de la unidad A por
-compatibilidad. Las incidencias de batería baja identifican explícitamente la
-unidad física afectada. Si solo una unidad aporta datos, mantenimiento recibe
-la incidencia `missing_redundant_device` para la unidad ausente.
+Energy health is available at `battery-health?threshold=10`. When both units
+are available, the response includes A/B percentages, their difference, and
+the suspected unit when the threshold is exceeded. The battery endpoint
+accepts `device_id=A|B`; for compatibility, older records are treated as unit
+A. Low-battery issues explicitly identify the affected physical unit. If only
+one unit reports data, maintenance creates a `missing_redundant_device` issue
+for the missing unit.
 
-La salud de sensores se consulta con `/sensor-health`. La métrica
-`tidewatch_sensor_channel_missing` identifica la familia y el canal sin
-telemetría reciente; una ausencia se mantiene separada de una divergencia
-entre lecturas disponibles. El parámetro `max_age_minutes` (30 por defecto)
-define cuánto tiempo puede tener una lectura antes de considerarse ausente.
-La evaluación persistente se solicita con `POST /sensor-health/check`; el
-histórico se consulta con `GET /sensor-health/history?limit=50`.
-Cada evaluación guarda también la decisión por familia: `average`,
-`fallback_a`, `fallback_b` o `invalid`.
-Cuando ambos canales están disponibles pero uno tiene mejor `quality`, la
-decisión usa ese canal como fallback; si la calidad coincide, el sistema
-promedia cuando el delta está dentro del umbral y marca `invalid` si lo supera.
-La métrica Prometheus `tidewatch_sensor_health_decision` expone esa decisión
-actual para dashboards y alertas.
-Una decisión `invalid` mantenida activa durante cinco minutos dispara la alerta
-crítica `TidewatchSensorDecisionInvalid`.
-Las incidencias `degraded_sensor` incluyen el delta A/B, su unidad, la
-tolerancia configurada y la decisión de canal cuando está disponible. Si las
-lecturas divergen pero tienen la misma calidad, se indica que no se seleccionó
-ningún canal; el sistema no atribuye la avería a A o B sin evidencia suficiente.
-Cuando existe, la incidencia también incluye la última lectura `good` de cada
-canal, con su valor y timestamp, aunque ya no esté dentro de la ventana usada
-para evaluar la salud actual.
+Sensor health is available at `/sensor-health`. The
+`tidewatch_sensor_channel_missing` metric identifies the family and channel
+without recent telemetry; a missing channel is kept distinct from a divergence
+between readings that are both available. The `max_age_minutes` parameter
+(default 30) defines how old a reading can be before it is considered missing.
+Request persistent evaluation with `POST /sensor-health/check`; read history
+with `GET /sensor-health/history?limit=50`. Each evaluation also stores the
+decision by family: `average`, `fallback_a`, `fallback_b`, or `invalid`.
+When both channels are available but one has better `quality`, that channel is
+used as the fallback. If quality is equal, the system averages when the delta
+is within the threshold and marks the result `invalid` when it exceeds it.
+The Prometheus metric `tidewatch_sensor_health_decision` exposes the current
+decision for dashboards and alerts. An `invalid` decision that remains active
+for five minutes triggers the critical `TidewatchSensorDecisionInvalid` alert.
+`degraded_sensor` issues include the A/B delta, its unit, the configured
+tolerance, and the channel decision when available. If readings diverge but
+have the same quality, the issue states that no channel was selected; the
+system does not attribute the failure to A or B without sufficient evidence.
+When available, the issue also includes the latest `good` reading from each
+channel, with its value and timestamp, even if it is outside the window used to
+evaluate current health.
 
-El resumen de cada boya también incluye las lecturas redundantes más recientes
-como `latest_temperature_a`/`latest_temperature_b`,
-`latest_pressure_a`/`latest_pressure_b` y `latest_salinity_a`/
-`latest_salinity_b`. Los campos sin lectura son `null`. Para los campos
-`latest_temperature`, `latest_pressure` y sus equivalentes, el resumen elige
-el canal con mejor calidad (`good`, después `suspect`, después `invalid`) y
-prefiere A en caso de empate. Así, una lectura válida de B queda visible como
-valor principal si A está ausente o tiene peor calidad; ambas lecturas por canal
-siguen disponibles para inspección. La batería no lleva `quality`: conserva A
-como preferida cuando existe y usa B si A está ausente.
+Each buoy summary also includes the latest redundant readings as
+`latest_temperature_a`/`latest_temperature_b`,
+`latest_pressure_a`/`latest_pressure_b`, and
+`latest_salinity_a`/`latest_salinity_b`. Fields without a reading are `null`.
+For `latest_temperature`, `latest_pressure`, and their equivalents, the
+summary selects the channel with the best quality (`good`, then `suspect`,
+then `invalid`) and prefers A in a tie. This makes a valid B reading visible
+as the primary value when A is missing or has lower quality; both per-channel
+readings remain available for inspection. Batteries do not have `quality`:
+the summary prefers A when present and uses B when A is missing.
