@@ -139,6 +139,50 @@ def test_sensor_health_snapshot_preserves_latest_good_reading_beyond_age_window(
     assert snapshot.last_valid_readings["temperature"]["A"] == [last_good]
 
 
+def test_sensor_health_snapshot_prepares_degradation_description() -> None:
+    now = datetime(2026, 11, 12, tzinfo=timezone.utc)
+    temperature_a = TemperatureTelemetrySnapshot(
+        buoy_id="buoy-1",
+        temperature_celsius=18.0,
+        measured_at=now,
+        sensor_channel="A",
+    )
+    temperature_b = TemperatureTelemetrySnapshot(
+        buoy_id="buoy-1",
+        temperature_celsius=19.0,
+        measured_at=now,
+        sensor_channel="B",
+    )
+
+    class Reader:
+        def __getattr__(self, name):
+            if name == "list_temperatures":
+                return lambda buoy_id, limit, channel: {
+                    "A": [temperature_a],
+                    "B": [temperature_b],
+                }[channel]
+            if name.startswith("list_"):
+                return lambda buoy_id, limit, channel: []
+            raise AttributeError(name)
+
+    snapshot = evaluate_sensor_health_snapshot(Reader(), "buoy-1", 60, now)
+
+    assert snapshot.health.decisions["temperature"] == "invalid"
+    assert (
+        "temperature (A/B delta 1 °C > tolerance 0.5 °C"
+        in snapshot.degradation_description
+    )
+    assert "no channel selected" in snapshot.degradation_description
+    assert (
+        "last good: A=18.0 °C at 2026-11-12T00:00:00+00:00"
+        in snapshot.degradation_description
+    )
+    assert (
+        "B=19.0 °C at 2026-11-12T00:00:00+00:00"
+        in snapshot.degradation_description
+    )
+
+
 def test_sensor_health_check_orchestrates_buoy_validation_evaluation_metrics_and_write() -> None:
     now = datetime(2026, 11, 12, tzinfo=timezone.utc)
     events = []
