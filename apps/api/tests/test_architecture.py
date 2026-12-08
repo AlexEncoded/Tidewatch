@@ -2461,10 +2461,20 @@ def test_telemetry_sensor_domain_imports_are_explicitly_scoped() -> None:
         for node in ast.walk(tree):
             if not isinstance(node, ast.ImportFrom) or node.module is None:
                 continue
-            if node.level and node.module.startswith("domain.sensors."):
-                imported_sensor_modules.add(f"app.{node.module}")
-            elif node.module.startswith("app.domain.sensors."):
-                imported_sensor_modules.add(node.module)
+            if node.level:
+                package_parts = [
+                    "app",
+                    *path.relative_to(API_APP).with_suffix("").parts[:-1],
+                ]
+                package_prefix = package_parts[: len(package_parts) - node.level + 1]
+                resolved_module = ".".join(
+                    [*package_prefix, *node.module.split(".")]
+                )
+            else:
+                resolved_module = node.module
+
+            if resolved_module.startswith("app.domain.sensors."):
+                imported_sensor_modules.add(resolved_module)
 
     assert imported_sensor_modules == expected_sensor_modules
 
