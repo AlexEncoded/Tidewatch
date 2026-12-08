@@ -1,4 +1,5 @@
 # Documentación privada del proceso de aprendizaje y planificación
+/PLANNING/
 
 # Terraform: nunca versionar estado, variables sensibles ni planes
 **/.terraform/
