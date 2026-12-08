@@ -121,7 +121,6 @@ esta fase de aprendizaje.
 - [ ] Levantar GPUs en Azure solo cuando el experimento lo justifique.
 - [ ] Versionar datasets, modelos y predicciones.
 
-
 ## Arquitectura
 
 ```text
