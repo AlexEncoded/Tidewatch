@@ -2500,12 +2500,20 @@ def test_maintenance_application_ports_use_structural_sensor_contracts() -> None
 
     assert not imports_package(modules, "app.domain.sensors")
 
-    from app.application.maintenance.contracts import MaintenanceTemperatureReading
+    from app.application.maintenance.contracts import (
+        MaintenanceSensorHealth,
+        MaintenanceTemperatureReading,
+    )
+    from app.application.maintenance.ports import MaintenanceSensorHealthResult
 
     assert (
         MaintenanceTemperatureReading.__module__
         == "app.application.maintenance.contracts"
     )
+    assert get_type_hints(MaintenanceSensorHealthResult) == {
+        "health": MaintenanceSensorHealth,
+        "degradation_description": str,
+    }
 
 
 def test_maintenance_application_does_not_depend_on_analytics_domain() -> None:

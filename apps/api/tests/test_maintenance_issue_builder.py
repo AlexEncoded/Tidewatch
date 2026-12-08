@@ -1,13 +1,15 @@
 from dataclasses import fields
 from datetime import datetime, timedelta, timezone
 from importlib import import_module
-from typing import get_args, get_type_hints
+from typing import get_type_hints
 
 from app.application.sensors.sensor_health import SENSOR_HEALTH_READING_FAMILIES
-from app.application.maintenance.issue_builder import (
+from app.application.sensors.sensor_health_diagnostics import (
     _SENSOR_DELTA_DETAILS,
     _SENSOR_READING_DETAILS,
-    LastValidSensorReadings,
+    describe_degraded_sensors,
+)
+from app.application.maintenance.issue_builder import (
     LatestBatteryReadings,
     SensorReadingHistory,
     build_battery_maintenance_issues,
@@ -144,9 +146,11 @@ def test_sensor_health_maintenance_service_reports_degraded_channels() -> None:
         }
     }
 
+    description = describe_degraded_sensors(
+        health, last_valid_readings, SENSOR_DEGRADATION_THRESHOLDS
+    )
     issues = build_sensor_health_maintenance_issues(
-        "buoy-1", "North buoy", health, last_valid_readings,
-        SENSOR_DEGRADATION_THRESHOLDS,
+        "buoy-1", "North buoy", health, description
     )
 
     assert [issue.issue_type for issue in issues] == [
@@ -171,9 +175,11 @@ def test_degraded_sensor_message_does_not_guess_channel_when_delta_is_ambiguous(
         checked_at=datetime.now(timezone.utc),
     )
 
+    description = describe_degraded_sensors(
+        health, degradation_thresholds=SENSOR_DEGRADATION_THRESHOLDS
+    )
     issues = build_sensor_health_maintenance_issues(
-        "buoy-1", "North buoy", health,
-        degradation_thresholds=SENSOR_DEGRADATION_THRESHOLDS,
+        "buoy-1", "North buoy", health, description
     )
 
     assert (
@@ -246,4 +252,9 @@ def test_maintenance_builder_uses_typed_sensor_and_battery_inputs() -> None:
 
     assert hints["latest_readings"] == SensorReadingHistory
     assert hints["latest_batteries"] == LatestBatteryReadings
-    assert get_args(hints["last_valid_readings"])[0] == LastValidSensorReadings
+    assert (
+        get_type_hints(build_sensor_health_maintenance_issues)[
+            "degradation_description"
+        ]
+        is str
+    )

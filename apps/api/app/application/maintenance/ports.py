@@ -9,8 +9,6 @@ from ...domain.shared.device import DeviceHealthSnapshot, DeviceSnapshot
 from ...domain.shared.location import LocationTelemetrySnapshot
 from ...domain.shared.device import SensorChannel
 from ...domain.shared.battery import BatteryTelemetrySnapshot
-from ...domain.shared.sensor_family import SensorFamily
-from ...domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 from ...domain.shared.reading_quality import MeasuredReading
 from .contracts import (
     MaintenanceBatteryHealth,
@@ -98,13 +96,10 @@ class MaintenanceMetrics(Protocol):
 
 
 class MaintenanceSensorHealthResult(Protocol):
-    """Sensor-health details used to build maintenance issues."""
+    """Minimal sensor-health result needed by maintenance issue evaluation."""
 
     health: MaintenanceSensorHealth
-    last_valid_readings: Mapping[
-        SensorFamily, Mapping[SensorChannel, Sequence[SensorTelemetrySnapshot]]
-    ]
-    degradation_thresholds: Mapping[str, float]
+    degradation_description: str
 
 
 MaintenanceSensorHealthEvaluator = Callable[

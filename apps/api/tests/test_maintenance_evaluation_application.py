@@ -12,6 +12,7 @@ from app.application.fleet.movement_analysis import analyze_movement_for_buoy
 from app.application.fleet.device_health import summarize_device_health_for_buoy
 from app.domain.fleet.buoy import BuoySnapshot
 from app.domain.sensors.battery import BatteryTelemetrySnapshot
+from app.domain.sensors.sensor_health import SensorHealthSnapshot
 
 
 def test_maintenance_evaluation_coordinates_application_services() -> None:
@@ -56,6 +57,69 @@ def test_maintenance_evaluation_coordinates_application_services() -> None:
     assert result.issues == []
     assert result.battery_health.status == "insufficient_data"
     assert result.average_speed_mps is None
+
+
+def test_maintenance_uses_sensor_owned_degradation_description() -> None:
+    now = datetime.now(timezone.utc)
+    buoy = BuoySnapshot(
+        buoy_id="buoy-1",
+        name="North buoy",
+        latitude=None,
+        longitude=None,
+        status="active",
+        last_seen_at=now,
+        created_at=now,
+    )
+    health = SensorHealthSnapshot(
+        buoy_id="buoy-1",
+        status="degraded",
+        checked_at=now,
+        temperature_delta_celsius=0.8,
+        degraded_sensors=["temperature"],
+    )
+
+    class Reader:
+        def latest_battery(self, buoy_id: str, device_id: str):
+            return None
+
+        def list_locations(self, buoy_id: str, limit: int):
+            return []
+
+        def list_device_snapshots(self, buoy_id: str):
+            return []
+
+        def __getattr__(self, name):
+            if name.startswith("list_"):
+                return lambda buoy_id, limit, channel=None: []
+            raise AttributeError(name)
+
+    def sensor_health_evaluator(reader, buoy_id, max_age_seconds, checked_at):
+        return SimpleNamespace(
+            health=health,
+            degradation_description=(
+                "temperature (A/B delta 0.8 °C > tolerance 0.5 °C; selected B)"
+            ),
+        )
+
+    result = evaluate_maintenance_buoy(
+        Reader(),
+        buoy,
+        now,
+        30,
+        1,
+        sensor_health_evaluator,
+        build_battery_health_snapshot,
+        analyze_movement_for_buoy,
+        summarize_device_health_for_buoy,
+    )
+
+    degraded_sensor_issue = next(
+        issue for issue in result.issues if issue.issue_type == "degraded_sensor"
+    )
+    assert degraded_sensor_issue.message == (
+        "Degraded sensors: temperature (A/B delta 0.8 °C > tolerance "
+        "0.5 °C; selected B)"
+    )
 
 
 def test_maintenance_evaluation_uses_injected_fleet_services() -> None:

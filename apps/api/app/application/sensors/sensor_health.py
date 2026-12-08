@@ -26,6 +26,7 @@ from .sensor_health_ports import (
     SensorHealthMetrics,
     SensorHealthReader,
 )
+from .sensor_health_diagnostics import describe_degraded_sensors
 
 
 SENSOR_HEALTH_READING_FAMILIES: tuple[
@@ -65,6 +66,7 @@ class SensorHealthSnapshot:
     health: DomainSensorHealthSnapshot
     last_valid_readings: SensorHealthReadings
     degradation_thresholds: Mapping[SensorHealthDeltaName, float]
+    degradation_description: str
 
 
 def assess_sensor_health(
@@ -129,6 +131,9 @@ def evaluate_sensor_health_snapshot(
         health,
         last_valid_readings,
         SENSOR_DEGRADATION_THRESHOLDS,
+        describe_degraded_sensors(
+            health, last_valid_readings, SENSOR_DEGRADATION_THRESHOLDS
+        ),
     )
 
 

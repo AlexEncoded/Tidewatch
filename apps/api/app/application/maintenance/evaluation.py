@@ -133,8 +133,7 @@ def evaluate_maintenance_buoy(
         battery_health,
         movement.average_speed_mps,
         device_health,
-        sensor_health_snapshot.last_valid_readings,
-        sensor_health_snapshot.degradation_thresholds,
+        sensor_health_snapshot.degradation_description,
     )
     return MaintenanceBuoyEvaluation(
         issues=issues,
