@@ -2432,6 +2432,43 @@ def test_application_context_domain_imports_follow_the_allowlist() -> None:
     )
 
 
+def test_telemetry_sensor_domain_imports_are_explicitly_scoped() -> None:
+    expected_sensor_modules = {
+        "app.domain.sensors.acoustic_altimeter",
+        "app.domain.sensors.air_temperature",
+        "app.domain.sensors.ambient_light",
+        "app.domain.sensors.atmospheric_pressure",
+        "app.domain.sensors.chlorophyll_a",
+        "app.domain.sensors.conductivity",
+        "app.domain.sensors.dissolved_oxygen",
+        "app.domain.sensors.humidity",
+        "app.domain.sensors.imu",
+        "app.domain.sensors.marine_current",
+        "app.domain.sensors.ph",
+        "app.domain.sensors.pressure",
+        "app.domain.sensors.rainfall",
+        "app.domain.sensors.salinity",
+        "app.domain.sensors.temperature",
+        "app.domain.sensors.turbidity",
+        "app.domain.sensors.underwater_acoustic",
+        "app.domain.sensors.wind",
+    }
+    telemetry_application = API_APP / "application" / "telemetry"
+    imported_sensor_modules = set()
+
+    for path in telemetry_application.rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if not isinstance(node, ast.ImportFrom) or node.module is None:
+                continue
+            if node.level and node.module.startswith("domain.sensors."):
+                imported_sensor_modules.add(f"app.{node.module}")
+            elif node.module.startswith("app.domain.sensors."):
+                imported_sensor_modules.add(node.module)
+
+    assert imported_sensor_modules == expected_sensor_modules
+
+
 def test_analytics_application_ports_use_structural_sensor_contracts() -> None:
     modules = imported_modules(API_APP / "application" / "analytics")
 
