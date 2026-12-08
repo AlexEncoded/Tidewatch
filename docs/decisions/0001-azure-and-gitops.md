@@ -1,32 +1,35 @@
-# ADR-0001: Azure como plataforma y GitOps para despliegues
+# ADR-0001: Azure as the platform and GitOps for deployments
 
-- Estado: aceptada
-- Fecha: 2026-08-15
+[English](0001-azure-and-gitops.md) | [Español](0001-azure-and-gitops.es.md)
 
-## Contexto
+- Status: accepted
+- Date: 2026-08-15
 
-Tidewatch necesita demostrar una plataforma cloud-native completa sin
-desplegar recursos con coste de forma accidental. El proyecto debe mantener
-infraestructura, seguridad y despliegues reproducibles.
+## Context
 
-## Decisión
+Tidewatch needs to demonstrate a complete cloud-native platform without
+accidentally provisioning costly resources. Infrastructure, security, and
+deployments must remain reproducible.
 
-- Azure será el proveedor cloud de referencia.
-- Terraform definirá red, AKS, ACR, PostgreSQL Flexible Server y Key Vault.
-- GitHub Actions validará código, infraestructura, imágenes y seguridad.
-- Helm empaquetará la aplicación y Argo CD reconciliará los despliegues en AKS.
-- Los entornos con coste requerirán aprobación explícita.
+## Decision
 
-## Consecuencias
+- Azure is the reference cloud provider.
+- Terraform defines the network, AKS, ACR, PostgreSQL Flexible Server, and Key
+  Vault.
+- GitHub Actions validates code, infrastructure, images, and security.
+- Helm packages the application, and Argo CD reconciles deployments in AKS.
+- Environments with ongoing costs require explicit approval.
 
-Esta decisión permite practicar IaC, CI/CD, GitOps, observabilidad y seguridad
-con una ruta clara hacia GPU y procesamiento distribuido en Azure. También
-obliga a controlar cuidadosamente permisos, secretos y costes antes de aplicar
-Terraform.
+## Consequences
 
-## Alternativas descartadas por ahora
+This decision supports practice with IaC, CI/CD, GitOps, observability, and
+security, with a path toward GPU workloads and distributed processing in
+Azure. It also requires careful control of permissions, secrets, and costs
+before applying Terraform.
 
-- Kubernetes local como plataforma principal: útil para pruebas, pero no cubre
-  el objetivo Azure del proyecto.
-- Despliegues manuales desde la máquina del desarrollador: no son auditables ni
-  reproducibles.
+## Alternatives rejected for now
+
+- Local Kubernetes as the primary platform: useful for testing, but it does
+  not meet the project's Azure goal.
+- Manual deployments from a developer's machine: they are neither auditable
+  nor reproducible.
