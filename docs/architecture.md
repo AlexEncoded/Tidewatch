@@ -2,7 +2,6 @@
 
 Documentación pública de la arquitectura de Tidewatch en Azure.
 
-
 ## Flujo principal
 
 ```text
