@@ -1,206 +1,192 @@
 # Tidewatch
 
-> Plataforma cloud-native para supervisar redes de boyas oceánicas autónomas,
-> procesar telemetría y detectar anomalías marítimas en tiempo casi real.
+[English](README.md) | [Español](README.es.md)
 
-[![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](#integración-y-entrega)
-[![Cloud](https://img.shields.io/badge/Cloud-Microsoft%20Azure-0078D4?logo=microsoftazure&logoColor=white)](#arquitectura)
-[![Runtime](https://img.shields.io/badge/Runtime-AKS-326CE5?logo=kubernetes&logoColor=white)](#arquitectura)
-[![IaC](https://img.shields.io/badge/IaC-Terraform-844FBA?logo=terraform&logoColor=white)](#infraestructura)
+> A cloud-native platform for monitoring autonomous ocean buoy networks,
+> processing telemetry, and detecting maritime anomalies in near real time.
 
-## Resumen
+[![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?logo=githubactions&logoColor=white)](#continuous-integration)
+[![Cloud](https://img.shields.io/badge/Cloud-Microsoft%20Azure-0078D4?logo=microsoftazure&logoColor=white)](#architecture)
+[![Runtime](https://img.shields.io/badge/Runtime-AKS-326CE5?logo=kubernetes&logoColor=white)](#architecture)
+[![IaC](https://img.shields.io/badge/IaC-Terraform-844FBA?logo=terraform)](#architecture)
 
-Tidewatch centraliza la información de una flota de boyas instrumentadas que
-recogen oleaje, temperatura, salinidad, presión y posición. La plataforma
-recibe telemetría, la valida, identifica lecturas anómalas y presenta el estado
-operativo de la red a los equipos de oceanografía y mantenimiento.
+## Overview
 
-El producto de negocio es deliberadamente acotado. El foco del repositorio está
-en construir una plataforma reproducible, segura y observable capaz de llevar
-una señal desde el dispositivo hasta una operación en producción.
+Tidewatch centralizes information from an instrumented buoy fleet measuring
+waves, temperature, salinity, pressure, and position. The platform receives
+and validates telemetry, identifies anomalous readings, and presents fleet
+health to oceanography and maintenance teams.
 
-## Capacidades actuales
+The product scope is intentionally focused. This repository builds a
+reproducible, secure, observable platform that can carry a signal from a buoy
+to an operational response.
 
-- API para registrar boyas y la suite oceanográfica, meteorológica, de movimiento
-  y acústica submarina.
-- Persistencia PostgreSQL con migraciones Alembic.
-- Simulador de telemetría de boyas.
-- Análisis de media, rango, tendencia y anomalías.
-- Alertas derivadas y alertas persistidas con resolución.
-- Ubicación, estado operativo y última comunicación de cada boya.
-- Actualización validada de posición para soportar movimiento futuro de las boyas.
-- Histórico temporal de posiciones para reconstruir desplazamientos.
-- Análisis experimental de distancia recorrida, desplazamiento y velocidad media.
-- Detección operativa de deriva anómala en la cola de mantenimiento.
-- Exportación CSV de posiciones para análisis offline y futuros pipelines ML.
-- Exportación CSV de posiciones de una boya o de toda la flota.
-- Presión en kPa como base para el cálculo experimental de altura de ola.
-- Estimación experimental de altura de ola a partir de variación de presión.
-- Clasificación operativa inicial del estado del mar.
-- Salinidad en PSU para enriquecer la telemetría oceanográfica.
-- Canales redundantes A/B y endpoint de comparación de salud de sensores.
-- Identificación A/B de baterías y comparación de salud energética redundante.
-- Metadatos básicos de calidad (`good`, `suspect`, `invalid`) por lectura.
-- Las lecturas `invalid` se conservan para auditoría y se excluyen de análisis.
-- Las últimas lecturas inválidas generan incidencias de mantenimiento.
-- Las últimas lecturas sospechosas generan avisos preventivos de mantenimiento.
-- Resumen acumulado de calidad disponible por boya.
-- Ingestión de telemetría por lotes para preparar el flujo continuo desde las boyas.
-- Telemetría de batería y avisos de carga baja para mantenimiento.
-- Sensores ambientales y oceanográficos redundantes A/B: IMU, luz, viento,
-  corrientes, turbidez, oxígeno disuelto, pH, conductividad, clorofila-a,
-  lluvia, humedad y meteorología.
-- Altímetro acústico, metadatos GNSS y sensor acústico submarino con métricas,
-  simulación, diagnóstico y paneles Grafana.
-- Endpoint experimental de fusión GNSS/IMU para estimar altura de ola.
-- Cola operativa de incidencias para mantenimiento.
-- Visualización de trayectorias recientes y exportación desde el frontend.
-- Métricas Prometheus y dashboard Grafana.
-- Chart Helm, aplicación Argo CD y políticas base de Kubernetes.
-- Infraestructura Azure preparada con Terraform.
+## Current capabilities
 
-## Dirección del proyecto
+- API for buoy registration and oceanographic, weather, motion, and underwater
+  acoustic sensors.
+- PostgreSQL persistence with Alembic migrations.
+- Buoy telemetry simulator.
+- Mean, range, trend, and anomaly analysis.
+- Derived alerts and persisted alerts with resolution workflows.
+- Buoy location, operating status, and last communication time.
+- Validated position updates and location history for movement analysis.
+- Experimental distance, displacement, average-speed, and drift analysis.
+- Maintenance incidents for abnormal drift.
+- CSV exports for one buoy or the whole fleet.
+- Pressure-based experimental wave-height estimates and initial sea-state
+  classification.
+- Salinity telemetry in PSU.
+- Redundant A/B sensor channels and sensor-health comparison.
+- Redundant A/B batteries and energy-health comparison.
+- Reading-quality metadata (`good`, `suspect`, `invalid`) and per-buoy quality
+  summaries.
+- Invalid readings are retained for audit and excluded from analysis; recent
+  invalid or suspect readings create maintenance incidents or warnings.
+- Batch telemetry ingestion, with durable asynchronous processing through a
+  PostgreSQL-backed worker queue.
+- Battery telemetry and low-charge maintenance warnings.
+- Redundant environmental and oceanographic sensors: IMU, ambient light, wind,
+  currents, turbidity, dissolved oxygen, pH, conductivity, chlorophyll-a,
+  rainfall, humidity, and weather measurements.
+- Acoustic altimeter, GNSS metadata, and underwater acoustic sensor with
+  simulation, diagnostics, metrics, and Grafana dashboards.
+- Experimental GNSS/IMU wave-height estimate.
+- Operational maintenance incident queue.
+- Frontend trajectory view and exports.
+- Prometheus metrics and Grafana dashboard.
+- Helm chart, Argo CD application, and baseline Kubernetes policies.
+- Azure infrastructure defined with Terraform.
 
-Tidewatch crecerá por iteraciones pequeñas. Cada nueva capacidad deberá aportar
-valor a la operación de las boyas y, al mismo tiempo, mejorar la plataforma:
-reproducibilidad, seguridad, observabilidad, resiliencia o automatización.
+## Project direction
 
-La infraestructura Azure está definida como código, pero los recursos con coste
-(PostgreSQL Flexible Server y AKS) no se despliegan automáticamente durante
-esta fase de aprendizaje.
+Tidewatch grows through small iterations. Each capability should support buoy
+operations while improving reproducibility, security, observability,
+resilience, or automation.
 
-## Roadmap y TODO
+Azure infrastructure is defined as code. Cost-bearing resources such as Azure
+Database for PostgreSQL Flexible Server and AKS are not deployed automatically
+in this learning phase.
 
-### Próximos pasos
+## Roadmap and TODO
 
-- [x] Validar el chart Helm con `helm lint` y renderizarlo en CI.
-- [ ] Desplegar el chart en un clúster local.
-- [x] Preparar la base Azure Key Vault + Workload Identity en Terraform y Helm.
-- [x] Añadir integración opcional de Secrets Store CSI al chart Helm.
-- [ ] Validar el acceso CSI en un AKS desplegado.
-- [x] Preparar publicación manual de API, worker y frontend en ACR desde GitHub Actions.
-- [ ] Desplegar AKS `dev` con aprobación explícita.
-- [x] Añadir mapa operativo de boyas al frontend.
-- [x] Crear tests de carga para la ingesta batch.
+### Near-term platform work
 
-### Evolución de la plataforma
+- [x] Validate and render the Helm chart in CI.
+- [ ] Deploy the chart to a local Kubernetes cluster.
+- [x] Prepare Azure Key Vault and Workload Identity in Terraform and Helm.
+- [x] Add optional Secrets Store CSI integration to the chart.
+- [ ] Validate CSI access in a deployed AKS cluster.
+- [x] Prepare manual API, worker, and frontend publishing to ACR from GitHub Actions.
+- [ ] Deploy the `dev` AKS environment with explicit approval.
+- [x] Add the operational buoy map to the frontend.
+- [x] Add ingestion load tests.
 
-- [x] Añadir soporte inicial para sensores duplicados A/B.
-- [x] Modelar calidad básica y procedencia por canal de cada lectura.
-- [x] Añadir salinidad y primera estimación experimental de oleaje derivada de presión.
-- [x] Mostrar condiciones oceánicas y estado del mar en el frontend.
-- [x] Añadir batería y cola interna de mantenimiento.
-- [x] Añadir posición dinámica simulada y actualización desde telemetría batch.
-- [x] Persistir y consultar el histórico de posiciones de cada boya.
-- [x] Añadir análisis experimental de movimiento y deriva.
-- [x] Generar incidencias configurables cuando una boya deriva demasiado rápido.
-- [x] Exportar el histórico de posiciones para análisis offline.
-- [x] Exportar snapshots CSV de posiciones de toda la flota.
-- [x] Comparar baterías A/B y detectar unidades energéticas degradadas.
-- [x] Exponer deriva y salud energética en Prometheus, alertas y Grafana.
-- [x] Incorporar tracing OpenTelemetry opcional para la API.
-- [ ] Calibrar el oleaje con datos reales.
-- [x] Exponer una estimación experimental de oleaje combinando GNSS e IMU.
-- [x] Añadir metadatos GNSS de altitud, velocidad, HDOP y satélites.
-- [x] Soportar lotes de batería A/B en la ingesta de telemetría.
-- [ ] Crear procesamiento asíncrono real para telemetría.
-- [x] Incorporar notificaciones externas de mantenimiento mediante webhook.
-- [ ] Añadir entornos `staging` y `production`.
-- [ ] Implementar blue/green o canary deployments.
-- [ ] Añadir backups, restauración y disaster recovery probado.
-- [x] Introducir load tests para la ingesta.
-- [x] Añadir un escenario controlado de chaos engineering para discrepancia A/B.
-- [ ] Medir métricas DORA y coste por entorno.
+### Platform evolution
 
-### Futuro experimental: datos y ML
+- [x] Add initial redundant A/B sensors and batteries.
+- [x] Track reading quality and channel provenance.
+- [x] Add salinity and an experimental pressure-based wave estimate.
+- [x] Show ocean conditions and sea state in the frontend.
+- [x] Add battery monitoring and the internal maintenance queue.
+- [x] Simulate dynamic positions and update them from batch telemetry.
+- [x] Persist and query buoy position history.
+- [x] Add experimental movement and drift analysis.
+- [x] Create configurable incidents for excessive buoy drift.
+- [x] Export position history and fleet snapshots as CSV.
+- [x] Compare A/B batteries and detect degraded units.
+- [x] Expose drift and energy health through Prometheus, alerts, and Grafana.
+- [x] Add optional OpenTelemetry tracing for the API.
+- [ ] Calibrate wave estimates with real reference data.
+- [x] Estimate waves experimentally using GNSS and IMU.
+- [x] Add GNSS altitude, speed, HDOP, and satellite metadata.
+- [x] Support A/B battery batches in telemetry ingestion.
+- [x] Process telemetry asynchronously with durable jobs and retries.
+- [x] Send external maintenance notifications through a generic webhook.
+- [ ] Add `staging` and `production` environments.
+- [ ] Implement blue/green or canary deployments.
+- [x] Test PostgreSQL backup and restore round trips in CI.
+- [ ] Run a remote-storage recovery drill in a deployed environment and measure
+  operational RPO/RTO.
+- [x] Add a controlled A/B discrepancy chaos scenario.
+- [ ] Measure DORA metrics and cost per environment.
 
-- [ ] Acumular histórico suficiente de las boyas.
-- [ ] Procesar ventanas recientes mediante un flujo continuo.
-- [ ] Distribuir trabajos entre workers.
-- [ ] Probar un modelo simulado en CPU.
-- [ ] Levantar GPUs en Azure solo cuando el experimento lo justifique.
-- [ ] Versionar datasets, modelos y predicciones.
+### Experimental data and ML work
 
-## Arquitectura
+- [ ] Accumulate enough buoy history.
+- [ ] Process recent data through a continuous window pipeline.
+- [ ] Distribute recent-data jobs across workers.
+- [ ] Try a simulated CPU model.
+- [ ] Use Azure GPUs only when the experiment justifies them.
+- [ ] Version datasets, models, and predictions.
+
+## Architecture
 
 ```text
-Simuladores / Boyas
+Simulators / Buoys
         │
         ▼
-      API ───────────────► PostgreSQL Flexible Server
+      API ───────────────► Azure Database for PostgreSQL
         │
         ▼
-     Worker ─────────────► Alertas y anomalías
+     Worker ─────────────► Alerts and anomalies
         │
         ▼
-   Frontend operativo
+   Operations frontend
 
 GitHub Actions → Azure Container Registry → Argo CD → Azure Kubernetes Service
                                                         │
                          Azure Monitor · Log Analytics · Managed Grafana
 ```
 
-### Servicios principales
+### Main services
 
-| Área | Servicio o tecnología |
+| Area | Service or technology |
 |---|---|
-| Aplicación | Frontend, API y worker en contenedores |
+| Application | Frontend, API, and worker containers |
 | Cloud | Microsoft Azure |
 | Compute | Azure Kubernetes Service (AKS) |
-| Imágenes | Azure Container Registry (ACR) |
-| Datos | Azure Database for PostgreSQL - Flexible Server |
-| Secretos | Azure Key Vault y Workload Identity |
-| Infraestructura | Terraform y Azure Resource Manager |
-| Entrega | GitHub Actions, Helm y Argo CD |
-| Observabilidad | Azure Monitor, Log Analytics, Prometheus y Grafana |
-| Seguridad | Microsoft Entra ID, Trivy, Kyverno y Defender for Cloud |
+| Images | Azure Container Registry (ACR) |
+| Data | Azure Database for PostgreSQL Flexible Server |
+| Secrets | Azure Key Vault and Workload Identity |
+| Infrastructure | Terraform and Azure Resource Manager |
+| Delivery | GitHub Actions, Helm, and Argo CD |
+| Observability | Azure Monitor, Log Analytics, Prometheus, and Grafana |
+| Security | Microsoft Entra ID, Trivy, Kyverno, and Defender for Cloud |
 
-## Estructura del repositorio
+## Repository structure
 
 ```text
-apps/             Aplicaciones de Tidewatch
-terraform/        Infraestructura de Azure por entorno
-kubernetes/       Manifiestos base y overlays de AKS
-helm/             Charts de despliegue
-argocd/            Configuración GitOps
-observability/    Métricas, logs, dashboards y alertas
-security/         Políticas y análisis de seguridad
-load-tests/       Pruebas de carga de la ingesta
-chaos/            Experimentos de resiliencia
-scripts/          Automatización operativa
-runbooks/         Procedimientos de operación
-postmortems/      Análisis de incidentes
-docs/             Documentación pública
+apps/             Tidewatch applications
+terraform/        Azure infrastructure by environment
+kubernetes/       Base manifests and AKS overlays
+helm/             Deployment charts
+argocd/            GitOps configuration
+observability/    Metrics, logs, dashboards, and alerts
+security/         Policies and security scanning
+load-tests/       Ingestion load tests
+chaos/            Resilience experiments
+scripts/          Operational automation
+runbooks/         Operating procedures
+postmortems/      Incident reviews
+docs/             Public documentation
 ```
-
-## Integración y entrega
-
-Cada cambio deberá atravesar, como mínimo:
-
-1. Linting, tests y validación de contratos.
-2. Análisis estático y detección de secretos.
-3. Construcción y escaneo de imágenes.
-4. Despliegue en desarrollo y smoke tests.
-5. Promoción controlada a staging y producción.
-
-La infraestructura se tratará como código y los despliegues de Kubernetes se
-gestionarán mediante GitOps.
 
 ## Continuous integration
 
-GitHub Actions valida automáticamente la API, ejecuta los tests, compila el
-código Python, construye las imágenes Docker y valida la configuración de
-Terraform para `dev`.
+GitHub Actions validates the API, runs tests, compiles Python sources, builds
+Docker images, and validates Terraform for `dev`.
 
-También se ejecutan análisis de secretos, configuración y vulnerabilidades con
-Gitleaks y Trivy.
+Secret, configuration, and image vulnerability scans run with Gitleaks and
+Trivy. Helm and Kustomize configurations are rendered in CI to catch deployment
+errors before AKS.
 
-La configuración de Helm y Kustomize también se renderiza automáticamente en
-CI para detectar errores de despliegue antes de llegar a AKS.
+The intended release flow includes development smoke tests and controlled
+promotion to staging and production. Azure deployment remains approval-gated.
 
-## Puesta en marcha local
+## Local setup
 
-Requisitos iniciales:
+Initial requirements:
 
 - Docker
 - Azure CLI
@@ -214,30 +200,33 @@ az account set --subscription <SUBSCRIPTION_ID>
 docker compose up --build
 ```
 
-La configuración específica de cada entorno y las credenciales deben inyectarse
-desde el entorno de ejecución. No se almacenan secretos en el repositorio.
+Inject environment-specific configuration and credentials at runtime. Secrets
+are not stored in the repository.
 
-## Documentación
+## Documentation
 
-- [Arquitectura](docs/architecture.md)
+- [Architecture](docs/architecture.md)
 - [API](docs/api.md)
-- [Operación local](docs/operations.md)
-- [Infraestructura Azure](terraform/README.md)
-- [Seguridad](docs/security.md)
+- [Local operations](docs/operations.md)
+- [Azure infrastructure](terraform/README.md)
+- [Security](docs/security.md)
 - [Disaster recovery](docs/disaster-recovery.md)
 - [Runbooks](runbooks/)
 - [Load tests](load-tests/)
 - [Chaos experiments](chaos/)
 - [Postmortems](postmortems/)
 
-## Estado del proyecto
+Documentation pages are being translated progressively; [the Spanish README](README.es.md)
+remains available as the secondary entry point.
 
-Fase actual: **fundación de plataforma y validación experimental de sensores**.
-La API, el worker simulador, la observabilidad y la cola de mantenimiento cubren
-la suite de sensores prevista en primera fase. El siguiente salto es calibrar
-el oleaje con datos reales y evolucionar la fusión GNSS/IMU; la infraestructura
-Azure sigue pendiente de despliegue controlado.
+## Project status
 
-## Licencia
+Current phase: **platform foundations and experimental sensor validation**.
+The API, simulator worker, observability, and maintenance queue cover the
+planned first-phase sensor suite. The next major steps are calibrating wave
+estimates with real data and evolving GNSS/IMU fusion; Azure deployment remains
+approval-gated.
 
-Pendiente de definir.
+## License
+
+Not yet defined.
