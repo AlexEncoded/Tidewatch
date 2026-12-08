@@ -1,45 +1,46 @@
 # Disaster recovery
 
-Procedimientos públicos de backup, restauración y recuperación ante fallos.
+[English](disaster-recovery.md) | [Español](disaster-recovery.es.md)
 
-## Objetivo
+Public procedures for backups, restores, and recovery from failures.
 
-La pérdida de una instancia de API no debe implicar pérdida de telemetría: los
-datos deben recuperarse desde PostgreSQL y las aplicaciones deben reconstruirse
-desde imágenes versionadas en ACR y manifiestos Git.
+## Objective
 
-## Estado actual
+Losing an API instance must not mean losing telemetry: data should be
+recoverable from PostgreSQL, and applications should be rebuildable from
+versioned images in ACR and Git manifests.
 
-La estrategia está documentada como objetivo y todavía no se ha probado en un
-entorno Azure desplegado. El volumen PostgreSQL de Docker Compose es solo para
-desarrollo local y no constituye un backup.
+## Current status
 
-## Procedimiento previsto
+The strategy is documented as a target and has not yet been tested in a
+deployed Azure environment. The Docker Compose PostgreSQL volume is for local
+development only and is not a backup.
 
-1. Confirmar el incidente y congelar cambios de despliegue.
-2. Recuperar PostgreSQL Flexible Server desde un backup o punto de restauración.
-3. Verificar la cadena de migraciones Alembic antes de levantar la API.
-4. Restaurar secretos mediante Key Vault y Workload Identity.
-5. Reconciliar AKS con Argo CD y comprobar health checks.
-6. Validar `/health`, `/metrics`, ingesta y consultas recientes.
-7. Registrar tiempos, pérdida de datos y acciones en un postmortem.
+## Planned procedure
 
-## Prueba local controlada
+1. Confirm the incident and freeze deployment changes.
+2. Recover PostgreSQL Flexible Server from a backup or restore point.
+3. Verify the Alembic migration chain before starting the API.
+4. Restore secrets through Key Vault and Workload Identity.
+5. Reconcile AKS with Argo CD and check health endpoints.
+6. Validate `/health`, `/metrics`, ingestion, and recent queries.
+7. Record timings, data loss, and actions in a postmortem.
 
-Con PostgreSQL local y `DATABASE_URL` apuntando a una base de pruebas, generar
-un backup con:
+## Controlled local test
+
+With local PostgreSQL and `DATABASE_URL` pointing to a test database, create a
+backup with:
 
 ```powershell
 $env:DATABASE_URL = "postgresql+psycopg://tidewatch:tidewatch@localhost:5432/tidewatch"
 ./scripts/postgres-backup.ps1 -OutputFile ./.tmp/tidewatch-backup.dump
 ```
 
-Restaurarlo requiere una confirmación explícita porque `pg_restore --clean`
-elimina objetos existentes en la base destino. La restauración se ejecuta con
-`--exit-on-error --single-transaction`: un error aborta el proceso y revierte
-los cambios de esa restauración, evitando dejar una recuperación parcial. La
-transacción larga puede aumentar el uso de recursos durante restauraciones
-grandes:
+Restoring requires explicit confirmation because `pg_restore --clean` removes
+existing objects from the target database. The restore runs with
+`--exit-on-error --single-transaction`: an error aborts the process and rolls
+back the changes from that restore, avoiding a partial recovery. A long
+transaction may increase resource use during large restores:
 
 ```powershell
 ./scripts/postgres-restore.ps1 -BackupFile ./.tmp/tidewatch-backup.dump -ConfirmRestore
@@ -49,11 +50,11 @@ alembic upgrade head
 
 ## Azure Blob Storage
 
-Los mismos scripts pueden guardar un backup local y subirlo a un contenedor Blob,
-o descargar un blob a un directorio temporal para restaurarlo. Requieren Azure
-CLI, `az login`, un contenedor ya creado y una identidad con permisos de datos
-para la operación solicitada. Usan autenticación Microsoft Entra mediante
-`--auth-mode login`; no necesitan claves de cuenta ni SAS.
+The same scripts can save a local backup and upload it to a Blob container, or
+download a blob to a temporary directory for restoration. They require Azure
+CLI, `az login`, an existing container, and an identity with data permissions
+for the requested operation. They use Microsoft Entra authentication through
+`--auth-mode login`; account keys and SAS tokens are not needed.
 
 ```powershell
 az login
@@ -70,71 +71,69 @@ az login
   -ConfirmRestore
 ```
 
-El backup permanece local si falla la subida, y el comando informa del error.
-La restauración remota siempre descarga y valida el archivo antes de invocar
-`pg_restore`; exige `-ConfirmRestore` y elimina su copia temporal al terminar.
-La restauración remota no se ha ejecutado todavía contra una cuenta Azure real,
-por lo que los permisos, el acceso de red y el procedimiento del entorno deben
-validarse antes de considerarlo recuperación desplegada. Consulta la referencia
-de [Azure CLI para Blob Storage](https://learn.microsoft.com/cli/azure/storage/blob)
-para los parámetros actuales.
+The backup remains local if upload fails, and the command reports the error.
+Remote restoration always downloads and validates the file before invoking
+`pg_restore`; it requires `-ConfirmRestore` and removes its temporary copy when
+finished. Remote restoration has not yet been run against a real Azure account,
+so permissions, network access, and the environment procedure must be validated
+before it can be considered a deployed recovery capability. See the
+[Azure CLI reference for Blob Storage](https://learn.microsoft.com/cli/azure/storage/blob)
+for current parameters.
 
-Después de restaurar, ejecutar los smoke checks de `/health`, `/metrics`, una
-ingesta y una consulta. Los helpers no se ejecutan automáticamente ni apuntan
-a Azure por defecto.
+After restoration, run smoke checks for `/health`, `/metrics`, an ingestion,
+and a query. The helpers do not run automatically and do not target Azure by
+default.
 
-### Pruebas automatizadas
+### Automated tests
 
-La CI ejecuta dos niveles de comprobación para los scripts:
+CI runs two levels of checks for the scripts:
 
-1. `pwsh -NoProfile -File scripts/test-postgres-operations.ps1` simula fallos
-   de `pg_dump`, `pg_restore` y Azure CLI; verifica que no se descargue sin
-   confirmación, que los fallos remotos no inicien una restauración destructiva
-   y que la copia local sobreviva a una subida fallida.
-2. `scripts/test-postgres-recovery-integration.ps1` usa un PostgreSQL 16
-   efímero: crea una base aislada, aplica todas las migraciones de Tidewatch,
-   inserta datos de prueba, genera un backup, altera la base, restaura y
-   comprueba los datos y la versión Alembic recuperada. La base de prueba se
-   elimina al terminar. El job informa el RPO simulado según la separación
-   temporal entre la última fila antes del fallo y la última fila recuperable,
-   y el RTO medido desde el inicio de la restauración hasta la verificación de
-   datos y esquema.
+1. `pwsh -NoProfile -File scripts/test-postgres-operations.ps1` simulates
+   failures from `pg_dump`, `pg_restore`, and Azure CLI. It verifies that no
+   download occurs without confirmation, remote failures do not start a
+   destructive restore, and a local backup survives a failed upload.
+2. `scripts/test-postgres-recovery-integration.ps1` uses an ephemeral
+   PostgreSQL 16 instance: it creates an isolated database, applies all Tidewatch
+   migrations, inserts test data, creates a backup, alters the database,
+   restores it, and checks the data and recovered Alembic version. The test
+   database is removed at the end. The job reports simulated RPO based on the
+   time gap between the last row before failure and the last recoverable row,
+   and measured RTO from restore start through data and schema verification.
 
-La prueba de integración requiere `createdb`, `dropdb`, `psql`, `pg_dump`,
-`pg_restore` y una instancia PostgreSQL local disponible en `localhost:5432`
-con el usuario `tidewatch`; se puede ejecutar manualmente con:
+The integration test requires `createdb`, `dropdb`, `psql`, `pg_dump`,
+`pg_restore`, and a local PostgreSQL instance available at `localhost:5432`
+with the `tidewatch` user. Run it manually with:
 
 ```powershell
 $env:PGPASSWORD = "tidewatch"
 ./scripts/test-postgres-recovery-integration.ps1
 ```
 
-Estas pruebas validan el procedimiento y las herramientas contra PostgreSQL,
-pero no simulan una pérdida de zona, un punto de restauración de Azure ni la
-reconstrucción de AKS. Las cifras RPO/RTO de CI son únicamente del simulacro
-local y no acreditan todavía los objetivos reales de Azure.
+These tests validate the procedure and tools against PostgreSQL, but they do
+not simulate an Azure zone outage, an Azure restore point, or AKS reconstruction.
+CI RPO/RTO figures come only from the local drill and do not yet demonstrate
+the real Azure objectives.
 
-## Medición de RPO/RTO
+## Measuring RPO/RTO
 
-En cada simulación o incidente registrar en UTC:
+For each simulation or incident, record these times in UTC:
 
-- `T0`: instante de la última telemetría confirmada antes del fallo.
-- `T1`: instante del fallo detectado por monitorización.
-- `T2`: instante en que la base restaurada acepta migraciones.
-- `T3`: instante en que `/health` y `/metrics` responden correctamente.
-- `T4`: instante en que una nueva ingesta y su consulta posterior tienen éxito.
+- `T0`: time of the last confirmed telemetry before the failure.
+- `T1`: time monitoring detected the failure.
+- `T2`: time the restored database accepts migrations.
+- `T3`: time `/health` and `/metrics` respond successfully.
+- `T4`: time a new ingestion and its subsequent query succeed.
 
-El RPO observado es la antigüedad de la última lectura recuperada frente a
-`T0`. El RTO observado es `T4 - T1`; debe anotarse junto con la versión de la
-imagen, el punto de restauración y cualquier intervención manual. Estos
-valores son de observación: no se consideran objetivos cumplidos hasta probar
-la recuperación en el entorno Azure correspondiente.
+Observed RPO is the age of the latest recovered reading relative to `T0`.
+Observed RTO is `T4 - T1`; record it along with the image version, restore
+point, and any manual intervention. These are observational values: they do
+not count as achieved objectives until recovery is tested in the corresponding
+Azure environment.
 
-## Pruebas pendientes
+## Remaining tests
 
-- Restauración real de PostgreSQL Flexible Server desde un punto de
-  recuperación de Azure.
-- Recuperación de AKS desde Terraform y Argo CD en un entorno desplegado.
-- Validación de los objetivos RPO/RTO en Azure; las mediciones actuales solo
-  cubren el simulacro local de PostgreSQL descrito arriba.
-- Simulación controlada de pérdida de una zona Azure.
+- Restore PostgreSQL Flexible Server from an Azure restore point.
+- Recover AKS from Terraform and Argo CD in a deployed environment.
+- Validate RPO/RTO objectives in Azure; current measurements cover only the
+  local PostgreSQL drill described above.
+- Run a controlled simulation of an Azure zone outage.
