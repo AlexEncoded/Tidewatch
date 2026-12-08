@@ -23,6 +23,15 @@ variable "allowed_ip_ranges" {
   description = "Public IPv4 CIDR ranges allowed to reach the storage account; empty denies all public clients."
   type        = list(string)
   default     = []
+
+  validation {
+    condition = alltrue([
+      for ip_range in var.allowed_ip_ranges :
+      can(regex("^([0-9]{1,3}\\.){3}[0-9]{1,3}/([0-9]|[12][0-9]|3[0-2])$", ip_range)) &&
+      can(cidrhost(ip_range, 0))
+    ])
+    error_message = "Each allowed_ip_ranges entry must be a valid IPv4 CIDR range."
+  }
 }
 
 variable "location" {
