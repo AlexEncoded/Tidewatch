@@ -1,82 +1,85 @@
-# ADR-0002: Requisitos para estimar la dirección del oleaje
+# ADR-0002: Requirements for estimating wave direction
 
-- Estado: aceptada
-- Fecha: 2026-11-18
+[English](0002-directional-wave-estimation.md) | [Español](0002-directional-wave-estimation.es.md)
 
-## Contexto
+- Status: accepted
+- Date: 2026-11-18
 
-El análisis experimental actual combina el rango vertical de GNSS y la
-aceleración vertical de la IMU para estimar altura y período. La respuesta no
-incluye dirección. Las posiciones disponibles guardan latitud, longitud y
-altitud, y la IMU guarda aceleración y velocidad angular; no hay contrato que
-garantice heading/azimut calibrado, actitud de pitch/roll, frecuencia adecuada
-ni sincronización con precisión suficiente para una estimación direccional.
+## Context
 
-La documentación de NDBC/NOAA describe que sus mediciones direccionales usan
-movimiento vertical junto con azimut, pitch y roll, y obtienen información de
-dirección de relaciones espectrales entre movimiento de la boya y sus ejes
-horizontal/vertical ([FAQ de NDBC](https://www.ndbc.noaa.gov/faq/wave.shtml),
-[procedimientos de análisis](https://www.ndbc.noaa.gov/wavemeas.pdf)).
+The current experimental analysis combines the vertical GNSS range and
+vertical IMU acceleration to estimate wave height and period. Its response
+does not include direction. Available positions store latitude, longitude,
+and altitude, and the IMU stores acceleration and angular velocity; there is
+no contract guaranteeing calibrated heading/azimuth, pitch/roll attitude,
+sufficient sampling frequency, or synchronization precise enough for a
+directional estimate.
 
-La configuración actual tampoco es una fuente válida para validar esa
-capacidad: el simulador envía una muestra cada 10 segundos por defecto para una
-onda sintética de 30 segundos y genera coordenadas horizontales con offsets
-aleatorios de hasta 0,00002° (aproximadamente 2,2 m norte/sur y 1,8 m este/oeste
-a la latitud simulada). Esa variación no representa el desplazamiento horizontal
-de una boya causado por el oleaje.
+NDBC/NOAA documentation describes directional measurements that use vertical
+motion together with azimuth, pitch, and roll, and derive direction from
+spectral relationships between buoy motion and its horizontal/vertical axes
+([NDBC FAQ](https://www.ndbc.noaa.gov/faq/wave.shtml),
+[analysis procedures](https://www.ndbc.noaa.gov/wavemeas.pdf)).
 
-El simulador ofrece ahora un modo opt-in (`--wave-direction-degrees`) que
-genera una propagación sintética hacia un rumbo conocido, sincroniza la
-velocidad horizontal con la elevación y requiere un intervalo máximo de 3
-segundos. Sirve para preparar y probar entradas del futuro cálculo; no añade
-una estimación direccional al API ni cuenta como validación científica.
+The current configuration is also not a valid source for validating this
+capability: by default, the simulator sends one sample every 10 seconds for a
+synthetic 30-second wave and generates horizontal coordinates with random
+offsets up to 0.00002° (about 2.2 m north/south and 1.8 m east/west at the
+simulated latitude). This variation does not represent horizontal buoy
+displacement caused by waves.
 
-## Decisión
+The simulator now offers an opt-in mode (`--wave-direction-degrees`) that
+generates propagation toward a known heading, synchronizes horizontal
+velocity with elevation, and requires a maximum interval of 3 seconds. It
+prepares and tests inputs for a future calculation; it does not add a
+directional estimate to the API or count as scientific validation.
 
-No publicar una dirección de oleaje derivada de las señales actuales. Mantener
-el resultado limitado a altura y período, identificados como experimentales.
-Antes de habilitar dirección, definir e implementar una de estas entradas
-observables y sincronizadas:
+## Decision
 
-- GNSS de alta frecuencia con velocidad instantánea en ejes este, norte y arriba
-  (preferiblemente salida Doppler del receptor), cadencia y calidad documentadas; o
-- heave y desplazamientos/aceleraciones horizontales con pitch, roll y heading
-  referidos a un marco de coordenadas conocido.
+Do not publish wave direction derived from the current signals. Keep the
+result limited to height and period, identified as experimental. Before
+enabling direction, define and implement one of these observable, synchronized
+inputs:
 
-La API y la persistencia aceptan ahora los tres componentes de velocidad como
-campos opcionales, y el simulador direccional los deriva de su trayectoria
-sintética. Esto prepara el contrato y permite comprobar el transporte de datos;
-no demuestra que la velocidad GNSS real tenga la resolución, frecuencia ni
-calidad necesarias.
+- High-frequency GNSS with instantaneous east, north, and up velocity
+  (preferably receiver Doppler output), with documented cadence and quality; or
+- Heave and horizontal displacement/acceleration with pitch, roll, and heading
+  referenced to a known coordinate frame.
 
-Se añadió un prototipo offline `wave_direction_experiment.py` basado en
-espectros de elevación y velocidades horizontales GNSS (`eta/u/v`). Calcula la
-dirección media del primer momento en la frecuencia de máxima energía de
-elevación, con Welch y sin interpolar huecos. No reconstruye el espectro
-direccional completo, no está conectado a la API y solo se ha probado con ondas
-sintéticas. El umbral de concentración es heurístico, no un criterio de calidad
-validado.
+The API and persistence now accept the three velocity components as optional
+fields, and the directional simulator derives them from its synthetic
+trajectory. This prepares the contract and allows data transport to be tested;
+it does not demonstrate that real GNSS velocity has the resolution, frequency,
+or quality required.
 
-La estimación deberá especificar orientación (desde/hacia y referencia norte),
-tratamiento de gaps y calidad, y método espectral. No se aceptará solamente una
-dirección media de movimiento de la boya como dirección de ola.
+An offline prototype, `wave_direction_experiment.py`, was added based on
+spectra of elevation and horizontal GNSS velocities (`eta/u/v`). It calculates
+the mean first-moment direction at the frequency with maximum elevation
+energy, using Welch's method without interpolating gaps. It does not
+reconstruct the full directional spectrum, is not connected to the API, and
+has only been tested with synthetic waves. Its concentration threshold is
+heuristic and is not a validated quality criterion.
 
-## Criterios de validación
+The estimate must specify orientation (coming from/toward and north
+reference), gap and quality handling, and spectral method. A mean direction of
+buoy motion alone is not sufficient to claim wave direction.
 
-- Tests deterministas para orientación, sincronización, gaps, calidad y señales
-  sin energía direccional suficiente.
-- Casos sintéticos para comprobar el cálculo y sus límites; no cuentan como
-  validación física.
-- La simulación direccional deberá generar series sincronizadas con resolución
-  temporal suficiente y desplazamientos horizontales derivados de una
-  propagación definida, sin reutilizar jitter de posición aleatorio como señal.
-- Comparación de campo con una boya direccional de referencia en condiciones
-  representativas antes de etiquetar el resultado como operativo.
-- Respuesta API y métricas distinguen falta de datos y desacuerdo entre fuentes
-  sin inventar un ángulo.
+## Validation criteria
 
-## Consecuencias
+- Deterministic tests for orientation, synchronization, gaps, quality, and
+  signals without sufficient directional energy.
+- Synthetic cases to check the calculation and its limits; these do not count
+  as physical validation.
+- Directional simulation must generate synchronized series with sufficient
+  temporal resolution and horizontal displacement derived from defined
+  propagation, without reusing random position jitter as a signal.
+- Field comparison with a reference directional buoy under representative
+  conditions before labeling the result operational.
+- API responses and metrics distinguish missing data from disagreement between
+  sources without inventing an angle.
 
-El contrato de API no promete dirección de ola hasta que se cumplan esos
-requisitos. La estimación de altura y período existente permanece independiente
-y continúa marcada como experimental.
+## Consequences
+
+The API contract does not promise wave direction until these requirements are
+met. The existing height and period estimate remains independent and continues
+to be marked experimental.
