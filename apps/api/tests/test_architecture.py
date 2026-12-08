@@ -75,6 +75,56 @@ from app.adapters.postgres.analytics.wave_analysis import WaveAnalysisRepository
 API_APP = Path(__file__).parents[1] / "app"
 
 
+def imported_sensor_domain_modules(source: str, path: Path) -> set[str]:
+    imported_modules = set()
+    tree = ast.parse(source)
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported_modules.update(
+                alias.name
+                for alias in node.names
+                if alias.name == "app.domain.sensors"
+                or alias.name.startswith("app.domain.sensors.")
+            )
+            continue
+        if not isinstance(node, ast.ImportFrom):
+            continue
+
+        if node.level:
+            package_parts = [
+                "app",
+                *path.relative_to(API_APP).with_suffix("").parts[:-1],
+            ]
+            package_prefix = package_parts[: len(package_parts) - node.level + 1]
+            resolved_module = ".".join(
+                [*package_prefix, *(node.module or "").split(".")]
+            ).rstrip(".")
+        else:
+            resolved_module = node.module or ""
+
+        if resolved_module == "app.domain.sensors":
+            imported_submodules = {
+                alias.name
+                for alias in node.names
+                if (API_APP / "domain" / "sensors" / f"{alias.name}.py").is_file()
+            }
+            if imported_submodules:
+                imported_modules.update(
+                    f"{resolved_module}.{module}" for module in imported_submodules
+                )
+            else:
+                imported_modules.add(resolved_module)
+        elif resolved_module.startswith("app.domain.sensors."):
+            imported_modules.add(resolved_module)
+        elif resolved_module == "app.domain" and any(
+            alias.name == "sensors" for alias in node.names
+        ):
+            imported_modules.add("app.domain.sensors")
+
+    return imported_modules
+
+
 def untyped_function_signatures(directory: Path) -> list[str]:
     untyped_signatures = []
     for source_file in directory.rglob("*.py"):
@@ -2457,26 +2507,31 @@ def test_telemetry_sensor_domain_imports_are_explicitly_scoped() -> None:
     imported_sensor_modules = set()
 
     for path in telemetry_application.rglob("*.py"):
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
-            if not isinstance(node, ast.ImportFrom) or node.module is None:
-                continue
-            if node.level:
-                package_parts = [
-                    "app",
-                    *path.relative_to(API_APP).with_suffix("").parts[:-1],
-                ]
-                package_prefix = package_parts[: len(package_parts) - node.level + 1]
-                resolved_module = ".".join(
-                    [*package_prefix, *node.module.split(".")]
-                )
-            else:
-                resolved_module = node.module
-
-            if resolved_module.startswith("app.domain.sensors."):
-                imported_sensor_modules.add(resolved_module)
+        imported_sensor_modules.update(
+            imported_sensor_domain_modules(
+                path.read_text(encoding="utf-8"), path
+            )
+        )
 
     assert imported_sensor_modules == expected_sensor_modules
+
+
+def test_sensor_import_allowlist_resolves_all_import_forms() -> None:
+    source = "\n".join(
+        (
+            "import app.domain.sensors.temperature",
+            "from app.domain import sensors",
+            "from app.domain.sensors import temperature",
+            "from app.domain.sensors import SensorTelemetrySnapshot",
+        )
+    )
+
+    assert imported_sensor_domain_modules(
+        source, API_APP / "application" / "telemetry" / "imports.py"
+    ) == {
+        "app.domain.sensors",
+        "app.domain.sensors.temperature",
+    }
 
 
 def test_analytics_application_ports_use_structural_sensor_contracts() -> None:
