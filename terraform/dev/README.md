@@ -1,20 +1,22 @@
 # Development environment
 
-Entorno Azure de desarrollo. Usará nombres y recursos separados de staging y
-producción. La configuración sensible se inyectará desde el entorno de ejecución.
+[English](README.md) | [Español](README.es.md)
 
-## Recursos iniciales
+Azure development environment with names and resources separate from staging
+and production. Sensitive configuration is injected at runtime.
+
+## Initial resources
 
 - Resource Group `rg-tidewatch-dev`.
-- Azure Container Registry para las imágenes de API y worker.
-- Log Analytics Workspace para la futura observabilidad de AKS.
-- PostgreSQL Flexible Server privado con Private DNS y backup.
-- Azure Storage para dumps PostgreSQL, con HTTPS/TLS 1.2, acceso Entra sin
-  Shared Key, versiones de blobs y retención limitada.
-- AKS con Azure CNI, Workload Identity y acceso de lectura al ACR.
-- Azure Key Vault con autorización RBAC.
+- Azure Container Registry for API and worker images.
+- Log Analytics Workspace for future AKS observability.
+- Private PostgreSQL Flexible Server with Private DNS and backups.
+- Azure Storage for PostgreSQL dumps, with HTTPS/TLS 1.2, Entra access without
+  Shared Key, blob versions, and limited retention.
+- AKS with Azure CNI, Workload Identity, and read access to ACR.
+- Azure Key Vault with RBAC authorization.
 
-## Uso
+## Usage
 
 ```bash
 az login
@@ -26,23 +28,23 @@ terraform validate
 terraform plan -out dev.tfplan
 ```
 
-El `apply` se hará después de revisar nombres, región y presupuesto. El ACR
-está configurado sin usuario administrador; el acceso futuro se realizará con
-Managed Identity. PostgreSQL y AKS requieren recursos con coste, por lo que no
-deben desplegarse hasta confirmar el presupuesto.
+Run `apply` only after reviewing names, region, and budget. ACR is configured
+without an administrator account; future access will use Managed Identity.
+PostgreSQL and AKS require paid resources, so do not deploy them until the
+budget is confirmed.
 
-El módulo de backups crea la cuenta y la política de retención, pero no crea el
-contenedor ni asigna permisos de datos. Un administrador debe crear el
-contenedor privado `postgres-backups`; después, asigna `Storage Blob Data
-Contributor` al operador que subirá backups o `Storage Blob Data Reader` a
-identidades que solo restaurarán. Limita la asignación al contenedor. Estas
-identidades y `az login` son las que usan los scripts de backup/restore. El
-firewall de la cuenta deniega el tráfico por defecto: añade la IP pública del
-operador como CIDR `/32` en `backup_storage_allowed_ip_ranges` antes de aplicar
-Terraform. El valor de ejemplo `203.0.113.10/32` es reservado para documentación
-y se debe sustituir.
+The backup module creates the storage account and retention policy, but it does
+not create the container or assign data permissions. An administrator must
+create the private `postgres-backups` container, then assign `Storage Blob Data
+Contributor` to the operator who uploads backups, or `Storage Blob Data Reader`
+to identities that only restore. Scope the assignment to the container. These
+identities and `az login` are used by the backup/restore scripts. The storage
+firewall denies traffic by default: add the operator's public IP as a `/32`
+CIDR in `backup_storage_allowed_ip_ranges` before applying Terraform. The
+example value `203.0.113.10/32` is reserved for documentation and must be
+replaced.
 
-Para iniciar el contenedor tras aplicar Terraform:
+To create the container after applying Terraform:
 
 ```powershell
 $storageAccount = terraform output -raw backup_storage_account_name
@@ -54,12 +56,12 @@ az storage container create `
   --public-access off
 ```
 
-La cuenta mantiene endpoint público con firewall `Deny` y permite solo las IPs
-de la lista configurada, con autorización Entra; el acceso anónimo y Shared Key
-están deshabilitados. Esta configuración no sustituye un Private Endpoint ni
-una recuperación verificada en Azure. Los backups vigentes y sus versiones
-antiguas se eliminan tras 90 días por defecto; ajustar ambas retenciones y
-replicación según el RPO/RTO y el presupuesto antes de un despliegue real.
+The storage account has a public endpoint protected by a `Deny` firewall and
+allows only configured IPs, using Entra authorization. Anonymous access and
+Shared Key are disabled. This configuration does not replace a Private
+Endpoint or a verified recovery in Azure. Current backups and their older
+versions are deleted after 90 days by default; adjust both retention periods
+and replication according to RPO/RTO and budget before a real deployment.
 
-Los secretos de PostgreSQL no se crean desde este módulo. El siguiente paso será
-conectar Key Vault con AKS mediante Workload Identity y Secrets Store CSI Driver.
+PostgreSQL secrets are not created by this module. The next step is to connect
+Key Vault to AKS through Workload Identity and the Secrets Store CSI Driver.
