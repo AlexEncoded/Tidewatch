@@ -1,5 +1,7 @@
 # Physical buoy devices
 
+[English](devices.md) | [Español](devices.es.md)
+
 Each buoy can register one physical unit for channel `A` and one for channel
 `B`. Apply database migration `0046_devices` before using the registry.
 
