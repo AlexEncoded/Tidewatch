@@ -1,14 +1,16 @@
 # Argo CD on AKS
 
-Configuración GitOps para sincronizar los overlays de Kubernetes en AKS.
+[English](README.md) | [Español](README.es.md)
 
-Argo CD se autenticará usando Microsoft Entra ID y las aplicaciones utilizarán
-identidades administradas cuando necesiten acceder a servicios de Azure.
+GitOps configuration for synchronizing Kubernetes overlays to AKS.
 
-La primera aplicación está en `applications/tidewatch-dev.yaml`. Apunta al
-chart de `helm/tidewatch` y utiliza `values-dev.yaml` para el entorno de
-desarrollo.
+Argo CD will authenticate through Microsoft Entra ID. Applications will use
+managed identities when they need to access Azure services.
 
-Antes de sincronizarla en AKS hay que crear el Secret `tidewatch-database` en el
-namespace de destino. Más adelante lo sustituiremos por Azure Key Vault y
-Workload Identity.
+The first application definition is `applications/tidewatch-dev.yaml`. It
+points to the `helm/tidewatch` chart and uses `values-dev.yaml` for the
+development environment.
+
+Before syncing it to AKS, create the `tidewatch-database` Secret in the target
+namespace. This will later be replaced with Azure Key Vault and Workload
+Identity.
