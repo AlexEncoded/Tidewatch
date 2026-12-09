@@ -1,7 +1,9 @@
 # Helm on AKS
 
-Charts de la plataforma y de las aplicaciones desplegadas en AKS. Los valores
-por entorno no deben incluir secretos: estos se obtendrán desde Azure Key Vault.
+[English](README.md) | [Español](README.es.md)
 
-El primer chart funcional está en [`tidewatch/`](tidewatch/README.md) e incluye
-la API y el simulador de boyas.
+Helm charts for the platform and applications deployed to AKS. Environment
+values must not contain secrets; secrets are retrieved from Azure Key Vault.
+
+The first functional chart is in [`tidewatch/`](tidewatch/README.md) and
+includes the API and buoy simulator.
