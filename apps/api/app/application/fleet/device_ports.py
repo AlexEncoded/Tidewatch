@@ -3,7 +3,8 @@
 from collections.abc import Sequence
 from typing import Protocol
 
-from ...domain.fleet.devices import DeviceRegistrationCommand, DeviceSnapshot, DeviceStatusCommand
+from ...domain.fleet.devices import DeviceRegistrationCommand, DeviceStatusCommand
+from ...domain.shared.device import DeviceSnapshot
 
 
 class DeviceListingReader(Protocol):

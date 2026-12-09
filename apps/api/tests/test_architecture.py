@@ -2343,6 +2343,24 @@ def test_fleet_location_consumers_use_shared_domain_contract() -> None:
     assert not imports_package(persistence_modules, "app.domain.fleet.location")
 
 
+def test_fleet_device_consumers_use_shared_device_contracts() -> None:
+    roots = (
+        API_APP / "application" / "fleet",
+        API_APP / "adapters" / "postgres" / "fleet",
+    )
+    shared_contracts = {"DeviceSnapshot", "SensorChannel"}
+
+    for root in roots:
+        for path in root.rglob("*.py"):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if not isinstance(node, ast.ImportFrom):
+                    continue
+                if node.level and node.module == "domain.fleet.devices":
+                    imported_names = {alias.name for alias in node.names}
+                    assert not imported_names.intersection(shared_contracts), path
+
+
 def test_battery_application_validates_devices_through_scoped_reader_port() -> None:
     for module_name in ("battery_ingestion.py", "battery_queries.py"):
         source = (

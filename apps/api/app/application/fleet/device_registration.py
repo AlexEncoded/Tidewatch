@@ -3,10 +3,9 @@
 from ...domain.fleet.devices import (
     DeviceRegistrationCommand,
     DeviceRegistrationConflict,
-    DeviceSnapshot,
     validate_device_registration,
 )
-from ...domain.shared.device import SensorChannel
+from ...domain.shared.device import DeviceSnapshot, SensorChannel
 from .device_errors import DeviceRegistrationConflictError
 from .device_ports import DeviceRegistry
 from .ports import FleetMetrics

@@ -5,13 +5,13 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal, Protocol, runtime_checkable
 
-from ...domain.fleet.devices import SensorChannel
 from ...domain.fleet.buoy import (
     BuoyActivitySnapshot,
     BuoyLocationCommand,
     BuoySnapshot,
     BuoyStatusCommand,
 )
+from ...domain.shared.device import SensorChannel
 from ...domain.shared.location import LocationTelemetrySnapshot
 from ...domain.shared.battery import BatteryTelemetrySnapshot
 from ...domain.shared.sensor_family import SensorFamily

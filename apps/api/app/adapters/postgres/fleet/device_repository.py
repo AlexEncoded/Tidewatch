@@ -9,9 +9,9 @@ from sqlalchemy.orm import Session
 from ....domain.fleet.devices import (
     DeviceRegistrationCommand,
     DeviceRegistrationConflict,
-    DeviceSnapshot,
     DeviceStatusCommand,
 )
+from ....domain.shared.device import DeviceSnapshot
 from .entities import BuoyEntity, DeviceEntity
 from .mappers import device_snapshot
 from .utils import is_newer_timestamp
