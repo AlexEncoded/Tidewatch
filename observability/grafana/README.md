@@ -1,36 +1,38 @@
 # Grafana dashboards
 
-Dashboards versionados como JSON para Azure Managed Grafana o una instalación
-autogestionada.
+[English](README.md) | [Español](README.es.md)
 
-El dashboard `tidewatch-overview.json` muestra:
+Dashboards versioned as JSON for Azure Managed Grafana or a self-hosted
+installation.
 
-- Número total de lecturas aceptadas.
-- Tasa de errores HTTP 5xx de la API.
-- Disponibilidad de cada boya durante los últimos cinco minutos.
-- Disponibilidad de cada unidad física durante los últimos cinco minutos.
-- Temperatura actual por boya.
-- Boyas silenciosas.
-- Tiempo desde la última lectura.
-- Tasa de lecturas por calidad (`good`, `suspect` e `invalid`).
-- Nivel de batería por boya.
-- Vectores de aceleración y velocidad angular de la IMU por boya, canal y eje.
-- Iluminancia ambiental en lux por boya y canal redundante.
-- Velocidad y dirección del viento por boya y canal redundante.
-- Velocidad y dirección de corrientes marinas por boya y canal redundante.
-- Turbidez en NTU por boya y canal redundante.
-- Oxígeno disuelto en mg/L por boya y canal redundante.
-- pH por boya y canal redundante.
-- Conductividad en µS/cm por boya y canal redundante.
-- Clorofila-a en µg/L por boya y canal redundante.
-- Intensidad de lluvia en mm/h por boya y canal redundante.
-- Humedad relativa del aire en porcentaje por boya y canal redundante.
-- Temperatura del aire en °C por boya y canal redundante.
-- Presión atmosférica en kPa por boya y canal redundante.
-- Profundidad del altímetro acústico en metros por boya y canal redundante.
-- Estado actual de concordancia de periodo GNSS/IMU por boya.
-- Antigüedad de la última ejecución del análisis experimental de oleaje.
+The `tidewatch-overview.json` dashboard shows:
 
-La configuración de provisioning espera el dashboard en
-`/var/lib/grafana/dashboards/tidewatch`. El datasource Prometheus debe estar
-configurado con el nombre usado por la instalación de Grafana.
+- Total accepted readings.
+- API HTTP 5xx error rate.
+- Availability for each buoy over the last five minutes.
+- Availability for each physical unit over the last five minutes.
+- Current temperature per buoy.
+- Silent buoys.
+- Time since the latest reading.
+- Reading rate by quality (`good`, `suspect`, and `invalid`).
+- Battery level per buoy.
+- IMU acceleration and angular-velocity vectors per buoy, channel, and axis.
+- Ambient illuminance in lux per buoy and redundant channel.
+- Wind speed and direction per buoy and redundant channel.
+- Marine-current speed and direction per buoy and redundant channel.
+- Turbidity in NTU per buoy and redundant channel.
+- Dissolved oxygen in mg/L per buoy and redundant channel.
+- pH per buoy and redundant channel.
+- Conductivity in µS/cm per buoy and redundant channel.
+- Chlorophyll-a in µg/L per buoy and redundant channel.
+- Rainfall intensity in mm/h per buoy and redundant channel.
+- Relative air humidity as a percentage per buoy and redundant channel.
+- Air temperature in °C per buoy and redundant channel.
+- Atmospheric pressure in kPa per buoy and redundant channel.
+- Acoustic-altimeter depth in meters per buoy and redundant channel.
+- Current GNSS/IMU period agreement per buoy.
+- Age of the latest experimental wave-analysis run.
+
+Provisioning expects the dashboard at
+`/var/lib/grafana/dashboards/tidewatch`. Configure the Prometheus datasource
+with the name used by the Grafana installation.
