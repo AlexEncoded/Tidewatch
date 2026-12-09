@@ -1,27 +1,29 @@
 # Azure scripts
 
-Scripts auxiliares para autenticación, bootstrap, validación y operaciones.
+[English](README.md) | [Español](README.es.md)
 
-Los scripts deben ser idempotentes y comprobar siempre la suscripción y el
-entorno antes de modificar recursos.
+Helper scripts for authentication, bootstrapping, validation, and operations.
 
-Ejemplo de contexto esperado:
+Scripts should be idempotent and always verify the subscription and
+environment before changing resources.
+
+Expected context example:
 
 ```bash
 az account show
 az aks get-credentials --resource-group <RESOURCE_GROUP> --name <AKS_NAME>
 ```
 
-## Simulador de telemetría
+## Telemetry simulator
 
-Con la API local levantada, el simulador crea una boya de prueba y envía cada
-10 segundos lecturas A/B de temperatura, presión, salinidad y batería:
+With the local API running, the simulator creates a test buoy and sends A/B
+temperature, pressure, salinity, and battery readings every 10 seconds:
 
 ```bash
 python scripts/telemetry_simulator.py
 ```
 
-Para enviar un único lote o reutilizar una boya existente:
+To send a single batch or reuse an existing buoy:
 
 ```bash
 python scripts/telemetry_simulator.py --once
@@ -30,21 +32,29 @@ python scripts/telemetry_simulator.py --buoy-id TW-XXXXXXXX --device-b-clock-off
 python scripts/telemetry_simulator.py --buoy-id TW-XXXXXXXX --once --offline-device B
 ```
 
-El simulador mantiene cada lote sincronizado internamente y aplica por defecto
-un desfase de reloj de 1,5 segundos a la unidad B. Usa la opción para explorar
-desfases mayores y validar las métricas y alertas de reloj sin hardware real.
-Usa `--offline-device A` o `--offline-device B` para simular una unidad caída y
-comprobar que la unidad redundante sigue reportando.
+The simulator keeps each batch internally synchronized and applies a 1.5
+second clock offset to unit B by default. Use the option to explore larger
+offsets and validate clock metrics and alerts without real hardware. Use
+`--offline-device A` or `--offline-device B` to simulate a failed unit and
+check that its redundant counterpart keeps reporting.
 
-## Evaluación experimental del oleaje
+## Experimental wave evaluation
 
-Para comparar el estimador GNSS/IMU con alturas de ola de referencia medidas
-independientemente, usa el evaluador offline. Requiere ventanas separadas de
-calibración y validación; no modifica la configuración de la API:
+To compare the GNSS/IMU estimator with independently measured reference wave
+heights, use the offline evaluator. It requires separate calibration and
+validation windows and does not change the API configuration:
 
 ```bash
 python scripts/evaluate-wave-calibration.py data/labeled-waves.csv
 ```
 
-El formato CSV y las precauciones para interpretar los resultados están en
+The CSV format and cautions for interpreting results are in
 [`docs/wave-calibration.md`](../docs/wave-calibration.md).
+
+## Documentation checks
+
+Run the local Markdown link and language-selector checks with:
+
+```bash
+python scripts/check_markdown_docs.py
+```
