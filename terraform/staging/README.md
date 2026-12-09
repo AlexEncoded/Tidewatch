@@ -1,4 +1,6 @@
 # Staging environment
 
-Entorno Azure previo a producción para smoke tests, pruebas de integración,
-seguridad y validación de despliegues.
+[English](README.md) | [Español](README.es.md)
+
+This Azure environment sits before production and is used for smoke tests,
+integration and security testing, and deployment validation.
