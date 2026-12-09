@@ -1,5 +1,7 @@
 # Domain layer
 
+[English](README.md) | [Español](README.es.md)
+
 The domain package contains Tidewatch business rules that do not require a
 database, HTTP framework, metrics client, or persistence entity. Its services
 operate on simple values or small domain inputs and return immutable estimates
