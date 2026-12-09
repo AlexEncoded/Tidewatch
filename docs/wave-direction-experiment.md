@@ -1,5 +1,7 @@
 # GNSS directional-wave experiment
 
+[English](wave-direction-experiment.md) | [Español](wave-direction-experiment.es.md)
+
 Tidewatch contains an offline prototype in
 `apps/api/app/domain/wave_direction_experiment.py`. It uses synchronized
 surface elevation (`eta`) and east/north GNSS velocity (`u`, `v`) samples,
