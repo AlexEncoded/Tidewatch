@@ -1,29 +1,31 @@
-# Runbook: boya silenciosa
+# Runbook: silent buoy
 
-## Señal
+[English](buoy-silent.md) | [Español](buoy-silent.es.md)
 
-Prometheus dispara `TidewatchBuoySilent` cuando una boya activa no comunica
-durante más de 30 minutos. La misma situación aparece en
-`/api/v1/maintenance/issues` como `silent_buoy`.
+## Signal
 
-## Diagnóstico
+Prometheus fires `TidewatchBuoySilent` when an active buoy has not reported
+for more than 30 minutes. The same condition appears in
+`/api/v1/maintenance/issues` as `silent_buoy`.
 
-1. Consultar la incidencia y confirmar la boya afectada.
-2. Revisar `last_seen_at` y las últimas lecturas de cada sensor.
-3. Comprobar si existe discrepancia A/B o batería baja.
-4. Revisar logs del worker, API y conectividad de la boya.
-5. Confirmar que la boya no está intencionadamente en `maintenance`.
+## Diagnosis
 
-## Acción
+1. Review the issue and confirm which buoy is affected.
+2. Check `last_seen_at` and the latest readings from each sensor.
+3. Check for an A/B discrepancy or low battery.
+4. Review worker and API logs, and verify buoy connectivity.
+5. Confirm the buoy is not intentionally in `maintenance` status.
 
-- Si la boya está accesible, reiniciar el proceso de adquisición y verificar
-  una lectura de ambos canales.
-- Si la batería está por debajo del 20 %, abrir intervención de mantenimiento.
-- Si solo falla un canal, mantener la boya bajo observación y sustituir el
-  sensor degradado.
-- No marcar la boya como recuperada hasta observar telemetría válida.
+## Action
 
-## Verificación
+- If the buoy is reachable, restart its acquisition process and verify a
+  reading from both channels.
+- If the battery is below 20%, open a maintenance intervention.
+- If only one channel has failed, keep the buoy under observation and replace
+  the degraded sensor.
+- Do not mark the buoy as recovered until valid telemetry is observed.
+
+## Verification
 
 ```bash
 curl http://localhost:8000/api/v1/maintenance/issues
@@ -31,5 +33,5 @@ curl http://localhost:8000/api/v1/buoys/<BUOY_ID>/sensor-health
 curl http://localhost:8000/api/v1/buoys/<BUOY_ID>/battery
 ```
 
-Registrar la causa, duración y acción tomada en un postmortem si el incidente
-ha afectado a datos o disponibilidad.
+Record the cause, duration, and action taken in a postmortem if the incident
+affected data or availability.
