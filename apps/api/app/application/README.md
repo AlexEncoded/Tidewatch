@@ -1,5 +1,7 @@
 # Application layer
 
+[English](README.md) | [Español](README.es.md)
+
 This package contains the application services that coordinate Tidewatch use
 cases. Services depend on context-specific input ports and call domain
 services. HTTP adapters map application and domain results to response models.
