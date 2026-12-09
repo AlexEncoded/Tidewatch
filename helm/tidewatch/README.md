@@ -1,22 +1,24 @@
 # Tidewatch Helm chart
 
-Chart para desplegar el frontend, la API y el simulador de boyas en AKS.
+[English](README.md) | [Español](README.es.md)
 
-## Requisito
+Chart for deploying the frontend, API, and buoy simulator to AKS.
 
-Debe existir un Secret con la URL de PostgreSQL:
+## Requirement
+
+A Secret containing the PostgreSQL URL must exist:
 
 ```bash
 kubectl create secret generic tidewatch-database \
   --from-literal=DATABASE_URL='postgresql+psycopg://USER:PASSWORD@HOST:5432/tidewatch'
 ```
 
-En producción, este Secret será sustituido por Azure Key Vault y Workload
-Identity. No se deben guardar credenciales en `values.yaml`.
+In production, Azure Key Vault and Workload Identity will replace this Secret.
+Do not store credentials in `values.yaml`.
 
-El chart incluye una integración opcional con Secrets Store CSI Driver. Para
-usarla, instala previamente el driver y habilita el bloque con los valores de
-Key Vault:
+The chart includes optional integration with the Secrets Store CSI Driver. To
+use it, install the driver first and enable the block with the Key Vault
+values:
 
 ```bash
 helm upgrade --install tidewatch ./helm/tidewatch \
@@ -28,16 +30,15 @@ helm upgrade --install tidewatch ./helm/tidewatch \
   --set keyVault.databaseSecretName=database-url
 ```
 
-La opción sincroniza el secreto `DATABASE_URL` con el Secret Kubernetes que
-consume la API; cuando está activa, la API lee el fichero montado para evitar
-depender de que el Secret exista antes del primer arranque. Permanece
-desactivada por defecto y requiere validar el acceso en un AKS real antes de
-usarla en producción.
-Al activar Key Vault, el chart asocia automáticamente la ServiceAccount de
-Workload Identity al pod de la API.
+This option syncs the `DATABASE_URL` secret with the Kubernetes Secret
+consumed by the API. When enabled, the API reads the mounted file so it does
+not depend on the Secret existing before its first startup. The option is
+disabled by default; validate access in a real AKS cluster before using it in
+production. When Key Vault is enabled, the chart automatically associates the
+Workload Identity ServiceAccount with the API pod.
 
-Para activar Workload Identity en el API, usa el `client_id` de la salida
-`tidewatch_api_workload_identity_client_id` de Terraform:
+To enable Workload Identity for the API, use the
+`tidewatch_api_workload_identity_client_id` Terraform output:
 
 ```bash
 helm upgrade --install tidewatch ./helm/tidewatch \
@@ -45,7 +46,7 @@ helm upgrade --install tidewatch ./helm/tidewatch \
   --set workloadIdentity.clientId=<USER_ASSIGNED_IDENTITY_CLIENT_ID>
 ```
 
-## Instalar
+## Install
 
 ```bash
 helm upgrade --install tidewatch ./helm/tidewatch \
@@ -53,7 +54,7 @@ helm upgrade --install tidewatch ./helm/tidewatch \
   --create-namespace
 ```
 
-Para usar imágenes de ACR:
+To use images from ACR:
 
 ```bash
 helm upgrade --install tidewatch ./helm/tidewatch \
@@ -63,8 +64,8 @@ helm upgrade --install tidewatch ./helm/tidewatch \
   --set worker.image.tag=<IMAGE_TAG>
 ```
 
-El Ingress está desactivado por defecto. Para activarlo cuando exista un
-controller compatible:
+Ingress is disabled by default. Enable it when a compatible controller is
+available:
 
 ```bash
 helm upgrade --install tidewatch ./helm/tidewatch \
@@ -73,7 +74,6 @@ helm upgrade --install tidewatch ./helm/tidewatch \
   --set ingress.host=tidewatch.example.com
 ```
 
-La estimación experimental de oleaje usa `api.waveImuHeightFactor` para
-convertir la variabilidad vertical de la IMU. Su valor por defecto es `0.1`;
-ajústalo solo con datos de calibración de la boya y mantén documentado el
-valor usado en cada entorno.
+Experimental wave estimation uses `api.waveImuHeightFactor` to convert
+vertical IMU variability. Its default is `0.1`; adjust it only with buoy
+calibration data and document the value used in each environment.
