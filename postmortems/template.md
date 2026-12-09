@@ -1,41 +1,43 @@
-# Postmortem: <título del incidente>
+# Postmortem: <incident title>
 
-- Fecha:
-- Entorno:
-- Severidad:
-- Responsable:
-- Duración:
+[English](template.md) | [Español](template.es.md)
 
-## Resumen
+- Date:
+- Environment:
+- Severity:
+- Owner:
+- Duration:
 
-Qué ocurrió y cuál fue el impacto observable.
+## Summary
 
-## Línea temporal
+What happened and the observable impact.
 
-| Hora | Evento |
+## Timeline
+
+| Time | Event |
 |---|---|
 |  |  |
 
-## Impacto
+## Impact
 
-- Boyas afectadas:
-- Lecturas perdidas o inválidas:
-- Usuarios o equipos afectados:
+- Affected buoys:
+- Lost or invalid readings:
+- Affected users or teams:
 
-## Causa raíz
+## Root cause
 
-Describir la causa técnica y las condiciones que la permitieron.
+Describe the technical cause and the conditions that allowed it.
 
-## Detección y respuesta
+## Detection and response
 
-Qué alerta lo detectó, qué acciones se tomaron y cuánto tardó la recuperación.
+Which alert detected it, what actions were taken, and how long recovery took.
 
-## Acciones
+## Actions
 
-| Acción | Responsable | Prioridad | Estado |
+| Action | Owner | Priority | Status |
 |---|---|---|---|
 |  |  |  |  |
 
-## Aprendizajes
+## Lessons learned
 
-Qué funcionó, qué falló y qué cambiará en el sistema o en el proceso.
+What worked, what failed, and what will change in the system or process.
