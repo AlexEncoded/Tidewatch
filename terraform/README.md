@@ -1,28 +1,31 @@
-# Azure Infrastructure
+# Azure infrastructure
 
-Infraestructura de Azure gestionada con Terraform.
+[English](README.md) | [Español](README.es.md)
 
-## Recursos previstos
+Azure infrastructure managed with Terraform.
 
-| Área | Servicio Azure |
+## Planned resources
+
+| Area | Azure service |
 |---|---|
-| Red | Virtual Network, subnets, NSG y Private DNS |
-| Contenedores | AKS y Azure Container Registry |
-| Datos | PostgreSQL Flexible Server |
-| Secretos | Azure Key Vault |
-| Observabilidad | Log Analytics, Azure Monitor y Managed Prometheus |
-| Identidad | Microsoft Entra ID y Managed Identity |
-| Recuperación | Azure Blob privado con autenticación Entra, versionado y soft delete |
+| Network | Virtual Network, subnets, NSGs, and Private DNS |
+| Containers | AKS and Azure Container Registry |
+| Data | PostgreSQL Flexible Server |
+| Secrets | Azure Key Vault |
+| Observability | Log Analytics, Azure Monitor, and Managed Prometheus |
+| Identity | Microsoft Entra ID and Managed Identity |
+| Recovery | Private Azure Blob Storage with Entra authentication, versioning, and soft delete |
 
-## Convenciones
+## Conventions
 
-- Cada entorno vive en su propia carpeta (`dev`, `staging`, `production`).
-- Los secretos se obtienen desde Key Vault o desde el pipeline; nunca se guardan
-  en `.tfvars` versionados.
-- El estado remoto se almacenará en Azure Storage con bloqueo mediante Blob Lease.
-- Los nombres y tags deben incluir entorno, aplicación y propietario.
+- Each environment lives in its own directory (`dev`, `staging`, `production`).
+- Secrets are retrieved from Key Vault or the pipeline; never store them in
+  versioned `.tfvars` files.
+- Remote state will be stored in Azure Storage with locking through a Blob
+  Lease.
+- Names and tags must include the environment, application, and owner.
 
-## Requisitos locales
+## Local requirements
 
 ```bash
 az login
@@ -32,15 +35,15 @@ terraform validate
 terraform plan
 ```
 
-Antes de ejecutar `apply` hay que crear el Storage Account del estado remoto y
-configurar el backend según el entorno.
+Before running `apply`, create the remote-state Storage Account and configure
+the backend for the environment.
 
-La base de datos local de desarrollo se ejecuta mediante el `docker-compose.yml`
-de la raíz. En Azure se sustituirá por PostgreSQL Flexible Server sin cambiar el
-contrato de conexión de la aplicación.
+The local development database runs through the root `docker-compose.yml`. In
+Azure, it will be replaced by PostgreSQL Flexible Server without changing the
+application's connection contract.
 
-El entorno `dev` provisiona una cuenta dedicada para dumps PostgreSQL con
-firewall `Deny` por defecto. Revisa `terraform/dev/README.md` para permitir la IP
-del operador, crear el contenedor privado y limitar los roles de datos. El
-módulo no despliega recursos: revisa presupuesto y conectividad antes de ejecutar
+The `dev` environment provisions a dedicated account for PostgreSQL dumps with
+a default `Deny` firewall. See `terraform/dev/README.md` to allow the
+operator's IP, create the private container, and restrict data roles. The
+module does not deploy resources; review budget and connectivity before running
 `terraform apply`.
