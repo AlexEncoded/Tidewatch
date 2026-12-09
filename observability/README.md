@@ -1,161 +1,170 @@
 # Azure observability
 
-La observabilidad combinará:
+[English](README.md) | [Español](README.es.md)
 
-- Azure Monitor y Container Insights para el clúster AKS.
-- Managed Prometheus para métricas Prometheus.
-- Azure Managed Grafana para dashboards.
-- Log Analytics y Loki según la necesidad de logs.
-- Alertas de Azure Monitor y alertas propias de Prometheus.
+## Platform signals
 
-Los dashboards, reglas y alertas deben mantenerse como código siempre que sea
-posible.
+The observability stack combines:
 
-La API emite una línea por petición a stdout con `method`, `path`, `status_code`
-y `duration_ms`. El colector del entorno debe recoger stdout del contenedor y
-añadir las etiquetas de pod, namespace y entorno; la aplicación no escribe
-logs en disco.
-También expone `tidewatch_http_requests_total` y
-`tidewatch_http_request_duration_seconds`, con etiquetas de baja cardinalidad
-para método y estado HTTP, para construir paneles de tasa y latencia.
-Las decisiones de fallback quedan disponibles en el histórico de salud para
-auditoría y no sustituyen las lecturas originales.
-La métrica `tidewatch_sensor_health_decision` publica la decisión actual por
-familia y boya con valor `1` solo para la decisión activa.
-La regla `TidewatchSensorDecisionInvalid` eleva a crítica una decisión
-`invalid` mantenida durante cinco minutos.
-La regla `TidewatchSensorFallbackActive` eleva un warning cuando una familia
-opera durante diez minutos con `fallback_a` o `fallback_b`; sirve para
-planificar mantenimiento antes de perder ambos canales.
-La IMU publica sus componentes de aceleración y velocidad angular por eje, y
-el diagnóstico A/B compara la magnitud del delta de aceleración en
+- Azure Monitor and Container Insights for the AKS cluster.
+- Managed Prometheus for Prometheus metrics.
+- Azure Managed Grafana for dashboards.
+- Log Analytics and Loki for logs as needed.
+- Azure Monitor alerts and Prometheus alerts.
+
+Keep dashboards, rules, and alerts as code wherever possible.
+
+## API requests and sensor health
+
+The API writes one stdout line per request with `method`, `path`,
+`status_code`, and `duration_ms`. The environment collector should collect
+container stdout and attach pod, namespace, and environment labels; the
+application does not write logs to disk.
+
+The API also exposes `tidewatch_http_requests_total` and
+`tidewatch_http_request_duration_seconds` with low-cardinality method and HTTP
+status labels for rate and latency panels. Fallback decisions remain available
+in sensor-health history for auditing and do not replace the original readings.
+`tidewatch_sensor_health_decision` publishes the current decision per family
+and buoy, with value `1` only for the active decision.
+`TidewatchSensorDecisionInvalid` raises a critical alert when an `invalid`
+decision remains active for five minutes. `TidewatchSensorFallbackActive`
+raises a warning when a family operates with `fallback_a` or `fallback_b` for
+ten minutes, allowing maintenance to be planned before both channels are lost.
+The IMU publishes acceleration and angular-velocity components per axis; A/B
+diagnostics compare acceleration-delta magnitude in
 `imu_acceleration_delta_mps2`.
 
-La API expone `/metrics` y ya existe una configuración inicial en
-`prometheus/prometheus.yml`, junto con reglas para detectar boyas silenciosas y
-sensores redundantes degradados y lecturas inválidas recientes en
-`alerts/tidewatch.rules.yml`. La métrica `tidewatch_reading_quality_total`
-permite separar la calidad por boya, familia de sensor y canal.
-También publica `tidewatch_buoy_movement_speed_mps` para observar deriva y
-alertar cuando supera el umbral experimental configurado.
-La salud energética dual se expone con `tidewatch_battery_device_percent` y
+The API exposes `/metrics`. An initial configuration is available in
+`prometheus/prometheus.yml`, with rules in `alerts/tidewatch.rules.yml` for
+silent buoys, degraded redundant sensors, and recent invalid readings.
+`tidewatch_reading_quality_total` separates reading quality by buoy, sensor
+family, and channel. `tidewatch_buoy_movement_speed_mps` tracks drift and
+supports alerts above the configured experimental threshold. Dual energy
+health is exposed through `tidewatch_battery_device_percent` and
 `tidewatch_battery_delta_percent`.
 
-Las reglas de disponibilidad mantienen el SLO mensual del 99,99% y también
-evalúan burn rate rápido: una boya o dispositivo dispara una alerta warning
-cuando su disponibilidad cae por debajo de 99,85% tanto en cinco minutos como
-en una hora, sostenida durante dos minutos. Esta alerta temprana complementa
-la alerta de incumplimiento del objetivo mensual; los umbrales deben revisarse
-con datos de operación reales.
-La ausencia de una unidad se publica como `tidewatch_redundant_device_missing`
-y dispara una alerta crítica tras cinco minutos.
-`tidewatch_device_clock_offset_seconds` compara la marca de tiempo de la última
-medición de la unidad con la hora de recepción de la API. La alerta
-`TidewatchDeviceClockSkew` avisa si la diferencia absoluta supera dos minutos
-durante cinco minutos; una entrega retrasada también puede contribuir a esa
-diferencia, por lo que conviene revisar la conectividad junto con la
-sincronización del reloj.
-Cada lote puede incluir `device_runtime` con porcentajes de CPU y memoria por
-unidad. Las métricas `tidewatch_device_cpu_usage_percent` y
-`tidewatch_device_memory_usage_percent` alimentan el dashboard y las alertas
-warning `TidewatchDeviceHighCpu` y `TidewatchDeviceHighMemory` cuando el uso
-supera 90% durante cinco minutos.
-Los campos opcionales de comunicación permiten publicar pérdida de paquetes y
-latencia round-trip por unidad. `TidewatchDevicePacketLoss` alerta por encima
-del 5% y `TidewatchDeviceHighNetworkLatency` por encima de 2.000 ms durante
-cinco minutos; son umbrales iniciales que deben ajustarse al enlace desplegado.
-También se aceptan RSSI (`tidewatch_device_signal_strength_dbm`) y relación
-señal/ruido (`tidewatch_device_signal_to_noise_ratio_db`) por unidad física.
-Se publican para diagnóstico; los umbrales dependen de la tecnología y el
-enlace desplegado.
-La cola durable publica en `/metrics` los jobs por estado,
-`tidewatch_telemetry_ingestion_oldest_pending_seconds`, leases vencidos, jobs
-reintentados y suma de intentos. Se refrescan desde PostgreSQL en cada scrape
-y no usan identificadores de job como etiquetas. Las alertas
+## Availability and device health
+
+Availability rules maintain a monthly 99.99% SLO and evaluate fast burn rate.
+A buoy or device triggers a warning when availability stays below 99.85% over
+both five-minute and one-hour windows for two minutes. This early warning
+complements the monthly target alert; tune thresholds with operational data.
+Missing units are published as `tidewatch_redundant_device_missing` and trigger
+a critical alert after five minutes.
+
+`tidewatch_device_clock_offset_seconds` compares a unit's latest measurement
+timestamp with the API receipt time. `TidewatchDeviceClockSkew` warns when the
+absolute difference exceeds two minutes for five minutes. Delayed delivery can
+also contribute, so check connectivity along with clock synchronization.
+
+Each batch may include `device_runtime` with CPU and memory percentages per
+unit. The `tidewatch_device_cpu_usage_percent` and
+`tidewatch_device_memory_usage_percent` metrics feed the dashboard and the
+`TidewatchDeviceHighCpu` and `TidewatchDeviceHighMemory` warnings when usage
+exceeds 90% for five minutes.
+
+Optional communication fields publish packet loss and round-trip latency per
+unit. `TidewatchDevicePacketLoss` alerts above 5%, and
+`TidewatchDeviceHighNetworkLatency` above 2,000 ms, each for five minutes.
+These are initial thresholds and should be tuned to the deployed link. RSSI
+(`tidewatch_device_signal_strength_dbm`) and signal-to-noise ratio
+(`tidewatch_device_signal_to_noise_ratio_db`) are also accepted per physical
+unit and published for diagnosis; thresholds depend on the technology and
+deployed link.
+
+The durable queue exposes jobs by status,
+`tidewatch_telemetry_ingestion_oldest_pending_seconds`, expired leases,
+retried jobs, and total attempts at `/metrics`. Values refresh from PostgreSQL
+on every scrape and do not use job IDs as labels. The alerts
 `TidewatchTelemetryQueueBacklog`, `TidewatchTelemetryQueueOldestJob`,
 `TidewatchTelemetryQueueExpiredLease`,
-`TidewatchTelemetryQueueRetryingJobs` y
-`TidewatchTelemetryQueueTerminalFailures` detectan congestión y fallos; el
-dashboard incluye paneles de profundidad y antigüedad de la cola.
-La ausencia de un canal ambiental se publica como
-`tidewatch_sensor_channel_missing` con las etiquetas de familia y canal, y
-dispara una alerta de mantenimiento tras cinco minutos.
-La disponibilidad de la API se publica como la recording rule
-`tidewatch:api_availability_ratio5m`, calculada a partir de
-`tidewatch_http_requests_total` y protegida contra divisiones por cero. La
-alerta `TidewatchApiServerErrors` avisa cuando esa disponibilidad cae por
-debajo del 99% durante cinco minutos; el panel de errores 5xx reutiliza la
-misma serie para mantener una única definición operativa.
-`TidewatchApiTargetUnavailable` detecta aparte que Prometheus no pueda scrapear
-el endpoint `/metrics`, un caso en el que las métricas basadas en peticiones
-dejan de estar disponibles.
-La disponibilidad objetivo del 99,99% por boya y unidad física sigue pendiente
-de validación completa en un entorno desplegado. Las recording rules
-`tidewatch:buoy_availability_ratio5m` y
-`tidewatch:device_availability_ratio5m` sirven para investigar cortes recientes;
-las variantes `*_ratio30d` miden el objetivo de disponibilidad sobre los últimos
-30 días (o desde la primera muestra de Prometheus si la serie es más reciente).
-La ventana de 30 días se evalúa con una resolución de un minuto.
-Se considera disponible si el último heartbeat tiene menos de 30 segundos
-(tres intervalos esperados de telemetría de 10 segundos).
-Las series se restauran desde las unidades registradas al arrancar la API y las
-unidades nuevas se publican desde su registro; una unidad sin ningún heartbeat
-parte de timestamp cero y cuenta como no disponible.
-`TidewatchBuoyAvailabilityBelowTarget` y
-`TidewatchDeviceAvailabilityBelowTarget` alertan cuando la proporción 30d cae
-por debajo del 99,99%. El dashboard conserva ambas ventanas, 5m y 30d. La
-disponibilidad del 99,99% equivale a un presupuesto de 4,32 minutos en 30 días;
-los paneles de error budget muestran qué porcentaje de ese margen queda. La
-correlación con RPO/RTO sigue pendiente de pruebas de despliegue.
+`TidewatchTelemetryQueueRetryingJobs`, and
+`TidewatchTelemetryQueueTerminalFailures` detect congestion and failures. The
+dashboard includes queue-depth and queue-age panels.
 
-La humedad del aire se observa con `tidewatch_current_humidity_percent` y su
-delta A/B queda registrada como `humidity_delta_percent`.
-La temperatura del aire se observa con `tidewatch_current_air_temperature_celsius`
-y su delta A/B queda registrada como `air_temperature_delta_celsius`.
-La presión atmosférica se observa con `tidewatch_current_atmospheric_pressure_kpa`
-y su delta A/B queda registrada como `atmospheric_pressure_delta_kpa`.
-El altímetro acústico se observa con
-`tidewatch_current_acoustic_altimeter_depth_meters` y su delta A/B queda
-registrada como `acoustic_altimeter_delta_meters`.
-La primera fase GNSS se observa con `tidewatch_current_gnss_altitude_meters`,
-`tidewatch_current_gnss_speed_mps`, `tidewatch_current_gnss_hdop` y
-`tidewatch_current_gnss_satellites` por boya.
-El sensor acústico submarino se observa con
-`tidewatch_current_underwater_acoustic_echo_intensity_db` por boya y canal.
-Su diagnóstico A/B calcula `underwater_acoustic_delta_db` y considera degradada
-la familia cuando la diferencia supera 5 dB.
-La estimación experimental de oleaje se expone como
-`tidewatch_current_estimated_wave_height_m` por boya; combina el rango vertical
-GNSS con la variabilidad de aceleración vertical de la IMU.
-The same flow exposes `tidewatch_current_estimated_wave_period_seconds` per
-buoy for the experimental period estimate; it should be validated against
-calibrated field data before operational decisions.
-La regla `TidewatchExperimentalWaveHigh` genera un warning si supera 2 m
-durante diez minutos, únicamente para revisión y validación de calibración.
-La recording rule `tidewatch:wave_gnss_rejection_ratio` calcula por boya la
-fracción de fixes GNSS rechazados por satélites o HDOP sobre el total de fixes
-evaluados; su valor va de 0 a 1 y Grafana lo muestra como porcentaje. La alerta
-`TidewatchWaveGnssQualityDegraded` avisa si supera el 50 % durante diez minutos
-y el análisis es reciente. Ese umbral es un indicador operativo inicial y
-requiere calibración con datos de campaña. `promtool` cubre muestras válidas,
-ausencia de rechazos y rechazo total, además de la alerta.
+Missing environmental channels are published as
+`tidewatch_sensor_channel_missing` with family and channel labels and trigger a
+maintenance alert after five minutes.
 
-El dashboard inicial de Grafana está en `grafana/dashboards/` y se provisiona
-con la configuración de `grafana/provisioning/`.
+API availability is published as the recording rule
+`tidewatch:api_availability_ratio5m`, calculated from
+`tidewatch_http_requests_total` and protected against division by zero.
+`TidewatchApiServerErrors` warns when availability falls below 99% for five
+minutes. The 5xx error panel reuses the same series to keep one operational
+definition. `TidewatchApiTargetUnavailable` separately detects when Prometheus
+cannot scrape `/metrics`, when request-based metrics are unavailable.
 
-Las reglas Prometheus se validan en CI con `promtool` usando la imagen oficial
-de Prometheus fijada en `prom/prometheus:v2.55.1`.
+The 99.99% availability target per buoy and physical unit still needs full
+validation in a deployed environment. The recording rules
+`tidewatch:buoy_availability_ratio5m` and
+`tidewatch:device_availability_ratio5m` help investigate recent outages; their
+`*_ratio30d` counterparts measure the target over the previous 30 days (or
+since Prometheus first observed the series, if it is newer). The 30-day window
+is evaluated at one-minute resolution. A unit is considered available when
+its last heartbeat is less than 30 seconds old (three expected 10-second
+telemetry intervals).
 
-La lluvia se observa con `tidewatch_current_rainfall_mm_h` y su delta A/B queda
-registrada como `rainfall_delta_mm_h` en el historial de salud.
+Series are restored from registered units when the API starts, and new units
+are published after registration. A unit with no heartbeat starts at timestamp
+zero and counts as unavailable. `TidewatchBuoyAvailabilityBelowTarget` and
+`TidewatchDeviceAvailabilityBelowTarget` alert when the 30-day ratio falls
+below 99.99%. The dashboard keeps both the 5-minute and 30-day windows. A
+99.99% objective allows 4.32 minutes of downtime over 30 days; error-budget
+panels show how much remains. Correlation with RPO/RTO still needs deployment
+testing.
 
-El oxígeno disuelto se observa con `tidewatch_current_dissolved_oxygen_mg_l`
-por boya y canal, y su consistencia redundante queda registrada en
-`dissolved_oxygen_delta_mg_l`.
-El pH se observa con `tidewatch_current_ph` y su delta A/B queda registrada
-como `ph_delta`; la conductividad usa `tidewatch_current_conductivity_us_cm` y
-`conductivity_delta_us_cm` para el histórico redundante.
-La clorofila-a se observa con `tidewatch_current_chlorophyll_a_ug_l` y su
-delta A/B queda registrada como `chlorophyll_a_delta_ug_l`.
-El pH se observa con `tidewatch_current_ph` por boya y canal, y su delta A/B
-queda registrada como `ph_delta` en el historial de salud.
+## Sensor family metrics
+
+- Air humidity uses `tidewatch_current_humidity_percent`; its A/B delta is
+  stored as `humidity_delta_percent`.
+- Air temperature uses `tidewatch_current_air_temperature_celsius`; its A/B
+  delta is stored as `air_temperature_delta_celsius`.
+- Atmospheric pressure uses `tidewatch_current_atmospheric_pressure_kpa`; its
+  A/B delta is stored as `atmospheric_pressure_delta_kpa`.
+- The acoustic altimeter uses
+  `tidewatch_current_acoustic_altimeter_depth_meters`; its A/B delta is stored
+  as `acoustic_altimeter_delta_meters`.
+- The first GNSS phase exposes `tidewatch_current_gnss_altitude_meters`,
+  `tidewatch_current_gnss_speed_mps`, `tidewatch_current_gnss_hdop`, and
+  `tidewatch_current_gnss_satellites` per buoy.
+- Underwater acoustic readings use
+  `tidewatch_current_underwater_acoustic_echo_intensity_db` per buoy and
+  channel. A/B diagnostics calculate `underwater_acoustic_delta_db` and mark
+  the family degraded when the difference exceeds 5 dB.
+
+Experimental wave height is exposed as
+`tidewatch_current_estimated_wave_height_m` per buoy. It combines the vertical
+GNSS range with vertical IMU acceleration variability. The same flow exposes
+`tidewatch_current_estimated_wave_period_seconds` per buoy for experimental
+period estimation; validate it against calibrated field data before making
+operational decisions. `TidewatchExperimentalWaveHigh` raises a warning above
+2 m for ten minutes, for review and calibration validation only.
+
+The recording rule `tidewatch:wave_gnss_rejection_ratio` calculates, per buoy,
+the share of GNSS fixes rejected for satellite count or HDOP out of all
+evaluated fixes. Its value ranges from 0 to 1, and Grafana displays it as a
+percentage. `TidewatchWaveGnssQualityDegraded` warns when it exceeds 50% for
+ten minutes and the analysis is recent. This initial operational threshold
+needs calibration with campaign data. `promtool` covers valid samples, no
+rejections, total rejection, and the alert.
+
+The initial Grafana dashboard is in `grafana/dashboards/` and is provisioned
+with the configuration in `grafana/provisioning/`.
+
+Prometheus rules are validated in CI with `promtool` using the pinned official
+Prometheus image `prom/prometheus:v2.55.1`.
+
+- Rainfall uses `tidewatch_current_rainfall_mm_h`; its A/B delta is stored as
+  `rainfall_delta_mm_h` in sensor-health history.
+- Dissolved oxygen uses `tidewatch_current_dissolved_oxygen_mg_l` per buoy and
+  channel. Its redundant-sensor consistency is stored in
+  `dissolved_oxygen_delta_mg_l`.
+- pH uses `tidewatch_current_ph` and stores its A/B delta as `ph_delta`.
+  Conductivity uses `tidewatch_current_conductivity_us_cm` and
+  `conductivity_delta_us_cm` for redundant history.
+- Chlorophyll-a uses `tidewatch_current_chlorophyll_a_ug_l`; its A/B delta is
+  stored as `chlorophyll_a_delta_ug_l`.
+
+pH is published per buoy and channel; its A/B delta is stored as `ph_delta` in
+sensor-health history.
