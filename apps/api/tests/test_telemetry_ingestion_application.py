@@ -1,30 +1,37 @@
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
+import pytest
+
+from app.application.sensors.sensor_snapshot_factory import build_sensor_snapshot
+from app.adapters.postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepository
 from app.application.telemetry.ingestion import (
     TELEMETRY_FAMILIES,
     build_location_snapshot,
-    build_imu_snapshot,
-    build_marine_current_snapshot,
-    build_turbidity_snapshot,
-    build_dissolved_oxygen_snapshot,
-    build_ph_snapshot,
-    build_conductivity_snapshot,
-    build_chlorophyll_a_snapshot,
-    build_rainfall_snapshot,
-    build_humidity_snapshot,
-    build_air_temperature_snapshot,
-    build_atmospheric_pressure_snapshot,
-    build_acoustic_altimeter_snapshot,
-    build_underwater_acoustic_snapshot,
     build_battery_snapshot,
-    build_ambient_light_snapshot,
-    build_wind_snapshot,
-    build_pressure_snapshot,
-    build_salinity_snapshot,
-    build_temperature_snapshot,
     empty_accepted_reading_counts,
     with_device_provenance,
+)
+from app.application.sensors.sensor_snapshot_factory import (
+    build_acoustic_altimeter_snapshot,
+    build_air_temperature_snapshot,
+    build_ambient_light_snapshot,
+    build_atmospheric_pressure_snapshot,
+    build_chlorophyll_a_snapshot,
+    build_conductivity_snapshot,
+    build_dissolved_oxygen_snapshot,
+    build_humidity_snapshot,
+    build_imu_snapshot,
+    build_marine_current_snapshot,
+    build_ph_snapshot,
+    build_pressure_snapshot,
+    build_rainfall_snapshot,
+    build_salinity_snapshot,
+    build_temperature_snapshot,
+    build_turbidity_snapshot,
+    build_underwater_acoustic_snapshot,
+    build_wind_snapshot,
 )
 
 
@@ -489,6 +496,95 @@ def test_accepted_reading_counts_cover_all_supported_families() -> None:
 
     assert tuple(counts) == TELEMETRY_FAMILIES
     assert all(value == 0 for value in counts.values())
+
+
+def test_sensor_snapshot_factory_builds_each_supported_family() -> None:
+    common = {
+        "sensor_channel": "B",
+        "quality": "good",
+        "device_id": None,
+        "sensor_id": "sensor-b",
+        "firmware_version": "1.0",
+        "measured_at": datetime(2026, 9, 26, tzinfo=timezone.utc),
+    }
+    family_samples = {
+        "imu": {"acceleration_x_mps2": 0.1, "acceleration_y_mps2": 0.2,
+                "acceleration_z_mps2": 9.8, "angular_velocity_x_dps": 0.0,
+                "angular_velocity_y_dps": 0.0, "angular_velocity_z_dps": 0.0},
+        "wind": {"wind_speed_mps": 1.0, "wind_direction_degrees": 90.0},
+        "ambient_light": {"illuminance_lux": 100.0},
+        "temperature": {"temperature_celsius": 18.0},
+        "pressure": {"pressure_kpa": 101.0},
+        "salinity": {"salinity_psu": 35.0},
+        "marine_current": {"current_speed_mps": 0.5,
+                           "current_direction_degrees": 180.0},
+        "turbidity": {"turbidity_ntu": 1.0},
+        "dissolved_oxygen": {"dissolved_oxygen_mg_l": 8.0},
+        "ph": {"ph": 7.0},
+        "conductivity": {"conductivity_us_cm": 50000.0},
+        "chlorophyll_a": {"chlorophyll_a_ug_l": 1.0},
+        "rainfall": {"rainfall_mm_h": 0.0},
+        "humidity": {"humidity_percent": 50.0},
+        "air_temperature": {"air_temperature_celsius": 18.0},
+        "atmospheric_pressure": {"atmospheric_pressure_kpa": 101.0},
+        "acoustic_altimeter": {"depth_meters": 10.0},
+        "underwater_acoustic": {"echo_intensity_db": -40.0},
+    }
+
+    snapshots = {
+        family: build_sensor_snapshot(
+            family, "buoy-1", {**common, **values}, "unit-b"
+        )
+        for family, values in family_samples.items()
+    }
+
+    assert set(snapshots) == set(family_samples)
+    assert all(snapshot.device_id == "unit-b" for snapshot in snapshots.values())
+    assert all(snapshot.sensor_channel == "B" for snapshot in snapshots.values())
+    assert type(snapshots["temperature"]).__name__ == "TemperatureTelemetrySnapshot"
+    assert type(snapshots["underwater_acoustic"]).__name__ == (
+        "UnderwaterAcousticTelemetrySnapshot"
+    )
+
+
+def test_sensor_snapshot_factory_rejects_unknown_family() -> None:
+    with pytest.raises(ValueError, match="Unsupported sensor family"):
+        build_sensor_snapshot("unknown", "buoy-1", {}, None)
+
+
+def test_telemetry_gateway_dispatches_and_checks_snapshot_family() -> None:
+    repository = TelemetryIngestionRepository.__new__(TelemetryIngestionRepository)
+    temperature = build_temperature_snapshot(
+        "buoy-1",
+        {
+            "temperature_celsius": 18.0,
+            "sensor_channel": "A",
+            "measured_at": datetime(2026, 9, 26, tzinfo=timezone.utc),
+        },
+        None,
+    )
+    repository.sensors = SimpleNamespace(
+        temperature=SimpleNamespace(add_temperature=lambda reading: reading)
+    )
+
+    assert repository.add_sensor_reading("temperature", temperature) is temperature
+
+    imu = build_imu_snapshot(
+        "buoy-1",
+        {
+            "acceleration_x_mps2": 0.0,
+            "acceleration_y_mps2": 0.0,
+            "acceleration_z_mps2": 9.8,
+            "angular_velocity_x_dps": 0.0,
+            "angular_velocity_y_dps": 0.0,
+            "angular_velocity_z_dps": 0.0,
+            "sensor_channel": "A",
+            "measured_at": datetime(2026, 9, 26, tzinfo=timezone.utc),
+        },
+        None,
+    )
+    with pytest.raises(TypeError, match="temperature requires"):
+        repository.add_sensor_reading("temperature", imu)
 
 
 def test_ingestion_router_delegates_device_provenance_to_application() -> None:

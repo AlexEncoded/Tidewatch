@@ -28,10 +28,53 @@ from ....domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
 
 from ....domain.shared.device import DeviceSnapshot
 from ....domain.shared.buoy import BuoySnapshot
+from ....domain.shared.sensor_family import SensorFamily
+from ....domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 from ..sensors.sensor_telemetry_repositories import SensorTelemetryRepositories
 from ..sensors.battery_repository import BatteryRepository
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ....domain.shared.device import SensorChannel
+
+_SENSOR_SNAPSHOT_TYPES = {
+    "temperature": TemperatureTelemetrySnapshot,
+    "pressure": PressureTelemetrySnapshot,
+    "salinity": SalinityTelemetrySnapshot,
+    "imu": ImuTelemetrySnapshot,
+    "ambient_light": AmbientLightTelemetrySnapshot,
+    "wind": WindTelemetrySnapshot,
+    "marine_current": MarineCurrentTelemetrySnapshot,
+    "turbidity": TurbidityTelemetrySnapshot,
+    "dissolved_oxygen": DissolvedOxygenTelemetrySnapshot,
+    "ph": PHTelemetrySnapshot,
+    "conductivity": ConductivityTelemetrySnapshot,
+    "chlorophyll_a": ChlorophyllATelemetrySnapshot,
+    "rainfall": RainfallTelemetrySnapshot,
+    "humidity": HumidityTelemetrySnapshot,
+    "air_temperature": AirTemperatureTelemetrySnapshot,
+    "atmospheric_pressure": AtmosphericPressureTelemetrySnapshot,
+    "acoustic_altimeter": AcousticAltimeterTelemetrySnapshot,
+    "underwater_acoustic": UnderwaterAcousticTelemetrySnapshot,
+}
+_SENSOR_WRITERS = {
+    "temperature": ("temperature", "add_temperature"),
+    "pressure": ("pressure", "add_pressure"),
+    "salinity": ("salinity", "add_salinity"),
+    "imu": ("imu", "add_imu"),
+    "ambient_light": ("ambient_light", "add_ambient_light"),
+    "wind": ("wind", "add_wind"),
+    "marine_current": ("marine_current", "add_marine_current"),
+    "turbidity": ("turbidity", "add_turbidity"),
+    "dissolved_oxygen": ("dissolved_oxygen", "add_dissolved_oxygen"),
+    "ph": ("ph", "add_ph"),
+    "conductivity": ("conductivity", "add_conductivity"),
+    "chlorophyll_a": ("chlorophyll_a", "add_chlorophyll_a"),
+    "rainfall": ("rainfall", "add_rainfall"),
+    "humidity": ("humidity", "add_humidity"),
+    "air_temperature": ("air_temperature", "add_air_temperature"),
+    "atmospheric_pressure": ("atmospheric_pressure", "add_atmospheric_pressure"),
+    "acoustic_altimeter": ("acoustic_altimeter", "add_acoustic_altimeter"),
+    "underwater_acoustic": ("underwater_acoustic", "add_underwater_acoustic"),
+}
 
 
 class TelemetryIngestionRepository:
@@ -71,6 +114,20 @@ class TelemetryIngestionRepository:
 
     def add_battery(self, reading: BatteryTelemetrySnapshot) -> BatteryTelemetrySnapshot:
         return self.battery.add_battery(reading)
+
+    def add_sensor_reading(
+        self, family: SensorFamily, reading: SensorTelemetrySnapshot
+    ) -> SensorTelemetrySnapshot:
+        """Persist a validated sensor snapshot through its family repository."""
+        expected_type = _SENSOR_SNAPSHOT_TYPES[family]
+        if not isinstance(reading, expected_type):
+            raise TypeError(
+                f"{family} requires {expected_type.__name__}, "
+                f"not {type(reading).__name__}"
+            )
+        repository_name, writer_name = _SENSOR_WRITERS[family]
+        repository = getattr(self.sensors, repository_name)
+        return getattr(repository, writer_name)(reading)
 
     def list_batteries(self, buoy_id: str, limit: int, device_id: str | None = None, physical_device_id: str | None = None) -> list[BatteryTelemetrySnapshot]:
         return self.battery.list_batteries(buoy_id, limit, device_id, physical_device_id)

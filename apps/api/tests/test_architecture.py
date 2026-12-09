@@ -2499,9 +2499,7 @@ def test_application_context_domain_imports_follow_the_allowlist() -> None:
         "system",
         "telemetry",
     )
-    # Batch ingestion needs validated sensor snapshots and their typed fields
-    # to persist readings and publish per-family metrics.
-    allowed_cross_context_domain_imports = {("telemetry", "sensors")}
+    allowed_cross_context_domain_imports: set[tuple[str, str]] = set()
 
     violations = []
     for context in contexts:
@@ -2525,27 +2523,7 @@ def test_application_context_domain_imports_follow_the_allowlist() -> None:
     )
 
 
-def test_telemetry_sensor_domain_imports_are_explicitly_scoped() -> None:
-    expected_sensor_modules = {
-        "app.domain.sensors.acoustic_altimeter",
-        "app.domain.sensors.air_temperature",
-        "app.domain.sensors.ambient_light",
-        "app.domain.sensors.atmospheric_pressure",
-        "app.domain.sensors.chlorophyll_a",
-        "app.domain.sensors.conductivity",
-        "app.domain.sensors.dissolved_oxygen",
-        "app.domain.sensors.humidity",
-        "app.domain.sensors.imu",
-        "app.domain.sensors.marine_current",
-        "app.domain.sensors.ph",
-        "app.domain.sensors.pressure",
-        "app.domain.sensors.rainfall",
-        "app.domain.sensors.salinity",
-        "app.domain.sensors.temperature",
-        "app.domain.sensors.turbidity",
-        "app.domain.sensors.underwater_acoustic",
-        "app.domain.sensors.wind",
-    }
+def test_telemetry_application_uses_shared_sensor_contracts() -> None:
     telemetry_application = API_APP / "application" / "telemetry"
     imported_sensor_modules = set()
 
@@ -2556,7 +2534,7 @@ def test_telemetry_sensor_domain_imports_are_explicitly_scoped() -> None:
             )
         )
 
-    assert imported_sensor_modules == expected_sensor_modules
+    assert imported_sensor_modules == set()
 
 
 def test_sensor_import_allowlist_resolves_all_import_forms() -> None:

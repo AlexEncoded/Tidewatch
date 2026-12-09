@@ -90,7 +90,7 @@ from ....application.sensors.sensor_health import (
     evaluate_and_publish_sensor_health,
     list_sensor_health_check_history,
 )
-from ....application.telemetry.ingestion import (
+from ....application.sensors.sensor_snapshot_factory import (
     build_acoustic_altimeter_snapshot,
     build_air_temperature_snapshot,
     build_ambient_light_snapshot,

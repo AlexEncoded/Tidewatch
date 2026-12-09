@@ -17,6 +17,7 @@ from app.adapters.postgres.telemetry.telemetry_ingestion import TelemetryIngesti
 from app.adapters.postgres.telemetry.telemetry_entities import TelemetryIngestionJobEntity
 from app.adapters.prometheus.telemetry_metrics import PrometheusTelemetryMetrics
 from app.application.telemetry.ports import TelemetryQueueMetricsUnavailable
+from app.application.sensors.sensor_snapshot_factory import DomainSensorTelemetrySnapshotFactory
 from app.domain.telemetry.job import TelemetryJobIdempotencyConflict
 from app.workers.telemetry_job_worker import process_next_telemetry_job
 
@@ -53,6 +54,7 @@ def process_next_job(job_repository, metrics=None):
         gateway=TelemetryIngestionRepository(db),
         unit_of_work=SQLAlchemyTelemetryBatchUnitOfWork(db),
         metrics=metrics or PrometheusTelemetryMetrics(),
+        snapshot_factory=DomainSensorTelemetrySnapshotFactory(),
         lease_seconds=30,
         max_attempts=5,
     )

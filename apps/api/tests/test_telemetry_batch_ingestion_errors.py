@@ -43,6 +43,7 @@ def test_batch_use_case_translates_idempotency_conflict_from_job_store() -> None
             "buoy-1",
             TelemetryBatchCommand.from_mapping({}),
             gateway=Gateway(),
+            snapshot_factory=object(),
             unit_of_work=UnitOfWork(),
             metrics=Metrics(),
             record_battery=lambda *args: None,

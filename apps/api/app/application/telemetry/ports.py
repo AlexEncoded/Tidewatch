@@ -8,27 +8,10 @@ from ...domain.shared.buoy import BuoySnapshot
 from ...domain.shared.device import DeviceSnapshot
 from ...domain.shared.location import LocationTelemetrySnapshot
 from ...domain.shared.device import SensorChannel
-from ...domain.sensors.acoustic_altimeter import AcousticAltimeterTelemetrySnapshot
-from ...domain.sensors.air_temperature import AirTemperatureTelemetrySnapshot
-from ...domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
-from ...domain.sensors.atmospheric_pressure import AtmosphericPressureTelemetrySnapshot
 from ...domain.shared.battery import BatteryTelemetrySnapshot
-from ...domain.sensors.chlorophyll_a import ChlorophyllATelemetrySnapshot
-from ...domain.sensors.conductivity import ConductivityTelemetrySnapshot
-from ...domain.sensors.dissolved_oxygen import DissolvedOxygenTelemetrySnapshot
-from ...domain.sensors.humidity import HumidityTelemetrySnapshot
-from ...domain.sensors.imu import ImuTelemetrySnapshot
-from ...domain.sensors.marine_current import MarineCurrentTelemetrySnapshot
-from ...domain.sensors.ph import PHTelemetrySnapshot
-from ...domain.sensors.pressure import PressureTelemetrySnapshot
-from ...domain.sensors.rainfall import RainfallTelemetrySnapshot
 from ...domain.shared.reading_quality import ReadingQuality
-from ...domain.sensors.salinity import SalinityTelemetrySnapshot
 from ...domain.shared.sensor_family import SensorFamily
-from ...domain.sensors.temperature import TemperatureTelemetrySnapshot
-from ...domain.sensors.turbidity import TurbidityTelemetrySnapshot
-from ...domain.sensors.underwater_acoustic import UnderwaterAcousticTelemetrySnapshot
-from ...domain.sensors.wind import WindTelemetrySnapshot
+from ...domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 from ...domain.telemetry.job import TelemetryIngestionJobSnapshot
 from ..shared.metrics import TelemetryMetric, TelemetryMetrics, TelemetryMetricSample
 
@@ -128,88 +111,9 @@ class TelemetryIngestionGateway(Protocol):
     ) -> Sequence[LocationTelemetrySnapshot]:
         ...
 
-    def add_temperature(
-        self, reading: TemperatureTelemetrySnapshot
-    ) -> TemperatureTelemetrySnapshot:
-        ...
-
-    def add_pressure(
-        self, reading: PressureTelemetrySnapshot
-    ) -> PressureTelemetrySnapshot:
-        ...
-
-    def add_salinity(
-        self, reading: SalinityTelemetrySnapshot
-    ) -> SalinityTelemetrySnapshot:
-        ...
-
-    def add_imu(self, reading: ImuTelemetrySnapshot) -> ImuTelemetrySnapshot:
-        ...
-
-    def add_ambient_light(
-        self, reading: AmbientLightTelemetrySnapshot
-    ) -> AmbientLightTelemetrySnapshot:
-        ...
-
-    def add_wind(self, reading: WindTelemetrySnapshot) -> WindTelemetrySnapshot:
-        ...
-
-    def add_marine_current(
-        self, reading: MarineCurrentTelemetrySnapshot
-    ) -> MarineCurrentTelemetrySnapshot:
-        ...
-
-    def add_turbidity(
-        self, reading: TurbidityTelemetrySnapshot
-    ) -> TurbidityTelemetrySnapshot:
-        ...
-
-    def add_dissolved_oxygen(
-        self, reading: DissolvedOxygenTelemetrySnapshot
-    ) -> DissolvedOxygenTelemetrySnapshot:
-        ...
-
-    def add_ph(self, reading: PHTelemetrySnapshot) -> PHTelemetrySnapshot:
-        ...
-
-    def add_conductivity(
-        self, reading: ConductivityTelemetrySnapshot
-    ) -> ConductivityTelemetrySnapshot:
-        ...
-
-    def add_chlorophyll_a(
-        self, reading: ChlorophyllATelemetrySnapshot
-    ) -> ChlorophyllATelemetrySnapshot:
-        ...
-
-    def add_rainfall(
-        self, reading: RainfallTelemetrySnapshot
-    ) -> RainfallTelemetrySnapshot:
-        ...
-
-    def add_humidity(
-        self, reading: HumidityTelemetrySnapshot
-    ) -> HumidityTelemetrySnapshot:
-        ...
-
-    def add_air_temperature(
-        self, reading: AirTemperatureTelemetrySnapshot
-    ) -> AirTemperatureTelemetrySnapshot:
-        ...
-
-    def add_atmospheric_pressure(
-        self, reading: AtmosphericPressureTelemetrySnapshot
-    ) -> AtmosphericPressureTelemetrySnapshot:
-        ...
-
-    def add_acoustic_altimeter(
-        self, reading: AcousticAltimeterTelemetrySnapshot
-    ) -> AcousticAltimeterTelemetrySnapshot:
-        ...
-
-    def add_underwater_acoustic(
-        self, reading: UnderwaterAcousticTelemetrySnapshot
-    ) -> UnderwaterAcousticTelemetrySnapshot:
+    def add_sensor_reading(
+        self, family: SensorFamily, reading: SensorTelemetrySnapshot
+    ) -> SensorTelemetrySnapshot:
         ...
 
     def add_battery(

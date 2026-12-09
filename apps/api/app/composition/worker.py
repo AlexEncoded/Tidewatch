@@ -17,6 +17,7 @@ from ..adapters.webhook.maintenance_notifications import (
     HttpxMaintenanceNotificationTransport,
 )
 from ..adapters.prometheus.telemetry_metrics import PrometheusTelemetryMetrics
+from ..application.sensors.sensor_snapshot_factory import DomainSensorTelemetrySnapshotFactory
 from ..config.settings import (
     configured_maintenance_webhook_url,
     maintenance_notification_lease_seconds,
@@ -39,6 +40,7 @@ def process_worker_cycle() -> bool:
             gateway=TelemetryIngestionRepository(db),
             unit_of_work=SQLAlchemyTelemetryBatchUnitOfWork(db),
             metrics=PrometheusTelemetryMetrics(),
+            snapshot_factory=DomainSensorTelemetrySnapshotFactory(),
             lease_seconds=telemetry_job_lease_seconds(),
             max_attempts=telemetry_job_max_attempts(),
         )

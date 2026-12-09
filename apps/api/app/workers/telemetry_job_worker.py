@@ -15,6 +15,7 @@ from ..application.telemetry.ports import (
     TelemetryIngestionWorkerStore,
 )
 from ..application.shared.metrics import TelemetryMetrics
+from ..application.shared.sensor_snapshot_factory import SensorTelemetrySnapshotFactory
 from ..domain.telemetry.job_retry import telemetry_job_retry_delay_seconds
 
 logger = logging.getLogger(__name__)
@@ -26,6 +27,7 @@ def process_next_telemetry_job(
     gateway: TelemetryIngestionGateway,
     unit_of_work: TelemetryBatchUnitOfWork,
     metrics: TelemetryMetrics,
+    snapshot_factory: SensorTelemetrySnapshotFactory,
     lease_seconds: int,
     max_attempts: int,
     now: datetime | None = None,
@@ -43,6 +45,7 @@ def process_next_telemetry_job(
                 job.buoy_id,
                 command,
                 gateway=gateway,
+                snapshot_factory=snapshot_factory,
                 unit_of_work=unit_of_work,
                 metrics=metrics,
                 record_battery=record_battery_reading,

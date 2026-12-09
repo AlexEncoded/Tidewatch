@@ -65,13 +65,11 @@ domain snapshots and locally owned application ports; shared metric contracts
 live in `application/shared/metrics.py`. The test also requires the resulting
 dependency graph to remain acyclic.
 An additional architecture guard checks imports from application contexts into
-domain contexts. Its only current cross-context allowance is
-`telemetry -> sensors`, because batch ingestion constructs validated snapshots
-for sensor families and reads their typed measurements to publish metrics.
-Moving this construction into persistence would put domain validation in the
-infrastructure layer. Other application contexts use their own domain or
-contracts from `domain/shared`; revisit the exception when a sensor-owned input
-port can preserve the typed fields and validation without coupling contexts.
+domain contexts. Application contexts now depend only on their own domain and
+shared domain contracts. Telemetry batch ingestion creates sensor snapshots
+through a shared factory port; the sensor application owns the implementation,
+and the PostgreSQL adapter dispatches family-specific writes while verifying
+that each snapshot matches its declared family.
 Device registration coordinates buoy existence, domain uniqueness checks,
 device persistence, and heartbeat publication through `DeviceRegistry` and
 `FleetMetrics` ports.

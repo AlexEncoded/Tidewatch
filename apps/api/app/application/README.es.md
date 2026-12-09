@@ -75,13 +75,12 @@ dominio y puertos de aplicación locales; los contratos de métricas compartidos
 están en `application/shared/metrics.py`.
 
 Otra salvaguarda comprueba las importaciones desde contextos de aplicación
-hacia dominios. La única excepción actual es `telemetry -> sensors`: la ingesta
-por lotes construye instantáneas validadas para familias de sensores y lee sus
-medidas tipadas para publicar métricas. Trasladar esa construcción a
-persistencia pondría validación de dominio en infraestructura. Los demás
-contextos usan su propio dominio o contratos de `domain/shared`. Debe revisarse
-la excepción cuando un puerto de entrada propiedad de sensores conserve los
-campos tipados y su validación sin acoplar contextos.
+hacia dominios. Ahora cada contexto de aplicación depende solo de su propio
+dominio y de contratos compartidos. La ingesta por lotes de telemetría crea
+instantáneas de sensores mediante un puerto de fábrica compartido; la
+implementación pertenece a la aplicación de sensores, y el adaptador PostgreSQL
+despacha las escrituras por familia y verifica que cada instantánea corresponda
+a la familia declarada.
 
 ## Flota y sensores
 

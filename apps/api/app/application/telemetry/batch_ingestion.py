@@ -18,26 +18,9 @@ from .ingestion import (
     atomic_telemetry_batch,
     build_location_snapshot,
     build_battery_snapshot,
-    build_underwater_acoustic_snapshot,
-    build_acoustic_altimeter_snapshot,
-    build_atmospheric_pressure_snapshot,
-    build_air_temperature_snapshot,
-    build_humidity_snapshot,
-    build_rainfall_snapshot,
-    build_chlorophyll_a_snapshot,
-    build_conductivity_snapshot,
-    build_ph_snapshot,
-    build_dissolved_oxygen_snapshot,
-    build_imu_snapshot,
-    build_marine_current_snapshot,
-    build_turbidity_snapshot,
-    build_ambient_light_snapshot,
-    build_wind_snapshot,
-    build_pressure_snapshot,
-    build_salinity_snapshot,
-    build_temperature_snapshot,
     empty_accepted_reading_counts,
 )
+from ..shared.sensor_snapshot_factory import SensorTelemetrySnapshotFactory
 from ...domain.shared.telemetry_family import TelemetryResultFamily
 from ...domain.telemetry.job import TelemetryJobIdempotencyConflict, TelemetryJobStatus
 from ...domain.shared.device import DeviceOwnershipError
@@ -107,6 +90,7 @@ def process_telemetry_batch(
     payload: TelemetryBatchCommand,
     *,
     gateway: TelemetryIngestionGateway,
+    snapshot_factory: SensorTelemetrySnapshotFactory,
     unit_of_work: TelemetryBatchUnitOfWork,
     metrics: TelemetryMetrics,
     record_battery: TelemetryBatteryRecorder,
@@ -247,10 +231,10 @@ def process_telemetry_batch(
     accepted = 0
     accepted_by_family = empty_accepted_reading_counts()
     for reading_payload in payload.readings["temperatures"]:
-        reading = build_temperature_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "temperature", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_temperature(reading)
+        gateway.add_sensor_reading("temperature", reading)
         record_sensor_metrics(
             metrics, buoy_id, "temperature", reading.sensor_channel, reading.quality,
             {"temperature_celsius": reading.temperature_celsius},
@@ -259,10 +243,10 @@ def process_telemetry_batch(
         accepted += 1
 
     for reading_payload in payload.readings["pressures"]:
-        reading = build_pressure_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "pressure", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_pressure(reading)
+        gateway.add_sensor_reading("pressure", reading)
         record_sensor_metrics(
             metrics, buoy_id, "pressure", reading.sensor_channel, reading.quality,
             {"pressure_kpa": reading.pressure_kpa},
@@ -271,10 +255,10 @@ def process_telemetry_batch(
         accepted += 1
 
     for reading_payload in payload.readings["salinity"]:
-        reading = build_salinity_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "salinity", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_salinity(reading)
+        gateway.add_sensor_reading("salinity", reading)
         record_sensor_metrics(
             metrics, buoy_id, "salinity", reading.sensor_channel, reading.quality,
             {"salinity_psu": reading.salinity_psu},
@@ -283,10 +267,10 @@ def process_telemetry_batch(
         accepted += 1
 
     for reading_payload in payload.readings["imu"]:
-        reading = build_imu_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "imu", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_imu(reading)
+        gateway.add_sensor_reading("imu", reading)
         record_sensor_metrics(
             metrics, buoy_id, "imu", reading.sensor_channel, reading.quality,
             {
@@ -302,10 +286,10 @@ def process_telemetry_batch(
         accepted += 1
 
     for reading_payload in payload.readings["ambient_light"]:
-        reading = build_ambient_light_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "ambient_light", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_ambient_light(reading)
+        gateway.add_sensor_reading("ambient_light", reading)
         record_sensor_metrics(
             metrics, buoy_id, "ambient_light", reading.sensor_channel, reading.quality,
             {"illuminance_lux": reading.illuminance_lux},
@@ -314,10 +298,10 @@ def process_telemetry_batch(
         accepted += 1
 
     for reading_payload in payload.readings["wind"]:
-        reading = build_wind_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "wind", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_wind(reading)
+        gateway.add_sensor_reading("wind", reading)
         record_sensor_metrics(
             metrics, buoy_id, "wind", reading.sensor_channel, reading.quality,
             {
@@ -329,10 +313,10 @@ def process_telemetry_batch(
         accepted += 1
 
     for reading_payload in payload.readings["marine_current"]:
-        reading = build_marine_current_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "marine_current", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_marine_current(reading)
+        gateway.add_sensor_reading("marine_current", reading)
         record_sensor_metrics(
             metrics, buoy_id, "marine_current", reading.sensor_channel, reading.quality,
             {
@@ -344,10 +328,10 @@ def process_telemetry_batch(
         accepted += 1
 
     for reading_payload in payload.readings["turbidity"]:
-        reading = build_turbidity_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "turbidity", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_turbidity(reading)
+        gateway.add_sensor_reading("turbidity", reading)
         record_sensor_metrics(
             metrics, buoy_id, "turbidity", reading.sensor_channel, reading.quality,
             {"turbidity_ntu": reading.turbidity_ntu},
@@ -356,10 +340,10 @@ def process_telemetry_batch(
         accepted += 1
 
     for reading_payload in payload.readings["dissolved_oxygen"]:
-        reading = build_dissolved_oxygen_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "dissolved_oxygen", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_dissolved_oxygen(reading)
+        gateway.add_sensor_reading("dissolved_oxygen", reading)
         record_sensor_metrics(
             metrics, buoy_id, "dissolved_oxygen", reading.sensor_channel,
             reading.quality, {"dissolved_oxygen_mg_l": reading.dissolved_oxygen_mg_l},
@@ -368,10 +352,10 @@ def process_telemetry_batch(
         accepted += 1
 
     for reading_payload in payload.readings["ph"]:
-        reading = build_ph_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "ph", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_ph(reading)
+        gateway.add_sensor_reading("ph", reading)
         record_sensor_metrics(
             metrics, buoy_id, "ph", reading.sensor_channel, reading.quality,
             {"ph": reading.ph},
@@ -380,10 +364,10 @@ def process_telemetry_batch(
         accepted += 1
 
     for reading_payload in payload.readings["conductivity"]:
-        reading = build_conductivity_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "conductivity", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_conductivity(reading)
+        gateway.add_sensor_reading("conductivity", reading)
         record_sensor_metrics(
             metrics, buoy_id, "conductivity", reading.sensor_channel,
             reading.quality, {"conductivity_us_cm": reading.conductivity_us_cm},
@@ -392,10 +376,10 @@ def process_telemetry_batch(
         accepted += 1
 
     for reading_payload in payload.readings["chlorophyll_a"]:
-        reading = build_chlorophyll_a_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "chlorophyll_a", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_chlorophyll_a(reading)
+        gateway.add_sensor_reading("chlorophyll_a", reading)
         record_sensor_metrics(
             metrics, buoy_id, "chlorophyll_a", reading.sensor_channel,
             reading.quality, {"chlorophyll_a_ug_l": reading.chlorophyll_a_ug_l},
@@ -404,10 +388,10 @@ def process_telemetry_batch(
         accepted += 1
 
     for reading_payload in payload.readings["rainfall"]:
-        reading = build_rainfall_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "rainfall", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_rainfall(reading)
+        gateway.add_sensor_reading("rainfall", reading)
         record_sensor_metrics(
             metrics, buoy_id, "rainfall", reading.sensor_channel, reading.quality,
             {"rainfall_mm_h": reading.rainfall_mm_h},
@@ -416,10 +400,10 @@ def process_telemetry_batch(
         accepted += 1
 
     for reading_payload in payload.readings["humidity"]:
-        reading = build_humidity_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "humidity", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_humidity(reading)
+        gateway.add_sensor_reading("humidity", reading)
         record_sensor_metrics(
             metrics, buoy_id, "humidity", reading.sensor_channel, reading.quality,
             {"humidity_percent": reading.humidity_percent},
@@ -428,10 +412,10 @@ def process_telemetry_batch(
         accepted += 1
 
     for reading_payload in payload.readings["air_temperature"]:
-        reading = build_air_temperature_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "air_temperature", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_air_temperature(reading)
+        gateway.add_sensor_reading("air_temperature", reading)
         record_sensor_metrics(
             metrics, buoy_id, "air_temperature", reading.sensor_channel, reading.quality,
             {"air_temperature_celsius": reading.air_temperature_celsius},
@@ -440,10 +424,10 @@ def process_telemetry_batch(
         accepted += 1
 
     for reading_payload in payload.readings["atmospheric_pressure"]:
-        reading = build_atmospheric_pressure_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "atmospheric_pressure", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_atmospheric_pressure(reading)
+        gateway.add_sensor_reading("atmospheric_pressure", reading)
         record_sensor_metrics(
             metrics, buoy_id, "atmospheric_pressure", reading.sensor_channel,
             reading.quality, {"atmospheric_pressure_kpa": reading.atmospheric_pressure_kpa},
@@ -452,10 +436,10 @@ def process_telemetry_batch(
         accepted += 1
 
     for reading_payload in payload.readings["acoustic_altimeter"]:
-        reading = build_acoustic_altimeter_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "acoustic_altimeter", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_acoustic_altimeter(reading)
+        gateway.add_sensor_reading("acoustic_altimeter", reading)
         record_sensor_metrics(
             metrics, buoy_id, "acoustic_altimeter", reading.sensor_channel,
             reading.quality, {"depth_meters": reading.depth_meters},
@@ -464,10 +448,10 @@ def process_telemetry_batch(
         accepted += 1
 
     for reading_payload in payload.readings["underwater_acoustic"]:
-        reading = build_underwater_acoustic_snapshot(
-            buoy_id, dict(reading_payload), payload.device_id
+        reading = snapshot_factory.build(
+            "underwater_acoustic", buoy_id, reading_payload, payload.device_id
         )
-        gateway.add_underwater_acoustic(reading)
+        gateway.add_sensor_reading("underwater_acoustic", reading)
         record_sensor_metrics(
             metrics, buoy_id, "underwater_acoustic", reading.sensor_channel,
             reading.quality, {"echo_intensity_db": reading.echo_intensity_db},

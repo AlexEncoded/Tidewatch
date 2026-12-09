@@ -86,6 +86,7 @@ def process(store, *, monkeypatch, process_batch=None):
         gateway=object(),
         unit_of_work=unit_of_work,
         metrics=object(),
+        snapshot_factory=object(),
         lease_seconds=30,
         max_attempts=4,
         now=datetime(2026, 11, 24, tzinfo=timezone.utc),
