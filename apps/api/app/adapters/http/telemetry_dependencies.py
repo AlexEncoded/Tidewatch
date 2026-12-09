@@ -7,8 +7,6 @@ from ...application.telemetry.ports import (
     TelemetryIngestionGateway,
 )
 from ...application.shared.metrics import TelemetryMetrics
-from ...application.shared.sensor_snapshot_factory import SensorTelemetrySnapshotFactory
-from ...application.sensors.sensor_snapshot_factory import DomainSensorTelemetrySnapshotFactory
 from ..postgres.shared.database import get_db
 from ..postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepository
 from ..postgres.telemetry.telemetry_jobs import TelemetryIngestionJobRepository
@@ -22,11 +20,6 @@ def get_telemetry_ingestion_gateway(
 ) -> TelemetryIngestionGateway:
     """Compose batch telemetry writes with the SQL repository adapter."""
     return TelemetryIngestionRepository(db)
-
-
-def get_sensor_telemetry_snapshot_factory() -> SensorTelemetrySnapshotFactory:
-    """Compose the sensor-owned snapshot factory for batch ingestion."""
-    return DomainSensorTelemetrySnapshotFactory()
 
 
 def get_telemetry_batch_unit_of_work(

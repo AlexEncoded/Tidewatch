@@ -11,7 +11,6 @@ from ..telemetry_dependencies import (
     get_telemetry_ingestion_gateway,
     get_telemetry_ingestion_job_repository,
     get_telemetry_batch_unit_of_work,
-    get_sensor_telemetry_snapshot_factory,
 )
 from ....application.telemetry.ports import (
     TelemetryBatchUnitOfWork,
@@ -20,6 +19,7 @@ from ....application.telemetry.ports import (
 )
 from ....application.shared.metrics import TelemetryMetrics
 from ....application.shared.sensor_snapshot_factory import SensorTelemetrySnapshotFactory
+from ....application.sensors.sensor_snapshot_factory import DomainSensorTelemetrySnapshotFactory
 from ....application.fleet.device_heartbeat import record_device_heartbeat
 from ....application.fleet.movement_metrics import record_buoy_movement_metrics
 from ....application.sensors.battery_ingestion import record_battery_reading
@@ -60,7 +60,7 @@ def ingest_telemetry(
     idempotency_key: str | None = Header(default=None, min_length=1, max_length=64),
     gateway: TelemetryIngestionGateway = Depends(get_telemetry_ingestion_gateway),
     snapshot_factory: SensorTelemetrySnapshotFactory = Depends(
-        get_sensor_telemetry_snapshot_factory
+        DomainSensorTelemetrySnapshotFactory
     ),
     unit_of_work: TelemetryBatchUnitOfWork = Depends(get_telemetry_batch_unit_of_work),
     jobs: TelemetryIngestionJobStore | None = Depends(
