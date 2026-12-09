@@ -1,4 +1,6 @@
 # Production environment
 
-Entorno Azure protegido. Los cambios deberán pasar por revisión, plan de
-Terraform y aprobación explícita en el pipeline.
+[English](README.md) | [Español](README.es.md)
+
+This is the protected Azure environment. Changes must go through review, a
+Terraform plan, and explicit approval in the pipeline.
