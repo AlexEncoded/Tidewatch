@@ -1,18 +1,20 @@
 # Kubernetes on AKS
 
-Los manifiestos están destinados a Azure Kubernetes Service.
+[English](README.md) | [Español](README.es.md)
 
-- `base/` contiene recursos comunes.
-- `overlays/` contiene diferencias por entorno.
-- Las imágenes se publican en Azure Container Registry.
-- Los secretos de aplicación deberán integrarse con Azure Key Vault mediante
-  Workload Identity y Secrets Store CSI Driver.
-- El acceso externo se resolverá con Azure Application Gateway for Containers o
-  un ingress controller compatible con AKS.
+These manifests target Azure Kubernetes Service.
 
-La base de Kustomize aplica límites de recursos y una cuota por namespace. El
-overlay `overlays/dev` crea el namespace de desarrollo con etiquetas de Pod
-Security. Los Deployments de API y worker los gestiona Helm.
+- `base/` contains shared resources.
+- `overlays/` contains environment-specific differences.
+- Images are published to Azure Container Registry.
+- Application secrets are planned to integrate with Azure Key Vault through
+  Workload Identity and the Secrets Store CSI Driver.
+- External access will use Azure Application Gateway for Containers or an
+  ingress controller compatible with AKS.
 
-Los charts Helm y overlays Kustomize se renderizan en GitHub Actions como parte
-de la validación de plataforma.
+The Kustomize base applies resource limits and a per-namespace quota. The
+`overlays/dev` overlay creates the development namespace with Pod Security
+labels. Helm manages the API and worker Deployments.
+
+GitHub Actions renders the Helm charts and Kustomize overlays as part of
+platform validation.
