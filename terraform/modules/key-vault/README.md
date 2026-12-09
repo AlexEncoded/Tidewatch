@@ -1,5 +1,7 @@
 # Azure Key Vault module
 
-Key Vault base de Tidewatch, configurado con RBAC y soft delete. Los secretos
-se añadirán mediante un flujo seguro de CI/CD o Workload Identity, nunca desde
-archivos versionados.
+[English](README.md) | [Español](README.es.md)
+
+Tidewatch's base Key Vault is configured with RBAC and soft delete. Secrets must
+be added through a secure CI/CD or Workload Identity flow, never from committed
+files.
