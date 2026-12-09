@@ -1,12 +1,14 @@
 # Trivy
 
-Trivy se ejecuta en GitHub Actions para analizar:
+[English](README.md) | [Español](README.es.md)
 
-- Dependencias y archivos del repositorio.
-- Configuración Terraform y Kubernetes.
-- Secretos detectables.
-- Imágenes Docker de API y worker.
+Trivy runs in GitHub Actions to scan:
 
-El pipeline falla ante vulnerabilidades `HIGH` o `CRITICAL` no corregidas. Las
-excepciones deberán documentarse y limitarse con un archivo `.trivyignore` solo
-cuando exista una justificación técnica.
+- Repository dependencies and files.
+- Terraform and Kubernetes configuration.
+- Detectable secrets.
+- API and worker Docker images.
+
+The pipeline fails on unremediated `HIGH` or `CRITICAL` vulnerabilities.
+Exceptions must be documented and limited to cases with a technical
+justification in a `.trivyignore` file.
