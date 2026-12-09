@@ -1,30 +1,31 @@
 # Tidewatch buoy simulator
 
-Simulador de una boya que genera pequeñas variaciones de temperatura, presión,
-salinidad y batería y las envía a la API periódicamente. Cada ciclo usa la
-ingestión batch para transmitir los sensores A/B en una sola petición. Es la
-primera fuente de telemetría reproducible para desarrollo local y pruebas de
-extremo a extremo.
+[English](README.md) | [Español](README.es.md)
 
-## Configuración
+A buoy simulator that generates small variations in temperature, pressure,
+salinity, and battery level and sends them to the API periodically. Each cycle
+uses batch ingestion to transmit A/B sensor readings in a single request. It is
+the first reproducible telemetry source for local development and end-to-end
+testing.
 
-| Variable | Por defecto | Descripción |
+## Configuration
+
+| Variable | Default | Description |
 |---|---|---|
-| `API_URL` | `http://localhost:8000` | URL de la API |
-| `BUOY_NAME` | `Mediterranean Sentinel` | Nombre de la boya simulada |
-| `INTERVAL_SECONDS` | `10` | Frecuencia de lecturas |
-| `BASE_TEMPERATURE_CELSIUS` | `19.5` | Temperatura inicial |
-| `BASE_LATITUDE` | `36.7` | Latitud inicial |
-| `BASE_LONGITUDE` | `3.1` | Longitud inicial |
-| `TELEMETRY_RETRIES` | `3` | Reintentos ante red o errores `5xx` |
-| `RETRY_BACKOFF_SECONDS` | `1` | Espera inicial entre reintentos |
-| `SENSOR_FIRMWARE_VERSION` | `2.4.1` | Versión emitida para los sensores simulados |
+| `API_URL` | `http://localhost:8000` | API URL |
+| `BUOY_NAME` | `Mediterranean Sentinel` | Simulated buoy name |
+| `INTERVAL_SECONDS` | `10` | Reading frequency |
+| `BASE_TEMPERATURE_CELSIUS` | `19.5` | Initial temperature |
+| `BASE_LATITUDE` | `36.7` | Initial latitude |
+| `BASE_LONGITUDE` | `3.1` | Initial longitude |
+| `TELEMETRY_RETRIES` | `3` | Retries for network or `5xx` errors |
+| `RETRY_BACKOFF_SECONDS` | `1` | Initial delay between retries |
+| `SENSOR_FIRMWARE_VERSION` | `2.4.1` | Firmware version reported by simulated sensors |
 
-El simulador crea la boya automáticamente si todavía no existe.
-Los errores de validación `4xx` no se reintentan; los errores temporales de red
-o del servidor usan backoff exponencial.
-La posición se desplaza ligeramente en cada ciclo para simular movimiento.
-Cada lectura ambiental incluye un `sensor_id` estable por familia y canal, así
-como la versión de firmware configurada.
+The simulator creates the buoy automatically if it does not already exist.
+Validation errors (`4xx`) are not retried; temporary network or server errors
+use exponential backoff. The location shifts slightly during each cycle to
+simulate movement. Each environmental reading includes a stable `sensor_id`
+for its family and channel, along with the configured firmware version.
 
-Los tests del worker se ejecutan con `pytest` en GitHub Actions.
+Worker tests run with `pytest` in GitHub Actions.
