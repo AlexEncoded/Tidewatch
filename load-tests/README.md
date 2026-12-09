@@ -1,21 +1,22 @@
 # Load tests
 
-Las pruebas de carga validarán la ingesta y las lecturas de la API antes de
-desplegar un entorno Azure. Se usará k6 para mantener el escenario ligero y
-reproducible.
+[English](README.md) | [Español](README.es.md)
 
-## Ejecutar
+Load tests exercise API ingestion and read paths before deploying an Azure
+environment. The k6 scenario is designed to remain lightweight and reproducible.
 
-Con la API local levantada:
+## Run
+
+With the local API running:
 
 ```bash
 k6 run -e BASE_URL=http://localhost:8000 load-tests/telemetry.js
 ```
 
-El escenario crea una boya efímera al comenzar y envía siete lecturas por
-iteración mediante el endpoint batch: dos canales por sensor ambiental y una
-lectura de batería. Después consulta salud, flota e incidencias de
-mantenimiento. Genera datos de prueba y no debe ejecutarse contra producción
-sin una ventana aprobada. También persiste una evaluación de salud A/B y
-consulta su histórico en cada iteración para medir el coste operativo de las
-decisiones de fallback.
+The scenario creates an ephemeral buoy at startup and sends seven readings per
+iteration through the batch endpoint: two channels for each environmental
+sensor and one battery reading. It then queries sensor health, the fleet, and
+maintenance issues. It generates test data and must not run against production
+without an approved window. Each iteration also persists an A/B health
+evaluation and queries its history to measure the operational cost of fallback
+decisions.

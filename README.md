@@ -212,7 +212,7 @@ are not stored in the repository.
 - [Security](docs/security.md)
 - [Disaster recovery](docs/disaster-recovery.md)
 - [Silent buoy runbook](runbooks/buoy-silent.md)
-- [Load tests](load-tests/)
+- [Load tests](load-tests/README.md)
 - [Chaos experiments](chaos/README.md)
 - [Postmortems](postmortems/)
 

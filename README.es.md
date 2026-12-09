@@ -230,7 +230,7 @@ desde el entorno de ejecución. No se almacenan secretos en el repositorio.
 - [Seguridad](docs/security.es.md)
 - [Disaster recovery](docs/disaster-recovery.es.md)
 - [Runbook: boya silenciosa](runbooks/buoy-silent.es.md)
-- [Load tests](load-tests/)
+- [Pruebas de carga](load-tests/README.es.md)
 - [Experimentos de resiliencia](chaos/README.es.md)
 - [Postmortems](postmortems/)
 
