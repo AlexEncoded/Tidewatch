@@ -1,5 +1,7 @@
 # PostgreSQL backup storage
 
+[English](README.md) | [Español](README.es.md)
+
 This module provisions a StorageV2 account for PostgreSQL dump files. It
 requires HTTPS and TLS 1.2, disables anonymous container access and Shared Key
 authorization, and enables Entra authentication, blob versioning, and soft
