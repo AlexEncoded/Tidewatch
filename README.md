@@ -211,9 +211,9 @@ are not stored in the repository.
 - [Azure infrastructure](terraform/README.md)
 - [Security](docs/security.md)
 - [Disaster recovery](docs/disaster-recovery.md)
-- [Runbooks](runbooks/)
+- [Silent buoy runbook](runbooks/buoy-silent.md)
 - [Load tests](load-tests/)
-- [Chaos experiments](chaos/)
+- [Chaos experiments](chaos/README.md)
 - [Postmortems](postmortems/)
 
 Documentation pages are being translated progressively; [the Spanish README](README.es.md)

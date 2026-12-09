@@ -229,9 +229,9 @@ desde el entorno de ejecución. No se almacenan secretos en el repositorio.
 - [Infraestructura Azure](terraform/README.md)
 - [Seguridad](docs/security.es.md)
 - [Disaster recovery](docs/disaster-recovery.es.md)
-- [Runbooks](runbooks/)
+- [Runbook: boya silenciosa](runbooks/buoy-silent.es.md)
 - [Load tests](load-tests/)
-- [Chaos experiments](chaos/)
+- [Experimentos de resiliencia](chaos/README.es.md)
 - [Postmortems](postmortems/)
 
 ## Estado del proyecto

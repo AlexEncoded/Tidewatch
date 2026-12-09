@@ -1,32 +1,33 @@
 # Chaos experiments
 
-Los experimentos de chaos se ejecutarán únicamente en entornos controlados y
-con una ventana de recuperación aprobada. Ningún experimento debe apuntar a
-producción por defecto.
+[English](README.md) | [Español](README.es.md)
 
-## Experimentos iniciales
+Run chaos experiments only in controlled environments and within an approved
+recovery window. No experiment should target production by default.
 
-| Experimento | Objetivo | Señal de éxito |
+## Initial experiments
+
+| Experiment | Objective | Success signal |
 |---|---|---|
-| Parar el simulador | Validar detección de boya silenciosa | `TidewatchBuoySilent` aparece dentro del umbral |
-| Bloquear temporalmente la API | Validar health checks y recuperación | Kubernetes reinicia o recupera el servicio |
-| Eliminar un pod worker | Validar reconciliación GitOps | Argo CD/Deployment recupera la réplica |
-| Inyectar discrepancia A/B | Validar salud de sensores | Aparece `TidewatchSensorDegraded` |
+| Stop the simulator | Validate silent-buoy detection | `TidewatchBuoySilent` fires within the threshold |
+| Temporarily block the API | Validate health checks and recovery | Kubernetes restarts or recovers the service |
+| Delete a worker pod | Validate GitOps reconciliation | Argo CD/Deployment restores the replica |
+| Inject an A/B discrepancy | Validate sensor health | `TidewatchSensorDegraded` appears |
 
-El experimento reproducible `inject_ab_discrepancy.py` crea una boya efímera,
-envía dos temperaturas A/B divergentes y verifica que la API marque el sensor
-como `degraded`:
+The reproducible experiment `inject_ab_discrepancy.py` creates an ephemeral
+buoy, sends two diverging A/B temperature readings, and verifies that the API
+marks the sensor as `degraded`:
 
 ```bash
 python chaos/inject_ab_discrepancy.py --api-url http://localhost:8000
 ```
 
-Solo debe ejecutarse contra un entorno local o efímero. La boya creada debe
-eliminarse según el procedimiento de limpieza del entorno tras la prueba.
+Run it only against a local or ephemeral environment. Remove the created buoy
+according to the environment cleanup procedure after the test.
 
-## Reglas
+## Rules
 
-- Documentar hipótesis, duración, entorno y rollback antes de empezar.
-- Observar `/health`, `/metrics`, logs y cola de mantenimiento.
-- Detener el experimento si afecta a datos persistidos.
-- Registrar resultados en `postmortems/` cuando se descubra una debilidad.
+- Document the hypothesis, duration, environment, and rollback before starting.
+- Monitor `/health`, `/metrics`, logs, and the maintenance queue.
+- Stop the experiment if it affects persisted data.
+- Record results in `postmortems/` when a weakness is found.
