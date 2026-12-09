@@ -1,12 +1,14 @@
 # Azure security
 
-- Microsoft Entra ID para identidad y acceso.
-- Managed Identity y AKS Workload Identity para evitar credenciales estáticas.
-- Azure Key Vault para secretos y certificados.
-- Microsoft Defender for Cloud para postura y recomendaciones.
-- Trivy para imágenes y dependencias.
-- Kyverno para políticas de admisión en Kubernetes.
-- Private Endpoints y Azure Policy cuando el entorno lo requiera.
+[English](README.md) | [Español](README.es.md)
 
-El workflow `security.yml` ejecuta Gitleaks y Trivy sobre el repositorio y las
-imágenes Docker antes de que puedan publicarse en ACR.
+- Microsoft Entra ID for identity and access management.
+- Managed Identity and AKS Workload Identity to avoid static credentials.
+- Azure Key Vault for secrets and certificates.
+- Microsoft Defender for Cloud for security posture and recommendations.
+- Trivy for container images and dependencies. See the [Trivy guide](trivy/README.md).
+- Kyverno for Kubernetes admission policies.
+- Private Endpoints and Azure Policy where the environment requires them.
+
+The `security.yml` workflow runs Gitleaks and Trivy against the repository and
+Docker images before they can be published to ACR.
