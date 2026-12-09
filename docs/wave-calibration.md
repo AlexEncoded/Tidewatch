@@ -1,5 +1,7 @@
 # Offline wave-estimator evaluation
 
+[English](wave-calibration.md) | [Español](wave-calibration.es.md)
+
 The GNSS/IMU wave-height estimate is experimental and its default IMU factor is
 not a field calibration. This tool evaluates candidate factors against an
 independent wave-height reference; it does not update API configuration or
