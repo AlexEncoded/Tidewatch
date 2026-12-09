@@ -2333,6 +2333,16 @@ def test_non_fleet_modules_use_shared_domain_contracts() -> None:
                     )
 
 
+def test_fleet_location_consumers_use_shared_domain_contract() -> None:
+    application_modules = imported_modules(API_APP / "application" / "fleet")
+    persistence_modules = imported_modules(
+        API_APP / "adapters" / "postgres" / "fleet"
+    )
+
+    assert not imports_package(application_modules, "app.domain.fleet.location")
+    assert not imports_package(persistence_modules, "app.domain.fleet.location")
+
+
 def test_battery_application_validates_devices_through_scoped_reader_port() -> None:
     for module_name in ("battery_ingestion.py", "battery_queries.py"):
         source = (

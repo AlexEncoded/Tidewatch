@@ -12,7 +12,7 @@ from ...domain.fleet.buoy import (
     BuoySnapshot,
     BuoyStatusCommand,
 )
-from ...domain.fleet.location import LocationTelemetrySnapshot
+from ...domain.shared.location import LocationTelemetrySnapshot
 from ...domain.shared.battery import BatteryTelemetrySnapshot
 from ...domain.shared.sensor_family import SensorFamily
 from ...domain.shared.sensor_telemetry import SensorTelemetrySnapshot

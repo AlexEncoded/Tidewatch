@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ....domain.fleet.buoy import BuoyLocationCommand, BuoySnapshot
-from ....domain.fleet.location import LocationTelemetrySnapshot
+from ....domain.shared.location import LocationTelemetrySnapshot
 from .entities import BuoyEntity, BuoyLocationReadingEntity
 from .mappers import buoy_snapshot
 

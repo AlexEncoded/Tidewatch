@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from datetime import datetime
 from typing import Protocol
 
-from ...domain.fleet.location import LocationTelemetrySnapshot
+from ...domain.shared.location import LocationTelemetrySnapshot
 from .ports import BuoyLocationHistoryReader
 from .location_queries import (
     InvalidLocationTimeRange as InvalidBuoyLocationTimeRange,
