@@ -1,5 +1,7 @@
 # Local operations guide
 
+[English](operations.md) | [Español](operations.es.md)
+
 ## Start
 
 From the repository root:
@@ -8,7 +10,7 @@ From the repository root:
 docker compose up --build
 ```
 
-Endpoints locales:
+Local endpoints:
 
 - Frontend: <http://localhost:8080>
 - API: <http://localhost:8000>
