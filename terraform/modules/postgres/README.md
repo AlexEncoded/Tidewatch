@@ -1,8 +1,10 @@
 # Azure PostgreSQL module
 
-Módulo reservado para PostgreSQL Flexible Server, base de datos, firewall o
-acceso privado, backup y parámetros de alta disponibilidad.
+[English](README.md) | [Español](README.es.md)
 
-Actualmente crea PostgreSQL Flexible Server con acceso público deshabilitado,
-subnet delegada, Private DNS Zone, backup de siete días y una base de datos de
-aplicación.
+This module is intended for PostgreSQL Flexible Server, its database, firewall
+or private access, backups, and high-availability settings.
+
+It currently creates PostgreSQL Flexible Server with public access disabled, a
+delegated subnet, a Private DNS Zone, seven-day backups, and an application
+database.
