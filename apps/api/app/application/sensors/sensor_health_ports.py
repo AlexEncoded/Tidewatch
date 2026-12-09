@@ -4,7 +4,7 @@ from collections.abc import Mapping, Sequence
 from typing import Protocol, runtime_checkable
 
 from ...domain.shared.device import SensorChannel
-from ...domain.sensors.sensor_family import SensorFamily
+from ...domain.shared.sensor_family import SensorFamily
 from ...domain.shared.reading_quality import MeasuredReading
 from ..shared.sensor_telemetry_reader import SensorHealthEvaluationReader
 from ...domain.shared.sensor_health import ChannelDecision, MissingSensorChannelLabel

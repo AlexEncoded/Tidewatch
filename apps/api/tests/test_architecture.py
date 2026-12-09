@@ -3133,6 +3133,12 @@ def test_sensor_family_catalog_matches_metric_adapters() -> None:
     assert LegacySensorFamily is SensorFamily
 
 
+def test_sensor_application_uses_shared_sensor_family_contract() -> None:
+    modules = imported_modules(API_APP / "application" / "sensors")
+
+    assert not imports_package(modules, "app.domain.sensors.sensor_family")
+
+
 def test_http_schemas_preserve_domain_value_types() -> None:
     from app.domain.shared.analysis import AnalysisConfidence, SeaState
     from app.domain.sensors.battery_health import BatteryHealthStatus
