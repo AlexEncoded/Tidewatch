@@ -2402,11 +2402,16 @@ def test_fleet_device_health_uses_shared_device_contracts() -> None:
     )
 
 
-def test_fleet_buoy_consumers_use_shared_snapshot_contract() -> None:
+def test_fleet_buoy_consumers_use_shared_contracts() -> None:
     roots = (
         API_APP / "application" / "fleet",
         API_APP / "adapters" / "postgres" / "fleet",
     )
+    shared_contracts = {
+        "BuoyIdentitySnapshot",
+        "BuoyOperationalStatus",
+        "BuoySnapshot",
+    }
 
     for root in roots:
         for path in root.rglob("*.py"):
@@ -2414,9 +2419,8 @@ def test_fleet_buoy_consumers_use_shared_snapshot_contract() -> None:
             for node in ast.walk(tree):
                 if isinstance(node, ast.ImportFrom) and node.level:
                     if node.module == "domain.fleet.buoy":
-                        assert "BuoySnapshot" not in {
-                            alias.name for alias in node.names
-                        }, path
+                        imported_names = {alias.name for alias in node.names}
+                        assert not imported_names.intersection(shared_contracts), path
 
     staleness_source = (API_APP / "domain" / "fleet" / "staleness.py").read_text(
         encoding="utf-8"
