@@ -22,7 +22,10 @@ jobs:
           python-version: "3.12"
 
       - name: Test Markdown documentation checker
-        run: python -m unittest scripts.test_check_markdown_docs
+        run: >-
+          python -m unittest
+          scripts.test_check_markdown_docs
+          scripts.test_update_helm_image_refs
 
       - name: Validate Markdown links and language selectors
         run: python scripts/check_markdown_docs.py

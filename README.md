@@ -77,7 +77,7 @@ in this learning phase.
 - [x] Prepare Azure Key Vault and Workload Identity in Terraform and Helm.
 - [x] Add optional Secrets Store CSI integration to the chart.
 - [ ] Validate CSI access in a deployed AKS cluster.
-- [x] Prepare manual API, worker, and frontend publishing to ACR from GitHub Actions.
+- [x] Gate manual ACR publishing on green CI/security, then update dev GitOps references to immutable images.
 - [ ] Deploy the `dev` AKS environment with explicit approval.
 - [x] Add the operational buoy map to the frontend.
 - [x] Add ingestion load tests.

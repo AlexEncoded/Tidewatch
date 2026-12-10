@@ -9,19 +9,51 @@ on:
         type: string
 
 permissions:
-  contents: read
+  actions: read
+  contents: write
   id-token: write
+
+concurrency:
+  group: publish-images-main
+  cancel-in-progress: false
 
 jobs:
   publish:
     name: Build and publish images
     runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
     env:
       REGISTRY: ${{ inputs.acr_name }}.azurecr.io
-      IMAGE_TAG: ${{ github.sha }}
+      ACR_NAME: ${{ inputs.acr_name }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Test development image reference updater
+        run: python -m unittest scripts.test_update_helm_image_refs
+
+      - name: Set immutable image tag from checked out source
+        run: echo "IMAGE_TAG=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Require green CI and security checks
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          runs="$(gh run list --commit "$IMAGE_TAG" --json name,status,conclusion)"
+          for workflow in "Tidewatch CI" "Tidewatch security"; do
+            conclusion="$(jq -r --arg name "$workflow" '[.[] | select(.name == $name)][0].conclusion // empty' <<< "$runs")"
+            if [[ "$conclusion" != "success" ]]; then
+              echo "$workflow has not passed for $IMAGE_TAG (conclusion: ${conclusion:-missing})."
+              exit 1
+            fi
+          done
 
       - name: Azure login with OIDC
         uses: azure/login@v2
@@ -31,7 +63,7 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Login to ACR
-        run: az acr login --name "${{ inputs.acr_name }}"
+        run: az acr login --name "$ACR_NAME"
 
       - name: Build and push API
         run: |
@@ -47,3 +79,29 @@ jobs:
         run: |
           docker build --tag "$REGISTRY/tidewatch-frontend:$IMAGE_TAG" apps/frontend
           docker push "$REGISTRY/tidewatch-frontend:$IMAGE_TAG"
+
+      - name: Update development GitOps image references
+        run: >-
+          python scripts/update_helm_image_refs.py
+          --registry-name "$ACR_NAME"
+          --image-tag "$IMAGE_TAG"
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+
+      - name: Validate updated development chart
+        run: |
+          helm lint helm/tidewatch -f helm/tidewatch/values-dev.yaml
+          helm template tidewatch helm/tidewatch -f helm/tidewatch/values-dev.yaml > /tmp/tidewatch-rendered.yaml
+
+      - name: Commit and push development image references
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add helm/tidewatch/values-dev.yaml
+          if git diff --cached --quiet; then
+            echo "Development image references already match this build."
+            exit 0
+          fi
+          git commit -m "Update dev images to ${IMAGE_TAG:0:12}"
+          git push origin HEAD:main
