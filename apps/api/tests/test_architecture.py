@@ -283,6 +283,37 @@ def test_maintenance_worker_depends_on_job_port_not_database_adapters() -> None:
     assert "application.maintenance.notification_ports" in imported_modules
 
 
+def test_worker_handlers_depend_on_application_and_not_infrastructure() -> None:
+    worker_directory = API_APP / "workers"
+    worker_handlers = [
+        path
+        for path in worker_directory.glob("*.py")
+        if path.name not in {"__init__.py", "runtime.py"}
+    ]
+    forbidden_imports = {"adapters", "fastapi", "httpx", "sqlalchemy"}
+
+    assert worker_handlers
+    for path in worker_handlers:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        imported_modules = {
+            node.module
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom) and node.module is not None
+        }
+        imported_modules.update(
+            alias.name
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Import)
+            for alias in node.names
+        )
+        imported_parts = {
+            part for module in imported_modules for part in module.split(".")
+        }
+
+        assert "application" in imported_parts, path.name
+        assert not forbidden_imports.intersection(imported_parts), path.name
+
+
 def test_telemetry_postgres_adapters_are_grouped_under_the_adapter_package() -> None:
     from app.adapters.postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepository
     from app.adapters.postgres.telemetry.telemetry_jobs import TelemetryIngestionJobRepository
