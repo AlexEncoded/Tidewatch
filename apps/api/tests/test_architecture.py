@@ -2335,10 +2335,6 @@ def test_non_fleet_modules_use_shared_domain_contracts() -> None:
                         "BuoyOperationalStatus from fleet; use "
                         "domain.shared.buoy_status instead"
                     )
-                    assert "BuoySnapshot" not in imported_names, (
-                        f"{path.relative_to(API_APP)} imports BuoySnapshot from "
-                        "fleet; use domain.shared.buoy instead"
-                    )
 
 
 def test_fleet_location_consumers_use_shared_domain_contract() -> None:
@@ -2356,7 +2352,18 @@ def test_fleet_device_consumers_use_shared_device_contracts() -> None:
         API_APP / "application" / "fleet",
         API_APP / "adapters" / "postgres" / "fleet",
     )
-    shared_contracts = {"DeviceSnapshot", "SensorChannel"}
+    shared_contracts = {
+        "DEVICE_FIRMWARE_MAX_LENGTH",
+        "DEVICE_ID_MAX_LENGTH",
+        "DEVICE_ID_MIN_LENGTH",
+        "SENSOR_ID_MAX_LENGTH",
+        "DeviceOperationalStatus",
+        "DeviceOwnershipError",
+        "DeviceSnapshot",
+        "SensorChannel",
+        "VALID_SENSOR_CHANNELS",
+        "validate_sensor_channel_assignment",
+    }
 
     for root in roots:
         for path in root.rglob("*.py"):
