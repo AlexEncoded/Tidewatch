@@ -31,7 +31,7 @@ jobs:
         run: terraform -chdir=terraform/dev init -backend=false
 
       - name: Format check
-        run: terraform fmt -check -recursive terraform
+        run: terraform fmt -check -diff -recursive terraform
 
       - name: Validate configuration
         run: terraform -chdir=terraform/dev validate
