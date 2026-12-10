@@ -2382,6 +2382,18 @@ def test_fleet_device_health_uses_shared_device_contracts() -> None:
                 {"DeviceOperationalStatus", "DeviceSnapshot"}
             )
 
+    application_source = (
+        API_APP / "application" / "fleet" / "device_health.py"
+    ).read_text(encoding="utf-8")
+    application_tree = ast.parse(application_source)
+    assert not any(
+        isinstance(node, ast.ImportFrom)
+        and node.level
+        and node.module == "domain.fleet.device_health"
+        and any(alias.name == "DeviceHealthSnapshot" for alias in node.names)
+        for node in ast.walk(application_tree)
+    )
+
 
 def test_fleet_buoy_consumers_use_shared_snapshot_contract() -> None:
     roots = (

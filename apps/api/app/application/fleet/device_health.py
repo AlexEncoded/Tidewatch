@@ -2,7 +2,8 @@
 
 from datetime import datetime
 
-from ...domain.fleet.device_health import DeviceHealthSnapshot, summarize_device_health
+from ...domain.fleet.device_health import summarize_device_health
+from ...domain.shared.device import DeviceHealthSnapshot
 from .device_ports import DeviceHealthReader
 
 
