@@ -4,13 +4,11 @@ from datetime import datetime, timezone
 
 from pydantic import BaseModel, Field, model_validator
 
-from ....domain.fleet.devices import (
-    DeviceOperationalStatus,
-)
 from ....domain.shared.device import (
     DEVICE_FIRMWARE_MAX_LENGTH,
     DEVICE_ID_MAX_LENGTH,
     DEVICE_ID_MIN_LENGTH,
+    DeviceOperationalStatus,
     SensorChannel,
 )
 

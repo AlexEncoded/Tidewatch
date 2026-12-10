@@ -2300,6 +2300,10 @@ def test_non_fleet_modules_use_shared_domain_contracts() -> None:
                         f"{path.relative_to(API_APP)} imports DeviceSnapshot from "
                         "fleet; use domain.shared.device instead"
                     )
+                    assert "DeviceOperationalStatus" not in imported_names, (
+                        f"{path.relative_to(API_APP)} imports operational status "
+                        "from fleet; use domain.shared.device instead"
+                    )
                 if node.level and node.module == "domain.fleet.location":
                     assert "LocationTelemetrySnapshot" not in {
                         alias.name for alias in node.names
@@ -2359,6 +2363,20 @@ def test_fleet_device_consumers_use_shared_device_contracts() -> None:
                 if node.level and node.module == "domain.fleet.devices":
                     imported_names = {alias.name for alias in node.names}
                     assert not imported_names.intersection(shared_contracts), path
+
+
+def test_fleet_device_health_uses_shared_device_contracts() -> None:
+    source = (API_APP / "domain" / "fleet" / "device_health.py").read_text(
+        encoding="utf-8"
+    )
+    tree = ast.parse(source)
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.level and node.module == "devices":
+            imported_names = {alias.name for alias in node.names}
+            assert not imported_names.intersection(
+                {"DeviceOperationalStatus", "DeviceSnapshot"}
+            )
 
 
 def test_battery_application_validates_devices_through_scoped_reader_port() -> None:

@@ -4,8 +4,11 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from collections.abc import Sequence
 
-from .devices import DeviceOperationalStatus, DeviceSnapshot
-from ..shared.device import DeviceHealthSnapshot
+from ..shared.device import (
+    DeviceHealthSnapshot,
+    DeviceOperationalStatus,
+    DeviceSnapshot,
+)
 from ..shared.time_rules import require_positive_finite_seconds
 
 
