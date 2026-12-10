@@ -14,5 +14,5 @@ resource "azurerm_key_vault" "main" {
     default_action = "Deny"
   }
 
-  tags                          = var.tags
+  tags = var.tags
 }

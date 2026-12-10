@@ -28,7 +28,7 @@ resource "azurerm_postgresql_flexible_server" "main" {
   public_network_access_enabled = false
   tags                          = var.tags
 
-  depends_on                    = [azurerm_private_dns_zone_virtual_network_link.postgres]
+  depends_on = [azurerm_private_dns_zone_virtual_network_link.postgres]
 }
 
 resource "azurerm_postgresql_flexible_server_database" "main" {

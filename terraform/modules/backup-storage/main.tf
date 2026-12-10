@@ -1,10 +1,10 @@
 resource "azurerm_storage_account" "backups" {
-  name                            = var.name
-  resource_group_name             = var.resource_group_name
-  location                        = var.location
-  account_tier                    = "Standard"
-  account_replication_type        = var.replication_type
-  account_kind                    = "StorageV2"
+  name                     = var.name
+  resource_group_name      = var.resource_group_name
+  location                 = var.location
+  account_tier             = "Standard"
+  account_replication_type = var.replication_type
+  account_kind             = "StorageV2"
 
   https_traffic_only_enabled      = true
   min_tls_version                 = "TLS1_2"
@@ -32,7 +32,7 @@ resource "azurerm_storage_account" "backups" {
     }
   }
 
-  tags                            = var.tags
+  tags = var.tags
 }
 
 resource "azurerm_storage_management_policy" "backups" {
