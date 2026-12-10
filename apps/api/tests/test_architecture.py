@@ -2247,6 +2247,7 @@ def test_runtime_does_not_import_compatibility_facades() -> None:
         "app.domain.sensors.reading_quality",
         "app.domain.sensors.sensor_family",
         "app.domain.sensors.sensor_selection",
+        "app.domain.sensors.sensor_telemetry",
         "app.domain.telemetry.family",
     }
 
