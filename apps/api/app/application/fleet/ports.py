@@ -8,9 +8,9 @@ from typing import Literal, Protocol, runtime_checkable
 from ...domain.fleet.buoy import (
     BuoyActivitySnapshot,
     BuoyLocationCommand,
-    BuoySnapshot,
     BuoyStatusCommand,
 )
+from ...domain.shared.buoy import BuoySnapshot
 from ...domain.shared.device import SensorChannel
 from ...domain.shared.location import LocationTelemetrySnapshot
 from ...domain.shared.battery import BatteryTelemetrySnapshot

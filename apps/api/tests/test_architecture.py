@@ -2335,6 +2335,10 @@ def test_non_fleet_modules_use_shared_domain_contracts() -> None:
                         "BuoyOperationalStatus from fleet; use "
                         "domain.shared.buoy_status instead"
                     )
+                    assert "BuoySnapshot" not in imported_names, (
+                        f"{path.relative_to(API_APP)} imports BuoySnapshot from "
+                        "fleet; use domain.shared.buoy instead"
+                    )
 
 
 def test_fleet_location_consumers_use_shared_domain_contract() -> None:
@@ -2377,6 +2381,35 @@ def test_fleet_device_health_uses_shared_device_contracts() -> None:
             assert not imported_names.intersection(
                 {"DeviceOperationalStatus", "DeviceSnapshot"}
             )
+
+
+def test_fleet_buoy_consumers_use_shared_snapshot_contract() -> None:
+    roots = (
+        API_APP / "application" / "fleet",
+        API_APP / "adapters" / "postgres" / "fleet",
+    )
+
+    for root in roots:
+        for path in root.rglob("*.py"):
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and node.level:
+                    if node.module == "domain.fleet.buoy":
+                        assert "BuoySnapshot" not in {
+                            alias.name for alias in node.names
+                        }, path
+
+    staleness_source = (API_APP / "domain" / "fleet" / "staleness.py").read_text(
+        encoding="utf-8"
+    )
+    staleness_tree = ast.parse(staleness_source)
+    assert not any(
+        isinstance(node, ast.ImportFrom)
+        and node.level
+        and node.module == "buoy"
+        and any(alias.name == "BuoyOperationalStatus" for alias in node.names)
+        for node in ast.walk(staleness_tree)
+    )
 
 
 def test_battery_application_validates_devices_through_scoped_reader_port() -> None:

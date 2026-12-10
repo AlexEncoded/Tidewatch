@@ -2,7 +2,8 @@
 
 from datetime import datetime, timezone
 
-from .buoy import BuoyActivitySnapshot, BuoyOperationalStatus, StaleBuoySnapshot
+from .buoy import BuoyActivitySnapshot, StaleBuoySnapshot
+from ..shared.buoy_status import BuoyOperationalStatus
 from ..shared.time_rules import require_positive_finite_seconds
 
 

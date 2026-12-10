@@ -3,7 +3,8 @@
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from ...domain.fleet.buoy import BuoyRegistrationCommand, BuoySnapshot
+from ...domain.fleet.buoy import BuoyRegistrationCommand
+from ...domain.shared.buoy import BuoySnapshot
 from .ports import BuoyRegistrar, FleetMetrics
 
 

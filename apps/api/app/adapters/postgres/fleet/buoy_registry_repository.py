@@ -5,7 +5,8 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ....domain.fleet.buoy import BuoySnapshot, BuoyStatusCommand
+from ....domain.fleet.buoy import BuoyStatusCommand
+from ....domain.shared.buoy import BuoySnapshot
 from .entities import BuoyEntity
 from .mappers import buoy_snapshot
 from .utils import is_newer_timestamp

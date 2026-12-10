@@ -5,7 +5,8 @@ from datetime import datetime, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ....domain.fleet.buoy import BuoyLocationCommand, BuoySnapshot
+from ....domain.fleet.buoy import BuoyLocationCommand
+from ....domain.shared.buoy import BuoySnapshot
 from ....domain.shared.location import LocationTelemetrySnapshot
 from .entities import BuoyEntity, BuoyLocationReadingEntity
 from .mappers import buoy_snapshot
