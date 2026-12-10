@@ -1,6 +1,6 @@
 from collections.abc import Mapping
 from ..shared.device import SensorChannel
-from .sensor_family import SensorFamily
+from ..shared.sensor_family import SensorFamily
 from ..shared.reading_quality import MeasuredReading
 from ..shared.sensor_health import MissingSensorChannelLabel
 

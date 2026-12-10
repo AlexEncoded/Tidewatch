@@ -2239,6 +2239,20 @@ def imports_package(modules: set[str], package: str) -> bool:
     return any(module == package or module.startswith(f"{package}.") for module in modules)
 
 
+def test_runtime_does_not_import_compatibility_facades() -> None:
+    modules = imported_modules(API_APP)
+    compatibility_facades = {
+        "app.application.observability.ports",
+        "app.domain.fleet.location",
+        "app.domain.sensors.reading_quality",
+        "app.domain.sensors.sensor_family",
+        "app.domain.sensors.sensor_selection",
+        "app.domain.telemetry.family",
+    }
+
+    assert not modules.intersection(compatibility_facades)
+
+
 def test_shared_domain_primitives_do_not_depend_on_bounded_contexts() -> None:
     modules = imported_modules(API_APP / "domain" / "shared")
 
