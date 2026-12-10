@@ -16,9 +16,6 @@ jobs:
   validate-dev:
     name: Validate Terraform dev
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: terraform/dev
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -29,10 +26,10 @@ jobs:
           terraform_version: 1.9.8
 
       - name: Initialize without backend
-        run: terraform init -backend=false
+        run: terraform -chdir=terraform/dev init -backend=false
 
       - name: Format check
-        run: terraform fmt -check -recursive
+        run: terraform fmt -check -recursive terraform
 
       - name: Validate configuration
-        run: terraform validate
+        run: terraform -chdir=terraform/dev validate
