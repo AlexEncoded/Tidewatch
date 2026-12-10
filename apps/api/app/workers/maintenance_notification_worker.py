@@ -10,7 +10,7 @@ from ..application.maintenance.notifications import (
 from ..application.maintenance.notification_ports import (
     MaintenanceNotificationWorkerStore,
 )
-from ..domain.telemetry.job_retry import telemetry_job_retry_delay_seconds
+from ..application.shared.job_retry import retry_delay_seconds
 
 logger = logging.getLogger(__name__)
 
@@ -55,7 +55,7 @@ def process_next_maintenance_notification_job(
             error_code,
             datetime.now(timezone.utc),
             max_attempts,
-            telemetry_job_retry_delay_seconds(job.attempts),
+            retry_delay_seconds(job.attempts),
         )
         logger.warning(
             "Maintenance notification job %s failed on attempt %s (state=%s)",

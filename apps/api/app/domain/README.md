@@ -49,7 +49,8 @@ Current rules include:
 - historical battery discharge estimation orders samples by measurement time
   and rejects percentages outside the physical range;
 - usable telemetry selection and reading quality classification live together in `reading_quality.py`;
-- durable queue retry timing and bounds;
+- pure retry backoff timing and bounds in `shared/retry.py`; telemetry keeps a
+  compatibility alias in `telemetry/job_retry.py`;
 - maintenance issue classification from buoy, sensor and device snapshots;
 - buoy silence and drift classification with finite, positive thresholds and
   physically valid speed inputs;

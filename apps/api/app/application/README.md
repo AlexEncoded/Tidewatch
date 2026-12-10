@@ -113,6 +113,11 @@ issues; HTTP maps idempotency conflicts at the route boundary. The worker
 receives its worker port, transport, destination, and retry configuration from
 the runtime composition root.
 
+Both worker handlers obtain the shared retry schedule through
+`application/shared/job_retry.py`; its pure calculation lives in
+`domain/shared/retry.py`. Worker handlers depend on application contracts and
+do not import domain modules directly.
+
 Maintenance issue classification is split into application services for sensor
 health, reading quality, redundant battery health, and operational state in the
 domain. The maintenance evaluation use case coordinates repository reads,

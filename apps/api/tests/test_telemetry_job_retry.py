@@ -1,5 +1,6 @@
 import pytest
 
+from app.application.shared.job_retry import retry_delay_seconds
 from app.domain.telemetry.job_retry import telemetry_job_retry_delay_seconds
 
 
@@ -10,11 +11,11 @@ from app.domain.telemetry.job_retry import telemetry_job_retry_delay_seconds
 def test_retry_delay_uses_capped_exponential_backoff(
     attempt: int, expected_delay: int
 ) -> None:
-    assert telemetry_job_retry_delay_seconds(attempt) == expected_delay
+    assert retry_delay_seconds(attempt) == expected_delay
 
 
 def test_retry_delay_supports_a_zero_delay_cap() -> None:
-    assert telemetry_job_retry_delay_seconds(1, max_delay_seconds=0) == 0
+    assert retry_delay_seconds(1, max_delay_seconds=0) == 0
 
 
 @pytest.mark.parametrize(
@@ -22,4 +23,8 @@ def test_retry_delay_supports_a_zero_delay_cap() -> None:
 )
 def test_retry_delay_rejects_invalid_policy_values(attempt: int, maximum: int) -> None:
     with pytest.raises(ValueError):
-        telemetry_job_retry_delay_seconds(attempt, maximum)
+        retry_delay_seconds(attempt, maximum)
+
+
+def test_telemetry_retry_import_remains_a_compatibility_alias() -> None:
+    assert telemetry_job_retry_delay_seconds is retry_delay_seconds

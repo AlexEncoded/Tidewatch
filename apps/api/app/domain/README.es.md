@@ -60,7 +60,8 @@ Las reglas actuales incluyen:
   de medición y rechaza porcentajes fuera del rango físico;
 - la selección de telemetría utilizable y la clasificación de calidad de
   lectura conviven en `reading_quality.py`;
-- tiempos y límites de reintento de la cola duradera;
+- cálculo puro de tiempos y límites de reintento en `shared/retry.py`;
+  telemetría conserva un alias compatible en `telemetry/job_retry.py`;
 - clasificación de incidencias de mantenimiento a partir de instantáneas de
   boyas, sensores y dispositivos;
 - clasificación de silencio y deriva de boyas con umbrales finitos y positivos

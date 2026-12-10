@@ -67,6 +67,11 @@ para encolar y consultar, y el worker tiene otro para reclamar, completar y
 reintentar trabajos. La raíz de composición del runtime proporciona al worker
 su puerto, transporte, destino y configuración de reintentos.
 
+Los dos handlers obtienen la política común de reintentos desde
+`application/shared/job_retry.py`; el cálculo puro reside en
+`domain/shared/retry.py`. Los workers dependen de contratos de aplicación y no
+importan módulos del dominio directamente.
+
 La antigua fachada genérica `ports.py` se eliminó: cada módulo de puertos
 específico de contexto es el contrato canónico. Una prueba de arquitectura
 impide que los contextos de aplicación se importen entre sí y exige un grafo

@@ -15,8 +15,8 @@ from ..application.telemetry.ports import (
     TelemetryIngestionWorkerStore,
 )
 from ..application.shared.metrics import TelemetryMetrics
+from ..application.shared.job_retry import retry_delay_seconds
 from ..application.shared.sensor_snapshot_factory import SensorTelemetrySnapshotFactory
-from ..domain.telemetry.job_retry import telemetry_job_retry_delay_seconds
 
 logger = logging.getLogger(__name__)
 
@@ -73,7 +73,7 @@ def process_next_telemetry_job(
             str(exc),
             datetime.now(timezone.utc),
             max_attempts,
-            retry_delay_seconds=telemetry_job_retry_delay_seconds(job.attempts),
+            retry_delay_seconds=retry_delay_seconds(job.attempts),
         )
         if failed is None:
             logger.warning("Telemetry job %s lost its lease while failing", job.job_id)

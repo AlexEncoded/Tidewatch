@@ -290,7 +290,13 @@ def test_worker_handlers_depend_on_application_and_not_infrastructure() -> None:
         for path in worker_directory.glob("*.py")
         if path.name not in {"__init__.py", "runtime.py"}
     ]
-    forbidden_imports = {"adapters", "fastapi", "httpx", "sqlalchemy"}
+    forbidden_imports = {
+        "adapters",
+        "domain",
+        "fastapi",
+        "httpx",
+        "sqlalchemy",
+    }
 
     assert worker_handlers
     for path in worker_handlers:
