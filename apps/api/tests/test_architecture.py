@@ -2471,7 +2471,7 @@ def test_maintenance_domain_does_not_depend_on_fleet_or_sensor_contexts() -> Non
 def test_domain_does_not_depend_on_api_or_persistence_frameworks() -> None:
     modules = imported_modules(API_APP / "domain")
 
-    assert "app.domain.fleet.devices" in modules
+    assert "app.domain.shared.device" in modules
     assert "app.domain.shared.reading_quality" in modules
     assert "app.domain.telemetry_types" not in modules
     assert not any(
@@ -2482,6 +2482,23 @@ def test_domain_does_not_depend_on_api_or_persistence_frameworks() -> None:
     assert not imports_package(modules, "fastapi")
     assert not imports_package(modules, "sqlalchemy")
     assert not imports_package(modules, "pydantic")
+
+
+def test_fleet_device_facade_preserves_shared_contract_exports() -> None:
+    from app.domain.fleet.devices import (
+        DeviceOperationalStatus as LegacyDeviceOperationalStatus,
+        DeviceSnapshot as LegacyDeviceSnapshot,
+        SensorChannel as LegacySensorChannel,
+    )
+    from app.domain.shared.device import (
+        DeviceOperationalStatus,
+        DeviceSnapshot,
+        SensorChannel,
+    )
+
+    assert LegacyDeviceOperationalStatus is DeviceOperationalStatus
+    assert LegacyDeviceSnapshot is DeviceSnapshot
+    assert LegacySensorChannel is SensorChannel
 
 
 def test_domain_functions_declare_input_and_return_annotations() -> None:
