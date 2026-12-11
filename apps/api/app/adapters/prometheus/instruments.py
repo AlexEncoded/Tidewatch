@@ -440,6 +440,18 @@ sensor_last_reading_ingested_timestamp_seconds = Gauge(
     ["buoy_id", "sensor_family", "sensor_channel"],
 )
 
+sensor_staleness_threshold_seconds = Gauge(
+    "tidewatch_sensor_staleness_threshold_seconds",
+    "Configured maximum age for readings by sensor family; absent when no limit is configured.",
+    ["sensor_family"],
+)
+
+sensor_freshness_monitoring_started_timestamp_seconds = Gauge(
+    "tidewatch_sensor_freshness_monitoring_started_timestamp_seconds",
+    "Unix timestamp when freshness monitoring began for a buoy sensor family and channel.",
+    ["buoy_id", "sensor_family", "sensor_channel"],
+)
+
 telemetry_ingestion_jobs = Gauge(
     "tidewatch_telemetry_ingestion_jobs",
     "Current durable telemetry jobs by lifecycle status.",

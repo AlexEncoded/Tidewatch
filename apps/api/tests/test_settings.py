@@ -1,5 +1,8 @@
+import pytest
+
 from app.config.settings import (
     configured_maintenance_webhook_url,
+    configured_sensor_staleness_thresholds,
     configured_wave_max_gnss_hdop,
     maintenance_notification_lease_seconds,
     maintenance_notification_max_attempts,
@@ -50,6 +53,41 @@ def test_wave_gnss_hdop_filter_is_optional_and_validated(monkeypatch) -> None:
     for value in ("", "invalid", "nan", "inf", "0", "-1"):
         monkeypatch.setenv("WAVE_MAX_GNSS_HDOP", value)
         assert configured_wave_max_gnss_hdop() is None
+
+
+def test_sensor_staleness_thresholds_are_optional_and_family_specific(monkeypatch) -> None:
+    monkeypatch.delenv("SENSOR_STALENESS_THRESHOLDS_SECONDS", raising=False)
+    assert configured_sensor_staleness_thresholds() == {}
+
+    monkeypatch.setenv(
+        "SENSOR_STALENESS_THRESHOLDS_SECONDS",
+        '{"temperature": 300, "ph": 1800}',
+    )
+    assert configured_sensor_staleness_thresholds() == {
+        "temperature": 300.0,
+        "ph": 1800.0,
+    }
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "not-json",
+        "[]",
+        '{"unknown_sensor": 60}',
+        '{"temperature": 0}',
+        '{"temperature": -1}',
+        '{"temperature": NaN}',
+        '{"temperature": true}',
+    ],
+)
+def test_sensor_staleness_thresholds_reject_invalid_configuration(
+    monkeypatch, value: str
+) -> None:
+    monkeypatch.setenv("SENSOR_STALENESS_THRESHOLDS_SECONDS", value)
+
+    with pytest.raises(ValueError, match="SENSOR_STALENESS_THRESHOLDS_SECONDS|positive finite"):
+        configured_sensor_staleness_thresholds()
 
 
 def test_maintenance_worker_settings_use_defaults_for_invalid_values(monkeypatch) -> None:

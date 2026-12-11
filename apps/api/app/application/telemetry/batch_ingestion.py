@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from typing import cast
 
 from .batch import TelemetryBatchCommand
 from .ports import (
@@ -21,7 +22,12 @@ from .ingestion import (
     empty_accepted_reading_counts,
 )
 from ..shared.sensor_snapshot_factory import SensorTelemetrySnapshotFactory
-from ...domain.shared.telemetry_family import TelemetryResultFamily
+from ...domain.shared.device import SensorChannel
+from ...domain.shared.reading_quality import ReadingQuality
+from ...domain.shared.telemetry_family import (
+    TELEMETRY_SENSOR_FAMILIES,
+    TelemetryResultFamily,
+)
 from ...domain.telemetry.job import TelemetryJobIdempotencyConflict, TelemetryJobStatus
 from ...domain.shared.device import DeviceOwnershipError
 
@@ -194,6 +200,21 @@ def process_telemetry_batch(
             )
         except TelemetryJobIdempotencyConflict as exc:
             raise TelemetryIdempotencyConflict(str(exc)) from exc
+        for input_family, sensor_family in TELEMETRY_SENSOR_FAMILIES:
+            for reading in payload.readings[input_family]:
+                values = {
+                    name: value
+                    for name, value in reading.items()
+                    if isinstance(value, (int, float)) and not isinstance(value, bool)
+                }
+                record_sensor_metrics(
+                    metrics,
+                    buoy_id,
+                    sensor_family,
+                    cast(SensorChannel, reading.get("sensor_channel", "A")),
+                    cast(ReadingQuality, reading.get("quality", "good")),
+                    values,
+                )
         status_url = f"/api/v1/telemetry/jobs/{job.job_id}"
         return TelemetryQueuedOutcome(
             job_id=job.job_id, status=job.status, status_url=status_url

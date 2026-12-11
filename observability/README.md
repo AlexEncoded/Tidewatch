@@ -43,6 +43,15 @@ family, and channel. `tidewatch_sensor_last_reading_ingested_timestamp_seconds`
 tracks the most recently ingested reading by family and channel; Grafana shows
 its age without imposing a common freshness threshold. Set per-family alert
 windows only after observing or specifying the deployed sensor cadences.
+To enable `TidewatchSensorFamilyStale`, set the API environment variable
+`SENSOR_STALENESS_THRESHOLDS_SECONDS` to a JSON object such as
+`{"temperature": 300, "ph": 1800}`. Each listed family gets its own maximum
+age in seconds; omitted families have no stale alert. The alert requires the
+buoy to remain active and the limit to be exceeded for two minutes. In queued
+ingestion mode, the API records freshness when it accepts the batch. At API
+startup, registered buoy channels receive a monitoring baseline so a configured
+family that has never sent a reading can still alert; after a restart this
+baseline begins again until the first reading is accepted.
 `tidewatch_buoy_movement_speed_mps` tracks drift and
 supports alerts above the configured experimental threshold. Dual energy
 health is exposed through `tidewatch_battery_device_percent` and

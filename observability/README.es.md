@@ -101,6 +101,16 @@ dejan de estar disponibles.
 ingesta por familia y canal; Grafana muestra su antigüedad sin imponer un
 umbral de frescura común. Los límites de alerta deben configurarse por familia
 cuando se conozcan las cadencias reales o especificadas de los sensores.
+Para activar `TidewatchSensorFamilyStale`, configura en la API la variable
+`SENSOR_STALENESS_THRESHOLDS_SECONDS` con un objeto JSON, por ejemplo
+`{"temperature": 300, "ph": 1800}`. Cada familia indicada tiene su propio
+límite máximo en segundos; las familias omitidas no generan esta alerta. La
+alerta requiere que la boya siga activa y que el límite se supere durante dos
+minutos. En modo de ingesta encolada, la API registra la frescura al aceptar el
+lote. Al arrancar, los canales de las boyas registradas reciben una referencia
+inicial para detectar familias configuradas que aún no hayan enviado lecturas;
+tras reiniciar la API esa referencia vuelve a empezar hasta aceptar la primera
+lectura.
 La disponibilidad objetivo del 99,99% por boya y unidad física sigue pendiente
 de validación completa en un entorno desplegado. Las recording rules
 `tidewatch:buoy_availability_ratio5m` y

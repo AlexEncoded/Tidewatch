@@ -19,7 +19,7 @@ from ...domain.sensors.sensor_health_rules import (
     SensorHealthDeltaName,
 )
 from ...domain.shared.sensor_telemetry import SensorTelemetrySnapshot
-from ...domain.shared.telemetry_family import TelemetryInputFamily
+from ...domain.shared.telemetry_family import TELEMETRY_SENSOR_FAMILIES
 from .sensor_health_ports import (
     SensorHealthCheckGateway,
     SensorHealthCheckWriter,
@@ -29,28 +29,7 @@ from .sensor_health_ports import (
 from .sensor_health_diagnostics import describe_degraded_sensors
 
 
-SENSOR_HEALTH_READING_FAMILIES: tuple[
-    tuple[TelemetryInputFamily, SensorFamily], ...
-] = (
-    ("temperatures", "temperature"),
-    ("pressures", "pressure"),
-    ("salinity", "salinity"),
-    ("imu", "imu"),
-    ("ambient_light", "ambient_light"),
-    ("wind", "wind"),
-    ("marine_current", "marine_current"),
-    ("turbidity", "turbidity"),
-    ("dissolved_oxygen", "dissolved_oxygen"),
-    ("ph", "ph"),
-    ("conductivity", "conductivity"),
-    ("chlorophyll_a", "chlorophyll_a"),
-    ("rainfall", "rainfall"),
-    ("humidity", "humidity"),
-    ("air_temperature", "air_temperature"),
-    ("atmospheric_pressure", "atmospheric_pressure"),
-    ("acoustic_altimeter", "acoustic_altimeter"),
-    ("underwater_acoustic", "underwater_acoustic"),
-)
+SENSOR_HEALTH_READING_FAMILIES = TELEMETRY_SENSOR_FAMILIES
 SensorHealthReadings = dict[
     SensorFamily, dict[SensorChannel, list[SensorTelemetrySnapshot]]
 ]

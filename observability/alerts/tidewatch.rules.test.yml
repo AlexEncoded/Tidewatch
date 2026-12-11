@@ -18,6 +18,24 @@ tests:
         values: "121+0x90"
       - series: tidewatch_sensor_health_decision{buoy_id="all-sensors-missing",sensor="temperature",decision="invalid"}
         values: "1+0x90"
+      - series: tidewatch_sensor_staleness_threshold_seconds{sensor_family="temperature"}
+        values: "300+0x90"
+      - series: tidewatch_sensor_staleness_threshold_seconds{sensor_family="ph"}
+        values: "1800+0x90"
+      - series: tidewatch_sensor_staleness_threshold_seconds{sensor_family="pressure"}
+        values: "300+0x90"
+      - series: tidewatch_sensor_staleness_threshold_seconds{sensor_family="humidity"}
+        values: "60+0x90"
+      - series: tidewatch_sensor_last_reading_ingested_timestamp_seconds{buoy_id="active",sensor_family="temperature",sensor_channel="A"}
+        values: "0+0x90"
+      - series: tidewatch_sensor_last_reading_ingested_timestamp_seconds{buoy_id="active",sensor_family="ph",sensor_channel="A"}
+        values: "0+0x90"
+      - series: tidewatch_sensor_last_reading_ingested_timestamp_seconds{buoy_id="active",sensor_family="salinity",sensor_channel="A"}
+        values: "0+0x90"
+      - series: tidewatch_sensor_freshness_monitoring_started_timestamp_seconds{buoy_id="active",sensor_family="pressure",sensor_channel="A"}
+        values: "0+0x90"
+      - series: tidewatch_sensor_last_reading_ingested_timestamp_seconds{buoy_id="stopped",sensor_family="humidity",sensor_channel="A"}
+        values: "0+0x90"
       - series: up{job="tidewatch-api",instance="tidewatch-api:8000"}
         values: "1+0x30"
       - series: up{job="tidewatch-api",instance="unavailable-api:8000"}
@@ -92,6 +110,25 @@ tests:
             exp_annotations:
               summary: "Tidewatch sensor decision is invalid"
               description: "A sensor family has no trustworthy value after redundant-channel validation and requires maintenance review."
+      - eval_time: 10m
+        alertname: TidewatchSensorFamilyStale
+        exp_alerts:
+          - exp_labels:
+              buoy_id: active
+              sensor_family: temperature
+              sensor_channel: A
+              severity: warning
+            exp_annotations:
+              summary: "Tidewatch sensor family has exceeded its configured freshness limit"
+              description: "No temperature reading has been ingested within its configured limit while the buoy is still reporting."
+          - exp_labels:
+              buoy_id: active
+              sensor_family: pressure
+              sensor_channel: A
+              severity: warning
+            exp_annotations:
+              summary: "Tidewatch sensor family has exceeded its configured freshness limit"
+              description: "No pressure reading has been ingested within its configured limit while the buoy is still reporting."
       - eval_time: 10m
         alertname: TidewatchBuoyAvailabilityBelowTarget
         exp_alerts:

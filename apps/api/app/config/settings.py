@@ -1,13 +1,60 @@
 """Runtime configuration read by the API composition root and adapters."""
 
+import json
 import os
 from math import isfinite
+from typing import cast
 
 from ..domain.analytics.wave import (
     DEFAULT_IMU_WAVE_HEIGHT_FACTOR,
     MAX_IMU_WAVE_HEIGHT_FACTOR,
     MIN_IMU_WAVE_HEIGHT_FACTOR,
 )
+from ..domain.shared.sensor_family import SensorFamily, VALID_SENSOR_FAMILIES
+
+
+def configured_sensor_staleness_thresholds() -> dict[SensorFamily, float]:
+    """Return optional per-family stale-reading limits configured as JSON."""
+    raw_value = os.getenv("SENSOR_STALENESS_THRESHOLDS_SECONDS", "").strip()
+    if not raw_value:
+        return {}
+    try:
+        configured = json.loads(raw_value)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            "SENSOR_STALENESS_THRESHOLDS_SECONDS must be a JSON object"
+        ) from exc
+    if not isinstance(configured, dict):
+        raise ValueError("SENSOR_STALENESS_THRESHOLDS_SECONDS must be a JSON object")
+
+    unknown_families = set(configured).difference(VALID_SENSOR_FAMILIES)
+    if unknown_families:
+        raise ValueError(
+            "Unknown sensor families in SENSOR_STALENESS_THRESHOLDS_SECONDS: "
+            + ", ".join(sorted(str(family) for family in unknown_families))
+        )
+
+    thresholds: dict[SensorFamily, float] = {}
+    for family, value in configured.items():
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError(
+                "Sensor staleness thresholds must be positive finite seconds: "
+                f"{family}"
+            )
+        try:
+            threshold_seconds = float(value)
+        except OverflowError as exc:
+            raise ValueError(
+                "Sensor staleness thresholds must be positive finite seconds: "
+                f"{family}"
+            ) from exc
+        if not isfinite(threshold_seconds) or threshold_seconds <= 0:
+            raise ValueError(
+                "Sensor staleness thresholds must be positive finite seconds: "
+                f"{family}"
+            )
+        thresholds[cast(SensorFamily, family)] = threshold_seconds
+    return thresholds
 
 
 def configured_wave_imu_factor() -> float:

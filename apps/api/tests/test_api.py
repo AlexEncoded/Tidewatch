@@ -152,6 +152,16 @@ def test_queued_telemetry_returns_job_location_and_hides_payload(monkeypatch) ->
     assert accepted.status_code == 202
     assert accepted.headers["location"] == accepted.json()["status_url"]
     assert accepted.json()["status"] == "pending"
+    metrics_after_enqueue = client.get("/metrics")
+    assert metrics_after_enqueue.status_code == 200
+    assert (
+        f'tidewatch_temperature_readings_total{{buoy_id="{buoy_id}",sensor_channel="A"}} 1.0'
+        in metrics_after_enqueue.text
+    )
+    assert (
+        f'tidewatch_sensor_last_reading_ingested_timestamp_seconds{{buoy_id="{buoy_id}",sensor_family="temperature",sensor_channel="A"}} '
+        in metrics_after_enqueue.text
+    )
     retried = client.post(
         f"/api/v1/buoys/{buoy_id}/telemetry",
         json={"temperatures": [{"temperature_celsius": 19.5}]},

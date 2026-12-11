@@ -17,6 +17,9 @@ from ..adapters.opentelemetry.tracing import configure_telemetry
 from ..adapters.postgres.shared.database import SessionLocal
 from ..adapters.prometheus.fleet_metrics import PrometheusFleetMetrics
 from ..adapters.prometheus.http_request_metrics import PrometheusHttpRequestMetrics
+from ..adapters.prometheus.sensor_staleness_metrics import (
+    initialize_sensor_staleness_threshold_metrics,
+)
 from ..adapters.http.routers.alerts import router as alerts_router
 from ..adapters.http.routers.analytics import router as analytics_router
 from ..adapters.http.routers.battery import router as battery_router
@@ -28,6 +31,7 @@ from ..adapters.http.routers.quality import router as quality_router
 from ..adapters.http.routers.sensors import router as sensors_router
 from ..adapters.http.routers.system import router as system_router
 from ..adapters.http.routers.telemetry import router as telemetry_router
+from ..config.settings import configured_sensor_staleness_thresholds
 
 
 logger = logging.getLogger("tidewatch.api")
@@ -39,15 +43,21 @@ def create_app() -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        thresholds = configured_sensor_staleness_thresholds()
         try:
             with SessionLocal() as session:
+                buoys = BuoyRegistryRepository(session).list_buoy_snapshots()
                 initialize_availability_metrics(
-                    BuoyRegistryRepository(session).list_buoy_snapshots(),
+                    buoys,
                     DeviceRepository(session).list_all_device_snapshots(),
                     PrometheusFleetMetrics(),
                 )
+                initialize_sensor_staleness_threshold_metrics(
+                    thresholds, [buoy.buoy_id for buoy in buoys]
+                )
         except SQLAlchemyError:
             logger.exception("availability_metrics_initialization_failed")
+            initialize_sensor_staleness_threshold_metrics(thresholds)
         yield
 
     app = FastAPI(
