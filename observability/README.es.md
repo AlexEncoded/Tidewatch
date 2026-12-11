@@ -97,6 +97,10 @@ misma serie para mantener una única definición operativa.
 `TidewatchApiTargetUnavailable` detecta aparte que Prometheus no pueda scrapear
 el endpoint `/metrics`, un caso en el que las métricas basadas en peticiones
 dejan de estar disponibles.
+`tidewatch_sensor_last_reading_ingested_timestamp_seconds` registra la última
+ingesta por familia y canal; Grafana muestra su antigüedad sin imponer un
+umbral de frescura común. Los límites de alerta deben configurarse por familia
+cuando se conozcan las cadencias reales o especificadas de los sensores.
 La disponibilidad objetivo del 99,99% por boya y unidad física sigue pendiente
 de validación completa en un entorno desplegado. Las recording rules
 `tidewatch:buoy_availability_ratio5m` y

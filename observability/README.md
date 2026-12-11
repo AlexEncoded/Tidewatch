@@ -39,7 +39,11 @@ The API exposes `/metrics`. An initial configuration is available in
 `prometheus/prometheus.yml`, with rules in `alerts/tidewatch.rules.yml` for
 silent buoys, degraded redundant sensors, and recent invalid readings.
 `tidewatch_reading_quality_total` separates reading quality by buoy, sensor
-family, and channel. `tidewatch_buoy_movement_speed_mps` tracks drift and
+family, and channel. `tidewatch_sensor_last_reading_ingested_timestamp_seconds`
+tracks the most recently ingested reading by family and channel; Grafana shows
+its age without imposing a common freshness threshold. Set per-family alert
+windows only after observing or specifying the deployed sensor cadences.
+`tidewatch_buoy_movement_speed_mps` tracks drift and
 supports alerts above the configured experimental threshold. Dual energy
 health is exposed through `tidewatch_battery_device_percent` and
 `tidewatch_battery_delta_percent`.
