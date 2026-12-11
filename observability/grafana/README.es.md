@@ -8,6 +8,8 @@ autogestionada.
 El dashboard `tidewatch-overview.json` muestra:
 
 - Número total de lecturas aceptadas.
+- Tasa de lecturas aceptadas de todas las familias de sensores, por boya y
+  canal redundante.
 - Tasa de errores HTTP 5xx de la API.
 - Disponibilidad de cada boya durante los últimos cinco minutos.
 - Disponibilidad de cada unidad física durante los últimos cinco minutos.

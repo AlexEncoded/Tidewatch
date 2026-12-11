@@ -1,5 +1,55 @@
+import itertools
 import json
+import re
 from pathlib import Path
+
+from app.application.sensors.sensor_reading_metrics import _SENSOR_METRICS
+
+
+def _dashboard() -> dict[str, object]:
+    dashboard_path = (
+        Path(__file__).resolve().parents[3]
+        / "observability"
+        / "grafana"
+        / "dashboards"
+        / "tidewatch-overview.json"
+    )
+    return json.loads(dashboard_path.read_text(encoding="utf-8"))
+
+
+def test_sensor_reading_rate_dashboard_panel_covers_every_sensor_family() -> None:
+    dashboard = _dashboard()
+    panel = next(
+        panel
+        for panel in dashboard["panels"]
+        if panel["title"] == "Sensor reading rate by family"
+    )
+    metric_names = {
+        match.group(1)
+        for target in panel["targets"]
+        if (
+            match := re.search(
+                r"rate\((tidewatch_[a-z0-9_]+_readings_total)\[5m\]\)",
+                target["expr"],
+            )
+        )
+    }
+
+    assert metric_names == {metric for metric, _ in _SENSOR_METRICS.values()}
+
+
+def test_grafana_dashboard_panels_do_not_overlap() -> None:
+    panels = _dashboard()["panels"]
+    for first, second in itertools.combinations(panels, 2):
+        a = first["gridPos"]
+        b = second["gridPos"]
+        overlaps = (
+            a["x"] < b["x"] + b["w"]
+            and b["x"] < a["x"] + a["w"]
+            and a["y"] < b["y"] + b["h"]
+            and b["y"] < a["y"] + a["h"]
+        )
+        assert not overlaps, f"Panels {first['id']} and {second['id']} overlap"
 
 
 def test_device_radio_metrics_are_visible_in_grafana_dashboard() -> None:

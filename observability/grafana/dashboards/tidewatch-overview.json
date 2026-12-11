@@ -142,7 +142,7 @@
       "id": 39,
       "title": "HTTP 5xx error rate",
       "type": "timeseries",
-      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 60},
+      "gridPos": {"h": 4, "w": 12, "x": 12, "y": 48},
       "targets": [{"expr": "1 - tidewatch:api_availability_ratio5m", "legendFormat": "5xx rate", "refId": "A"}],
       "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1, "decimals": 4, "thresholds": {"steps": [{"color": "green", "value": null}, {"color": "orange", "value": 0.01}]}}, "overrides": []},
       "options": {"legend": {"displayMode": "table", "placement": "bottom"}}
@@ -504,7 +504,7 @@
       "title": "GNSS fixes rejected by wave analysis",
       "type": "timeseries",
       "description": "Rejected fixes from the latest wave-analysis window, split by satellite count and HDOP for each buoy.",
-      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 264},
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 296},
       "targets": [{"expr": "tidewatch_wave_analysis_rejected_gnss_samples", "legendFormat": "{{buoy_id}} / {{reason}}", "refId": "A"}],
       "fieldConfig": {"defaults": {"unit": "short", "decimals": 0}, "overrides": []},
       "options": {"legend": {"displayMode": "table", "placement": "bottom"}}
@@ -514,9 +514,38 @@
       "title": "GNSS rejection rate in wave analysis",
       "type": "timeseries",
       "description": "Percentage of good-quality GNSS fixes rejected by satellite-count or HDOP filters in the latest wave-analysis window.",
-      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 272},
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 304},
       "targets": [{"expr": "100 * tidewatch:wave_gnss_rejection_ratio", "legendFormat": "{{buoy_id}}", "refId": "A"}],
       "fieldConfig": {"defaults": {"unit": "percent", "min": 0, "max": 100, "decimals": 1}, "overrides": []},
+      "options": {"legend": {"displayMode": "table", "placement": "bottom"}}
+    },
+    {
+      "id": 58,
+      "title": "Sensor reading rate by family",
+      "description": "Accepted sensor readings per second by buoy, sensor family, and redundant channel.",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 288},
+      "targets": [
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_imu_readings_total[5m]))", "legendFormat": "imu / {{buoy_id}} / {{sensor_channel}}", "refId": "A"},
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_wind_readings_total[5m]))", "legendFormat": "wind / {{buoy_id}} / {{sensor_channel}}", "refId": "B"},
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_ambient_light_readings_total[5m]))", "legendFormat": "ambient_light / {{buoy_id}} / {{sensor_channel}}", "refId": "C"},
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_temperature_readings_total[5m]))", "legendFormat": "temperature / {{buoy_id}} / {{sensor_channel}}", "refId": "D"},
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_pressure_readings_total[5m]))", "legendFormat": "pressure / {{buoy_id}} / {{sensor_channel}}", "refId": "E"},
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_salinity_readings_total[5m]))", "legendFormat": "salinity / {{buoy_id}} / {{sensor_channel}}", "refId": "F"},
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_marine_current_readings_total[5m]))", "legendFormat": "marine_current / {{buoy_id}} / {{sensor_channel}}", "refId": "G"},
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_turbidity_readings_total[5m]))", "legendFormat": "turbidity / {{buoy_id}} / {{sensor_channel}}", "refId": "H"},
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_dissolved_oxygen_readings_total[5m]))", "legendFormat": "dissolved_oxygen / {{buoy_id}} / {{sensor_channel}}", "refId": "I"},
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_ph_readings_total[5m]))", "legendFormat": "ph / {{buoy_id}} / {{sensor_channel}}", "refId": "J"},
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_conductivity_readings_total[5m]))", "legendFormat": "conductivity / {{buoy_id}} / {{sensor_channel}}", "refId": "K"},
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_chlorophyll_a_readings_total[5m]))", "legendFormat": "chlorophyll_a / {{buoy_id}} / {{sensor_channel}}", "refId": "L"},
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_rainfall_readings_total[5m]))", "legendFormat": "rainfall / {{buoy_id}} / {{sensor_channel}}", "refId": "M"},
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_humidity_readings_total[5m]))", "legendFormat": "humidity / {{buoy_id}} / {{sensor_channel}}", "refId": "N"},
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_air_temperature_readings_total[5m]))", "legendFormat": "air_temperature / {{buoy_id}} / {{sensor_channel}}", "refId": "O"},
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_atmospheric_pressure_readings_total[5m]))", "legendFormat": "atmospheric_pressure / {{buoy_id}} / {{sensor_channel}}", "refId": "P"},
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_acoustic_altimeter_readings_total[5m]))", "legendFormat": "acoustic_altimeter / {{buoy_id}} / {{sensor_channel}}", "refId": "Q"},
+        {"expr": "sum by (buoy_id, sensor_channel) (rate(tidewatch_underwater_acoustic_readings_total[5m]))", "legendFormat": "underwater_acoustic / {{buoy_id}} / {{sensor_channel}}", "refId": "R"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "ops", "decimals": 3}, "overrides": []},
       "options": {"legend": {"displayMode": "table", "placement": "bottom"}}
     }
   ],
