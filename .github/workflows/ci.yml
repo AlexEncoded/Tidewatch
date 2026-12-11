@@ -108,6 +108,27 @@ jobs:
       - name: Test frontend sensor formatting
         run: node --test apps/frontend/tests/sensor-format.test.js
 
+      - name: Validate Docker Compose sensor freshness configuration
+        run: |
+          docker compose config --format json > /tmp/tidewatch-compose-default.json
+          python - <<'PY'
+          import json
+
+          with open("/tmp/tidewatch-compose-default.json", encoding="utf-8") as file:
+              config = json.load(file)
+          assert config["services"]["api"]["environment"]["SENSOR_STALENESS_THRESHOLDS_SECONDS"] == ""
+          PY
+
+          SENSOR_STALENESS_THRESHOLDS_SECONDS='{"temperature":300,"ph":1800}' \
+            docker compose config --format json > /tmp/tidewatch-compose-configured.json
+          python - <<'PY'
+          import json
+
+          with open("/tmp/tidewatch-compose-configured.json", encoding="utf-8") as file:
+              config = json.load(file)
+          assert config["services"]["api"]["environment"]["SENSOR_STALENESS_THRESHOLDS_SECONDS"] == '{"temperature":300,"ph":1800}'
+          PY
+
       - name: Build API image
         run: docker build --tag tidewatch-api:ci apps/api
 

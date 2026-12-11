@@ -145,6 +145,11 @@ al menos tres lecturas. El umbral por defecto es `2 °C` y se puede ajustar con
 
 La API expone métricas Prometheus de lecturas aceptadas, temperatura actual,
 última comunicación, movimiento y salud energética A/B.
+Las alertas de lecturas obsoletas son opcionales. Define
+`SENSOR_STALENESS_THRESHOLDS_SECONDS` como un objeto JSON con la antigüedad
+máxima en segundos, por ejemplo `{"temperature":300,"ph":1800}`. Las familias
+omitidas no se comprueban. Docker Compose pasa esta variable al API; para una
+ejecución local con Compose, expórtala antes de ejecutar `docker compose up`.
 
 `/api/v1/buoys/{id}/wave-analysis` combina una ventana de posiciones GNSS con
 lecturas IMU y devuelve una estimación experimental. `window` controla el

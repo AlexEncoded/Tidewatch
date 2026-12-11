@@ -144,6 +144,11 @@ to flag anomalies. The default threshold is `2 °C` and can be adjusted with
 
 The API exposes Prometheus metrics for accepted readings, current temperature,
 last communication, movement, and A/B energy health.
+Sensor-family stale-reading alerts are optional. Set
+`SENSOR_STALENESS_THRESHOLDS_SECONDS` to a JSON object of maximum ages in
+seconds, for example `{"temperature":300,"ph":1800}`. Omitted families are
+not checked. Docker Compose passes this variable through to the API; for a
+local Compose run, export it before `docker compose up`.
 
 `/api/v1/buoys/{id}/wave-analysis` combines a window of GNSS positions with
 IMU readings and returns an experimental estimate. `window` controls the
