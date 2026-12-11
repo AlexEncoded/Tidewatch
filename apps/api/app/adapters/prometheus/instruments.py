@@ -434,6 +434,12 @@ reading_quality_total = Counter(
     ["buoy_id", "sensor_family", "sensor_channel", "quality"],
 )
 
+sensor_last_reading_ingested_timestamp_seconds = Gauge(
+    "tidewatch_sensor_last_reading_ingested_timestamp_seconds",
+    "Unix timestamp when the latest reading was persisted and published by family and channel.",
+    ["buoy_id", "sensor_family", "sensor_channel"],
+)
+
 telemetry_ingestion_jobs = Gauge(
     "tidewatch_telemetry_ingestion_jobs",
     "Current durable telemetry jobs by lifecycle status.",

@@ -1,6 +1,7 @@
 """Publish readings from individual sensor endpoints through the metrics port."""
 
 from collections.abc import Mapping
+from datetime import datetime, timezone
 
 from ...domain.shared.device import SensorChannel
 from ...domain.shared.reading_quality import ReadingQuality
@@ -94,6 +95,11 @@ def record_sensor_reading_metrics(
 
     labels = {"buoy_id": buoy_id, "sensor_channel": sensor_channel}
     metrics.metric(reading_counter).labels(**labels).inc()
+    metrics.metric("sensor_last_reading_ingested_timestamp_seconds").labels(
+        buoy_id=buoy_id,
+        sensor_family=sensor_family,
+        sensor_channel=sensor_channel,
+    ).set(datetime.now(timezone.utc).timestamp())
     for field, metric_name in value_metrics.items():
         if field in values:
             metrics.metric(metric_name).labels(**labels).set(values[field])

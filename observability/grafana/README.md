@@ -10,6 +10,8 @@ The `tidewatch-overview.json` dashboard shows:
 - Total accepted readings.
 - Accepted reading rate for every sensor family, split by buoy and redundant
   channel.
+- Time since the latest ingested reading by sensor family and redundant
+  channel, for observing real sampling cadence before setting alert thresholds.
 - API HTTP 5xx error rate.
 - Availability for each buoy over the last five minutes.
 - Availability for each physical unit over the last five minutes.

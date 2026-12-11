@@ -10,6 +10,8 @@ El dashboard `tidewatch-overview.json` muestra:
 - Número total de lecturas aceptadas.
 - Tasa de lecturas aceptadas de todas las familias de sensores, por boya y
   canal redundante.
+- Tiempo desde la última lectura ingerida por familia y canal redundante, para
+  observar la cadencia real antes de fijar umbrales de alerta.
 - Tasa de errores HTTP 5xx de la API.
 - Disponibilidad de cada boya durante los últimos cinco minutos.
 - Disponibilidad de cada unidad física durante los últimos cinco minutos.

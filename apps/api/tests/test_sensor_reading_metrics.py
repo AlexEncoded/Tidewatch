@@ -81,6 +81,15 @@ def test_sensor_family_metrics_use_existing_counter_and_gauge(
         name == gauge and operation == "set" and recorded_value == value
         for name, _, operation, recorded_value in metrics.calls
     )
+    assert any(
+        name == "sensor_last_reading_ingested_timestamp_seconds"
+        and labels
+        == {"buoy_id": "TW-1", "sensor_family": family, "sensor_channel": "A"}
+        and operation == "set"
+        and recorded_value is not None
+        and recorded_value > 0
+        for name, labels, operation, recorded_value in metrics.calls
+    )
 
 
 def test_sensor_reading_metrics_publish_current_values_quality_and_imu_axes() -> None:
@@ -111,6 +120,15 @@ def test_sensor_reading_metrics_publish_current_values_quality_and_imu_axes() ->
         "set",
         6.0,
     ) in metrics.calls
+    assert any(
+        name == "sensor_last_reading_ingested_timestamp_seconds"
+        and labels
+        == {"buoy_id": "TW-1", "sensor_family": "imu", "sensor_channel": "B"}
+        and operation == "set"
+        and recorded_value is not None
+        and recorded_value > 0
+        for name, labels, operation, recorded_value in metrics.calls
+    )
     assert (
         "reading_quality_total",
         {

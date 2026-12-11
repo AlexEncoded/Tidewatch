@@ -54,6 +54,22 @@ def test_grafana_dashboard_panels_do_not_overlap() -> None:
         assert not overlaps, f"Panels {first['id']} and {second['id']} overlap"
 
 
+def test_sensor_reading_age_panel_uses_last_ingested_timestamp() -> None:
+    dashboard = _dashboard()
+    panel = next(
+        panel
+        for panel in dashboard["panels"]
+        if panel["title"] == "Time since last reading by sensor family"
+    )
+
+    assert panel["targets"][0]["expr"] == (
+        "time() - tidewatch_sensor_last_reading_ingested_timestamp_seconds"
+    )
+    assert panel["targets"][0]["legendFormat"] == (
+        "{{sensor_family}} / {{buoy_id}} / {{sensor_channel}}"
+    )
+
+
 def test_device_radio_metrics_are_visible_in_grafana_dashboard() -> None:
     dashboard_path = (
         Path(__file__).resolve().parents[3]

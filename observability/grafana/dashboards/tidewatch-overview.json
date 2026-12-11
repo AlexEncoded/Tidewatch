@@ -547,6 +547,16 @@
       ],
       "fieldConfig": {"defaults": {"unit": "ops", "decimals": 3}, "overrides": []},
       "options": {"legend": {"displayMode": "table", "placement": "bottom"}}
+    },
+    {
+      "id": 59,
+      "title": "Time since last reading by sensor family",
+      "description": "Age of the latest ingested reading by buoy, sensor family, and redundant channel. Use observed cadence before setting alert thresholds.",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 312},
+      "targets": [{"expr": "time() - tidewatch_sensor_last_reading_ingested_timestamp_seconds", "legendFormat": "{{sensor_family}} / {{buoy_id}} / {{sensor_channel}}", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "s", "decimals": 0}, "overrides": []},
+      "options": {"legend": {"displayMode": "table", "placement": "bottom"}}
     }
   ],
   "schemaVersion": 39,
