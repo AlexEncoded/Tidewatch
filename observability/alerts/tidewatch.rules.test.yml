@@ -182,6 +182,26 @@ tests:
               description: "The latest device measurement timestamp differs from its API receipt time by more than two minutes; inspect clock synchronization and telemetry delivery delay."
   - interval: 10s
     input_series:
+      - series: tidewatch_buoy_last_seen_timestamp_seconds{buoy_id="restarted-api"}
+        values: "600+0x90"
+      - series: tidewatch_sensor_staleness_threshold_seconds{sensor_family="temperature"}
+        values: "300+0x90"
+      - series: tidewatch_sensor_last_reading_ingested_timestamp_seconds{buoy_id="restarted-api",sensor_family="temperature",sensor_channel="A"}
+        values: "0+0x1 stale _x88"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: TidewatchSensorFamilyStale
+        exp_alerts:
+          - exp_labels:
+              buoy_id: restarted-api
+              sensor_family: temperature
+              sensor_channel: A
+              severity: warning
+            exp_annotations:
+              summary: "Tidewatch sensor family has exceeded its configured freshness limit"
+              description: "No temperature reading has been ingested within its configured limit while the buoy is still reporting."
+  - interval: 10s
+    input_series:
       - series: tidewatch_telemetry_ingestion_jobs{status="pending"}
         values: "125+0x30"
       - series: tidewatch_telemetry_ingestion_jobs{status="failed"}

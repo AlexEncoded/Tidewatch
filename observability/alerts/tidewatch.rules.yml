@@ -191,9 +191,13 @@ groups:
         expr: |
           (
             time() - (
-              tidewatch_sensor_last_reading_ingested_timestamp_seconds
+              last_over_time(
+                tidewatch_sensor_last_reading_ingested_timestamp_seconds[30d]
+              )
               or on (buoy_id, sensor_family, sensor_channel)
-              tidewatch_sensor_freshness_monitoring_started_timestamp_seconds
+              last_over_time(
+                tidewatch_sensor_freshness_monitoring_started_timestamp_seconds[30d]
+              )
             )
               > on (sensor_family) group_left
             tidewatch_sensor_staleness_threshold_seconds

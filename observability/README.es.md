@@ -111,6 +111,10 @@ lote. Al arrancar, los canales de las boyas registradas reciben una referencia
 inicial; las boyas nuevas la reciben al registrarse. Así también se detectan
 familias configuradas que aún no hayan enviado lecturas. Tras reiniciar la API,
 las referencias de inicio vuelven a empezar hasta aceptar la primera lectura.
+Si una lectura ya observada desaparece temporalmente durante un reinicio de la
+API, la alerta reutiliza la última muestra de Prometheus dentro de una ventana
+de consulta de 30 días. Las familias configuradas sin ninguna lectura usan la
+referencia de inicio de monitorización, que sí vuelve a empezar al reiniciar.
 La disponibilidad objetivo del 99,99% por boya y unidad física sigue pendiente
 de validación completa en un entorno desplegado. Las recording rules
 `tidewatch:buoy_availability_ratio5m` y

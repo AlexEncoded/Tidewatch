@@ -53,6 +53,10 @@ buoy channels receive a monitoring baseline at API startup, and newly created
 buoys receive one when registered. This allows a configured family that has
 never sent a reading to alert; after an API restart, startup baselines begin
 again until the first reading is accepted.
+When a previously observed reading disappears briefly during an API restart,
+the alert reuses Prometheus' most recent sample from a 30-day query window.
+Configured families with no reading yet use the API monitoring baseline instead;
+that no-reading baseline starts again when the API restarts.
 `tidewatch_buoy_movement_speed_mps` tracks drift and
 supports alerts above the configured experimental threshold. Dual energy
 health is exposed through `tidewatch_battery_device_percent` and
