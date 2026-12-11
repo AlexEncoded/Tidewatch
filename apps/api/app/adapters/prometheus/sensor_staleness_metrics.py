@@ -1,6 +1,6 @@
 """Configure optional per-family sensor staleness metrics."""
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 import time
 
 from ...domain.shared.sensor_family import SensorFamily
@@ -24,10 +24,28 @@ def initialize_sensor_staleness_threshold_metrics(
         sensor_staleness_threshold_seconds.labels(sensor_family=family).set(
             threshold_seconds
         )
-        for buoy_id in buoy_ids:
-            for channel in ("A", "B"):
-                sensor_freshness_monitoring_started_timestamp_seconds.labels(
-                    buoy_id=buoy_id,
-                    sensor_family=family,
-                    sensor_channel=channel,
-                ).set(started_at)
+    for buoy_id in buoy_ids:
+        record_buoy_sensor_freshness_monitoring_started(
+            buoy_id, thresholds, monitoring_started_at=started_at
+        )
+
+
+def record_buoy_sensor_freshness_monitoring_started(
+    buoy_id: str,
+    families: Iterable[SensorFamily],
+    *,
+    monitoring_started_at: float | None = None,
+) -> None:
+    """Start freshness tracking for each configured family and buoy channel."""
+    started_at = (
+        monitoring_started_at
+        if monitoring_started_at is not None
+        else time.time()
+    )
+    for family in families:
+        for channel in ("A", "B"):
+            sensor_freshness_monitoring_started_timestamp_seconds.labels(
+                buoy_id=buoy_id,
+                sensor_family=family,
+                sensor_channel=channel,
+            ).set(started_at)

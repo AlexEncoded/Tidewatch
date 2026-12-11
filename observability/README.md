@@ -48,10 +48,11 @@ To enable `TidewatchSensorFamilyStale`, set the API environment variable
 `{"temperature": 300, "ph": 1800}`. Each listed family gets its own maximum
 age in seconds; omitted families have no stale alert. The alert requires the
 buoy to remain active and the limit to be exceeded for two minutes. In queued
-ingestion mode, the API records freshness when it accepts the batch. At API
-startup, registered buoy channels receive a monitoring baseline so a configured
-family that has never sent a reading can still alert; after a restart this
-baseline begins again until the first reading is accepted.
+ingestion mode, the API records freshness when it accepts the batch. Registered
+buoy channels receive a monitoring baseline at API startup, and newly created
+buoys receive one when registered. This allows a configured family that has
+never sent a reading to alert; after an API restart, startup baselines begin
+again until the first reading is accepted.
 `tidewatch_buoy_movement_speed_mps` tracks drift and
 supports alerts above the configured experimental threshold. Dual energy
 health is exposed through `tidewatch_battery_device_percent` and

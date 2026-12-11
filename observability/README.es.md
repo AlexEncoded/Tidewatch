@@ -108,9 +108,9 @@ límite máximo en segundos; las familias omitidas no generan esta alerta. La
 alerta requiere que la boya siga activa y que el límite se supere durante dos
 minutos. En modo de ingesta encolada, la API registra la frescura al aceptar el
 lote. Al arrancar, los canales de las boyas registradas reciben una referencia
-inicial para detectar familias configuradas que aún no hayan enviado lecturas;
-tras reiniciar la API esa referencia vuelve a empezar hasta aceptar la primera
-lectura.
+inicial; las boyas nuevas la reciben al registrarse. Así también se detectan
+familias configuradas que aún no hayan enviado lecturas. Tras reiniciar la API,
+las referencias de inicio vuelven a empezar hasta aceptar la primera lectura.
 La disponibilidad objetivo del 99,99% por boya y unidad física sigue pendiente
 de validación completa en un entorno desplegado. Las recording rules
 `tidewatch:buoy_availability_ratio5m` y

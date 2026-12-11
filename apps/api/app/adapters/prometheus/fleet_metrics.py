@@ -3,6 +3,10 @@
 from datetime import datetime
 
 from ...application.fleet.ports import AvailabilityMetrics, FleetMetrics
+from ...config.settings import configured_sensor_staleness_thresholds
+from .sensor_staleness_metrics import (
+    record_buoy_sensor_freshness_monitoring_started,
+)
 from .instruments import (
     buoy_last_seen_timestamp_seconds,
     buoy_movement_speed_mps,
@@ -17,6 +21,10 @@ class PrometheusFleetMetrics(FleetMetrics, AvailabilityMetrics):
     def record_buoy_heartbeat(
         self, buoy_id: str, last_seen_at: datetime | None
     ) -> None:
+        if last_seen_at is None:
+            record_buoy_sensor_freshness_monitoring_started(
+                buoy_id, configured_sensor_staleness_thresholds()
+            )
         self.restore_buoy_heartbeat(
             buoy_id,
             last_seen_at.timestamp() if last_seen_at is not None else 0
