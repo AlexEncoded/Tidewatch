@@ -50,6 +50,18 @@ def test_prometheus_sensor_health_metrics_publish_missing_and_decisions() -> Non
         assert sensor_health_decision.labels(
             buoy_id=buoy_id, sensor="temperature", decision="average"
         )._value.get() == 0
+
+        metrics.record_evaluation(
+            buoy_id,
+            {"temperature": {"A": None, "B": None}},
+            (),
+            (),
+            {"temperature": "invalid"},
+        )
+
+        assert sensor_health_decision.labels(
+            buoy_id=buoy_id, sensor="temperature", decision="invalid"
+        )._value.get() == 1
     finally:
         for (metric, labels), value in old_values.items():
             if value is None:

@@ -16,6 +16,8 @@ tests:
         values: "0+0x360"
       - series: tidewatch_device_clock_offset_seconds{buoy_id="clock-skew",device_id="device-c",sensor_channel="A"}
         values: "121+0x90"
+      - series: tidewatch_sensor_health_decision{buoy_id="all-sensors-missing",sensor="temperature",decision="invalid"}
+        values: "1+0x90"
       - series: up{job="tidewatch-api",instance="tidewatch-api:8000"}
         values: "1+0x30"
       - series: up{job="tidewatch-api",instance="unavailable-api:8000"}
@@ -70,6 +72,26 @@ tests:
             exp_annotations:
               summary: "Tidewatch API metrics endpoint is unavailable"
               description: "Prometheus cannot scrape the Tidewatch API; request-based availability metrics may be absent."
+      - eval_time: 40m
+        alertname: TidewatchBuoySilent
+        exp_alerts:
+          - exp_labels:
+              buoy_id: stopped
+              severity: warning
+            exp_annotations:
+              summary: "Tidewatch buoy has stopped reporting telemetry"
+              description: "The buoy has not reported telemetry of any kind for more than 30 minutes."
+      - eval_time: 10m
+        alertname: TidewatchSensorDecisionInvalid
+        exp_alerts:
+          - exp_labels:
+              buoy_id: all-sensors-missing
+              sensor: temperature
+              decision: invalid
+              severity: critical
+            exp_annotations:
+              summary: "Tidewatch sensor decision is invalid"
+              description: "A sensor family has no trustworthy value after redundant-channel validation and requires maintenance review."
       - eval_time: 10m
         alertname: TidewatchBuoyAvailabilityBelowTarget
         exp_alerts:
