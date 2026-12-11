@@ -158,9 +158,12 @@ def test_queued_telemetry_returns_job_location_and_hides_payload(monkeypatch) ->
         f'tidewatch_temperature_readings_total{{buoy_id="{buoy_id}",sensor_channel="A"}} 1.0'
         in metrics_after_enqueue.text
     )
-    assert (
-        f'tidewatch_sensor_last_reading_ingested_timestamp_seconds{{buoy_id="{buoy_id}",sensor_family="temperature",sensor_channel="A"}} '
-        in metrics_after_enqueue.text
+    assert any(
+        line.startswith("tidewatch_sensor_last_reading_ingested_timestamp_seconds{")
+        and f'buoy_id="{buoy_id}"' in line
+        and 'sensor_family="temperature"' in line
+        and 'sensor_channel="A"' in line
+        for line in metrics_after_enqueue.text.splitlines()
     )
     retried = client.post(
         f"/api/v1/buoys/{buoy_id}/telemetry",
