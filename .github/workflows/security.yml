@@ -47,6 +47,9 @@ jobs:
       - name: Build worker image
         run: docker build --tag tidewatch-worker:security apps/worker
 
+      - name: Build frontend image
+        run: docker build --tag tidewatch-frontend:security apps/frontend
+
       - name: Scan API image
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -59,6 +62,14 @@ jobs:
         uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: tidewatch-worker:security
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: 1
+
+      - name: Scan frontend image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: tidewatch-frontend:security
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: 1
