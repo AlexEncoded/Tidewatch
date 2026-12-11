@@ -79,3 +79,14 @@ La estimación experimental de oleaje usa `api.waveImuHeightFactor` para
 convertir la variabilidad vertical de la IMU. Su valor por defecto es `0.1`;
 ajústalo solo con datos de calibración de la boya y mantén documentado el
 valor usado en cada entorno.
+
+Las alertas de frescura de sensores son opcionales. Configura la antigüedad
+máxima por familia en segundos en los valores del API; por ejemplo:
+
+```bash
+helm upgrade --install tidewatch ./helm/tidewatch \
+  --set-json 'api.sensorStalenessThresholdsSeconds={"temperature":300,"ph":1800}'
+```
+
+Las familias omitidas no generan alertas de lecturas obsoletas. El chart pasa
+el mapa al API como JSON mediante `SENSOR_STALENESS_THRESHOLDS_SECONDS`.

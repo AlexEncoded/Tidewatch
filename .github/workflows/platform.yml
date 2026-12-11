@@ -33,6 +33,15 @@ jobs:
       - name: Render Tidewatch chart
         run: helm template tidewatch helm/tidewatch -f helm/tidewatch/values-dev.yaml > /tmp/tidewatch-rendered.yaml
 
+      - name: Render configured sensor freshness thresholds
+        run: |
+          helm template tidewatch helm/tidewatch \
+            -f helm/tidewatch/values-dev.yaml \
+            --set-json 'api.sensorStalenessThresholdsSeconds={"temperature":300,"ph":1800}' \
+            > /tmp/tidewatch-sensor-thresholds.yaml
+          grep -Fq 'name: SENSOR_STALENESS_THRESHOLDS_SECONDS' /tmp/tidewatch-sensor-thresholds.yaml
+          grep -Fq 'value: "{\"ph\":1800,\"temperature\":300}"' /tmp/tidewatch-sensor-thresholds.yaml
+
       - name: Render Key Vault CSI variant
         run: >-
           helm template tidewatch helm/tidewatch

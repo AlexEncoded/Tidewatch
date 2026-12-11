@@ -77,3 +77,14 @@ helm upgrade --install tidewatch ./helm/tidewatch \
 Experimental wave estimation uses `api.waveImuHeightFactor` to convert
 vertical IMU variability. Its default is `0.1`; adjust it only with buoy
 calibration data and document the value used in each environment.
+
+Sensor freshness alerts are optional. Set family-specific maximum ages in
+seconds on the API chart values; for example:
+
+```bash
+helm upgrade --install tidewatch ./helm/tidewatch \
+  --set-json 'api.sensorStalenessThresholdsSeconds={"temperature":300,"ph":1800}'
+```
+
+Omitted families do not receive a stale-reading alert. The chart passes the
+map to the API as JSON in `SENSOR_STALENESS_THRESHOLDS_SECONDS`.

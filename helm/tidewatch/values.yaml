@@ -8,6 +8,7 @@ api:
   port: 8000
   waveImuHeightFactor: 0.1
   waveMaxGnssHdop: null
+  sensorStalenessThresholdsSeconds: {}
   telemetryIngestionMode: queued
   resources:
     requests:

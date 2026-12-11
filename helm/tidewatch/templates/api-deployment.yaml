@@ -55,6 +55,10 @@ spec:
             - name: WAVE_MAX_GNSS_HDOP
               value: {{ . | quote }}
             {{- end }}
+            {{- with .Values.api.sensorStalenessThresholdsSeconds }}
+            - name: SENSOR_STALENESS_THRESHOLDS_SECONDS
+              value: {{ toJson . | quote }}
+            {{- end }}
             - name: TELEMETRY_INGESTION_MODE
               value: {{ .Values.api.telemetryIngestionMode | quote }}
           volumeMounts:
