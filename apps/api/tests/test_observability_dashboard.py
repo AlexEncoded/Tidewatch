@@ -35,7 +35,9 @@ def test_sensor_reading_rate_dashboard_panel_covers_every_sensor_family() -> Non
         )
     }
 
-    assert metric_names == {metric for metric, _ in _SENSOR_METRICS.values()}
+    assert metric_names == {
+        f"tidewatch_{metric}" for metric, _ in _SENSOR_METRICS.values()
+    }
 
 
 def test_grafana_dashboard_panels_do_not_overlap() -> None:
