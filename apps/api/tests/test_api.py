@@ -165,6 +165,23 @@ def test_queued_telemetry_returns_job_location_and_hides_payload(monkeypatch) ->
         and 'sensor_channel="A"' in line
         for line in metrics_after_enqueue.text.splitlines()
     )
+    accepted_metric_lines = tuple(
+        next(
+            line
+            for line in metrics_after_enqueue.text.splitlines()
+            if line.startswith(metric_name + "{")
+            and f'buoy_id="{buoy_id}"' in line
+            and 'sensor_channel="A"' in line
+            and (
+                metric_name == "tidewatch_temperature_readings_total"
+                or 'sensor_family="temperature"' in line
+            )
+        )
+        for metric_name in (
+            "tidewatch_temperature_readings_total",
+            "tidewatch_sensor_last_reading_ingested_timestamp_seconds",
+        )
+    )
     retried = client.post(
         f"/api/v1/buoys/{buoy_id}/telemetry",
         json={"temperatures": [{"temperature_celsius": 19.5}]},
@@ -172,6 +189,26 @@ def test_queued_telemetry_returns_job_location_and_hides_payload(monkeypatch) ->
     )
     assert retried.status_code == 202
     assert retried.json()["job_id"] == accepted.json()["job_id"]
+    metrics_after_retry = client.get("/metrics")
+    assert metrics_after_retry.status_code == 200
+    retried_metric_lines = tuple(
+        next(
+            line
+            for line in metrics_after_retry.text.splitlines()
+            if line.startswith(metric_name + "{")
+            and f'buoy_id="{buoy_id}"' in line
+            and 'sensor_channel="A"' in line
+            and (
+                metric_name == "tidewatch_temperature_readings_total"
+                or 'sensor_family="temperature"' in line
+            )
+        )
+        for metric_name in (
+            "tidewatch_temperature_readings_total",
+            "tidewatch_sensor_last_reading_ingested_timestamp_seconds",
+        )
+    )
+    assert retried_metric_lines == accepted_metric_lines
     conflicting_retry = client.post(
         f"/api/v1/buoys/{buoy_id}/telemetry",
         json={"temperatures": [{"temperature_celsius": 20.5}]},

@@ -27,3 +27,11 @@ class TelemetryIngestionJobSnapshot:
     completed_at: datetime | None
     lease_expires_at: datetime | None
     last_error: str | None
+
+
+@dataclass(frozen=True)
+class TelemetryIngestionEnqueueResult:
+    """Persisted job returned by enqueue and whether this call created it."""
+
+    job: TelemetryIngestionJobSnapshot
+    created: bool

@@ -33,7 +33,7 @@ def test_batch_use_case_translates_idempotency_conflict_from_job_store() -> None
             pass
 
     class Jobs:
-        def enqueue(self, *args, **kwargs):
+        def enqueue_with_result(self, *args, **kwargs):
             raise TelemetryJobIdempotencyConflict(
                 "Idempotency key was already used for another request"
             )

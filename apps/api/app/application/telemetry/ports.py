@@ -12,7 +12,10 @@ from ...domain.shared.battery import BatteryTelemetrySnapshot
 from ...domain.shared.reading_quality import ReadingQuality
 from ...domain.shared.sensor_family import SensorFamily
 from ...domain.shared.sensor_telemetry import SensorTelemetrySnapshot
-from ...domain.telemetry.job import TelemetryIngestionJobSnapshot
+from ...domain.telemetry.job import (
+    TelemetryIngestionEnqueueResult,
+    TelemetryIngestionJobSnapshot,
+)
 from ..shared.metrics import TelemetryMetric, TelemetryMetrics, TelemetryMetricSample
 
 T = TypeVar("T")
@@ -51,6 +54,16 @@ class TelemetryIngestionJobStore(Protocol):
         idempotency_key: str | None = None,
         idempotency_fingerprint: str | None = None,
     ) -> TelemetryIngestionJobSnapshot:
+        ...
+
+    def enqueue_with_result(
+        self,
+        buoy_id: str,
+        payload: dict,
+        now: datetime | None = None,
+        idempotency_key: str | None = None,
+        idempotency_fingerprint: str | None = None,
+    ) -> TelemetryIngestionEnqueueResult:
         ...
 
     def get(self, job_id: str) -> TelemetryIngestionJobSnapshot | None:

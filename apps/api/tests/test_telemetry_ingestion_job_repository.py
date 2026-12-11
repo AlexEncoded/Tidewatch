@@ -93,15 +93,19 @@ def test_enqueue_creates_pending_job_with_payload(job_repository) -> None:
 
 
 def test_enqueue_returns_existing_job_for_repeated_idempotency_key(job_repository) -> None:
-    first = job_repository.enqueue(
+    first_result = job_repository.enqueue_with_result(
         "TW-JOB", {"temperatures": [{"temperature_celsius": 19.5}]},
         idempotency_key="simulator-cycle-1",
     )
-    repeated = job_repository.enqueue(
+    repeated_result = job_repository.enqueue_with_result(
         "TW-JOB", {"temperatures": [{"temperature_celsius": 20.5}]},
         idempotency_key="simulator-cycle-1",
     )
+    first = first_result.job
+    repeated = repeated_result.job
 
+    assert first_result.created is True
+    assert repeated_result.created is False
     assert repeated.job_id == first.job_id
     assert repeated.payload == first.payload
     assert repeated.idempotency_key == "simulator-cycle-1"

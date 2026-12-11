@@ -191,7 +191,7 @@ def process_telemetry_batch(
                 seen_at.timestamp()
             )
         try:
-            job = jobs.enqueue(
+            enqueue_result = jobs.enqueue_with_result(
                 buoy_id,
                 payload.as_json_mapping(),
                 now=clock_observation_at,
@@ -200,21 +200,23 @@ def process_telemetry_batch(
             )
         except TelemetryJobIdempotencyConflict as exc:
             raise TelemetryIdempotencyConflict(str(exc)) from exc
-        for input_family, sensor_family in TELEMETRY_SENSOR_FAMILIES:
-            for reading in payload.readings[input_family]:
-                values = {
-                    name: value
-                    for name, value in reading.items()
-                    if isinstance(value, (int, float)) and not isinstance(value, bool)
-                }
-                record_sensor_metrics(
-                    metrics,
-                    buoy_id,
-                    sensor_family,
-                    cast(SensorChannel, reading.get("sensor_channel", "A")),
-                    cast(ReadingQuality, reading.get("quality", "good")),
-                    values,
-                )
+        if enqueue_result.created:
+            for input_family, sensor_family in TELEMETRY_SENSOR_FAMILIES:
+                for reading in payload.readings[input_family]:
+                    values = {
+                        name: value
+                        for name, value in reading.items()
+                        if isinstance(value, (int, float)) and not isinstance(value, bool)
+                    }
+                    record_sensor_metrics(
+                        metrics,
+                        buoy_id,
+                        sensor_family,
+                        cast(SensorChannel, reading.get("sensor_channel", "A")),
+                        cast(ReadingQuality, reading.get("quality", "good")),
+                        values,
+                    )
+        job = enqueue_result.job
         status_url = f"/api/v1/telemetry/jobs/{job.job_id}"
         return TelemetryQueuedOutcome(
             job_id=job.job_id, status=job.status, status_url=status_url

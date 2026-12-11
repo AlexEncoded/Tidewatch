@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from ....domain.telemetry.job import (
+    TelemetryIngestionEnqueueResult,
     TelemetryIngestionJobSnapshot,
     TelemetryJobIdempotencyConflict,
 )
@@ -29,12 +30,30 @@ class TelemetryIngestionJobRepository:
         idempotency_key: str | None = None,
         idempotency_fingerprint: str | None = None,
     ) -> TelemetryIngestionJobSnapshot:
+        return self.enqueue_with_result(
+            buoy_id,
+            payload,
+            now,
+            idempotency_key,
+            idempotency_fingerprint,
+        ).job
+
+    def enqueue_with_result(
+        self,
+        buoy_id: str,
+        payload: dict,
+        now: datetime | None = None,
+        idempotency_key: str | None = None,
+        idempotency_fingerprint: str | None = None,
+    ) -> TelemetryIngestionEnqueueResult:
         created_at = now or datetime.now(timezone.utc)
         if idempotency_key is not None:
             existing = self._by_idempotency_key(buoy_id, idempotency_key)
             if existing is not None:
                 self._assert_same_request(existing, idempotency_fingerprint)
-                return self._snapshot(existing)
+                return TelemetryIngestionEnqueueResult(
+                    job=self._snapshot(existing), created=False
+                )
         entity = TelemetryIngestionJobEntity(
             id=uuid4().hex,
             buoy_id=buoy_id,
@@ -59,9 +78,13 @@ class TelemetryIngestionJobRepository:
             if existing is None:
                 raise
             self._assert_same_request(existing, idempotency_fingerprint)
-            return self._snapshot(existing)
+            return TelemetryIngestionEnqueueResult(
+                job=self._snapshot(existing), created=False
+            )
         self.db.refresh(entity)
-        return self._snapshot(entity)
+        return TelemetryIngestionEnqueueResult(
+            job=self._snapshot(entity), created=True
+        )
 
     @staticmethod
     def _assert_same_request(
