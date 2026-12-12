@@ -400,6 +400,18 @@ tests:
         values: "600+0x180"
       - series: tidewatch_sensor_last_reading_ingested_timestamp_seconds{buoy_id="prewarning",sensor_family="temperature",sensor_channel="A"}
         values: "0+0x180"
+      - series: tidewatch_buoy_last_seen_timestamp_seconds{buoy_id="overdue"}
+        values: "0+10x180"
+      - series: tidewatch_sensor_staleness_threshold_seconds{sensor_family="pressure"}
+        values: "300+0x180"
+      - series: tidewatch_sensor_last_reading_ingested_timestamp_seconds{buoy_id="overdue",sensor_family="pressure",sensor_channel="A"}
+        values: "0+0x180"
+      - series: tidewatch_buoy_last_seen_timestamp_seconds{buoy_id="offline"}
+        values: "-1801+0x180"
+      - series: tidewatch_sensor_staleness_threshold_seconds{sensor_family="humidity"}
+        values: "600+0x180"
+      - series: tidewatch_sensor_last_reading_ingested_timestamp_seconds{buoy_id="offline",sensor_family="humidity",sensor_channel="A"}
+        values: "0+0x180"
     alert_rule_test:
       - eval_time: 9m
         alertname: TidewatchSensorFreshnessApproachingLimit
