@@ -92,6 +92,22 @@ def test_enqueue_creates_pending_job_with_payload(job_repository) -> None:
     assert job_repository.get(job.job_id) == job
 
 
+def test_telemetry_job_persists_trace_context_separately_from_payload(job_repository) -> None:
+    trace_context = {
+        "traceparent": "00-11111111111111111111111111111111-2222222222222222-01",
+        "tracestate": "vendor=value",
+    }
+    job = job_repository.enqueue(
+        "TW-JOB",
+        {"temperatures": [{"temperature_celsius": 19.5}]},
+        trace_context=trace_context,
+    )
+
+    assert job.trace_context == trace_context
+    assert "traceparent" not in job.payload
+    assert job_repository.get(job.job_id).trace_context == trace_context
+
+
 def test_enqueue_returns_existing_job_for_repeated_idempotency_key(job_repository) -> None:
     first_result = job_repository.enqueue_with_result(
         "TW-JOB", {"temperatures": [{"temperature_celsius": 19.5}]},

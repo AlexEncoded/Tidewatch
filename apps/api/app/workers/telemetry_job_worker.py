@@ -32,7 +32,9 @@ def process_next_telemetry_job(
     snapshot_factory: SensorTelemetrySnapshotFactory,
     lease_seconds: int,
     max_attempts: int,
-    job_tracer: Callable[[str, str, int], AbstractContextManager[None]] | None = None,
+    job_tracer: Callable[
+        [str, str, int, dict[str, str] | None], AbstractContextManager[None]
+    ] | None = None,
     now: datetime | None = None,
 ) -> bool:
     """Process one queued batch; its sensor writes and completion commit together."""
@@ -69,7 +71,12 @@ def process_next_telemetry_job(
                 raise RuntimeError("Telemetry job lease expired before completion")
 
         span = (
-            job_tracer("telemetry_ingestion", str(job.job_id), job.attempts)
+            job_tracer(
+                "telemetry_ingestion",
+                str(job.job_id),
+                job.attempts,
+                getattr(job, "trace_context", None),
+            )
             if job_tracer is not None
             else nullcontext()
         )

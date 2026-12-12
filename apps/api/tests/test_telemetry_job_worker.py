@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from contextlib import nullcontext
 from types import SimpleNamespace
 
 from app.workers import telemetry_job_worker
@@ -61,17 +62,18 @@ class FakeUnitOfWork:
             FakeUnitOfWork.active = False
 
 
-def make_job(attempts=1):
+def make_job(attempts=1, trace_context=None):
     return SimpleNamespace(
         job_id="telemetry-1",
         buoy_id="TW-1",
         payload={"temperatures": [{"temperature_celsius": 18.5}]},
         attempts=attempts,
         created_at=datetime(2026, 11, 23, tzinfo=timezone.utc),
+        trace_context=trace_context,
     )
 
 
-def process(store, *, monkeypatch, process_batch=None):
+def process(store, *, monkeypatch, process_batch=None, job_tracer=None):
     unit_of_work = FakeUnitOfWork()
     captured = {}
 
@@ -89,6 +91,7 @@ def process(store, *, monkeypatch, process_batch=None):
         snapshot_factory=object(),
         lease_seconds=30,
         max_attempts=4,
+        job_tracer=job_tracer,
         now=datetime(2026, 11, 24, tzinfo=timezone.utc),
     )
     return result, captured
@@ -121,6 +124,24 @@ def test_worker_processes_batch_and_completes_job_inside_transaction(monkeypatch
     assert store.completed[:2] == (job.job_id, job.attempts)
     assert store.complete_during_transaction is True
     assert store.failure is None
+
+
+def test_worker_passes_persisted_trace_context_to_job_span(monkeypatch):
+    trace_context = {"traceparent": "00-trace-id-parent-id-01"}
+    job = make_job(trace_context=trace_context)
+    store = FakeJobStore(job)
+    captured = []
+
+    def job_tracer(*args):
+        captured.append(args)
+        return nullcontext()
+
+    result, _ = process(store, monkeypatch=monkeypatch, job_tracer=job_tracer)
+
+    assert result is True
+    assert captured == [
+        ("telemetry_ingestion", job.job_id, job.attempts, trace_context)
+    ]
 
 
 def test_worker_retries_failed_batch_with_domain_backoff(monkeypatch):

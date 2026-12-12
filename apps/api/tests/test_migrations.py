@@ -100,7 +100,9 @@ def test_telemetry_job_idempotency_migration_upgrades_existing_queue(tmp_path, m
     engine.dispose()
 
 
-def test_gnss_velocity_migration_adds_optional_components(tmp_path, monkeypatch) -> None:
+def test_latest_migrations_add_optional_velocity_and_trace_context(
+    tmp_path, monkeypatch
+) -> None:
     database_path = tmp_path / "gnss-velocity-migration.sqlite"
     engine = create_engine(f"sqlite:///{database_path.as_posix()}")
     metadata = MetaData()
@@ -112,8 +114,17 @@ def test_gnss_velocity_migration_adds_optional_components(tmp_path, monkeypatch)
         Column("longitude", Float, nullable=False),
         Column("measured_at", DateTime(timezone=True), nullable=False),
     )
+    Table(
+        "telemetry_ingestion_jobs",
+        metadata,
+        Column("id", String(32), primary_key=True),
+        Column("payload", JSON, nullable=False),
+    )
     metadata.create_all(engine)
     with engine.begin() as connection:
+        connection.exec_driver_sql(
+            "INSERT INTO telemetry_ingestion_jobs (id, payload) VALUES ('old-job', '{}')"
+        )
         connection.exec_driver_sql(
             "CREATE TABLE alembic_version "
             "(version_num VARCHAR(32) NOT NULL PRIMARY KEY)"
@@ -139,4 +150,13 @@ def test_gnss_velocity_migration_adds_optional_components(tmp_path, monkeypatch)
         "velocity_north_mps",
         "velocity_up_mps",
     } <= location_columns
+    job_columns = {
+        column["name"]
+        for column in inspect(engine).get_columns("telemetry_ingestion_jobs")
+    }
+    assert "trace_context" in job_columns
+    with engine.connect() as connection:
+        assert connection.exec_driver_sql(
+            "SELECT trace_context FROM telemetry_ingestion_jobs WHERE id = 'old-job'"
+        ).scalar_one() is None
     engine.dispose()

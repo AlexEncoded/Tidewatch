@@ -53,6 +53,7 @@ class TelemetryIngestionJobStore(Protocol):
         now: datetime | None = None,
         idempotency_key: str | None = None,
         idempotency_fingerprint: str | None = None,
+        trace_context: dict[str, str] | None = None,
     ) -> TelemetryIngestionJobSnapshot:
         ...
 
@@ -63,6 +64,7 @@ class TelemetryIngestionJobStore(Protocol):
         now: datetime | None = None,
         idempotency_key: str | None = None,
         idempotency_fingerprint: str | None = None,
+        trace_context: dict[str, str] | None = None,
     ) -> TelemetryIngestionEnqueueResult:
         ...
 

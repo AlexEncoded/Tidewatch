@@ -2,6 +2,8 @@
 
 from fastapi import Depends
 from sqlalchemy.orm import Session
+
+from ..opentelemetry.tracing import current_trace_context
 from ...application.telemetry.ports import (
     TelemetryBatchUnitOfWork,
     TelemetryIngestionGateway,
@@ -12,8 +14,6 @@ from ..postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepositor
 from ..postgres.telemetry.telemetry_jobs import TelemetryIngestionJobRepository
 from ..postgres.telemetry.telemetry_unit_of_work import SQLAlchemyTelemetryBatchUnitOfWork
 from ..prometheus.telemetry_metrics import PrometheusTelemetryMetrics
-
-
 
 def get_telemetry_ingestion_gateway(
     db: Session = Depends(get_db),
@@ -32,6 +32,11 @@ def get_telemetry_batch_unit_of_work(
 def get_telemetry_metrics() -> TelemetryMetrics:
     """Compose the telemetry metrics port with Prometheus instruments."""
     return PrometheusTelemetryMetrics()
+
+
+def get_telemetry_trace_context() -> dict[str, str] | None:
+    """Capture the active W3C context for a durable telemetry job."""
+    return current_trace_context()
 
 
 def get_telemetry_ingestion_job_repository(

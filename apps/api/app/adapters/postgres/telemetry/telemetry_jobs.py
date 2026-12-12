@@ -29,6 +29,7 @@ class TelemetryIngestionJobRepository:
         now: datetime | None = None,
         idempotency_key: str | None = None,
         idempotency_fingerprint: str | None = None,
+        trace_context: dict[str, str] | None = None,
     ) -> TelemetryIngestionJobSnapshot:
         return self.enqueue_with_result(
             buoy_id,
@@ -36,6 +37,7 @@ class TelemetryIngestionJobRepository:
             now,
             idempotency_key,
             idempotency_fingerprint,
+            trace_context,
         ).job
 
     def enqueue_with_result(
@@ -45,6 +47,7 @@ class TelemetryIngestionJobRepository:
         now: datetime | None = None,
         idempotency_key: str | None = None,
         idempotency_fingerprint: str | None = None,
+        trace_context: dict[str, str] | None = None,
     ) -> TelemetryIngestionEnqueueResult:
         created_at = now or datetime.now(timezone.utc)
         if idempotency_key is not None:
@@ -60,6 +63,7 @@ class TelemetryIngestionJobRepository:
             idempotency_key=idempotency_key,
             idempotency_fingerprint=idempotency_fingerprint,
             payload=payload,
+            trace_context=trace_context,
             status="pending",
             attempts=0,
             available_at=created_at,
@@ -325,4 +329,5 @@ class TelemetryIngestionJobRepository:
             completed_at=entity.completed_at,
             lease_expires_at=entity.lease_expires_at,
             last_error=entity.last_error,
+            trace_context=entity.trace_context,
         )

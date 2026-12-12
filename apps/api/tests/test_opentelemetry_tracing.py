@@ -1,5 +1,9 @@
 from contextlib import contextmanager
 
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import SimpleSpanProcessor
+from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+
 from app.adapters.opentelemetry import tracing
 
 
@@ -48,6 +52,8 @@ def test_worker_telemetry_uses_worker_service_name_and_otlp_endpoint(monkeypatch
 
 def test_worker_job_span_records_queue_job_and_attempt(monkeypatch) -> None:
     captured = {}
+    parent_context = {"traceparent": "00-11111111111111111111111111111111-2222222222222222-01"}
+    extracted = object()
 
     class FakeSpan:
         def set_attribute(self, name, value):
@@ -55,19 +61,70 @@ def test_worker_job_span_records_queue_job_and_attempt(monkeypatch) -> None:
 
     class FakeTracer:
         @contextmanager
-        def start_as_current_span(self, name):
+        def start_as_current_span(self, name, *, context):
             captured["name"] = name
+            captured["context"] = context
             yield FakeSpan()
 
     monkeypatch.setattr(tracing.trace, "get_tracer", lambda _name: FakeTracer())
 
-    with tracing.trace_worker_job("telemetry_ingestion", "job-1", 3):
+    def extract(carrier):
+        captured["carrier"] = carrier
+        return extracted
+
+    monkeypatch.setattr(
+        tracing.propagate, "extract", extract
+    )
+
+    with tracing.trace_worker_job(
+        "telemetry_ingestion", "job-1", 3, parent_context
+    ):
         captured["active"] = True
 
     assert captured["name"] == "tidewatch.telemetry_ingestion.process"
     assert captured["active"] is True
+    assert captured["carrier"] == parent_context
+    assert captured["context"] is extracted
     assert captured["attributes"] == {
         "tidewatch.queue.name": "telemetry_ingestion",
         "tidewatch.job.id": "job-1",
         "tidewatch.job.attempt": 3,
     }
+
+
+def test_current_trace_context_injects_trace_headers_but_not_baggage(monkeypatch) -> None:
+    def inject(carrier):
+        carrier.update(
+            traceparent="00-11111111111111111111111111111111-2222222222222222-01",
+            tracestate="vendor=value",
+            baggage="sensitive=value",
+        )
+
+    monkeypatch.setattr(tracing.propagate, "inject", inject)
+
+    assert tracing.current_trace_context() == {
+        "traceparent": "00-11111111111111111111111111111111-2222222222222222-01",
+        "tracestate": "vendor=value",
+    }
+
+
+def test_worker_job_span_continues_the_request_trace(monkeypatch) -> None:
+    exporter = InMemorySpanExporter()
+    provider = TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(exporter))
+    monkeypatch.setattr(tracing.trace, "get_tracer", provider.get_tracer)
+    api_tracer = provider.get_tracer("tidewatch.api.test")
+    request_span = api_tracer.start_span("http.request")
+
+    with tracing.trace.use_span(request_span, end_on_exit=True):
+        parent_context = tracing.current_trace_context()
+        assert parent_context is not None
+        with tracing.trace_worker_job(
+            "telemetry_ingestion", "job-1", 1, parent_context
+        ):
+            pass
+
+    spans = {span.name: span for span in exporter.get_finished_spans()}
+    worker_span = spans["tidewatch.telemetry_ingestion.process"]
+    assert worker_span.context.trace_id == request_span.get_span_context().trace_id
+    assert worker_span.parent.span_id == request_span.get_span_context().span_id

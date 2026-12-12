@@ -38,6 +38,7 @@ from app.adapters.postgres.fleet.entities import (
 )
 from app.adapters.postgres.sensors.entities import BatteryReadingEntity
 from app.adapters.postgres.telemetry.telemetry_entities import TelemetryIngestionJobEntity
+from app.adapters.http.telemetry_dependencies import get_telemetry_trace_context
 from app.main import app
 from app.config.settings import configured_wave_imu_factor
 from app.adapters.http.schemas.ingestion import TelemetryBatchCreate
@@ -209,6 +210,8 @@ def test_queued_telemetry_returns_job_location_and_hides_payload(monkeypatch) ->
         )
     )
     assert retried_metric_lines == accepted_metric_lines
+
+
     conflicting_retry = client.post(
         f"/api/v1/buoys/{buoy_id}/telemetry",
         json={"temperatures": [{"temperature_celsius": 20.5}]},
@@ -237,6 +240,34 @@ def test_queued_telemetry_returns_job_location_and_hides_payload(monkeypatch) ->
     assert metrics.status_code == 200
     assert 'tidewatch_telemetry_ingestion_jobs{status="completed"} 1.0' in metrics.text
     assert "tidewatch_telemetry_ingestion_oldest_pending_seconds" in metrics.text
+
+
+def test_queued_telemetry_persists_trace_context_outside_sensor_payload(monkeypatch) -> None:
+    buoy_id = client.post(
+        "/api/v1/buoys", json={"name": "Traced telemetry buoy"}
+    ).json()["id"]
+    monkeypatch.setenv("TELEMETRY_INGESTION_MODE", "queued")
+    trace_context = {
+        "traceparent": "00-11111111111111111111111111111111-2222222222222222-01",
+        "tracestate": "vendor=value",
+    }
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_telemetry_trace_context,
+        lambda: trace_context,
+    )
+
+    accepted = client.post(
+        f"/api/v1/buoys/{buoy_id}/telemetry",
+        json={"temperatures": [{"temperature_celsius": 19.5}]},
+    )
+
+    assert accepted.status_code == 202
+    with SessionLocal() as db:
+        job = db.get(TelemetryIngestionJobEntity, accepted.json()["job_id"])
+        assert job is not None
+        assert job.trace_context == trace_context
+        assert "traceparent" not in job.payload
 
 
 def test_queued_telemetry_validates_device_ownership_before_enqueue(monkeypatch) -> None:

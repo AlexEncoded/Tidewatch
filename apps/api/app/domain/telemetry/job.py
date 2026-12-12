@@ -27,6 +27,7 @@ class TelemetryIngestionJobSnapshot:
     completed_at: datetime | None
     lease_expires_at: datetime | None
     last_error: str | None
+    trace_context: dict[str, str] | None = None
 
 
 @dataclass(frozen=True)

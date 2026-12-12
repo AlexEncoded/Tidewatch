@@ -11,6 +11,7 @@ from ..telemetry_dependencies import (
     get_telemetry_ingestion_gateway,
     get_telemetry_ingestion_job_repository,
     get_telemetry_batch_unit_of_work,
+    get_telemetry_trace_context,
 )
 from ....application.telemetry.ports import (
     TelemetryBatchUnitOfWork,
@@ -67,6 +68,7 @@ def ingest_telemetry(
         get_telemetry_ingestion_job_repository
     ),
     metrics: TelemetryMetrics = Depends(get_telemetry_metrics),
+    trace_context: dict[str, str] | None = Depends(get_telemetry_trace_context),
 ) -> TelemetryIngestResponse | TelemetryJobAcceptedResponse:
     queued_mode = telemetry_ingestion_is_queued()
     command = TelemetryBatchCommand.from_mapping(payload.model_dump())
@@ -97,6 +99,7 @@ def ingest_telemetry(
             queued_mode=queued_mode,
             clock_observation_at=received_at,
             idempotency_fingerprint=idempotency_fingerprint,
+            trace_context=trace_context,
         )
     except TelemetryBuoyNotFound as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from None

@@ -108,6 +108,7 @@ def process_telemetry_batch(
     queued_mode: bool = False,
     clock_observation_at: datetime | None = None,
     idempotency_fingerprint: str | None = None,
+    trace_context: dict[str, str] | None = None,
 ) -> TelemetryIngestOutcome | TelemetryQueuedOutcome:
     if not gateway.buoy_exists(buoy_id):
         raise TelemetryBuoyNotFound("Buoy not found")
@@ -197,6 +198,7 @@ def process_telemetry_batch(
                 now=clock_observation_at,
                 idempotency_key=idempotency_key,
                 idempotency_fingerprint=idempotency_fingerprint,
+                trace_context=trace_context,
             )
         except TelemetryJobIdempotencyConflict as exc:
             raise TelemetryIdempotencyConflict(str(exc)) from exc

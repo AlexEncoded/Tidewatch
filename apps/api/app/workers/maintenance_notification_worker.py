@@ -23,7 +23,9 @@ def process_next_maintenance_notification_job(
     transport: MaintenanceNotificationTransport,
     lease_seconds: int,
     max_attempts: int,
-    job_tracer: Callable[[str, str, int], AbstractContextManager[None]] | None = None,
+    job_tracer: Callable[
+        [str, str, int, dict[str, str] | None], AbstractContextManager[None]
+    ] | None = None,
     webhook_url: str | None = None,
     now: datetime | None = None,
 ) -> bool:
@@ -36,7 +38,9 @@ def process_next_maintenance_notification_job(
     destination = webhook_url
     try:
         span = (
-            job_tracer("maintenance_notification", str(job.job_id), job.attempts)
+            job_tracer(
+                "maintenance_notification", str(job.job_id), job.attempts, None
+            )
             if job_tracer is not None
             else nullcontext()
         )

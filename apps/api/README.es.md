@@ -51,6 +51,9 @@ El tracing OpenTelemetry está desactivado por defecto. Para activarlo, define
 `OTEL_ENABLED=true` y configura `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` con el
 endpoint OTLP HTTP de tu colector. La API registra las peticiones HTTP y el
 worker los trabajos reclamados de telemetría y notificaciones de mantenimiento.
+Los trabajos de telemetría encolados conservan `traceparent` y `tracestate`
+W3C separados del payload de sensores para que el span del worker continúe la
+traza de la petición que originó el trabajo.
 `OTEL_SERVICE_NAME` permite sobrescribir los nombres predeterminados
 `tidewatch-api` y `tidewatch-worker`. Docker Compose pasa la configuración de
 tracing a ambos procesos; usa `API_OTEL_SERVICE_NAME` y
