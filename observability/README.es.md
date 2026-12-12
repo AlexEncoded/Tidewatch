@@ -123,6 +123,9 @@ porcentaje del máximo configurado; los valores por encima del 100% superan el
 límite de esa familia. La recording rule compartida
 `tidewatch:sensor_freshness_limit_ratio` alimenta el panel y ambas alertas de
 frescura.
+La tabla **Sensor families without freshness limits** enumera las familias que
+ya han producido lecturas y aún no tienen un límite configurado; aparecen tras
+su primera lectura.
 La disponibilidad objetivo del 99,99% por boya y unidad física sigue pendiente
 de validación completa en un entorno desplegado. Las recording rules
 `tidewatch:buoy_availability_ratio5m` y

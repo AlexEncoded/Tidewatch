@@ -384,6 +384,8 @@ tests:
         values: "600+0x60"
       - series: tidewatch_sensor_freshness_monitoring_started_timestamp_seconds{buoy_id="dashboard",sensor_family="ph",sensor_channel="B"}
         values: "0+0x60"
+      - series: tidewatch_sensor_last_reading_ingested_timestamp_seconds{buoy_id="dashboard",sensor_family="underwater_acoustic",sensor_channel="A"}
+        values: "0+0x60"
     promql_expr_test:
       - expr: tidewatch:sensor_freshness_limit_ratio
         eval_time: 5m
@@ -392,6 +394,11 @@ tests:
             value: 1
           - labels: '{__name__="tidewatch:sensor_freshness_limit_ratio",buoy_id="dashboard",sensor_family="ph",sensor_channel="B"}'
             value: 0.5
+      - expr: group by (sensor_family) (tidewatch_sensor_last_reading_ingested_timestamp_seconds unless on (sensor_family) tidewatch_sensor_staleness_threshold_seconds)
+        eval_time: 5m
+        exp_samples:
+          - labels: '{sensor_family="underwater_acoustic"}'
+            value: 1
   - interval: 10s
     input_series:
       - series: tidewatch_buoy_last_seen_timestamp_seconds{buoy_id="prewarning"}

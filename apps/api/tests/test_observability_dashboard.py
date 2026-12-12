@@ -87,6 +87,22 @@ def test_sensor_freshness_limit_panel_compares_age_with_configured_limit() -> No
     ]
 
 
+def test_dashboard_lists_observed_sensor_families_without_freshness_limits() -> None:
+    dashboard = _dashboard()
+    panel = next(
+        panel
+        for panel in dashboard["panels"]
+        if panel["title"] == "Sensor families without freshness limits"
+    )
+
+    assert panel["type"] == "table"
+    assert panel["targets"][0]["expr"] == (
+        "group by (sensor_family) (tidewatch_sensor_last_reading_ingested_timestamp_seconds "
+        "unless on (sensor_family) tidewatch_sensor_staleness_threshold_seconds)"
+    )
+    assert panel["targets"][0]["instant"] is True
+
+
 def test_device_radio_metrics_are_visible_in_grafana_dashboard() -> None:
     dashboard_path = (
         Path(__file__).resolve().parents[3]

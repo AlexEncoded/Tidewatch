@@ -567,6 +567,16 @@
       "targets": [{"expr": "tidewatch:sensor_freshness_limit_ratio", "legendFormat": "{{sensor_family}} / {{buoy_id}} / {{sensor_channel}}", "refId": "A"}],
       "fieldConfig": {"defaults": {"unit": "percentunit", "decimals": 0, "min": 0, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 0.8}, {"color": "red", "value": 1}]}}, "overrides": []},
       "options": {"legend": {"displayMode": "table", "placement": "bottom"}}
+    },
+    {
+      "id": 61,
+      "title": "Sensor families without freshness limits",
+      "description": "Observed sensor families that have readings but no configured per-family freshness threshold. Families appear after their first reading.",
+      "type": "table",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 344},
+      "targets": [{"expr": "group by (sensor_family) (tidewatch_sensor_last_reading_ingested_timestamp_seconds unless on (sensor_family) tidewatch_sensor_staleness_threshold_seconds)", "format": "table", "instant": true, "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0}, "overrides": []},
+      "options": {"showHeader": true, "cellHeight": "sm"}
     }
   ],
   "schemaVersion": 39,
@@ -575,5 +585,5 @@
   "time": {"from": "now-6h", "to": "now"},
   "title": "Tidewatch overview",
   "uid": "tidewatch-overview",
-  "version": 13
+  "version": 14
 }

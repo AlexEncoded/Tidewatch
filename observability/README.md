@@ -65,6 +65,9 @@ Grafana's **Sensor freshness limit usage** panel shows the reading age as a
 percentage of the configured maximum; values above 100% exceed that family’s
 limit. The shared `tidewatch:sensor_freshness_limit_ratio` recording rule powers
 the panel and both freshness alerts.
+The **Sensor families without freshness limits** table lists families observed
+in readings that have no configured threshold; families appear after their
+first reading.
 `tidewatch_buoy_movement_speed_mps` tracks drift and
 supports alerts above the configured experimental threshold. Dual energy
 health is exposed through `tidewatch_battery_device_percent` and
