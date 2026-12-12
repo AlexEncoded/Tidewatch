@@ -24,6 +24,7 @@ class MaintenanceNotificationJobRepository:
         payload: dict,
         issue_count: int,
         now: datetime,
+        trace_context: dict[str, str] | None = None,
     ) -> MaintenanceNotificationJob:
         existing = self._by_key(idempotency_key)
         if existing is not None:
@@ -37,6 +38,7 @@ class MaintenanceNotificationJobRepository:
             id=uuid4().hex,
             idempotency_key=idempotency_key,
             payload=payload,
+            trace_context=trace_context,
             issue_count=issue_count,
             status="pending",
             attempts=0,
@@ -190,4 +192,5 @@ class MaintenanceNotificationJobRepository:
             completed_at=entity.completed_at,
             lease_expires_at=entity.lease_expires_at,
             last_error=entity.last_error,
+            trace_context=entity.trace_context,
         )

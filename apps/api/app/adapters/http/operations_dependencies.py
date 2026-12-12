@@ -12,6 +12,7 @@ from ..postgres.maintenance.maintenance_notification_job_repository import (
 )
 from ..prometheus.maintenance_metrics import PrometheusMaintenanceMetrics
 from ..postgres.maintenance.maintenance_repository import MaintenanceRepository
+from ..opentelemetry.tracing import current_trace_context
 
 
 
@@ -39,3 +40,8 @@ def get_maintenance_notification_job_store(
 ) -> MaintenanceNotificationJobStore:
     """Compose durable notification job storage with its SQL adapter."""
     return MaintenanceNotificationJobRepository(db)
+
+
+def get_maintenance_notification_trace_context() -> dict[str, str] | None:
+    """Capture the active W3C context for a durable notification job."""
+    return current_trace_context()

@@ -39,7 +39,10 @@ def process_next_maintenance_notification_job(
     try:
         span = (
             job_tracer(
-                "maintenance_notification", str(job.job_id), job.attempts, None
+                "maintenance_notification",
+                str(job.job_id),
+                job.attempts,
+                getattr(job, "trace_context", None),
             )
             if job_tracer is not None
             else nullcontext()

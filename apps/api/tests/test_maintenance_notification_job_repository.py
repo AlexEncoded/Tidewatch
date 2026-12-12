@@ -35,6 +35,18 @@ def test_enqueue_is_idempotent_and_rejects_key_reuse_with_different_payload(repo
         repository.enqueue("request-1", {"source": "other", "issues": []}, 0, now)
 
 
+def test_trace_context_is_persisted_separately_from_notification_payload(repository):
+    now = datetime(2026, 10, 26, 10, tzinfo=timezone.utc)
+    payload = {"source": "tidewatch", "issues": []}
+    trace_context = {"traceparent": "00-" + "a" * 32 + "-" + "b" * 16 + "-01"}
+
+    queued = repository.enqueue("request-trace", payload, 0, now, trace_context)
+    loaded = repository.get(queued.job_id)
+
+    assert loaded.payload == payload
+    assert loaded.trace_context == trace_context
+
+
 def test_claim_failure_retry_and_completion_are_persisted(repository):
     now = datetime.now(timezone.utc)
     queued = repository.enqueue("request-2", {"issues": []}, 0, now)

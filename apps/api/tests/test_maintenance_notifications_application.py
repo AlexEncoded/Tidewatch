@@ -59,18 +59,19 @@ def test_enqueue_maintenance_notification_persists_domain_issue_and_key() -> Non
     stored = object()
 
     class JobStore:
-        def enqueue(self, idempotency_key, payload, issue_count, now):
-            self.arguments = (idempotency_key, payload, issue_count, now)
+        def enqueue(self, idempotency_key, payload, issue_count, now, trace_context=None):
+            self.arguments = (idempotency_key, payload, issue_count, now, trace_context)
             return stored
 
     jobs = JobStore()
 
+    trace_context = {"traceparent": "00-" + "1" * 32 + "-" + "2" * 16 + "-01"}
     result = enqueue_maintenance_notification(
-        jobs, [issue], requested_at, "client-request-1"
+        jobs, [issue], requested_at, "client-request-1", trace_context
     )
 
     assert result is stored
-    key, payload, issue_count, enqueued_at = jobs.arguments
+    key, payload, issue_count, enqueued_at, stored_trace_context = jobs.arguments
     assert key == "client-request-1"
     assert payload["source"] == "tidewatch"
     assert payload["issues"] == [
@@ -85,6 +86,7 @@ def test_enqueue_maintenance_notification_persists_domain_issue_and_key() -> Non
     assert payload["notification_idempotency_key"] == key
     assert issue_count == 1
     assert enqueued_at == requested_at
+    assert stored_trace_context == trace_context
 
 
 def test_maintenance_notification_use_case_evaluates_then_enqueues(monkeypatch) -> None:
@@ -123,8 +125,8 @@ def test_maintenance_notification_use_case_evaluates_then_enqueues(monkeypatch) 
         )
         return [issue]
 
-    def enqueue(jobs, issues, now, key):
-        events.append(("enqueue", jobs, issues, now, key))
+    def enqueue(jobs, issues, now, key, trace_context):
+        events.append(("enqueue", jobs, issues, now, key, trace_context))
         return expected_job
 
     monkeypatch.setattr(
@@ -149,6 +151,7 @@ def test_maintenance_notification_use_case_evaluates_then_enqueues(monkeypatch) 
         analyze_movement_for_buoy,
         summarize_device_health_for_buoy,
         "key-1",
+        {"traceparent": "trace-header"},
     )
 
     assert result is expected_job
@@ -162,7 +165,9 @@ def test_maintenance_notification_use_case_evaluates_then_enqueues(monkeypatch) 
         analyze_movement_for_buoy,
         summarize_device_health_for_buoy,
     )
-    assert events[1][2:] == ([issue], requested_at, "key-1")
+    assert events[1][2:] == (
+        [issue], requested_at, "key-1", {"traceparent": "trace-header"}
+    )
 
 
 def test_generated_notification_key_is_stable_within_its_time_bucket() -> None:

@@ -39,6 +39,9 @@ from app.adapters.postgres.fleet.entities import (
 from app.adapters.postgres.sensors.entities import BatteryReadingEntity
 from app.adapters.postgres.telemetry.telemetry_entities import TelemetryIngestionJobEntity
 from app.adapters.http.telemetry_dependencies import get_telemetry_trace_context
+from app.adapters.http.operations_dependencies import (
+    get_maintenance_notification_trace_context,
+)
 from app.main import app
 from app.config.settings import configured_wave_imu_factor
 from app.adapters.http.schemas.ingestion import TelemetryBatchCreate
@@ -1899,6 +1902,15 @@ def test_maintenance_notification_is_durable_idempotent_and_delivers_current_iss
     )
     idempotency_key = f"maintenance-cycle-{buoy_id}"
     captured = {}
+    trace_context = {
+        "traceparent": "00-33333333333333333333333333333333-4444444444444444-01",
+        "tracestate": "vendor=value",
+    }
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_maintenance_notification_trace_context,
+        lambda: trace_context,
+    )
 
     class WebhookResponse:
         def raise_for_status(self) -> None:
@@ -1917,6 +1929,12 @@ def test_maintenance_notification_is_durable_idempotent_and_delivers_current_iss
 
     assert response.status_code == 202
     assert response.json()["status"] == "pending"
+    with SessionLocal() as db:
+        queued_job = MaintenanceNotificationJobRepository(db).get(
+            response.json()["job_id"]
+        )
+        assert queued_job.trace_context == trace_context
+        assert "traceparent" not in queued_job.payload
     duplicate = client.post(
         "/api/v1/maintenance/notifications",
         headers={"Idempotency-Key": idempotency_key},
@@ -1944,6 +1962,7 @@ def test_maintenance_notification_is_durable_idempotent_and_delivers_current_iss
         issue["issue_type"] == "missing_sensor_channel"
         for issue in captured["payload"]["issues"]
     )
+    app.dependency_overrides.pop(get_maintenance_notification_trace_context, None)
 
 
 def test_sensor_health_reports_stale_redundant_channel_as_missing() -> None:

@@ -26,6 +26,7 @@ class MaintenanceNotificationJobEntity(Base):
     id: Mapped[str] = mapped_column(String(32), primary_key=True)
     idempotency_key: Mapped[str] = mapped_column(String(64), nullable=False)
     payload: Mapped[dict] = mapped_column(JSON, nullable=False)
+    trace_context: Mapped[dict[str, str] | None] = mapped_column(JSON, nullable=True)
     issue_count: Mapped[int] = mapped_column(nullable=False)
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="pending")
     attempts: Mapped[int] = mapped_column(nullable=False, default=0)

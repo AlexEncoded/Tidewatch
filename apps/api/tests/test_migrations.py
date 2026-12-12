@@ -120,10 +120,20 @@ def test_latest_migrations_add_optional_velocity_and_trace_context(
         Column("id", String(32), primary_key=True),
         Column("payload", JSON, nullable=False),
     )
+    maintenance_jobs = Table(
+        "maintenance_notification_jobs",
+        metadata,
+        Column("id", String(32), primary_key=True),
+        Column("payload", JSON, nullable=False),
+    )
     metadata.create_all(engine)
     with engine.begin() as connection:
         connection.exec_driver_sql(
             "INSERT INTO telemetry_ingestion_jobs (id, payload) VALUES ('old-job', '{}')"
+        )
+        connection.exec_driver_sql(
+            "INSERT INTO maintenance_notification_jobs (id, payload) "
+            "VALUES ('old-maintenance-job', '{}')"
         )
         connection.exec_driver_sql(
             "CREATE TABLE alembic_version "
@@ -155,8 +165,17 @@ def test_latest_migrations_add_optional_velocity_and_trace_context(
         for column in inspect(engine).get_columns("telemetry_ingestion_jobs")
     }
     assert "trace_context" in job_columns
+    maintenance_job_columns = {
+        column["name"]
+        for column in inspect(engine).get_columns("maintenance_notification_jobs")
+    }
+    assert "trace_context" in maintenance_job_columns
     with engine.connect() as connection:
         assert connection.exec_driver_sql(
             "SELECT trace_context FROM telemetry_ingestion_jobs WHERE id = 'old-job'"
+        ).scalar_one() is None
+        assert connection.exec_driver_sql(
+            "SELECT trace_context FROM maintenance_notification_jobs "
+            "WHERE id = 'old-maintenance-job'"
         ).scalar_one() is None
     engine.dispose()

@@ -16,6 +16,7 @@ from ....application.maintenance.notifications import (
 from ..operations_dependencies import (
     get_maintenance_metrics,
     get_maintenance_notification_job_store,
+    get_maintenance_notification_trace_context,
     get_maintenance_reader,
 )
 from ....application.maintenance.ports import MaintenanceMetrics, MaintenanceReader
@@ -78,6 +79,9 @@ def notify_maintenance(
     jobs: MaintenanceNotificationJobStore = Depends(
         get_maintenance_notification_job_store
     ),
+    trace_context: dict[str, str] | None = Depends(
+        get_maintenance_notification_trace_context
+    ),
 ) -> MaintenanceNotificationResult:
     webhook_url = configured_maintenance_webhook_url()
     if not webhook_url:
@@ -102,6 +106,7 @@ def notify_maintenance(
             analyze_movement_for_buoy,
             summarize_device_health_for_buoy,
             idempotency_key,
+            trace_context,
         )
     except MaintenanceNotificationIdempotencyConflict as exc:
         raise HTTPException(

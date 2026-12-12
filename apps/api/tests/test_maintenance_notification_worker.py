@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from contextlib import nullcontext
 from types import SimpleNamespace
 
 from app.workers.maintenance_notification_worker import (
@@ -63,11 +64,18 @@ def make_job(attempts=1):
     )
 
 
-def process(store, transport, *, webhook_url="https://hooks.example.test/tidewatch"):
+def process(
+    store,
+    transport,
+    *,
+    webhook_url="https://hooks.example.test/tidewatch",
+    job_tracer=None,
+):
     return process_next_maintenance_notification_job(
         store,
         transport=transport,
         webhook_url=webhook_url,
+        job_tracer=job_tracer,
         lease_seconds=30,
         max_attempts=4,
         now=datetime(2026, 11, 24, tzinfo=timezone.utc),
@@ -102,6 +110,23 @@ def test_worker_delivers_and_completes_claimed_notification():
     assert store.completed[:2] == (job.job_id, job.attempts)
     assert store.completed[2].tzinfo is not None
     assert store.failure is None
+
+
+def test_worker_opens_span_with_persisted_trace_context():
+    trace_context = {
+        "traceparent": "00-11111111111111111111111111111111-2222222222222222-01"
+    }
+    job = make_job()
+    job.trace_context = trace_context
+    store = FakeJobStore(job)
+    spans = []
+
+    def job_tracer(queue, job_id, attempt, parent_context):
+        spans.append((queue, job_id, attempt, parent_context))
+        return nullcontext()
+
+    assert process(store, lambda *_args, **_kwargs: FakeResponse(), job_tracer=job_tracer)
+    assert spans == [("maintenance_notification", job.job_id, 1, trace_context)]
 
 
 def test_worker_marks_missing_webhook_as_configuration_failure():

@@ -17,6 +17,7 @@ class MaintenanceNotificationJobStore(Protocol):
         payload: dict,
         issue_count: int,
         now: datetime,
+        trace_context: dict[str, str] | None = None,
     ) -> MaintenanceNotificationJob:
         ...
 

@@ -70,6 +70,7 @@ def enqueue_maintenance_notification(
     issues: Sequence[MaintenanceIssueSnapshot],
     requested_at: datetime,
     requested_key: str | None = None,
+    trace_context: dict[str, str] | None = None,
 ) -> MaintenanceNotificationJob:
     """Build and persist an idempotent notification job from domain issues."""
     payload = build_maintenance_notification_payload(list(issues))
@@ -77,7 +78,7 @@ def enqueue_maintenance_notification(
         payload, requested_key, requested_at
     )
     payload["notification_idempotency_key"] = key
-    return jobs.enqueue(key, payload, len(issues), requested_at)
+    return jobs.enqueue(key, payload, len(issues), requested_at, trace_context)
 
 
 def evaluate_and_enqueue_maintenance_notification(
@@ -93,6 +94,7 @@ def evaluate_and_enqueue_maintenance_notification(
     movement_estimator: MaintenanceMovementEstimator,
     device_health_evaluator: MaintenanceDeviceHealthEvaluator,
     requested_key: str | None = None,
+    trace_context: dict[str, str] | None = None,
 ) -> MaintenanceNotificationJob:
     """Evaluate the fleet and enqueue its issues as one application use case."""
     issues = evaluate_maintenance_issues(
@@ -106,7 +108,9 @@ def evaluate_and_enqueue_maintenance_notification(
         movement_estimator,
         device_health_evaluator,
     )
-    return enqueue_maintenance_notification(jobs, issues, requested_at, requested_key)
+    return enqueue_maintenance_notification(
+        jobs, issues, requested_at, requested_key, trace_context
+    )
 
 
 def find_maintenance_notification_job(
