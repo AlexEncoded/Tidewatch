@@ -16,6 +16,10 @@ from ..adapters.postgres.telemetry.telemetry_unit_of_work import (
 from ..adapters.webhook.maintenance_notifications import (
     HttpxMaintenanceNotificationTransport,
 )
+from ..adapters.opentelemetry.tracing import (
+    configure_worker_telemetry,
+    trace_worker_job,
+)
 from ..adapters.prometheus.telemetry_metrics import PrometheusTelemetryMetrics
 from ..application.sensors.sensor_snapshot_factory import DomainSensorTelemetrySnapshotFactory
 from ..config.settings import (
@@ -43,6 +47,7 @@ def process_worker_cycle() -> bool:
             snapshot_factory=DomainSensorTelemetrySnapshotFactory(),
             lease_seconds=telemetry_job_lease_seconds(),
             max_attempts=telemetry_job_max_attempts(),
+            job_tracer=trace_worker_job,
         )
         found_notification_job = process_next_maintenance_notification_job(
             MaintenanceNotificationJobRepository(db),
@@ -50,12 +55,14 @@ def process_worker_cycle() -> bool:
             webhook_url=configured_maintenance_webhook_url(),
             lease_seconds=maintenance_notification_lease_seconds(),
             max_attempts=maintenance_notification_max_attempts(),
+            job_tracer=trace_worker_job,
         )
     return found_telemetry_job or found_notification_job
 
 
 def run_worker() -> None:
     """Poll durable queues continuously and wait when both are empty."""
+    configure_worker_telemetry()
     while True:
         try:
             found_job = process_worker_cycle()

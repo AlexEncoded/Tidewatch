@@ -49,8 +49,13 @@ Métricas Prometheus: <http://localhost:8000/metrics>
 
 El tracing OpenTelemetry está desactivado por defecto. Para activarlo, define
 `OTEL_ENABLED=true` y configura `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` con el
-endpoint OTLP HTTP de tu colector. `OTEL_SERVICE_NAME` permite identificar el
-servicio en el backend de trazas.
+endpoint OTLP HTTP de tu colector. La API registra las peticiones HTTP y el
+worker los trabajos reclamados de telemetría y notificaciones de mantenimiento.
+`OTEL_SERVICE_NAME` permite sobrescribir los nombres predeterminados
+`tidewatch-api` y `tidewatch-worker`. Docker Compose pasa la configuración de
+tracing a ambos procesos; usa `API_OTEL_SERVICE_NAME` y
+`TELEMETRY_QUEUE_WORKER_OTEL_SERVICE_NAME` para sobrescribir cada nombre por
+separado.
 
 ## Endpoints iniciales
 

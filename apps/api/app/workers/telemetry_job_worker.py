@@ -1,6 +1,8 @@
 """Durable queue consumer for telemetry batches."""
 
 import logging
+from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 from datetime import datetime, timezone
 
 from ..application.fleet.device_heartbeat import record_device_heartbeat
@@ -30,6 +32,7 @@ def process_next_telemetry_job(
     snapshot_factory: SensorTelemetrySnapshotFactory,
     lease_seconds: int,
     max_attempts: int,
+    job_tracer: Callable[[str, str, int], AbstractContextManager[None]] | None = None,
     now: datetime | None = None,
 ) -> bool:
     """Process one queued batch; its sensor writes and completion commit together."""
@@ -65,7 +68,13 @@ def process_next_telemetry_job(
             if completed is None:
                 raise RuntimeError("Telemetry job lease expired before completion")
 
-        unit_of_work.run_atomically(process_batch)
+        span = (
+            job_tracer("telemetry_ingestion", str(job.job_id), job.attempts)
+            if job_tracer is not None
+            else nullcontext()
+        )
+        with span:
+            unit_of_work.run_atomically(process_batch)
     except Exception as exc:
         failed = jobs.fail(
             job.job_id,

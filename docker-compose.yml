@@ -24,6 +24,9 @@ services:
       WAVE_IMU_WAVE_HEIGHT_FACTOR: 0.1
       WAVE_MAX_GNSS_HDOP: ${WAVE_MAX_GNSS_HDOP:-}
       SENSOR_STALENESS_THRESHOLDS_SECONDS: ${SENSOR_STALENESS_THRESHOLDS_SECONDS:-}
+      OTEL_ENABLED: ${OTEL_ENABLED:-false}
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-http://localhost:4318/v1/traces}
+      OTEL_SERVICE_NAME: ${API_OTEL_SERVICE_NAME:-tidewatch-api}
     ports:
       - "8000:8000"
     depends_on:
@@ -43,6 +46,9 @@ services:
       DATABASE_URL: postgresql+psycopg://tidewatch:tidewatch@postgres:5432/tidewatch
       TELEMETRY_JOB_POLL_SECONDS: 2
       TELEMETRY_JOB_LEASE_SECONDS: 300
+      OTEL_ENABLED: ${OTEL_ENABLED:-false}
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-http://localhost:4318/v1/traces}
+      OTEL_SERVICE_NAME: ${TELEMETRY_QUEUE_WORKER_OTEL_SERVICE_NAME:-tidewatch-worker}
     depends_on:
       api:
         condition: service_healthy

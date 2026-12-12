@@ -88,3 +88,15 @@ helm upgrade --install tidewatch ./helm/tidewatch \
 
 Omitted families do not receive a stale-reading alert. The chart passes the
 map to the API as JSON in `SENSOR_STALENESS_THRESHOLDS_SECONDS`.
+
+OpenTelemetry traces are disabled by default. To export API request and worker
+job spans to an OTLP/HTTP collector reachable by both pods, configure:
+
+```bash
+helm upgrade --install tidewatch ./helm/tidewatch \
+  --set opentelemetry.enabled=true \
+  --set opentelemetry.tracesEndpoint=http://otel-collector:4318/v1/traces
+```
+
+The API and queue worker use separate service names by default; override them
+with `api.otelServiceName` and `telemetryQueueWorker.otelServiceName`.

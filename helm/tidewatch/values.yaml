@@ -9,6 +9,7 @@ api:
   waveImuHeightFactor: 0.1
   waveMaxGnssHdop: null
   sensorStalenessThresholdsSeconds: {}
+  otelServiceName: tidewatch-api
   telemetryIngestionMode: queued
   resources:
     requests:
@@ -43,6 +44,7 @@ telemetryQueueWorker:
   pollSeconds: 2
   leaseSeconds: 300
   maxAttempts: 5
+  otelServiceName: tidewatch-worker
   resources:
     requests:
       cpu: 50m
@@ -64,6 +66,10 @@ frontend:
     limits:
       cpu: 100m
       memory: 128Mi
+
+opentelemetry:
+  enabled: false
+  tracesEndpoint: http://otel-collector:4318/v1/traces
 
 database:
   existingSecret: tidewatch-database

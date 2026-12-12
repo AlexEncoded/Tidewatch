@@ -1,6 +1,8 @@
 """Durable worker for delivery of maintenance webhooks."""
 
 import logging
+from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 from datetime import datetime, timezone
 
 from ..application.maintenance.notifications import (
@@ -21,6 +23,7 @@ def process_next_maintenance_notification_job(
     transport: MaintenanceNotificationTransport,
     lease_seconds: int,
     max_attempts: int,
+    job_tracer: Callable[[str, str, int], AbstractContextManager[None]] | None = None,
     webhook_url: str | None = None,
     now: datetime | None = None,
 ) -> bool:
@@ -32,16 +35,22 @@ def process_next_maintenance_notification_job(
 
     destination = webhook_url
     try:
-        if not destination:
-            raise RuntimeError("webhook_not_configured")
-        deliver_maintenance_notification_payload(
-            destination, job.payload, transport
+        span = (
+            job_tracer("maintenance_notification", str(job.job_id), job.attempts)
+            if job_tracer is not None
+            else nullcontext()
         )
-        completed = repository.complete(
-            job.job_id, job.attempts, datetime.now(timezone.utc)
-        )
-        if completed is None:
-            raise RuntimeError("notification_job_lease_expired")
+        with span:
+            if not destination:
+                raise RuntimeError("webhook_not_configured")
+            deliver_maintenance_notification_payload(
+                destination, job.payload, transport
+            )
+            completed = repository.complete(
+                job.job_id, job.attempts, datetime.now(timezone.utc)
+            )
+            if completed is None:
+                raise RuntimeError("notification_job_lease_expired")
     except Exception as exc:
         error_code = (
             str(exc)

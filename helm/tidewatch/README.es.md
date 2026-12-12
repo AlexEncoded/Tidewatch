@@ -90,3 +90,17 @@ helm upgrade --install tidewatch ./helm/tidewatch \
 
 Las familias omitidas no generan alertas de lecturas obsoletas. El chart pasa
 el mapa al API como JSON mediante `SENSOR_STALENESS_THRESHOLDS_SECONDS`.
+
+Las trazas OpenTelemetry están desactivadas por defecto. Para exportar las
+peticiones del API y los trabajos del worker a un colector OTLP/HTTP accesible
+desde ambos pods, configura:
+
+```bash
+helm upgrade --install tidewatch ./helm/tidewatch \
+  --set opentelemetry.enabled=true \
+  --set opentelemetry.tracesEndpoint=http://otel-collector:4318/v1/traces
+```
+
+El API y el worker de cola usan nombres de servicio distintos por defecto; se
+pueden cambiar con `api.otelServiceName` y
+`telemetryQueueWorker.otelServiceName`.

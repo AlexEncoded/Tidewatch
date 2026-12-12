@@ -42,6 +42,20 @@ jobs:
           grep -Fq 'name: SENSOR_STALENESS_THRESHOLDS_SECONDS' /tmp/tidewatch-sensor-thresholds.yaml
           grep -Fq 'value: "{\"ph\":1800,\"temperature\":300}"' /tmp/tidewatch-sensor-thresholds.yaml
 
+      - name: Render optional API and worker tracing
+        run: |
+          helm template tidewatch helm/tidewatch \
+            -f helm/tidewatch/values-dev.yaml \
+            --set opentelemetry.enabled=true \
+            --set opentelemetry.tracesEndpoint=http://otel-collector:4318/v1/traces \
+            > /tmp/tidewatch-tracing.yaml
+          grep -Fq 'name: OTEL_ENABLED' /tmp/tidewatch-tracing.yaml
+          grep -Fq 'value: "true"' /tmp/tidewatch-tracing.yaml
+          grep -Fq 'name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT' /tmp/tidewatch-tracing.yaml
+          grep -Fq 'value: "http://otel-collector:4318/v1/traces"' /tmp/tidewatch-tracing.yaml
+          grep -Fq 'value: "tidewatch-api"' /tmp/tidewatch-tracing.yaml
+          grep -Fq 'value: "tidewatch-worker"' /tmp/tidewatch-tracing.yaml
+
       - name: Render Key Vault CSI variant
         run: >-
           helm template tidewatch helm/tidewatch

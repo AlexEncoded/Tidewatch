@@ -77,6 +77,16 @@ def test_worker_cycle_composes_and_processes_both_queues(monkeypatch):
     assert ("notification_jobs", session) in calls
     assert any(call[0] == "process_telemetry" for call in calls if isinstance(call, tuple))
     assert any(call[0] == "process_notification" for call in calls if isinstance(call, tuple))
+    assert next(
+        call[2]["job_tracer"]
+        for call in calls
+        if isinstance(call, tuple) and call[0] == "process_telemetry"
+    ) is runtime.trace_worker_job
+    assert next(
+        call[2]["job_tracer"]
+        for call in calls
+        if isinstance(call, tuple) and call[0] == "process_notification"
+    ) is runtime.trace_worker_job
     assert calls[-1] == "close_session"
 
 

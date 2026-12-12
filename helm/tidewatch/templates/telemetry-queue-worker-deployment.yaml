@@ -54,6 +54,12 @@ spec:
               value: {{ .Values.telemetryQueueWorker.leaseSeconds | quote }}
             - name: TELEMETRY_JOB_MAX_ATTEMPTS
               value: {{ .Values.telemetryQueueWorker.maxAttempts | quote }}
+            - name: OTEL_ENABLED
+              value: {{ .Values.opentelemetry.enabled | quote }}
+            - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+              value: {{ .Values.opentelemetry.tracesEndpoint | quote }}
+            - name: OTEL_SERVICE_NAME
+              value: {{ .Values.telemetryQueueWorker.otelServiceName | quote }}
           volumeMounts:
             - name: tmp
               mountPath: /tmp

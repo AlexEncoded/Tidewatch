@@ -61,6 +61,12 @@ spec:
             {{- end }}
             - name: TELEMETRY_INGESTION_MODE
               value: {{ .Values.api.telemetryIngestionMode | quote }}
+            - name: OTEL_ENABLED
+              value: {{ .Values.opentelemetry.enabled | quote }}
+            - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+              value: {{ .Values.opentelemetry.tracesEndpoint | quote }}
+            - name: OTEL_SERVICE_NAME
+              value: {{ .Values.api.otelServiceName | quote }}
           volumeMounts:
             - name: tmp
               mountPath: /tmp
