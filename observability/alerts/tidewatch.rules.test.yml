@@ -392,3 +392,23 @@ tests:
             value: 1
           - labels: '{buoy_id="dashboard",sensor_family="ph",sensor_channel="B"}'
             value: 0.5
+  - interval: 10s
+    input_series:
+      - series: tidewatch_buoy_last_seen_timestamp_seconds{buoy_id="prewarning"}
+        values: "0+10x180"
+      - series: tidewatch_sensor_staleness_threshold_seconds{sensor_family="temperature"}
+        values: "600+0x180"
+      - series: tidewatch_sensor_last_reading_ingested_timestamp_seconds{buoy_id="prewarning",sensor_family="temperature",sensor_channel="A"}
+        values: "0+0x180"
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: TidewatchSensorFreshnessApproachingLimit
+        exp_alerts:
+          - exp_labels:
+              buoy_id: prewarning
+              sensor_family: temperature
+              sensor_channel: A
+              severity: warning
+            exp_annotations:
+              summary: "Tidewatch sensor family is nearing its freshness limit"
+              description: "The temperature reading has reached 80% of its configured freshness limit while the buoy is still reporting."

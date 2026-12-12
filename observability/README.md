@@ -57,6 +57,10 @@ When a previously observed reading disappears briefly during an API restart,
 the alert reuses Prometheus' most recent sample from a 30-day query window.
 Configured families with no reading yet use the API monitoring baseline instead;
 that no-reading baseline starts again when the API restarts.
+`TidewatchSensorFreshnessApproachingLimit` warns after a sensor reaches 80% of
+its configured age limit for one minute, while the buoy remains active. This
+early warning threshold is an initial operational value and should be tuned
+against observed sensor cadence.
 Grafana's **Sensor freshness limit usage** panel shows the reading age as a
 percentage of the configured maximum; values above 100% exceed that family’s
 limit.

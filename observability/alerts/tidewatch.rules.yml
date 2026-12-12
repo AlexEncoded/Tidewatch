@@ -210,6 +210,43 @@ groups:
         annotations:
           summary: "Tidewatch sensor family has exceeded its configured freshness limit"
           description: "No {{ $labels.sensor_family }} reading has been ingested within its configured limit while the buoy is still reporting."
+      - alert: TidewatchSensorFreshnessApproachingLimit
+        expr: |
+          (
+            time() - (
+              last_over_time(
+                tidewatch_sensor_last_reading_ingested_timestamp_seconds[30d]
+              )
+              or on (buoy_id, sensor_family, sensor_channel)
+              last_over_time(
+                tidewatch_sensor_freshness_monitoring_started_timestamp_seconds[30d]
+              )
+            )
+          )
+            >= on (sensor_family) group_left
+          (tidewatch_sensor_staleness_threshold_seconds * 0.8)
+          and on (buoy_id, sensor_family, sensor_channel)
+          (
+            time() - (
+              last_over_time(
+                tidewatch_sensor_last_reading_ingested_timestamp_seconds[30d]
+              )
+              or on (buoy_id, sensor_family, sensor_channel)
+              last_over_time(
+                tidewatch_sensor_freshness_monitoring_started_timestamp_seconds[30d]
+              )
+            )
+          )
+            < on (sensor_family) group_left
+          tidewatch_sensor_staleness_threshold_seconds
+          and on (buoy_id)
+          (time() - tidewatch_buoy_last_seen_timestamp_seconds < 1800)
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tidewatch sensor family is nearing its freshness limit"
+          description: "The {{ $labels.sensor_family }} reading has reached 80% of its configured freshness limit while the buoy is still reporting."
       - alert: TidewatchSensorFallbackActive
         expr: tidewatch_sensor_health_decision{decision=~"fallback_a|fallback_b"} == 1
         for: 10m

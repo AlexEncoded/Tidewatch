@@ -115,6 +115,9 @@ Si una lectura ya observada desaparece temporalmente durante un reinicio de la
 API, la alerta reutiliza la última muestra de Prometheus dentro de una ventana
 de consulta de 30 días. Las familias configuradas sin ninguna lectura usan la
 referencia de inicio de monitorización, que sí vuelve a empezar al reiniciar.
+`TidewatchSensorFreshnessApproachingLimit` avisa si un sensor alcanza el 80 %
+de su límite de antigüedad durante un minuto y la boya sigue activa. Este valor
+inicial debe ajustarse según la cadencia observada de los sensores.
 El panel **Sensor freshness limit usage** de Grafana muestra la antigüedad como
 porcentaje del máximo configurado; los valores por encima del 100% superan el
 límite de esa familia.
