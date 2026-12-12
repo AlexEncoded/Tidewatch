@@ -561,11 +561,11 @@
     {
       "id": 60,
       "title": "Sensor freshness limit usage",
-      "description": "Percentage of each configured sensor family's maximum reading age. Values above 100% exceed the configured limit; the alert requires a sustained breach.",
+      "description": "Percentage of each configured sensor family's maximum reading age. Orange begins at the 80% early-warning threshold; red begins above the configured limit.",
       "type": "timeseries",
       "gridPos": {"h": 8, "w": 24, "x": 0, "y": 336},
       "targets": [{"expr": "tidewatch:sensor_freshness_limit_ratio", "legendFormat": "{{sensor_family}} / {{buoy_id}} / {{sensor_channel}}", "refId": "A"}],
-      "fieldConfig": {"defaults": {"unit": "percentunit", "decimals": 0, "min": 0}, "overrides": []},
+      "fieldConfig": {"defaults": {"unit": "percentunit", "decimals": 0, "min": 0, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 0.8}, {"color": "red", "value": 1}]}}, "overrides": []},
       "options": {"legend": {"displayMode": "table", "placement": "bottom"}}
     }
   ],
@@ -575,5 +575,5 @@
   "time": {"from": "now-6h", "to": "now"},
   "title": "Tidewatch overview",
   "uid": "tidewatch-overview",
-  "version": 12
+  "version": 13
 }

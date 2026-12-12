@@ -80,6 +80,11 @@ def test_sensor_freshness_limit_panel_compares_age_with_configured_limit() -> No
 
     assert panel["targets"][0]["expr"] == "tidewatch:sensor_freshness_limit_ratio"
     assert panel["fieldConfig"]["defaults"]["unit"] == "percentunit"
+    assert panel["fieldConfig"]["defaults"]["thresholds"]["steps"] == [
+        {"color": "green", "value": None},
+        {"color": "orange", "value": 0.8},
+        {"color": "red", "value": 1},
+    ]
 
 
 def test_device_radio_metrics_are_visible_in_grafana_dashboard() -> None:
