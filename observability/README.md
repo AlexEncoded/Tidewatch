@@ -57,6 +57,9 @@ When a previously observed reading disappears briefly during an API restart,
 the alert reuses Prometheus' most recent sample from a 30-day query window.
 Configured families with no reading yet use the API monitoring baseline instead;
 that no-reading baseline starts again when the API restarts.
+Grafana's **Sensor freshness limit usage** panel shows the reading age as a
+percentage of the configured maximum; values above 100% exceed that family’s
+limit.
 `tidewatch_buoy_movement_speed_mps` tracks drift and
 supports alerts above the configured experimental threshold. Dual energy
 health is exposed through `tidewatch_battery_device_percent` and

@@ -557,6 +557,16 @@
       "targets": [{"expr": "time() - tidewatch_sensor_last_reading_ingested_timestamp_seconds", "legendFormat": "{{sensor_family}} / {{buoy_id}} / {{sensor_channel}}", "refId": "A"}],
       "fieldConfig": {"defaults": {"unit": "s", "decimals": 0}, "overrides": []},
       "options": {"legend": {"displayMode": "table", "placement": "bottom"}}
+    },
+    {
+      "id": 60,
+      "title": "Sensor freshness limit usage",
+      "description": "Percentage of each configured sensor family's maximum reading age. Values above 100% exceed the configured limit; the alert requires a sustained breach.",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 336},
+      "targets": [{"expr": "(time() - (last_over_time(tidewatch_sensor_last_reading_ingested_timestamp_seconds[30d]) or on (buoy_id, sensor_family, sensor_channel) last_over_time(tidewatch_sensor_freshness_monitoring_started_timestamp_seconds[30d]))) / on (sensor_family) group_left tidewatch_sensor_staleness_threshold_seconds", "legendFormat": "{{sensor_family}} / {{buoy_id}} / {{sensor_channel}}", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "percentunit", "decimals": 0, "min": 0}, "overrides": []},
+      "options": {"legend": {"displayMode": "table", "placement": "bottom"}}
     }
   ],
   "schemaVersion": 39,
@@ -565,5 +575,5 @@
   "time": {"from": "now-6h", "to": "now"},
   "title": "Tidewatch overview",
   "uid": "tidewatch-overview",
-  "version": 11
+  "version": 12
 }

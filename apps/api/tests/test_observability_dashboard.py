@@ -70,6 +70,23 @@ def test_sensor_reading_age_panel_uses_last_ingested_timestamp() -> None:
     )
 
 
+def test_sensor_freshness_limit_panel_compares_age_with_configured_limit() -> None:
+    dashboard = _dashboard()
+    panel = next(
+        panel
+        for panel in dashboard["panels"]
+        if panel["title"] == "Sensor freshness limit usage"
+    )
+
+    assert panel["targets"][0]["expr"] == (
+        "(time() - (last_over_time(tidewatch_sensor_last_reading_ingested_timestamp_seconds[30d]) "
+        "or on (buoy_id, sensor_family, sensor_channel) "
+        "last_over_time(tidewatch_sensor_freshness_monitoring_started_timestamp_seconds[30d]))) "
+        "/ on (sensor_family) group_left tidewatch_sensor_staleness_threshold_seconds"
+    )
+    assert panel["fieldConfig"]["defaults"]["unit"] == "percentunit"
+
+
 def test_device_radio_metrics_are_visible_in_grafana_dashboard() -> None:
     dashboard_path = (
         Path(__file__).resolve().parents[3]

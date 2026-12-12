@@ -115,6 +115,9 @@ Si una lectura ya observada desaparece temporalmente durante un reinicio de la
 API, la alerta reutiliza la última muestra de Prometheus dentro de una ventana
 de consulta de 30 días. Las familias configuradas sin ninguna lectura usan la
 referencia de inicio de monitorización, que sí vuelve a empezar al reiniciar.
+El panel **Sensor freshness limit usage** de Grafana muestra la antigüedad como
+porcentaje del máximo configurado; los valores por encima del 100% superan el
+límite de esa familia.
 La disponibilidad objetivo del 99,99% por boya y unidad física sigue pendiente
 de validación completa en un entorno desplegado. Las recording rules
 `tidewatch:buoy_availability_ratio5m` y
