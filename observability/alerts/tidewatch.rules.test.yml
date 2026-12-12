@@ -431,3 +431,69 @@ tests:
             exp_annotations:
               summary: "Tidewatch sensor family is nearing its freshness limit"
               description: "The temperature reading has reached 80% of its configured freshness limit while the buoy is still reporting."
+
+  - interval: 10s
+    input_series:
+      - series: tidewatch_maintenance_notification_jobs{status="pending"}
+        values: "101+0x120"
+      - series: tidewatch_maintenance_notification_jobs{status="failed"}
+        values: "1+0x120"
+      - series: tidewatch_maintenance_notification_retried_jobs
+        values: "11+0x120"
+      - series: tidewatch_maintenance_notification_oldest_pending_seconds
+        values: "301+0x120"
+      - series: tidewatch_maintenance_notification_expired_leases
+        values: "1+0x120"
+      - series: tidewatch_maintenance_notification_metrics_collection_success
+        values: "0+0x120"
+    alert_rule_test:
+      - eval_time: 11m
+        alertname: TidewatchMaintenanceNotificationQueueBacklog
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              status: pending
+            exp_annotations:
+              summary: "Tidewatch maintenance notifications are backing up"
+              description: "More than 100 maintenance notifications are pending; check worker health and webhook delivery."
+      - eval_time: 11m
+        alertname: TidewatchMaintenanceNotificationQueueOldestJob
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "Tidewatch maintenance notification delivery is delayed"
+              description: "The oldest pending maintenance notification is more than five minutes old."
+      - eval_time: 11m
+        alertname: TidewatchMaintenanceNotificationQueueExpiredLease
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "Tidewatch maintenance notification worker lease expired"
+              description: "A notification job has an expired worker lease and awaits recovery."
+      - eval_time: 11m
+        alertname: TidewatchMaintenanceNotificationQueueRetryingJobs
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "Tidewatch maintenance notifications are repeatedly retrying"
+              description: "More than ten notifications have been retried; inspect webhook and worker errors."
+      - eval_time: 11m
+        alertname: TidewatchMaintenanceNotificationQueueTerminalFailures
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              status: failed
+            exp_annotations:
+              summary: "Tidewatch maintenance notifications have failed permanently"
+              description: "One or more notification jobs exhausted their retry budget and require inspection."
+      - eval_time: 11m
+        alertname: TidewatchMaintenanceNotificationQueueMetricsUnavailable
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "Tidewatch cannot collect maintenance notification queue metrics"
+              description: "The API cannot read maintenance notification queue state from PostgreSQL; delivery health may be stale."

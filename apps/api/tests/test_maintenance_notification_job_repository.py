@@ -2,14 +2,19 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 from sqlalchemy import create_engine
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import sessionmaker
 
-from app.adapters.postgres.shared.database import Base, TidewatchSession
-from app.application.maintenance.notification_ports import (
-    MaintenanceNotificationIdempotencyConflict,
+from app.adapters.postgres.maintenance.maintenance_entities import (
+    MaintenanceNotificationJobEntity,
 )
 from app.adapters.postgres.maintenance.maintenance_notification_job_repository import (
     MaintenanceNotificationJobRepository,
+)
+from app.adapters.postgres.shared.database import Base, TidewatchSession
+from app.application.maintenance.notification_ports import (
+    MaintenanceNotificationIdempotencyConflict,
+    MaintenanceNotificationQueueMetricsUnavailable,
 )
 
 
@@ -86,3 +91,59 @@ def test_expired_notification_lease_can_be_reclaimed(repository):
     assert reclaimed.job_id == queued.job_id == first.job_id
     assert reclaimed.attempts == 2
     assert reclaimed.status == "processing"
+
+
+def test_observability_snapshot_reports_queue_depth_retries_and_expired_leases(
+    repository,
+):
+    now = datetime(2026, 10, 26, 10, tzinfo=timezone.utc)
+    pending = repository.enqueue(
+        "metrics-pending", {"issues": []}, 0, now - timedelta(minutes=5)
+    )
+    processing = repository.enqueue(
+        "metrics-processing", {"issues": []}, 0, now - timedelta(seconds=20)
+    )
+    sent = repository.enqueue("metrics-sent", {"issues": []}, 0, now)
+    failed = repository.enqueue("metrics-failed", {"issues": []}, 0, now)
+    processing_entity = repository.db.get(
+        MaintenanceNotificationJobEntity, processing.job_id
+    )
+    processing_entity.status = "processing"
+    processing_entity.attempts = 2
+    processing_entity.lease_expires_at = now - timedelta(seconds=10)
+    repository.db.get(MaintenanceNotificationJobEntity, sent.job_id).status = "sent"
+    repository.db.get(MaintenanceNotificationJobEntity, failed.job_id).status = "failed"
+    repository.db.commit()
+
+    snapshot = repository.observability_snapshot(now)
+
+    assert snapshot == {
+        "pending": 1,
+        "processing": 1,
+        "sent": 1,
+        "failed": 1,
+        "retried_jobs": 1,
+        "oldest_pending_seconds": 300,
+        "expired_leases": 1,
+    }
+    assert repository.get(pending.job_id).status == "pending"
+
+
+def test_observability_snapshot_translates_database_errors_and_rolls_back():
+    class BrokenSession:
+        rolled_back = False
+
+        def execute(self, statement):
+            raise SQLAlchemyError("database unavailable")
+
+        def rollback(self):
+            self.rolled_back = True
+
+    db = BrokenSession()
+    repository = MaintenanceNotificationJobRepository(db)
+
+    with pytest.raises(MaintenanceNotificationQueueMetricsUnavailable) as raised:
+        repository.observability_snapshot()
+
+    assert isinstance(raised.value.__cause__, SQLAlchemyError)
+    assert db.rolled_back

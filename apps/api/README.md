@@ -46,6 +46,11 @@ Interactive documentation: <http://localhost:8000/docs>
 
 Prometheus metrics: <http://localhost:8000/metrics>
 
+The metrics endpoint refreshes durable telemetry and maintenance-notification
+queue depth, retry, oldest-job, expired-lease, and collection-health gauges.
+Prometheus alerts on sustained backlog, delayed jobs, exhausted retries, and
+unavailable queue metrics.
+
 OpenTelemetry tracing is disabled by default. To enable it, set
 `OTEL_ENABLED=true` and configure `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` with
 your collector's OTLP HTTP endpoint. The API traces inbound HTTP requests; the

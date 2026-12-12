@@ -101,6 +101,54 @@ groups:
         annotations:
           summary: "Tidewatch queue metrics could not be refreshed"
           description: "The API could not query PostgreSQL for telemetry queue metrics."
+      - alert: TidewatchMaintenanceNotificationQueueBacklog
+        expr: tidewatch_maintenance_notification_jobs{status="pending"} > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tidewatch maintenance notifications are backing up"
+          description: "More than 100 maintenance notifications are pending; check worker health and webhook delivery."
+      - alert: TidewatchMaintenanceNotificationQueueOldestJob
+        expr: tidewatch_maintenance_notification_oldest_pending_seconds > 300
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tidewatch maintenance notification delivery is delayed"
+          description: "The oldest pending maintenance notification is more than five minutes old."
+      - alert: TidewatchMaintenanceNotificationQueueExpiredLease
+        expr: tidewatch_maintenance_notification_expired_leases > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tidewatch maintenance notification worker lease expired"
+          description: "A notification job has an expired worker lease and awaits recovery."
+      - alert: TidewatchMaintenanceNotificationQueueRetryingJobs
+        expr: tidewatch_maintenance_notification_retried_jobs > 10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tidewatch maintenance notifications are repeatedly retrying"
+          description: "More than ten notifications have been retried; inspect webhook and worker errors."
+      - alert: TidewatchMaintenanceNotificationQueueTerminalFailures
+        expr: tidewatch_maintenance_notification_jobs{status="failed"} > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tidewatch maintenance notifications have failed permanently"
+          description: "One or more notification jobs exhausted their retry budget and require inspection."
+      - alert: TidewatchMaintenanceNotificationQueueMetricsUnavailable
+        expr: tidewatch_maintenance_notification_metrics_collection_success == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Tidewatch cannot collect maintenance notification queue metrics"
+          description: "The API cannot read maintenance notification queue state from PostgreSQL; delivery health may be stale."
       - record: tidewatch:buoy_available
         expr: time() - tidewatch_buoy_last_seen_timestamp_seconds < bool 30
       - record: tidewatch:buoy_availability_ratio5m

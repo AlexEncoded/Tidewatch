@@ -38,6 +38,9 @@ from app.adapters.postgres.fleet.entities import (
 )
 from app.adapters.postgres.sensors.entities import BatteryReadingEntity
 from app.adapters.postgres.telemetry.telemetry_entities import TelemetryIngestionJobEntity
+from app.adapters.postgres.maintenance.maintenance_entities import (
+    MaintenanceNotificationJobEntity,
+)
 from app.adapters.http.telemetry_dependencies import get_telemetry_trace_context
 from app.adapters.http.operations_dependencies import (
     get_maintenance_notification_trace_context,
@@ -110,6 +113,7 @@ def setup_function() -> None:
         db.execute(delete(AcousticAltimeterReadingEntity))
         db.execute(delete(UnderwaterAcousticReadingEntity))
         db.execute(delete(TelemetryIngestionJobEntity))
+        db.execute(delete(MaintenanceNotificationJobEntity))
         db.execute(delete(TemperatureReadingEntity))
         db.execute(delete(SensorHealthCheckEntity))
         db.execute(delete(BuoyLocationReadingEntity))
@@ -1929,6 +1933,13 @@ def test_maintenance_notification_is_durable_idempotent_and_delivers_current_iss
 
     assert response.status_code == 202
     assert response.json()["status"] == "pending"
+    queue_metrics = client.get("/metrics")
+    assert queue_metrics.status_code == 200
+    assert (
+        'tidewatch_maintenance_notification_jobs{status="pending"} 1.0'
+        in queue_metrics.text
+    )
+    assert "tidewatch_maintenance_notification_oldest_pending_seconds" in queue_metrics.text
     with SessionLocal() as db:
         queued_job = MaintenanceNotificationJobRepository(db).get(
             response.json()["job_id"]

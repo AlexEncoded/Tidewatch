@@ -568,6 +568,16 @@ def test_dependency_facade_reexports_context_specific_providers() -> None:
         dependencies.get_telemetry_ingestion_gateway
         is telemetry_dependencies.get_telemetry_ingestion_gateway
     )
+    from app.adapters.http import system_dependencies
+
+    assert (
+        dependencies.get_maintenance_notification_queue_metrics_reader
+        is system_dependencies.get_maintenance_notification_queue_metrics_reader
+    )
+    assert (
+        dependencies.get_maintenance_notification_queue_metrics_publisher
+        is system_dependencies.get_maintenance_notification_queue_metrics_publisher
+    )
     assert dependencies.get_buoy_summary_reader is fleet_dependencies.get_buoy_summary_reader
     assert (
         dependencies.get_wave_analysis_reader
@@ -4065,6 +4075,7 @@ def test_system_router_uses_queue_metrics_publisher_port() -> None:
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
     }
     assert "refresh_telemetry_queue_metrics" in calls
+    assert "refresh_maintenance_notification_queue_metrics" in calls
     assert "record_collection_failure" not in {
         node.func.attr
         for node in ast.walk(metrics_route)

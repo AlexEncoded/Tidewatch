@@ -483,3 +483,29 @@ telemetry_ingestion_metrics_collection_success = Gauge(
     "tidewatch_telemetry_ingestion_metrics_collection_success",
     "Whether queue metrics were successfully refreshed from PostgreSQL.",
 )
+
+maintenance_notification_jobs = Gauge(
+    "tidewatch_maintenance_notification_jobs",
+    "Current durable maintenance notification jobs by lifecycle status.",
+    ["status"],
+)
+
+maintenance_notification_retried_jobs = Gauge(
+    "tidewatch_maintenance_notification_retried_jobs",
+    "Number of maintenance notification jobs that have been attempted more than once.",
+)
+
+maintenance_notification_oldest_pending_seconds = Gauge(
+    "tidewatch_maintenance_notification_oldest_pending_seconds",
+    "Age in seconds of the oldest pending maintenance notification job.",
+)
+
+maintenance_notification_expired_leases = Gauge(
+    "tidewatch_maintenance_notification_expired_leases",
+    "Number of processing maintenance notification jobs whose worker lease has expired.",
+)
+
+maintenance_notification_metrics_collection_success = Gauge(
+    "tidewatch_maintenance_notification_metrics_collection_success",
+    "Whether maintenance notification queue metrics were refreshed from PostgreSQL.",
+)

@@ -1,4 +1,4 @@
-"""Input port for durable maintenance notification delivery jobs."""
+"""Ports for durable maintenance notification delivery and queue metrics."""
 
 from datetime import datetime
 from typing import Protocol
@@ -47,4 +47,21 @@ class MaintenanceNotificationWorkerStore(Protocol):
         max_attempts: int,
         retry_delay_seconds: int,
     ) -> MaintenanceNotificationJob | None:
+        ...
+
+
+class MaintenanceNotificationQueueMetricsUnavailable(RuntimeError):
+    """Raised when durable notification queue metrics cannot be refreshed."""
+
+
+class MaintenanceNotificationQueueMetricsReader(Protocol):
+    def observability_snapshot(self) -> dict[str, int | float]:
+        ...
+
+
+class MaintenanceNotificationQueueMetricsPublisher(Protocol):
+    def publish_snapshot(self, snapshot: dict[str, int | float]) -> None:
+        ...
+
+    def record_collection_failure(self) -> None:
         ...

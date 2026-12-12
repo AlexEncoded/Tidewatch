@@ -1,14 +1,15 @@
 """SQLAlchemy adapter for the durable maintenance notification outbox."""
 
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
-from sqlalchemy import and_, or_, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import and_, func, or_, select
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from ....application.maintenance.notification_ports import (
     MaintenanceNotificationIdempotencyConflict,
+    MaintenanceNotificationQueueMetricsUnavailable,
 )
 from ....domain.maintenance.notification_job import MaintenanceNotificationJob
 from .maintenance_entities import MaintenanceNotificationJobEntity
@@ -64,6 +65,65 @@ class MaintenanceNotificationJobRepository:
     def get(self, job_id: str) -> MaintenanceNotificationJob | None:
         entity = self.db.get(MaintenanceNotificationJobEntity, job_id)
         return self._snapshot(entity) if entity is not None else None
+
+    def observability_snapshot(
+        self, now: datetime | None = None
+    ) -> dict[str, int | float]:
+        """Return bounded-cardinality queue counts, retry, and lease ages."""
+        observed_at = now or datetime.now(timezone.utc)
+        try:
+            counts = dict(
+                self.db.execute(
+                    select(
+                        MaintenanceNotificationJobEntity.status,
+                        func.count(MaintenanceNotificationJobEntity.id),
+                    ).group_by(MaintenanceNotificationJobEntity.status)
+                ).all()
+            )
+            retried_jobs = self.db.scalar(
+                select(func.count(MaintenanceNotificationJobEntity.id)).where(
+                    MaintenanceNotificationJobEntity.attempts > 1
+                )
+            )
+            oldest_pending = self.db.scalar(
+                select(func.min(MaintenanceNotificationJobEntity.created_at)).where(
+                    MaintenanceNotificationJobEntity.status == "pending"
+                )
+            )
+            expired_leases = self.db.scalar(
+                select(func.count(MaintenanceNotificationJobEntity.id)).where(
+                    MaintenanceNotificationJobEntity.status == "processing",
+                    MaintenanceNotificationJobEntity.lease_expires_at <= observed_at,
+                )
+            )
+        except SQLAlchemyError as exc:
+            try:
+                self.db.rollback()
+            except SQLAlchemyError:
+                pass
+            raise MaintenanceNotificationQueueMetricsUnavailable(
+                "Maintenance notification queue metrics are unavailable"
+            ) from exc
+
+        if oldest_pending is None:
+            oldest_pending_age = 0.0
+        else:
+            if oldest_pending.tzinfo is None:
+                oldest_pending = oldest_pending.replace(tzinfo=timezone.utc)
+            if observed_at.tzinfo is None:
+                observed_at = observed_at.replace(tzinfo=timezone.utc)
+            oldest_pending_age = max(
+                0.0, (observed_at - oldest_pending).total_seconds()
+            )
+        return {
+            **{
+                status: counts.get(status, 0)
+                for status in ("pending", "processing", "sent", "failed")
+            },
+            "retried_jobs": retried_jobs or 0,
+            "oldest_pending_seconds": oldest_pending_age,
+            "expired_leases": expired_leases or 0,
+        }
 
     def claim_next(
         self, now: datetime, lease_seconds: int, max_attempts: int
