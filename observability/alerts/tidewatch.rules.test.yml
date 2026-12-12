@@ -385,12 +385,12 @@ tests:
       - series: tidewatch_sensor_freshness_monitoring_started_timestamp_seconds{buoy_id="dashboard",sensor_family="ph",sensor_channel="B"}
         values: "0+0x60"
     promql_expr_test:
-      - expr: (time() - (last_over_time(tidewatch_sensor_last_reading_ingested_timestamp_seconds[30d]) or on (buoy_id, sensor_family, sensor_channel) last_over_time(tidewatch_sensor_freshness_monitoring_started_timestamp_seconds[30d]))) / on (sensor_family) group_left tidewatch_sensor_staleness_threshold_seconds
+      - expr: tidewatch:sensor_freshness_limit_ratio
         eval_time: 5m
         exp_samples:
-          - labels: '{buoy_id="dashboard",sensor_family="temperature",sensor_channel="A"}'
+          - labels: '{__name__="tidewatch:sensor_freshness_limit_ratio",buoy_id="dashboard",sensor_family="temperature",sensor_channel="A"}'
             value: 1
-          - labels: '{buoy_id="dashboard",sensor_family="ph",sensor_channel="B"}'
+          - labels: '{__name__="tidewatch:sensor_freshness_limit_ratio",buoy_id="dashboard",sensor_family="ph",sensor_channel="B"}'
             value: 0.5
   - interval: 10s
     input_series:

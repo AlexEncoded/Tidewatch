@@ -78,12 +78,7 @@ def test_sensor_freshness_limit_panel_compares_age_with_configured_limit() -> No
         if panel["title"] == "Sensor freshness limit usage"
     )
 
-    assert panel["targets"][0]["expr"] == (
-        "(time() - (last_over_time(tidewatch_sensor_last_reading_ingested_timestamp_seconds[30d]) "
-        "or on (buoy_id, sensor_family, sensor_channel) "
-        "last_over_time(tidewatch_sensor_freshness_monitoring_started_timestamp_seconds[30d]))) "
-        "/ on (sensor_family) group_left tidewatch_sensor_staleness_threshold_seconds"
-    )
+    assert panel["targets"][0]["expr"] == "tidewatch:sensor_freshness_limit_ratio"
     assert panel["fieldConfig"]["defaults"]["unit"] == "percentunit"
 
 

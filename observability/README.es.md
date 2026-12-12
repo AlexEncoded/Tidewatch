@@ -120,7 +120,9 @@ de su límite de antigüedad durante un minuto y la boya sigue activa. Este valo
 inicial debe ajustarse según la cadencia observada de los sensores.
 El panel **Sensor freshness limit usage** de Grafana muestra la antigüedad como
 porcentaje del máximo configurado; los valores por encima del 100% superan el
-límite de esa familia.
+límite de esa familia. La recording rule compartida
+`tidewatch:sensor_freshness_limit_ratio` alimenta el panel y ambas alertas de
+frescura.
 La disponibilidad objetivo del 99,99% por boya y unidad física sigue pendiente
 de validación completa en un entorno desplegado. Las recording rules
 `tidewatch:buoy_availability_ratio5m` y

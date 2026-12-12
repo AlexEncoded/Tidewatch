@@ -63,7 +63,8 @@ early warning threshold is an initial operational value and should be tuned
 against observed sensor cadence.
 Grafana's **Sensor freshness limit usage** panel shows the reading age as a
 percentage of the configured maximum; values above 100% exceed that family’s
-limit.
+limit. The shared `tidewatch:sensor_freshness_limit_ratio` recording rule powers
+the panel and both freshness alerts.
 `tidewatch_buoy_movement_speed_mps` tracks drift and
 supports alerts above the configured experimental threshold. Dual energy
 health is exposed through `tidewatch_battery_device_percent` and
