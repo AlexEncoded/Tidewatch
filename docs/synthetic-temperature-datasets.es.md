@@ -26,6 +26,10 @@ dataset. Git ignora los archivos generados dentro de `datasets/generated/`.
 Estos valores solo sirven para probar herramientas de datos; no son mediciones
 de campo, evidencia de calibración ni predicciones utilizadas por Tidewatch.
 
+La generación escribe las filas en flujo a un CSV temporal y sustituye el
+destino de forma atómica al terminar. Así el uso de memoria no crece con el
+número de muestras y una configuración inválida no destruye un dataset anterior.
+
 ## Crear ventanas de predicción
 
 Construye ventanas deslizantes sin mezclar boyas ni canales de sensor:

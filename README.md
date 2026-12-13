@@ -116,6 +116,7 @@ in this learning phase.
 - [ ] Accumulate enough buoy history.
 - [x] Generate deterministic, labelled synthetic temperature datasets for
   data-tooling experiments; generated values are not operational measurements.
+- [x] Generate synthetic CSV rows in bounded memory with atomic replacement.
 - [x] Build chronological, leakage-safe forecast windows from synthetic data.
 - [x] Stream ordered synthetic readings into recent windows using bounded
   per-buoy/channel history and atomic output replacement.

@@ -2,11 +2,12 @@
 
 import argparse
 import csv
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from datetime import datetime, timedelta, timezone
 import math
 from pathlib import Path
 import random
+import tempfile
 
 
 DATASET_VERSION = "1"
@@ -31,7 +32,27 @@ def build_synthetic_temperature_rows(
     interval_seconds: int,
     start: datetime,
 ) -> list[dict[str, str]]:
-    """Build reproducible A/B sensor series with trend, daily cycle, and spikes."""
+    """Build a reproducible dataset in memory for small tests and experiments."""
+    return list(
+        iter_synthetic_temperature_rows(
+            seed=seed,
+            buoy_count=buoy_count,
+            samples_per_buoy=samples_per_buoy,
+            interval_seconds=interval_seconds,
+            start=start,
+        )
+    )
+
+
+def iter_synthetic_temperature_rows(
+    *,
+    seed: int,
+    buoy_count: int,
+    samples_per_buoy: int,
+    interval_seconds: int,
+    start: datetime,
+) -> Iterator[dict[str, str]]:
+    """Yield reproducible A/B readings one at a time in timestamp order."""
     if buoy_count < 1:
         raise ValueError("buoy_count must be at least one")
     if samples_per_buoy < 2:
@@ -57,8 +78,6 @@ def build_synthetic_temperature_rows(
         )
         for buoy_index in range(buoy_count)
     ]
-    rows: list[dict[str, str]] = []
-
     for sample_index in range(samples_per_buoy):
         measured_at = start_utc + timedelta(seconds=sample_index * interval_seconds)
         daily_phase = math.tau * (measured_at.timestamp() % 86400) / 86400
@@ -74,20 +93,17 @@ def build_synthetic_temperature_rows(
                 temperature += rng.choice((-1, 1)) * rng.uniform(4.0, 6.0)
             for channel in ("A", "B"):
                 sensor_temperature = temperature + rng.gauss(0, 0.12)
-                rows.append(
-                    {
-                        "data_origin": "synthetic",
-                        "dataset_version": DATASET_VERSION,
-                        "dataset_seed": str(seed),
-                        "buoy_id": f"synthetic-buoy-{buoy_index + 1:03d}",
-                        "sensor_channel": channel,
-                        "measured_at": measured_at.isoformat(timespec="seconds"),
-                        "temperature_celsius": f"{sensor_temperature:.4f}",
-                        "anomaly": str(anomaly),
-                        "split": split,
-                    }
-                )
-    return rows
+                yield {
+                    "data_origin": "synthetic",
+                    "dataset_version": DATASET_VERSION,
+                    "dataset_seed": str(seed),
+                    "buoy_id": f"synthetic-buoy-{buoy_index + 1:03d}",
+                    "sensor_channel": channel,
+                    "measured_at": measured_at.isoformat(timespec="seconds"),
+                    "temperature_celsius": f"{sensor_temperature:.4f}",
+                    "anomaly": str(anomaly),
+                    "split": split,
+                }
 
 
 def write_synthetic_temperature_dataset(
@@ -99,20 +115,40 @@ def write_synthetic_temperature_dataset(
     interval_seconds: int,
     start: datetime,
 ) -> int:
-    """Write generated rows as stable UTF-8 CSV and return the row count."""
-    rows = build_synthetic_temperature_rows(
-        seed=seed,
-        buoy_count=buoy_count,
-        samples_per_buoy=samples_per_buoy,
-        interval_seconds=interval_seconds,
-        start=start,
-    )
+    """Stream stable UTF-8 CSV to disk and return the row count."""
     output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open("w", newline="", encoding="utf-8") as destination:
-        writer = csv.DictWriter(destination, fieldnames=FIELDNAMES, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
-    return len(rows)
+    temporary_path: Path | None = None
+    row_count = 0
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            newline="",
+            encoding="utf-8",
+            dir=output.parent,
+            prefix=f".{output.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as destination:
+            temporary_path = Path(destination.name)
+            writer = csv.DictWriter(
+                destination, fieldnames=FIELDNAMES, lineterminator="\n"
+            )
+            writer.writeheader()
+            for row in iter_synthetic_temperature_rows(
+                seed=seed,
+                buoy_count=buoy_count,
+                samples_per_buoy=samples_per_buoy,
+                interval_seconds=interval_seconds,
+                start=start,
+            ):
+                writer.writerow(row)
+                row_count += 1
+        temporary_path.replace(output)
+        temporary_path = None
+        return row_count
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
 
 
 def _parse_start(value: str) -> datetime:

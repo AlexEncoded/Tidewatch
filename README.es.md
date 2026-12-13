@@ -121,6 +121,8 @@ esta fase de aprendizaje.
 - [ ] Acumular histórico suficiente de las boyas.
 - [x] Generar datasets sintéticos y etiquetados de temperatura para probar
   herramientas de datos; no son mediciones operativas.
+- [x] Generar filas CSV sintéticas en flujo acotado y reemplazar archivos
+  mediante escritura atómica.
 - [x] Crear ventanas cronológicas de predicción sin fuga de datos sintéticos.
 - [x] Procesar lecturas sintéticas ordenadas en flujo, con historial acotado por
   boya/canal y reemplazo atómico del archivo de salida.

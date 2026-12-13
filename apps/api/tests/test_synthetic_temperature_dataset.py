@@ -34,6 +34,21 @@ def test_synthetic_dataset_is_reproducible_and_seeded() -> None:
     assert _rows() != _rows(seed=18)
 
 
+def test_streaming_rows_match_in_memory_builder_and_yield_lazily() -> None:
+    stream = DATASET.iter_synthetic_temperature_rows(
+        seed=17,
+        buoy_count=2,
+        samples_per_buoy=10,
+        interval_seconds=900,
+        start=START,
+    )
+
+    first_two = [next(stream), next(stream)]
+
+    assert first_two == _rows()[:2]
+    assert first_two + list(stream) == _rows()
+
+
 def test_synthetic_dataset_has_chronological_splits_and_explicit_origin() -> None:
     rows = _rows()
     timestamps = [datetime.fromisoformat(row["measured_at"]) for row in rows]
@@ -137,3 +152,44 @@ def test_dataset_cli_writes_repeatable_csv_outside_operational_api(tmp_path: Pat
         rows = list(csv.DictReader(source))
     assert len(rows) == 40
     assert {row["dataset_seed"] for row in rows} == {"42"}
+
+
+def test_streaming_writer_does_not_use_in_memory_builder(tmp_path: Path, monkeypatch) -> None:
+    output = tmp_path / "temperature.csv"
+
+    def fail_if_called(**kwargs):
+        raise AssertionError("writer should stream rows, not build a list")
+
+    monkeypatch.setattr(DATASET, "build_synthetic_temperature_rows", fail_if_called)
+    written = DATASET.write_synthetic_temperature_dataset(
+        output,
+        seed=17,
+        buoy_count=2,
+        samples_per_buoy=10,
+        interval_seconds=900,
+        start=START,
+    )
+
+    assert written == 40
+    with output.open(newline="", encoding="utf-8") as source:
+        assert len(list(csv.DictReader(source))) == written
+
+
+def test_streaming_writer_preserves_existing_file_on_invalid_configuration(
+    tmp_path: Path,
+) -> None:
+    output = tmp_path / "temperature.csv"
+    output.write_text("previous dataset\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="buoy_count must be at least one"):
+        DATASET.write_synthetic_temperature_dataset(
+            output,
+            seed=1,
+            buoy_count=0,
+            samples_per_buoy=10,
+            interval_seconds=60,
+            start=START,
+        )
+
+    assert output.read_text(encoding="utf-8") == "previous dataset\n"
+    assert list(tmp_path.glob(".temperature.csv.*.tmp")) == []

@@ -25,6 +25,10 @@ seed. Generated files under `datasets/generated/` are ignored by Git. These
 values are for exercising data tooling only; they are not field measurements,
 calibration evidence, or predictions used by Tidewatch.
 
+Generation streams rows directly to a temporary CSV and atomically replaces the
+destination when complete, so memory use does not grow with the number of
+samples and an invalid configuration does not destroy an earlier dataset.
+
 ## Build forecast windows
 
 Create sliding windows without crossing buoy or sensor-channel boundaries:
