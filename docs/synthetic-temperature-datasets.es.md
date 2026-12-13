@@ -30,6 +30,25 @@ La generación escribe las filas en flujo a un CSV temporal y sustituye el
 destino de forma atómica al terminar. Así el uso de memoria no crece con el
 número de muestras y una configuración inválida no destruye un dataset anterior.
 
+## Ejecutar el experimento local completo
+
+Genera el CSV, lo procesa en flujo para construir ventanas, ajusta el modelo
+CPU y escribe el informe con un solo comando:
+
+```bash
+python scripts/run_synthetic_temperature_experiment.py \
+  --output-dir datasets/generated/temperature-experiment \
+  --seed 42 \
+  --buoys 3 \
+  --samples 672 \
+  --interval-seconds 900 \
+  --window-size 24 \
+  --horizon 1
+```
+
+El directorio contiene el CSV sintético, las ventanas JSON Lines y el informe
+JSON. Repetir el comando con las mismas opciones reproduce los tres archivos.
+
 ## Crear ventanas de predicción
 
 Construye ventanas deslizantes sin mezclar boyas ni canales de sensor:

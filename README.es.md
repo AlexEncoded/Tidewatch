@@ -123,6 +123,8 @@ esta fase de aprendizaje.
   herramientas de datos; no son mediciones operativas.
 - [x] Generar filas CSV sintéticas en flujo acotado y reemplazar archivos
   mediante escritura atómica.
+- [x] Ejecutar generación, ventanas y evaluación CPU con un único comando
+  local reproducible.
 - [x] Crear ventanas cronológicas de predicción sin fuga de datos sintéticos.
 - [x] Procesar lecturas sintéticas ordenadas en flujo, con historial acotado por
   boya/canal y reemplazo atómico del archivo de salida.

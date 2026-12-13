@@ -29,6 +29,25 @@ Generation streams rows directly to a temporary CSV and atomically replaces the
 destination when complete, so memory use does not grow with the number of
 samples and an invalid configuration does not destroy an earlier dataset.
 
+## Run the complete local experiment
+
+Generate the CSV, stream it into forecast windows, fit the CPU model, and write
+the metrics report with one command:
+
+```bash
+python scripts/run_synthetic_temperature_experiment.py \
+  --output-dir datasets/generated/temperature-experiment \
+  --seed 42 \
+  --buoys 3 \
+  --samples 672 \
+  --interval-seconds 900 \
+  --window-size 24 \
+  --horizon 1
+```
+
+The directory contains the synthetic CSV, JSON Lines windows, and evaluation
+JSON. Repeating the command with the same options reproduces all three files.
+
 ## Build forecast windows
 
 Create sliding windows without crossing buoy or sensor-channel boundaries:

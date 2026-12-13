@@ -1,0 +1,130 @@
+"""Run the reproducible synthetic temperature pipeline end to end."""
+
+import argparse
+from collections.abc import Sequence
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import tempfile
+
+from build_synthetic_temperature_windows import write_synthetic_temperature_windows
+from evaluate_synthetic_temperature_baselines import (
+    evaluate_synthetic_temperature_window_file,
+)
+from generate_synthetic_temperature_dataset import write_synthetic_temperature_dataset
+
+
+def _parse_start(value: str) -> datetime:
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("start must be an ISO-8601 timestamp") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise argparse.ArgumentTypeError("start must include a timezone")
+    return parsed
+
+
+def run_synthetic_temperature_experiment(
+    output_dir: Path,
+    *,
+    seed: int,
+    buoy_count: int,
+    samples_per_buoy: int,
+    interval_seconds: int,
+    start: datetime,
+    window_size: int,
+    horizon: int,
+) -> dict[str, object]:
+    """Generate synthetic readings, stream windows, and evaluate a CPU model."""
+    dataset_path = output_dir / "temperature.csv"
+    windows_path = output_dir / "temperature-windows.jsonl"
+    report_path = output_dir / "temperature-evaluation.json"
+
+    row_count = write_synthetic_temperature_dataset(
+        dataset_path,
+        seed=seed,
+        buoy_count=buoy_count,
+        samples_per_buoy=samples_per_buoy,
+        interval_seconds=interval_seconds,
+        start=start,
+    )
+    window_count = write_synthetic_temperature_windows(
+        dataset_path,
+        windows_path,
+        window_size=window_size,
+        horizon=horizon,
+    )
+    report = evaluate_synthetic_temperature_window_file(windows_path)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            newline="\n",
+            dir=output_dir,
+            prefix=f".{report_path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as destination:
+            temporary_path = Path(destination.name)
+            destination.write(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        temporary_path.replace(report_path)
+        temporary_path = None
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
+
+    return {
+        "data_origin": "synthetic",
+        "rows": row_count,
+        "windows": window_count,
+        "dataset_path": str(dataset_path),
+        "windows_path": str(windows_path),
+        "report_path": str(report_path),
+        "experiment_id": report["experiment_id"],
+    }
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=Path("datasets/generated/temperature-experiment"),
+    )
+    parser.add_argument("--seed", type=int, default=20261213)
+    parser.add_argument("--buoys", type=int, default=3)
+    parser.add_argument("--samples", type=int, default=672)
+    parser.add_argument("--interval-seconds", type=int, default=900)
+    parser.add_argument(
+        "--start",
+        type=_parse_start,
+        default=datetime(2026, 1, 1, tzinfo=timezone.utc),
+    )
+    parser.add_argument("--window-size", type=int, default=24)
+    parser.add_argument("--horizon", type=int, default=1)
+    args = parser.parse_args(argv)
+    try:
+        result = run_synthetic_temperature_experiment(
+            args.output_dir,
+            seed=args.seed,
+            buoy_count=args.buoys,
+            samples_per_buoy=args.samples,
+            interval_seconds=args.interval_seconds,
+            start=args.start,
+            window_size=args.window_size,
+            horizon=args.horizon,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
+    print(
+        f"Generated {result['rows']} synthetic rows and {result['windows']} windows; "
+        f"experiment_id={result['experiment_id']}"
+    )
+    print(f"Report: {result['report_path']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

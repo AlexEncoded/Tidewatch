@@ -117,6 +117,8 @@ in this learning phase.
 - [x] Generate deterministic, labelled synthetic temperature datasets for
   data-tooling experiments; generated values are not operational measurements.
 - [x] Generate synthetic CSV rows in bounded memory with atomic replacement.
+- [x] Run dataset generation, window building, and CPU evaluation through one
+  reproducible local command.
 - [x] Build chronological, leakage-safe forecast windows from synthetic data.
 - [x] Stream ordered synthetic readings into recent windows using bounded
   per-buoy/channel history and atomic output replacement.

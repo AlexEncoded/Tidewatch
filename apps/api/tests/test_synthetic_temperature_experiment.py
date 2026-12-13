@@ -1,0 +1,54 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+
+ROOT = Path(__file__).resolve().parents[3]
+SCRIPT = ROOT / "scripts" / "run_synthetic_temperature_experiment.py"
+
+
+def test_end_to_end_experiment_is_reproducible(tmp_path: Path) -> None:
+    output_dirs = [tmp_path / "first", tmp_path / "second"]
+    reports = []
+    for output_dir in output_dirs:
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--output-dir",
+                str(output_dir),
+                "--seed",
+                "42",
+                "--buoys",
+                "2",
+                "--samples",
+                "20",
+                "--interval-seconds",
+                "60",
+                "--start",
+                "2026-01-01T00:00:00Z",
+                "--window-size",
+                "4",
+                "--horizon",
+                "2",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+        assert result.returncode == 0, result.stderr
+        dataset = output_dir / "temperature.csv"
+        windows = output_dir / "temperature-windows.jsonl"
+        report_path = output_dir / "temperature-evaluation.json"
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        assert report["data_origin"] == "synthetic"
+        assert report["window_artifact"]["window_size"] == 4
+        assert report["window_artifact"]["horizon"] == 2
+        assert report["metrics"]["train"]["samples"] == 44
+        assert report["metrics"]["validation"]["samples"] == 16
+        assert len(windows.read_text(encoding="utf-8").splitlines()) == 60
+        reports.append((dataset.read_bytes(), windows.read_bytes(), report_path.read_bytes()))
+
+    assert reports[0] == reports[1]
