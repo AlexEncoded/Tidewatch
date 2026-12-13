@@ -128,6 +128,8 @@ esta fase de aprendizaje.
 - [ ] Distribuir trabajos entre workers.
 - [x] Ajustar un modelo lineal experimental de un retardo en CPU con ventanas
   sintéticas train y compararlo con referencias en validation.
+- [x] Calcular huellas de los artefactos de ventanas y experimentos CPU para
+  comparar ejecuciones locales reproducibles.
 - [ ] Levantar GPUs en Azure solo cuando el experimento lo justifique.
 - [ ] Versionar datasets, modelos y predicciones.
 

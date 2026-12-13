@@ -123,6 +123,8 @@ in this learning phase.
 - [ ] Distribute recent-data jobs across workers.
 - [x] Fit an experimental one-lag linear CPU model on synthetic train windows
   and compare it with reference predictors on validation data.
+- [x] Fingerprint synthetic window artifacts and CPU experiment outputs for
+  reproducible local comparisons.
 - [ ] Use Azure GPUs only when the experiment justifies them.
 - [ ] Version datasets, models, and predictions.
 

@@ -3,6 +3,7 @@
 import argparse
 from collections import defaultdict
 from collections.abc import Sequence
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -25,6 +26,19 @@ def load_synthetic_temperature_windows(input_path: Path) -> list[dict[str, objec
                 raise ValueError(f"Line {line_number}: only synthetic data is accepted")
             if window.get("split") not in {"train", "validation"}:
                 raise ValueError(f"Line {line_number}: invalid split")
+            if window.get("window_schema_version") != 1:
+                raise ValueError(f"Line {line_number}: unsupported window schema version")
+            window_size = window.get("window_size")
+            horizon = window.get("horizon")
+            if (
+                not isinstance(window_size, int)
+                or isinstance(window_size, bool)
+                or window_size < 1
+                or not isinstance(horizon, int)
+                or isinstance(horizon, bool)
+                or horizon < 1
+            ):
+                raise ValueError(f"Line {line_number}: invalid window size or horizon")
             version = window.get("dataset_version")
             seed = window.get("dataset_seed")
             if not isinstance(version, str) or not version:
@@ -51,6 +65,12 @@ def load_synthetic_temperature_windows(input_path: Path) -> list[dict[str, objec
         raise ValueError("Input contains no synthetic windows")
     if len(versions) != 1 or len(seeds) != 1:
         raise ValueError("Input windows must share one dataset version and seed")
+    configurations = {
+        (window["window_schema_version"], window["window_size"], window["horizon"])
+        for window in windows
+    }
+    if len(configurations) != 1:
+        raise ValueError("Input windows must share one schema, window size, and horizon")
     return windows
 
 
@@ -149,8 +169,17 @@ def evaluate_synthetic_temperature_baselines(
         "data_origin": "synthetic",
         "dataset_version": first["dataset_version"],
         "dataset_seed": first["dataset_seed"],
+        "window_artifact": {
+            "format": "synthetic-temperature-windows-jsonl-v1",
+            "window_schema_version": first.get("window_schema_version", 1),
+            "window_size": first.get(
+                "window_size", len(first["input_temperatures_celsius"])
+            ),
+            "horizon": first.get("horizon", 1),
+        },
         "predictors": ["persistence", "window_mean", "linear_last_value"],
         "model": {
+            "version": "linear-last-value-ols-v1",
             "algorithm": "ordinary_least_squares_one_lag",
             "feature": "last_input_temperature_celsius",
             "training_samples": len(training_pairs),
@@ -171,6 +200,20 @@ def main(argv: Sequence[str] | None = None) -> int:
         report = evaluate_synthetic_temperature_baselines(windows)
     except ValueError as exc:
         parser.error(str(exc))
+    dataset_sha256 = hashlib.sha256(args.input.read_bytes()).hexdigest()
+    report["window_artifact"]["sha256"] = dataset_sha256
+    experiment_definition = {
+        "dataset_sha256": dataset_sha256,
+        "dataset_version": report["dataset_version"],
+        "dataset_seed": report["dataset_seed"],
+        "window_artifact": report["window_artifact"],
+        "model": report["model"],
+    }
+    report["experiment_id"] = hashlib.sha256(
+        json.dumps(experiment_definition, sort_keys=True, separators=(",", ":")).encode(
+            "utf-8"
+        )
+    ).hexdigest()
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
         json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"

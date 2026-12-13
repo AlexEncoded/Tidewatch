@@ -117,8 +117,11 @@ def build_synthetic_temperature_windows(
             windows.append(
                 {
                     "data_origin": "synthetic",
+                    "window_schema_version": 1,
                     "dataset_version": next(iter(dataset_versions)),
                     "dataset_seed": next(iter(dataset_seeds)),
+                    "window_size": window_size,
+                    "horizon": horizon,
                     "buoy_id": buoy_id,
                     "sensor_channel": channel,
                     "split": target["split"],

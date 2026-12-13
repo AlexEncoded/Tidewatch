@@ -58,3 +58,9 @@ python scripts/evaluate_synthetic_temperature_baselines.py \
 Es un experimento pequeño con datos sintéticos, no un pronóstico operativo. El
 informe registra coeficientes y cantidad de muestras train, además de la versión
 y semilla del dataset sintético.
+
+Cada ventana incluye versión de esquema, tamaño y horizonte. El informe calcula
+el SHA-256 exacto del JSON Lines y deriva un ID estable del experimento a partir
+de esa huella y la definición del modelo ajustado. Repetir la ejecución sobre el
+mismo archivo produce el mismo informe; esto da trazabilidad local, no un
+registro de modelos.

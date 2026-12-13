@@ -56,3 +56,9 @@ python scripts/evaluate_synthetic_temperature_baselines.py \
 This is a small synthetic-data experiment, not an operational forecast. The
 report records the model coefficients and training sample count, plus the
 synthetic dataset version and seed.
+
+Each window row includes a schema version, window size, and forecast horizon.
+The evaluation report hashes the exact JSON Lines artifact and derives a stable
+experiment ID from that hash and the fitted model definition. Re-running the
+same artifact produces the same report; this provides local experiment
+traceability, not a model registry.

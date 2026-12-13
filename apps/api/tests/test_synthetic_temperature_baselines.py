@@ -17,9 +17,12 @@ spec.loader.exec_module(BASELINES)
 def _window(split: str, inputs: list[float], target: float) -> dict[str, object]:
     return {
         "data_origin": "synthetic",
+        "window_schema_version": 1,
         "dataset_version": "temperature-v1",
         "dataset_seed": 42,
         "split": split,
+        "window_size": len(inputs),
+        "horizon": 1,
         "input_temperatures_celsius": inputs,
         "target_temperature_celsius": target,
     }
@@ -46,6 +49,7 @@ def test_baselines_report_split_metrics_and_provenance() -> None:
     assert report["metrics"]["validation"]["persistence"]["mae_celsius"] == 2.0
     assert report["metrics"]["validation"]["window_mean"]["mae_celsius"] == 0.0
     assert report["model"]["algorithm"] == "ordinary_least_squares_one_lag"
+    assert report["model"]["version"] == "linear-last-value-ols-v1"
     assert report["model"]["training_samples"] == 2
 
 
@@ -98,6 +102,23 @@ def test_loader_rejects_mixed_dataset_provenance(tmp_path: Path) -> None:
         BASELINES.load_synthetic_temperature_windows(source)
 
 
+def test_loader_rejects_mixed_window_configurations(tmp_path: Path) -> None:
+    source = tmp_path / "windows.jsonl"
+    source.write_text(
+        "\n".join(
+            json.dumps(window)
+            for window in (
+                _window("train", [1.0, 2.0], 3.0),
+                {**_window("validation", [2.0, 3.0], 4.0), "horizon": 2},
+            )
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="share one schema, window size, and horizon"):
+        BASELINES.load_synthetic_temperature_windows(source)
+
+
 def test_cpu_model_requires_two_training_windows() -> None:
     with pytest.raises(ValueError, match="at least two training windows"):
         BASELINES.evaluate_synthetic_temperature_baselines(
@@ -136,6 +157,27 @@ def test_baseline_cli_writes_a_machine_readable_report(tmp_path: Path) -> None:
     )
 
     assert result.returncode == 0, result.stderr
-    report = json.loads(destination.read_text(encoding="utf-8"))
+    first_report_bytes = destination.read_bytes()
+    report = json.loads(first_report_bytes)
     assert report["metrics"]["validation"]["samples"] == 1
     assert report["data_origin"] == "synthetic"
+    assert report["window_artifact"]["window_size"] == 2
+    assert report["window_artifact"]["horizon"] == 1
+    assert len(report["window_artifact"]["sha256"]) == 64
+    assert len(report["experiment_id"]) == 64
+
+    repeated = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--input",
+            str(source),
+            "--output",
+            str(destination),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert repeated.returncode == 0, repeated.stderr
+    assert destination.read_bytes() == first_report_bytes
