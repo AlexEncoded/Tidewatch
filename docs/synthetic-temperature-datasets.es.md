@@ -43,10 +43,11 @@ usar observaciones anteriores de entrenamiento como historial, pero todas las
 marcas temporales de entrada preceden al objetivo. La salida JSON Lines conserva
 la marca explícita de datos sintéticos.
 
-## Evaluar predictores de referencia en CPU
+## Ajustar y evaluar un modelo sencillo en CPU
 
-Compara persistencia (el último valor de entrada) y la media de la ventana, con
-MAE y RMSE separados para train y validation:
+El evaluador ajusta una regresión lineal de un retardo usando solo los objetivos
+train. La compara con persistencia (el último valor de entrada) y la media de la
+ventana; informa MAE y RMSE por separado para train y validation:
 
 ```bash
 python scripts/evaluate_synthetic_temperature_baselines.py \
@@ -54,5 +55,6 @@ python scripts/evaluate_synthetic_temperature_baselines.py \
   --output datasets/generated/temperature-baselines.json
 ```
 
-Es una evaluación de referencia determinista, no un modelo predictivo entrenado
-ni operativo. El informe conserva la versión y semilla del dataset sintético.
+Es un experimento pequeño con datos sintéticos, no un pronóstico operativo. El
+informe registra coeficientes y cantidad de muestras train, además de la versión
+y semilla del dataset sintético.

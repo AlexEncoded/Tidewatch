@@ -29,6 +29,7 @@ def test_baselines_report_split_metrics_and_provenance() -> None:
     report = BASELINES.evaluate_synthetic_temperature_baselines(
         [
             _window("train", [1.0, 3.0], 5.0),
+            _window("train", [3.0, 4.0], 7.0),
             _window("validation", [2.0, 6.0], 4.0),
         ]
     )
@@ -36,14 +37,34 @@ def test_baselines_report_split_metrics_and_provenance() -> None:
     assert report["data_origin"] == "synthetic"
     assert report["dataset_version"] == "temperature-v1"
     assert report["dataset_seed"] == 42
-    assert report["metrics"]["train"]["samples"] == 1
+    assert report["metrics"]["train"]["samples"] == 2
     assert report["metrics"]["train"]["persistence"] == {
-        "mae_celsius": 2.0,
-        "rmse_celsius": 2.0,
+        "mae_celsius": 2.5,
+        "rmse_celsius": pytest.approx((6.5) ** 0.5),
     }
-    assert report["metrics"]["train"]["window_mean"]["mae_celsius"] == 3.0
+    assert report["metrics"]["train"]["window_mean"]["mae_celsius"] == 3.25
     assert report["metrics"]["validation"]["persistence"]["mae_celsius"] == 2.0
     assert report["metrics"]["validation"]["window_mean"]["mae_celsius"] == 0.0
+    assert report["model"]["algorithm"] == "ordinary_least_squares_one_lag"
+    assert report["model"]["training_samples"] == 2
+
+
+def test_cpu_model_fits_training_rows_only() -> None:
+    train = [_window("train", [0.0, 1.0], 3.0), _window("train", [1.0, 2.0], 5.0)]
+    validation = _window("validation", [9.0, 10.0], 21.0)
+    report = BASELINES.evaluate_synthetic_temperature_baselines([*train, validation])
+    changed_validation = {
+        **validation,
+        "target_temperature_celsius": -100.0,
+    }
+    changed_report = BASELINES.evaluate_synthetic_temperature_baselines(
+        [*train, changed_validation]
+    )
+
+    assert report["model"]["slope"] == pytest.approx(2.0)
+    assert report["model"]["intercept_celsius"] == pytest.approx(1.0)
+    assert report["metrics"]["validation"]["linear_last_value"]["mae_celsius"] == 0.0
+    assert changed_report["model"] == report["model"]
 
 
 @pytest.mark.parametrize(
@@ -77,11 +98,26 @@ def test_loader_rejects_mixed_dataset_provenance(tmp_path: Path) -> None:
         BASELINES.load_synthetic_temperature_windows(source)
 
 
+def test_cpu_model_requires_two_training_windows() -> None:
+    with pytest.raises(ValueError, match="at least two training windows"):
+        BASELINES.evaluate_synthetic_temperature_baselines(
+            [_window("train", [1.0], 2.0)]
+        )
+
+
 def test_baseline_cli_writes_a_machine_readable_report(tmp_path: Path) -> None:
     source = tmp_path / "windows.jsonl"
     destination = tmp_path / "nested" / "report.json"
     source.write_text(
-        json.dumps(_window("validation", [1.0, 3.0], 5.0)) + "\n",
+        "\n".join(
+            json.dumps(window)
+            for window in (
+                _window("train", [1.0, 2.0], 3.0),
+                _window("train", [2.0, 3.0], 5.0),
+                _window("validation", [3.0, 4.0], 7.0),
+            )
+        )
+        + "\n",
         encoding="utf-8",
     )
 

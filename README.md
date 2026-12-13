@@ -121,7 +121,8 @@ in this learning phase.
   windows (MAE/RMSE) before selecting a trained model.
 - [ ] Process recent data through a continuous window pipeline.
 - [ ] Distribute recent-data jobs across workers.
-- [ ] Try a simulated CPU model.
+- [x] Fit an experimental one-lag linear CPU model on synthetic train windows
+  and compare it with reference predictors on validation data.
 - [ ] Use Azure GPUs only when the experiment justifies them.
 - [ ] Version datasets, models, and predictions.
 

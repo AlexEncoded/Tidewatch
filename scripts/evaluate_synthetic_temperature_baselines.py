@@ -57,9 +57,41 @@ def load_synthetic_temperature_windows(input_path: Path) -> list[dict[str, objec
 def evaluate_synthetic_temperature_baselines(
     windows: Sequence[dict[str, object]],
 ) -> dict[str, object]:
-    """Report MAE and RMSE for persistence and window-mean CPU baselines."""
+    """Fit a one-lag CPU model on train and compare it with simple baselines."""
+    training_pairs: list[tuple[float, float]] = []
+    for window in windows:
+        if window.get("data_origin") != "synthetic":
+            raise ValueError("only synthetic data is accepted")
+        if window.get("split") not in {"train", "validation"}:
+            raise ValueError("invalid split")
+        if window.get("split") != "train":
+            continue
+        inputs = window.get("input_temperatures_celsius")
+        if not isinstance(inputs, list) or not inputs:
+            raise ValueError("input window cannot be empty")
+        try:
+            last_input = float(inputs[-1])
+            target = float(window["target_temperature_celsius"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError("invalid temperature value") from exc
+        if not math.isfinite(last_input) or not math.isfinite(target):
+            raise ValueError("temperatures must be finite")
+        training_pairs.append((last_input, target))
+
+    if len(training_pairs) < 2:
+        raise ValueError("at least two training windows are required to fit the model")
+    mean_input = sum(value for value, _ in training_pairs) / len(training_pairs)
+    mean_target = sum(target for _, target in training_pairs) / len(training_pairs)
+    variance = sum((value - mean_input) ** 2 for value, _ in training_pairs)
+    covariance = sum(
+        (value - mean_input) * (target - mean_target)
+        for value, target in training_pairs
+    )
+    slope = covariance / variance if variance > 0 else 0.0
+    intercept = mean_target - slope * mean_input
+
     errors: dict[str, dict[str, list[float]]] = defaultdict(
-        lambda: {"persistence": [], "window_mean": []}
+        lambda: {"persistence": [], "window_mean": [], "linear_last_value": []}
     )
     for window in windows:
         if window.get("data_origin") != "synthetic":
@@ -79,6 +111,8 @@ def evaluate_synthetic_temperature_baselines(
             raise ValueError("temperatures must be finite")
         errors[str(split)]["persistence"].append(values[-1] - target)
         errors[str(split)]["window_mean"].append(sum(values) / len(values) - target)
+        model_prediction = intercept + slope * values[-1]
+        errors[str(split)]["linear_last_value"].append(model_prediction - target)
 
     if not errors:
         raise ValueError("Input contains no windows")
@@ -99,13 +133,30 @@ def evaluate_synthetic_temperature_baselines(
                     sum(error * error for error in methods["window_mean"]) / count
                 ),
             },
+            "linear_last_value": {
+                "mae_celsius": sum(
+                    abs(error) for error in methods["linear_last_value"]
+                )
+                / count,
+                "rmse_celsius": math.sqrt(
+                    sum(error * error for error in methods["linear_last_value"])
+                    / count
+                ),
+            },
         }
     first = windows[0]
     return {
         "data_origin": "synthetic",
         "dataset_version": first["dataset_version"],
         "dataset_seed": first["dataset_seed"],
-        "predictors": ["persistence", "window_mean"],
+        "predictors": ["persistence", "window_mean", "linear_last_value"],
+        "model": {
+            "algorithm": "ordinary_least_squares_one_lag",
+            "feature": "last_input_temperature_celsius",
+            "training_samples": len(training_pairs),
+            "intercept_celsius": intercept,
+            "slope": slope,
+        },
         "metrics": metrics,
     }
 

@@ -126,7 +126,8 @@ esta fase de aprendizaje.
   train/validation (MAE/RMSE) antes de elegir un modelo entrenado.
 - [ ] Procesar ventanas recientes mediante un flujo continuo.
 - [ ] Distribuir trabajos entre workers.
-- [ ] Probar un modelo simulado en CPU.
+- [x] Ajustar un modelo lineal experimental de un retardo en CPU con ventanas
+  sintéticas train y compararlo con referencias en validation.
 - [ ] Levantar GPUs en Azure solo cuando el experimento lo justifique.
 - [ ] Versionar datasets, modelos y predicciones.
 

@@ -41,10 +41,11 @@ The split is assigned from each target row. Validation windows may use earlier
 training observations as history, but every input timestamp precedes its target.
 The JSON Lines output remains explicitly marked synthetic.
 
-## Evaluate CPU reference predictors
+## Fit and evaluate a simple CPU model
 
-Compare persistence (the last input value) and the input-window mean, with MAE
-and RMSE reported separately for train and validation:
+The evaluator fits a one-lag ordinary least-squares model using only train
+targets. It compares that model with persistence (the last input value) and the
+input-window mean, reporting MAE and RMSE separately for train and validation:
 
 ```bash
 python scripts/evaluate_synthetic_temperature_baselines.py \
@@ -52,5 +53,6 @@ python scripts/evaluate_synthetic_temperature_baselines.py \
   --output datasets/generated/temperature-baselines.json
 ```
 
-This is a deterministic reference evaluation, not a trained or operational
-forecasting model. The report retains the synthetic dataset version and seed.
+This is a small synthetic-data experiment, not an operational forecast. The
+report records the model coefficients and training sample count, plus the
+synthetic dataset version and seed.
