@@ -1,239 +1,295 @@
 """Evaluate simple CPU-only reference predictors on synthetic windows."""
 
 import argparse
-from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Iterable, Iterator, Sequence
 import hashlib
 import json
 import math
 from pathlib import Path
+import tempfile
 
 
-def load_synthetic_temperature_windows(input_path: Path) -> list[dict[str, object]]:
-    """Load JSONL windows and reject malformed or non-synthetic inputs."""
-    windows: list[dict[str, object]] = []
-    versions: set[str] = set()
-    seeds: set[str] = set()
+PREDICTORS = ("persistence", "window_mean", "linear_last_value")
+
+
+def _validate_window(
+    value: object, *, line_number: int | None = None
+) -> dict[str, object]:
+    """Validate and normalize one JSONL window."""
+
+    def error(message: str) -> ValueError:
+        prefix = f"Line {line_number}: " if line_number is not None else ""
+        return ValueError(prefix + message)
+
+    if not isinstance(value, dict):
+        raise error("each window must be an object")
+    window = value
+    if window.get("data_origin") != "synthetic":
+        raise error("only synthetic data is accepted")
+    if window.get("split") not in {"train", "validation"}:
+        raise error("invalid split")
+    anomaly = window.get("target_anomaly")
+    if (
+        not isinstance(anomaly, int)
+        or isinstance(anomaly, bool)
+        or anomaly not in (0, 1)
+    ):
+        raise error("target anomaly must be 0 or 1")
+    if window.get("window_schema_version") != 1:
+        raise error("unsupported window schema version")
+    inputs = window.get("input_temperatures_celsius")
+    if not isinstance(inputs, list) or not inputs:
+        raise error("input window cannot be empty")
+    window_size = window.get("window_size")
+    horizon = window.get("horizon")
+    if (
+        not isinstance(window_size, int)
+        or isinstance(window_size, bool)
+        or window_size < 1
+        or not isinstance(horizon, int)
+        or isinstance(horizon, bool)
+        or horizon < 1
+    ):
+        raise error("invalid window size or horizon")
+    version = window.get("dataset_version")
+    seed = window.get("dataset_seed")
+    if not isinstance(version, str) or not version:
+        raise error("dataset version is required")
+    if not isinstance(seed, (str, int)) or isinstance(seed, bool) or not str(seed):
+        raise error("dataset seed is required")
+    if len(inputs) != window_size:
+        raise error("input window length does not match window_size")
+    try:
+        if any(isinstance(item, bool) for item in inputs):
+            raise ValueError
+        temperatures = [float(item) for item in inputs]
+        target_value = window["target_temperature_celsius"]
+        if isinstance(target_value, bool):
+            raise ValueError
+        target = float(target_value)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise error("invalid temperature value") from exc
+    if not all(math.isfinite(item) for item in [*temperatures, target]):
+        raise error("temperatures must be finite")
+    window["input_temperatures_celsius"] = temperatures
+    window["target_temperature_celsius"] = target
+    return window
+
+
+def iter_synthetic_temperature_windows(
+    input_path: Path,
+) -> Iterator[dict[str, object]]:
+    """Yield validated windows one line at a time with bounded memory."""
+    first_version: str | None = None
+    first_seed: str | None = None
+    first_configuration: tuple[int, int, int] | None = None
+    row_count = 0
     with input_path.open(encoding="utf-8") as source:
         for line_number, line in enumerate(source, start=1):
             try:
-                window = json.loads(line)
+                value = json.loads(line)
             except json.JSONDecodeError as exc:
                 raise ValueError(f"Line {line_number}: invalid JSON") from exc
-            if not isinstance(window, dict):
-                raise ValueError(f"Line {line_number}: each window must be an object")
-            if window.get("data_origin") != "synthetic":
-                raise ValueError(f"Line {line_number}: only synthetic data is accepted")
-            if window.get("split") not in {"train", "validation"}:
-                raise ValueError(f"Line {line_number}: invalid split")
-            anomaly = window.get("target_anomaly")
-            if (
-                not isinstance(anomaly, int)
-                or isinstance(anomaly, bool)
-                or anomaly not in (0, 1)
-            ):
-                raise ValueError(f"Line {line_number}: target anomaly must be 0 or 1")
-            if window.get("window_schema_version") != 1:
-                raise ValueError(f"Line {line_number}: unsupported window schema version")
-            window_size = window.get("window_size")
-            horizon = window.get("horizon")
-            if (
-                not isinstance(window_size, int)
-                or isinstance(window_size, bool)
-                or window_size < 1
-                or not isinstance(horizon, int)
-                or isinstance(horizon, bool)
-                or horizon < 1
-            ):
-                raise ValueError(f"Line {line_number}: invalid window size or horizon")
-            version = window.get("dataset_version")
-            seed = window.get("dataset_seed")
-            if not isinstance(version, str) or not version:
-                raise ValueError(f"Line {line_number}: dataset version is required")
-            if not isinstance(seed, (str, int)) or not str(seed):
-                raise ValueError(f"Line {line_number}: dataset seed is required")
-            inputs = window.get("input_temperatures_celsius")
-            if not isinstance(inputs, list) or not inputs:
-                raise ValueError(f"Line {line_number}: input window cannot be empty")
-            try:
-                temperatures = [float(value) for value in inputs]
-                target = float(window["target_temperature_celsius"])
-            except (KeyError, TypeError, ValueError) as exc:
-                raise ValueError(f"Line {line_number}: invalid temperature value") from exc
-            if not all(math.isfinite(value) for value in [*temperatures, target]):
-                raise ValueError(f"Line {line_number}: temperatures must be finite")
-            window["input_temperatures_celsius"] = temperatures
-            window["target_temperature_celsius"] = target
-            windows.append(window)
-            versions.add(version)
-            seeds.add(str(seed))
-
-    if not windows:
+            window = _validate_window(value, line_number=line_number)
+            version = str(window["dataset_version"])
+            seed = str(window["dataset_seed"])
+            configuration = (
+                int(window["window_schema_version"]),
+                int(window["window_size"]),
+                int(window["horizon"]),
+            )
+            if first_version is None:
+                first_version = version
+                first_seed = seed
+                first_configuration = configuration
+            elif version != first_version or seed != first_seed:
+                raise ValueError("Input windows must share one dataset version and seed")
+            elif configuration != first_configuration:
+                raise ValueError(
+                    "Input windows must share one schema, window size, and horizon"
+                )
+            row_count += 1
+            yield window
+    if row_count == 0:
         raise ValueError("Input contains no synthetic windows")
-    if len(versions) != 1 or len(seeds) != 1:
-        raise ValueError("Input windows must share one dataset version and seed")
-    configurations = {
-        (window["window_schema_version"], window["window_size"], window["horizon"])
-        for window in windows
-    }
-    if len(configurations) != 1:
-        raise ValueError("Input windows must share one schema, window size, and horizon")
-    return windows
 
 
-def evaluate_synthetic_temperature_baselines(
-    windows: Sequence[dict[str, object]],
-) -> dict[str, object]:
-    """Fit a one-lag CPU model on train and compare it with simple baselines."""
-    training_pairs: list[tuple[float, float]] = []
-    for window in windows:
-        if window.get("data_origin") != "synthetic":
-            raise ValueError("only synthetic data is accepted")
-        if window.get("split") not in {"train", "validation"}:
-            raise ValueError("invalid split")
-        anomaly = window.get("target_anomaly")
-        if (
-            not isinstance(anomaly, int)
-            or isinstance(anomaly, bool)
-            or anomaly not in (0, 1)
-        ):
-            raise ValueError("target anomaly must be 0 or 1")
-        if window.get("split") != "train":
+def load_synthetic_temperature_windows(input_path: Path) -> list[dict[str, object]]:
+    """Load a small JSONL fixture; the CLI uses the streaming evaluator."""
+    return list(iter_synthetic_temperature_windows(input_path))
+
+
+def _fit_linear_model(windows: Iterable[dict[str, object]]) -> tuple[int, float, float]:
+    """Fit one-lag ordinary least squares using online covariance statistics."""
+    count = 0
+    mean_input = 0.0
+    mean_target = 0.0
+    input_m2 = 0.0
+    input_target_covariance = 0.0
+    for raw_window in windows:
+        window = _validate_window(raw_window)
+        if window["split"] != "train":
             continue
-        inputs = window.get("input_temperatures_celsius")
-        if not isinstance(inputs, list) or not inputs:
-            raise ValueError("input window cannot be empty")
-        try:
-            last_input = float(inputs[-1])
-            target = float(window["target_temperature_celsius"])
-        except (KeyError, TypeError, ValueError) as exc:
-            raise ValueError("invalid temperature value") from exc
-        if not math.isfinite(last_input) or not math.isfinite(target):
-            raise ValueError("temperatures must be finite")
-        training_pairs.append((last_input, target))
+        inputs = window["input_temperatures_celsius"]
+        last_input = inputs[-1]
+        target = window["target_temperature_celsius"]
+        count += 1
+        input_delta = last_input - mean_input
+        mean_input += input_delta / count
+        target_delta = target - mean_target
+        mean_target += target_delta / count
+        input_m2 += input_delta * (last_input - mean_input)
+        input_target_covariance += input_delta * (target - mean_target)
 
-    if len(training_pairs) < 2:
+    if count < 2:
         raise ValueError("at least two training windows are required to fit the model")
-    mean_input = sum(value for value, _ in training_pairs) / len(training_pairs)
-    mean_target = sum(target for _, target in training_pairs) / len(training_pairs)
-    variance = sum((value - mean_input) ** 2 for value, _ in training_pairs)
-    covariance = sum(
-        (value - mean_input) * (target - mean_target)
-        for value, target in training_pairs
-    )
-    slope = covariance / variance if variance > 0 else 0.0
+    slope = input_target_covariance / input_m2 if input_m2 > 0 else 0.0
     intercept = mean_target - slope * mean_input
+    if not math.isfinite(slope) or not math.isfinite(intercept):
+        raise ValueError("fitted model coefficients must be finite")
+    return count, intercept, slope
 
-    errors: dict[str, dict[str, list[float]]] = defaultdict(
-        lambda: {"persistence": [], "window_mean": [], "linear_last_value": []}
-    )
-    anomaly_errors: dict[str, dict[int, dict[str, list[float]]]] = defaultdict(
-        lambda: defaultdict(
-            lambda: {
-                "persistence": [],
-                "window_mean": [],
-                "linear_last_value": [],
-            }
-        )
-    )
-    for window in windows:
-        if window.get("data_origin") != "synthetic":
-            raise ValueError("only synthetic data is accepted")
-        split = window.get("split")
-        if split not in {"train", "validation"}:
-            raise ValueError("invalid split")
-        anomaly = window.get("target_anomaly")
-        if (
-            not isinstance(anomaly, int)
-            or isinstance(anomaly, bool)
-            or anomaly not in (0, 1)
-        ):
-            raise ValueError("target anomaly must be 0 or 1")
-        inputs = window.get("input_temperatures_celsius")
-        if not isinstance(inputs, list) or not inputs:
-            raise ValueError("input window cannot be empty")
-        try:
-            values = [float(value) for value in inputs]
-            target = float(window["target_temperature_celsius"])
-        except (KeyError, TypeError, ValueError) as exc:
-            raise ValueError("invalid temperature value") from exc
-        if not all(math.isfinite(value) for value in [*values, target]):
-            raise ValueError("temperatures must be finite")
+
+def _new_aggregate() -> dict[str, object]:
+    return {
+        "samples": 0,
+        "predictors": {
+            name: {"absolute_error": 0.0, "squared_error": 0.0}
+            for name in PREDICTORS
+        },
+    }
+
+
+def _add_residuals(
+    aggregate: dict[str, object], residuals: dict[str, float]
+) -> None:
+    aggregate["samples"] += 1
+    for predictor, residual in residuals.items():
+        totals = aggregate["predictors"][predictor]
+        totals["absolute_error"] += abs(residual)
+        totals["squared_error"] += residual * residual
+
+
+def _summarize(aggregate: dict[str, object]) -> dict[str, object]:
+    count = aggregate["samples"]
+    result: dict[str, object] = {"samples": count}
+    for predictor, totals in aggregate["predictors"].items():
+        result[predictor] = {
+            "mae_celsius": totals["absolute_error"] / count,
+            "rmse_celsius": math.sqrt(totals["squared_error"] / count),
+        }
+    return result
+
+
+def _aggregate_metrics(
+    windows: Iterable[dict[str, object]], intercept: float, slope: float
+) -> tuple[dict[str, object], dict[str, object], dict[str, object]]:
+    """Accumulate train/validation and anomaly-group metrics in constant space."""
+    splits: dict[str, dict[str, object]] = {}
+    by_anomaly: dict[str, dict[int, dict[str, object]]] = {}
+    first: dict[str, object] | None = None
+    for raw_window in windows:
+        window = _validate_window(raw_window)
+        if first is None:
+            first = window
+        split = str(window["split"])
+        anomaly = int(window["target_anomaly"])
+        values = window["input_temperatures_celsius"]
+        target = window["target_temperature_celsius"]
         residuals = {
             "persistence": values[-1] - target,
             "window_mean": sum(values) / len(values) - target,
+            "linear_last_value": intercept + slope * values[-1] - target,
         }
-        model_prediction = intercept + slope * values[-1]
-        residuals["linear_last_value"] = model_prediction - target
-        for predictor, residual in residuals.items():
-            errors[str(split)][predictor].append(residual)
-            anomaly_errors[str(split)][int(anomaly)][predictor].append(residual)
+        split_aggregate = splits.setdefault(split, _new_aggregate())
+        anomaly_aggregate = by_anomaly.setdefault(split, {}).setdefault(
+            anomaly, _new_aggregate()
+        )
+        _add_residuals(split_aggregate, residuals)
+        _add_residuals(anomaly_aggregate, residuals)
 
-    if not errors:
-        raise ValueError("Input contains no windows")
-    def summarize(methods: dict[str, list[float]]) -> dict[str, object]:
-        count = len(methods["persistence"])
-        result: dict[str, object] = {"samples": count}
-        for predictor, residuals in methods.items():
-            result[predictor] = {
-                "mae_celsius": sum(abs(error) for error in residuals) / count,
-                "rmse_celsius": math.sqrt(
-                    sum(error * error for error in residuals) / count
-                ),
-            }
-        return result
-
-    metrics = {
-        split: summarize(methods) for split, methods in sorted(errors.items())
-    }
-    by_target_anomaly = {
+    if first is None:
+        raise ValueError("Input contains no synthetic windows")
+    metrics = {split: _summarize(value) for split, value in sorted(splits.items())}
+    anomaly_metrics = {
         split: {
-            "anomaly" if label else "normal": summarize(methods)
-            for label, methods in sorted(groups.items())
+            "anomaly" if label else "normal": _summarize(value)
+            for label, value in sorted(groups.items())
         }
-        for split, groups in sorted(anomaly_errors.items())
+        for split, groups in sorted(by_anomaly.items())
     }
-    first = windows[0]
+    return metrics, anomaly_metrics, first
+
+
+def _create_report(
+    first: dict[str, object],
+    training_samples: int,
+    intercept: float,
+    slope: float,
+    metrics: dict[str, object],
+    anomaly_metrics: dict[str, object],
+) -> dict[str, object]:
     return {
         "data_origin": "synthetic",
         "dataset_version": first["dataset_version"],
         "dataset_seed": first["dataset_seed"],
         "window_artifact": {
             "format": "synthetic-temperature-windows-jsonl-v1",
-            "window_schema_version": first.get("window_schema_version", 1),
-            "window_size": first.get(
-                "window_size", len(first["input_temperatures_celsius"])
-            ),
-            "horizon": first.get("horizon", 1),
+            "window_schema_version": first["window_schema_version"],
+            "window_size": first["window_size"],
+            "horizon": first["horizon"],
         },
-        "predictors": ["persistence", "window_mean", "linear_last_value"],
+        "predictors": list(PREDICTORS),
         "model": {
             "version": "linear-last-value-ols-v1",
             "algorithm": "ordinary_least_squares_one_lag",
             "feature": "last_input_temperature_celsius",
-            "training_samples": len(training_pairs),
+            "training_samples": training_samples,
             "intercept_celsius": intercept,
             "slope": slope,
         },
         "metrics": metrics,
-        "metrics_by_target_anomaly": by_target_anomaly,
+        "metrics_by_target_anomaly": anomaly_metrics,
     }
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    args = parser.parse_args(argv)
-    try:
-        windows = load_synthetic_temperature_windows(args.input)
-        report = evaluate_synthetic_temperature_baselines(windows)
-    except ValueError as exc:
-        parser.error(str(exc))
-    dataset_sha256 = hashlib.sha256(args.input.read_bytes()).hexdigest()
-    report["window_artifact"]["sha256"] = dataset_sha256
+def evaluate_synthetic_temperature_baselines(
+    windows: Sequence[dict[str, object]],
+) -> dict[str, object]:
+    """Evaluate an in-memory fixture using the same model and metric logic."""
+    training_samples, intercept, slope = _fit_linear_model(windows)
+    metrics, anomaly_metrics, first = _aggregate_metrics(windows, intercept, slope)
+    return _create_report(
+        first, training_samples, intercept, slope, metrics, anomaly_metrics
+    )
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def evaluate_synthetic_temperature_window_file(input_path: Path) -> dict[str, object]:
+    """Evaluate a JSONL file in two bounded-memory passes and fingerprint it."""
+    initial_sha256 = _sha256_file(input_path)
+    training_samples, intercept, slope = _fit_linear_model(
+        iter_synthetic_temperature_windows(input_path)
+    )
+    metrics, anomaly_metrics, first = _aggregate_metrics(
+        iter_synthetic_temperature_windows(input_path), intercept, slope
+    )
+    report = _create_report(
+        first, training_samples, intercept, slope, metrics, anomaly_metrics
+    )
+    final_sha256 = _sha256_file(input_path)
+    if initial_sha256 != final_sha256:
+        raise ValueError("Input window artifact changed during evaluation")
+    report["window_artifact"]["sha256"] = final_sha256
     experiment_definition = {
-        "dataset_sha256": dataset_sha256,
+        "dataset_sha256": final_sha256,
         "dataset_version": report["dataset_version"],
         "dataset_seed": report["dataset_seed"],
         "window_artifact": report["window_artifact"],
@@ -244,10 +300,37 @@ def main(argv: Sequence[str] | None = None) -> int:
             "utf-8"
         )
     ).hexdigest()
+    return report
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args(argv)
+    try:
+        report = evaluate_synthetic_temperature_window_file(args.input)
+    except ValueError as exc:
+        parser.error(str(exc))
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(
-        json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            newline="\n",
+            dir=args.output.parent,
+            prefix=f".{args.output.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as destination:
+            temporary_path = Path(destination.name)
+            destination.write(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        temporary_path.replace(args.output)
+        temporary_path = None
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
     print(f"Wrote synthetic baseline metrics to {args.output}")
     return 0
 

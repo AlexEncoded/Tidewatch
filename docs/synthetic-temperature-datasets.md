@@ -74,3 +74,8 @@ traceability, not a model registry.
 Metrics are also grouped by each target's synthetic anomaly label, separately
 for train and validation. This helps expose how injected spikes affect error;
 the label is used for reporting only, never as a model input.
+
+Evaluation reads the JSON Lines file twice with online fit statistics and
+constant-size metric accumulators instead of loading all windows into memory. It
+checks the artifact hash before and after both passes and rejects a file that
+changes during evaluation.

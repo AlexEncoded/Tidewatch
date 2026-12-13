@@ -121,6 +121,42 @@ def test_loader_rejects_mixed_window_configurations(tmp_path: Path) -> None:
         BASELINES.load_synthetic_temperature_windows(source)
 
 
+def test_file_evaluator_uses_two_streaming_passes_without_materializing(
+    tmp_path: Path, monkeypatch
+) -> None:
+    source = tmp_path / "windows.jsonl"
+    source.write_text(
+        "\n".join(
+            json.dumps(window)
+            for window in (
+                _window("train", [1.0, 2.0], 3.0),
+                _window("train", [2.0, 3.0], 5.0),
+                _window("validation", [3.0, 4.0], 7.0),
+            )
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    original_iterator = BASELINES.iter_synthetic_temperature_windows
+    passes: list[Path] = []
+
+    def tracked_iterator(path: Path):
+        passes.append(path)
+        yield from original_iterator(path)
+
+    def fail_if_materialized(path: Path):
+        pytest.fail("file evaluation must not load all windows into memory")
+
+    monkeypatch.setattr(BASELINES, "iter_synthetic_temperature_windows", tracked_iterator)
+    monkeypatch.setattr(BASELINES, "load_synthetic_temperature_windows", fail_if_materialized)
+
+    report = BASELINES.evaluate_synthetic_temperature_window_file(source)
+
+    assert len(passes) == 2
+    assert report["metrics"]["validation"]["samples"] == 1
+    assert len(report["experiment_id"]) == 64
+
+
 def test_cpu_model_requires_two_training_windows() -> None:
     with pytest.raises(ValueError, match="at least two training windows"):
         BASELINES.evaluate_synthetic_temperature_baselines(
