@@ -24,3 +24,19 @@ Every row is marked `data_origin=synthetic` and carries a dataset version and
 seed. Generated files under `datasets/generated/` are ignored by Git. These
 values are for exercising data tooling only; they are not field measurements,
 calibration evidence, or predictions used by Tidewatch.
+
+## Build forecast windows
+
+Create sliding windows without crossing buoy or sensor-channel boundaries:
+
+```bash
+python scripts/build_synthetic_temperature_windows.py \
+  --input datasets/generated/temperature.csv \
+  --output datasets/generated/temperature-windows.jsonl \
+  --window-size 24 \
+  --horizon 1
+```
+
+The split is assigned from each target row. Validation windows may use earlier
+training observations as history, but every input timestamp precedes its target.
+The JSON Lines output remains explicitly marked synthetic.

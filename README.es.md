@@ -121,6 +121,7 @@ esta fase de aprendizaje.
 - [ ] Acumular histórico suficiente de las boyas.
 - [x] Generar datasets sintéticos y etiquetados de temperatura para probar
   herramientas de datos; no son mediciones operativas.
+- [x] Crear ventanas cronológicas de predicción sin fuga de datos sintéticos.
 - [ ] Procesar ventanas recientes mediante un flujo continuo.
 - [ ] Distribuir trabajos entre workers.
 - [ ] Probar un modelo simulado en CPU.

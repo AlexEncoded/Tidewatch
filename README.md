@@ -116,6 +116,7 @@ in this learning phase.
 - [ ] Accumulate enough buoy history.
 - [x] Generate deterministic, labelled synthetic temperature datasets for
   data-tooling experiments; generated values are not operational measurements.
+- [x] Build chronological, leakage-safe forecast windows from synthetic data.
 - [ ] Process recent data through a continuous window pipeline.
 - [ ] Distribute recent-data jobs across workers.
 - [ ] Try a simulated CPU model.

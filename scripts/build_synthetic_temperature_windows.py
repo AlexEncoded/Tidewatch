@@ -1,0 +1,180 @@
+"""Build leakage-safe time windows from synthetic temperature CSV data."""
+
+import argparse
+import csv
+from collections.abc import Iterable, Sequence
+from datetime import datetime, timezone
+import json
+import math
+from pathlib import Path
+
+
+REQUIRED_FIELDS = {
+    "data_origin",
+    "dataset_version",
+    "dataset_seed",
+    "buoy_id",
+    "sensor_channel",
+    "measured_at",
+    "temperature_celsius",
+    "anomaly",
+    "split",
+}
+
+
+def load_synthetic_temperature_csv(input_path: Path) -> list[dict[str, str]]:
+    """Load a CSV while ensuring its required columns are present."""
+    with input_path.open(newline="", encoding="utf-8") as source:
+        reader = csv.DictReader(source)
+        missing_fields = REQUIRED_FIELDS - set(reader.fieldnames or ())
+        if missing_fields:
+            missing = ", ".join(sorted(missing_fields))
+            raise ValueError(f"Input CSV is missing required fields: {missing}")
+        return list(reader)
+
+
+def build_synthetic_temperature_windows(
+    rows: Iterable[dict[str, str]], *, window_size: int, horizon: int = 1
+) -> list[dict[str, object]]:
+    """Create per-buoy/channel windows whose targets define train or validation."""
+    if window_size < 1:
+        raise ValueError("window_size must be positive")
+    if horizon < 1:
+        raise ValueError("horizon must be positive")
+
+    series: dict[tuple[str, str], list[dict[str, object]]] = {}
+    dataset_versions: set[str] = set()
+    dataset_seeds: set[str] = set()
+    for row_number, row in enumerate(rows, start=2):
+        if row.get("data_origin") != "synthetic":
+            raise ValueError(f"Line {row_number}: only synthetic data is accepted")
+        dataset_version = row.get("dataset_version", "")
+        dataset_seed = row.get("dataset_seed", "")
+        if not dataset_version or not dataset_seed:
+            raise ValueError(f"Line {row_number}: dataset version and seed are required")
+        dataset_versions.add(dataset_version)
+        dataset_seeds.add(dataset_seed)
+        if row.get("sensor_channel") not in {"A", "B"}:
+            raise ValueError(f"Line {row_number}: sensor_channel must be A or B")
+        if row.get("split") not in {"train", "validation"}:
+            raise ValueError(f"Line {row_number}: split must be train or validation")
+        if row.get("anomaly") not in {"0", "1"}:
+            raise ValueError(f"Line {row_number}: anomaly must be 0 or 1")
+        try:
+            measured_at = datetime.fromisoformat(
+                row["measured_at"].replace("Z", "+00:00")
+            )
+            temperature = float(row["temperature_celsius"])
+        except (AttributeError, KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"Line {row_number}: invalid timestamp or temperature") from exc
+        if measured_at.tzinfo is None or measured_at.utcoffset() is None:
+            raise ValueError(f"Line {row_number}: measured_at must include a timezone")
+        measured_at = measured_at.astimezone(timezone.utc)
+        if not math.isfinite(temperature):
+            raise ValueError(f"Line {row_number}: temperature must be finite")
+
+        buoy_id = row.get("buoy_id", "")
+        channel = row["sensor_channel"]
+        if not buoy_id:
+            raise ValueError(f"Line {row_number}: buoy_id cannot be empty")
+        series.setdefault((buoy_id, channel), []).append(
+            {
+                "measured_at": measured_at,
+                "temperature_celsius": temperature,
+                "anomaly": row["anomaly"],
+                "split": row["split"],
+            }
+        )
+
+    if not series:
+        raise ValueError("Input CSV contains no synthetic temperature rows")
+    if len(dataset_versions) != 1 or "" in dataset_versions:
+        raise ValueError("Input rows must share one non-empty dataset version")
+    if len(dataset_seeds) != 1 or "" in dataset_seeds:
+        raise ValueError("Input rows must share one non-empty dataset seed")
+
+    windows: list[dict[str, object]] = []
+    for (buoy_id, channel), readings in sorted(series.items()):
+        readings.sort(key=lambda reading: reading["measured_at"])
+        timestamps = [reading["measured_at"] for reading in readings]
+        if len(timestamps) != len(set(timestamps)):
+            raise ValueError(f"Series {buoy_id}/{channel} contains duplicate timestamps")
+        seen_validation = False
+        for reading in readings:
+            if reading["split"] == "validation":
+                seen_validation = True
+            elif seen_validation:
+                raise ValueError(
+                    f"Series {buoy_id}/{channel} returns to train after validation"
+                )
+
+        first_target_index = window_size + horizon - 1
+        for target_index in range(first_target_index, len(readings)):
+            input_end = target_index - horizon + 1
+            input_start = input_end - window_size
+            input_readings = readings[input_start:input_end]
+            target = readings[target_index]
+            windows.append(
+                {
+                    "data_origin": "synthetic",
+                    "dataset_version": next(iter(dataset_versions)),
+                    "dataset_seed": next(iter(dataset_seeds)),
+                    "buoy_id": buoy_id,
+                    "sensor_channel": channel,
+                    "split": target["split"],
+                    "window_start": input_readings[0]["measured_at"].isoformat(),
+                    "window_end": input_readings[-1]["measured_at"].isoformat(),
+                    "forecast_at": target["measured_at"].isoformat(),
+                    "input_temperatures_celsius": [
+                        reading["temperature_celsius"] for reading in input_readings
+                    ],
+                    "target_temperature_celsius": target["temperature_celsius"],
+                    "target_anomaly": int(target["anomaly"]),
+                }
+            )
+
+    if not windows:
+        raise ValueError("No windows fit the selected window size and horizon")
+    return windows
+
+
+def write_synthetic_temperature_windows(
+    input_path: Path, output_path: Path, *, window_size: int, horizon: int = 1
+) -> int:
+    """Write stable JSON Lines windows and return their count."""
+    windows = build_synthetic_temperature_windows(
+        load_synthetic_temperature_csv(input_path),
+        window_size=window_size,
+        horizon=horizon,
+    )
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with output_path.open("w", encoding="utf-8", newline="\n") as destination:
+        for window in windows:
+            destination.write(
+                json.dumps(window, sort_keys=True, separators=(",", ":")) + "\n"
+            )
+    return len(windows)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--window-size", type=int, default=24)
+    parser.add_argument("--horizon", type=int, default=1)
+    args = parser.parse_args(argv)
+    try:
+        window_count = write_synthetic_temperature_windows(
+            args.input,
+            args.output,
+            window_size=args.window_size,
+            horizon=args.horizon,
+        )
+    except ValueError as exc:
+        parser.error(str(exc))
+    print(f"Wrote {window_count} synthetic temperature windows to {args.output}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

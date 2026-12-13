@@ -25,3 +25,20 @@ Cada fila indica `data_origin=synthetic` e incluye la versión y semilla del
 dataset. Git ignora los archivos generados dentro de `datasets/generated/`.
 Estos valores solo sirven para probar herramientas de datos; no son mediciones
 de campo, evidencia de calibración ni predicciones utilizadas por Tidewatch.
+
+## Crear ventanas de predicción
+
+Construye ventanas deslizantes sin mezclar boyas ni canales de sensor:
+
+```bash
+python scripts/build_synthetic_temperature_windows.py \
+  --input datasets/generated/temperature.csv \
+  --output datasets/generated/temperature-windows.jsonl \
+  --window-size 24 \
+  --horizon 1
+```
+
+La partición se asigna según la fila objetivo. Las ventanas de validación pueden
+usar observaciones anteriores de entrenamiento como historial, pero todas las
+marcas temporales de entrada preceden al objetivo. La salida JSON Lines conserva
+la marca explícita de datos sintéticos.
