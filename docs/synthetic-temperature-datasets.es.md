@@ -40,8 +40,11 @@ python scripts/build_synthetic_temperature_windows.py \
 
 La partición se asigna según la fila objetivo. Las ventanas de validación pueden
 usar observaciones anteriores de entrenamiento como historial, pero todas las
-marcas temporales de entrada preceden al objetivo. La salida JSON Lines conserva
-la marca explícita de datos sintéticos.
+marcas temporales de entrada preceden al objetivo. El CSV se consume en flujo,
+con historial acotado por boya/canal, sin cargar el dataset completo en memoria.
+Las marcas temporales deben llegar en orden creciente dentro de cada serie. La
+salida JSON Lines conserva la marca sintética y solo reemplaza un archivo previo
+si la generación termina correctamente.
 
 ## Ajustar y evaluar un modelo sencillo en CPU
 

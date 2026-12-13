@@ -69,6 +69,42 @@ def test_validation_windows_can_use_training_history_but_never_future_rows() -> 
     assert first_validation["forecast_at"].startswith("2026-01-01T00:09:")
 
 
+def test_streaming_windows_match_batch_and_yield_before_consuming_all_rows() -> None:
+    rows = _rows()
+    consumed: list[dict[str, str]] = []
+
+    def source():
+        for row in rows:
+            consumed.append(row)
+            yield row
+
+    stream = WINDOWS.iter_synthetic_temperature_windows(
+        source(), window_size=3, horizon=2
+    )
+    assert consumed == []
+    first_window = next(stream)
+    assert len(consumed) < len(rows)
+    streamed = [first_window, *stream]
+    batched = WINDOWS.build_synthetic_temperature_windows(
+        rows, window_size=3, horizon=2
+    )
+    sort_key = lambda window: (
+        window["buoy_id"],
+        window["sensor_channel"],
+        window["forecast_at"],
+    )
+
+    assert sorted(streamed, key=sort_key) == sorted(batched, key=sort_key)
+
+
+def test_streaming_windows_reject_out_of_order_series() -> None:
+    rows = _rows()
+    rows[4]["measured_at"] = rows[0]["measured_at"]
+
+    with pytest.raises(ValueError, match="timestamps must be strictly increasing"):
+        list(WINDOWS.iter_synthetic_temperature_windows(rows, window_size=3))
+
+
 @pytest.mark.parametrize(
     ("kwargs", "message"),
     (
@@ -132,3 +168,25 @@ def test_window_cli_writes_repeatable_jsonl(tmp_path: Path) -> None:
     assert output_path.read_bytes() == first_bytes
     windows = [json.loads(line) for line in output_path.read_text(encoding="utf-8").splitlines()]
     assert len(windows) == 32
+
+
+def test_streaming_writer_keeps_previous_output_if_input_is_invalid(tmp_path: Path) -> None:
+    input_path = tmp_path / "input.csv"
+    output_path = tmp_path / "windows.jsonl"
+    rows = _rows()
+    rows[-1]["data_origin"] = "field"
+    with input_path.open("w", newline="", encoding="utf-8") as destination:
+        writer = csv.DictWriter(
+            destination, fieldnames=DATASET.FIELDNAMES, lineterminator="\n"
+        )
+        writer.writeheader()
+        writer.writerows(rows)
+    output_path.write_text("previous artifact\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="only synthetic data is accepted"):
+        WINDOWS.write_synthetic_temperature_windows(
+            input_path, output_path, window_size=3, horizon=2
+        )
+
+    assert output_path.read_text(encoding="utf-8") == "previous artifact\n"
+    assert list(tmp_path.glob(".windows.jsonl.*.tmp")) == []

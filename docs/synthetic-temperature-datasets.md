@@ -39,7 +39,11 @@ python scripts/build_synthetic_temperature_windows.py \
 
 The split is assigned from each target row. Validation windows may use earlier
 training observations as history, but every input timestamp precedes its target.
-The JSON Lines output remains explicitly marked synthetic.
+The CSV is consumed as a stream with bounded per-buoy/channel history, so the
+builder does not need to hold the full dataset in memory. Timestamps must arrive
+in increasing order within each series. The JSON Lines output remains explicitly
+marked synthetic and replaces an existing output only after successful
+completion.
 
 ## Fit and evaluate a simple CPU model
 
