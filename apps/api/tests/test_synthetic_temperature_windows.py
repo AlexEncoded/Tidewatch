@@ -53,6 +53,7 @@ def test_windows_are_per_channel_and_keep_validation_inputs_in_the_past() -> Non
         assert window["window_size"] == 3
         assert window["horizon"] == 2
         assert len(window["input_temperatures_celsius"]) == 3
+        assert window["target_anomaly"] in {0, 1}
         assert window["window_start"] <= window["window_end"] < window["forecast_at"]
         assert window["data_origin"] == "synthetic"
 

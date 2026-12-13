@@ -62,3 +62,7 @@ The evaluation report hashes the exact JSON Lines artifact and derives a stable
 experiment ID from that hash and the fitted model definition. Re-running the
 same artifact produces the same report; this provides local experiment
 traceability, not a model registry.
+
+Metrics are also grouped by each target's synthetic anomaly label, separately
+for train and validation. This helps expose how injected spikes affect error;
+the label is used for reporting only, never as a model input.

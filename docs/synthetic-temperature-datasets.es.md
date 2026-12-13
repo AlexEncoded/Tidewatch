@@ -64,3 +64,8 @@ el SHA-256 exacto del JSON Lines y deriva un ID estable del experimento a partir
 de esa huella y la definición del modelo ajustado. Repetir la ejecución sobre el
 mismo archivo produce el mismo informe; esto da trazabilidad local, no un
 registro de modelos.
+
+Las métricas también se agrupan por la etiqueta de anomalía sintética del
+objetivo, por separado en train y validation. Esto permite ver cómo afectan los
+picos inyectados al error; la etiqueta solo se usa para informar, nunca como
+entrada del modelo.

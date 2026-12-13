@@ -130,6 +130,8 @@ esta fase de aprendizaje.
   sintéticas train y compararlo con referencias en validation.
 - [x] Calcular huellas de los artefactos de ventanas y experimentos CPU para
   comparar ejecuciones locales reproducibles.
+- [x] Separar el error de predicción entre objetivos normales y anomalías
+  sintéticas inyectadas.
 - [ ] Levantar GPUs en Azure solo cuando el experimento lo justifique.
 - [ ] Versionar datasets, modelos y predicciones.
 

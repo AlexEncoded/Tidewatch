@@ -25,6 +25,7 @@ def _window(split: str, inputs: list[float], target: float) -> dict[str, object]
         "horizon": 1,
         "input_temperatures_celsius": inputs,
         "target_temperature_celsius": target,
+        "target_anomaly": 0,
     }
 
 
@@ -78,6 +79,7 @@ def test_cpu_model_fits_training_rows_only() -> None:
         (_window("train", [float("nan")], 1.0), "must be finite"),
         ({**_window("train", [1.0], 2.0), "data_origin": "field"}, "only synthetic"),
         ({**_window("other", [1.0], 2.0)}, "invalid split"),
+        ({**_window("train", [1.0], 2.0), "target_anomaly": 2}, "target anomaly"),
     ),
 )
 def test_baseline_evaluator_rejects_invalid_windows(window, message) -> None:
@@ -124,6 +126,23 @@ def test_cpu_model_requires_two_training_windows() -> None:
         BASELINES.evaluate_synthetic_temperature_baselines(
             [_window("train", [1.0], 2.0)]
         )
+
+
+def test_metrics_are_also_grouped_by_target_anomaly() -> None:
+    report = BASELINES.evaluate_synthetic_temperature_baselines(
+        [
+            _window("train", [0.0, 1.0], 2.0),
+            _window("train", [1.0, 2.0], 4.0),
+            _window("validation", [2.0, 3.0], 6.0),
+            {**_window("validation", [3.0, 4.0], 10.0), "target_anomaly": 1},
+        ]
+    )
+
+    anomaly_metrics = report["metrics_by_target_anomaly"]["validation"]
+    assert anomaly_metrics["normal"]["samples"] == 1
+    assert anomaly_metrics["normal"]["linear_last_value"]["mae_celsius"] == 0.0
+    assert anomaly_metrics["anomaly"]["samples"] == 1
+    assert anomaly_metrics["anomaly"]["linear_last_value"]["mae_celsius"] == 2.0
 
 
 def test_baseline_cli_writes_a_machine_readable_report(tmp_path: Path) -> None:

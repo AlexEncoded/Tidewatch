@@ -26,6 +26,13 @@ def load_synthetic_temperature_windows(input_path: Path) -> list[dict[str, objec
                 raise ValueError(f"Line {line_number}: only synthetic data is accepted")
             if window.get("split") not in {"train", "validation"}:
                 raise ValueError(f"Line {line_number}: invalid split")
+            anomaly = window.get("target_anomaly")
+            if (
+                not isinstance(anomaly, int)
+                or isinstance(anomaly, bool)
+                or anomaly not in (0, 1)
+            ):
+                raise ValueError(f"Line {line_number}: target anomaly must be 0 or 1")
             if window.get("window_schema_version") != 1:
                 raise ValueError(f"Line {line_number}: unsupported window schema version")
             window_size = window.get("window_size")
@@ -84,6 +91,13 @@ def evaluate_synthetic_temperature_baselines(
             raise ValueError("only synthetic data is accepted")
         if window.get("split") not in {"train", "validation"}:
             raise ValueError("invalid split")
+        anomaly = window.get("target_anomaly")
+        if (
+            not isinstance(anomaly, int)
+            or isinstance(anomaly, bool)
+            or anomaly not in (0, 1)
+        ):
+            raise ValueError("target anomaly must be 0 or 1")
         if window.get("split") != "train":
             continue
         inputs = window.get("input_temperatures_celsius")
@@ -113,12 +127,28 @@ def evaluate_synthetic_temperature_baselines(
     errors: dict[str, dict[str, list[float]]] = defaultdict(
         lambda: {"persistence": [], "window_mean": [], "linear_last_value": []}
     )
+    anomaly_errors: dict[str, dict[int, dict[str, list[float]]]] = defaultdict(
+        lambda: defaultdict(
+            lambda: {
+                "persistence": [],
+                "window_mean": [],
+                "linear_last_value": [],
+            }
+        )
+    )
     for window in windows:
         if window.get("data_origin") != "synthetic":
             raise ValueError("only synthetic data is accepted")
         split = window.get("split")
         if split not in {"train", "validation"}:
             raise ValueError("invalid split")
+        anomaly = window.get("target_anomaly")
+        if (
+            not isinstance(anomaly, int)
+            or isinstance(anomaly, bool)
+            or anomaly not in (0, 1)
+        ):
+            raise ValueError("target anomaly must be 0 or 1")
         inputs = window.get("input_temperatures_celsius")
         if not isinstance(inputs, list) or not inputs:
             raise ValueError("input window cannot be empty")
@@ -129,41 +159,40 @@ def evaluate_synthetic_temperature_baselines(
             raise ValueError("invalid temperature value") from exc
         if not all(math.isfinite(value) for value in [*values, target]):
             raise ValueError("temperatures must be finite")
-        errors[str(split)]["persistence"].append(values[-1] - target)
-        errors[str(split)]["window_mean"].append(sum(values) / len(values) - target)
+        residuals = {
+            "persistence": values[-1] - target,
+            "window_mean": sum(values) / len(values) - target,
+        }
         model_prediction = intercept + slope * values[-1]
-        errors[str(split)]["linear_last_value"].append(model_prediction - target)
+        residuals["linear_last_value"] = model_prediction - target
+        for predictor, residual in residuals.items():
+            errors[str(split)][predictor].append(residual)
+            anomaly_errors[str(split)][int(anomaly)][predictor].append(residual)
 
     if not errors:
         raise ValueError("Input contains no windows")
-    metrics: dict[str, object] = {}
-    for split, methods in sorted(errors.items()):
+    def summarize(methods: dict[str, list[float]]) -> dict[str, object]:
         count = len(methods["persistence"])
-        metrics[split] = {
-            "samples": count,
-            "persistence": {
-                "mae_celsius": sum(abs(error) for error in methods["persistence"]) / count,
+        result: dict[str, object] = {"samples": count}
+        for predictor, residuals in methods.items():
+            result[predictor] = {
+                "mae_celsius": sum(abs(error) for error in residuals) / count,
                 "rmse_celsius": math.sqrt(
-                    sum(error * error for error in methods["persistence"]) / count
+                    sum(error * error for error in residuals) / count
                 ),
-            },
-            "window_mean": {
-                "mae_celsius": sum(abs(error) for error in methods["window_mean"]) / count,
-                "rmse_celsius": math.sqrt(
-                    sum(error * error for error in methods["window_mean"]) / count
-                ),
-            },
-            "linear_last_value": {
-                "mae_celsius": sum(
-                    abs(error) for error in methods["linear_last_value"]
-                )
-                / count,
-                "rmse_celsius": math.sqrt(
-                    sum(error * error for error in methods["linear_last_value"])
-                    / count
-                ),
-            },
+            }
+        return result
+
+    metrics = {
+        split: summarize(methods) for split, methods in sorted(errors.items())
+    }
+    by_target_anomaly = {
+        split: {
+            "anomaly" if label else "normal": summarize(methods)
+            for label, methods in sorted(groups.items())
         }
+        for split, groups in sorted(anomaly_errors.items())
+    }
     first = windows[0]
     return {
         "data_origin": "synthetic",
@@ -187,6 +216,7 @@ def evaluate_synthetic_temperature_baselines(
             "slope": slope,
         },
         "metrics": metrics,
+        "metrics_by_target_anomaly": by_target_anomaly,
     }
 
 
