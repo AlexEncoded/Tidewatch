@@ -114,6 +114,8 @@ in this learning phase.
 ### Experimental data and ML work
 
 - [ ] Accumulate enough buoy history.
+- [x] Generate deterministic, labelled synthetic temperature datasets for
+  data-tooling experiments; generated values are not operational measurements.
 - [ ] Process recent data through a continuous window pipeline.
 - [ ] Distribute recent-data jobs across workers.
 - [ ] Try a simulated CPU model.
@@ -207,6 +209,7 @@ are not stored in the repository.
 
 - [Architecture](docs/architecture.md)
 - [API](docs/api.md)
+- [Synthetic temperature datasets](docs/synthetic-temperature-datasets.md)
 - [Local operations](docs/operations.md)
 - [Azure infrastructure](terraform/README.md)
 - [Security](docs/security.md)

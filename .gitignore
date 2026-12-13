@@ -22,3 +22,6 @@ __pycache__/
 
 # Base de datos local generada durante el desarrollo y los tests
 *.db
+
+# Generated synthetic experiment datasets
+/datasets/generated/

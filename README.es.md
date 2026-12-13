@@ -119,6 +119,8 @@ esta fase de aprendizaje.
 ### Futuro experimental: datos y ML
 
 - [ ] Acumular histórico suficiente de las boyas.
+- [x] Generar datasets sintéticos y etiquetados de temperatura para probar
+  herramientas de datos; no son mediciones operativas.
 - [ ] Procesar ventanas recientes mediante un flujo continuo.
 - [ ] Distribuir trabajos entre workers.
 - [ ] Probar un modelo simulado en CPU.
@@ -225,6 +227,7 @@ desde el entorno de ejecución. No se almacenan secretos en el repositorio.
 
 - [Arquitectura](docs/architecture.es.md)
 - [API](docs/api.es.md)
+- [Datasets sintéticos de temperatura](docs/synthetic-temperature-datasets.es.md)
 - [Operación local](docs/operations.es.md)
 - [Infraestructura Azure](terraform/README.es.md)
 - [Seguridad](docs/security.es.md)
