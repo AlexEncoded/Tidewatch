@@ -36,6 +36,8 @@ The `tidewatch-overview.json` dashboard shows:
 - Acoustic-altimeter depth in meters per buoy and redundant channel.
 - Current GNSS/IMU period agreement per buoy.
 - Age of the latest experimental wave-analysis run.
+- Maintenance notification queue depth, oldest pending job, terminal failures,
+  expired worker leases, retries, collection health, and lifecycle states.
 
 Provisioning expects the dashboard at
 `/var/lib/grafana/dashboards/tidewatch`. Configure the Prometheus datasource

@@ -577,6 +577,70 @@
       "targets": [{"expr": "group by (sensor_family) (tidewatch_sensor_last_reading_ingested_timestamp_seconds unless on (sensor_family) tidewatch_sensor_staleness_threshold_seconds)", "format": "table", "instant": true, "refId": "A"}],
       "fieldConfig": {"defaults": {"unit": "short", "decimals": 0}, "overrides": []},
       "options": {"showHeader": true, "cellHeight": "sm"}
+    },
+    {
+      "id": 62,
+      "title": "Pending maintenance notifications",
+      "description": "Durable maintenance notifications waiting for a worker.",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 352},
+      "targets": [{"expr": "tidewatch_maintenance_notification_jobs{status=\"pending\"}", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "short", "thresholds": {"steps": [{"color": "green", "value": null}, {"color": "orange", "value": 50}, {"color": "red", "value": 100}]}}, "overrides": []}
+    },
+    {
+      "id": 63,
+      "title": "Oldest pending maintenance notification",
+      "description": "Age of the oldest queued notification, used to identify delivery delays.",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 352},
+      "targets": [{"expr": "tidewatch_maintenance_notification_oldest_pending_seconds", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "s", "thresholds": {"steps": [{"color": "green", "value": null}, {"color": "orange", "value": 120}, {"color": "red", "value": 300}]}}, "overrides": []}
+    },
+    {
+      "id": 64,
+      "title": "Terminally failed maintenance notifications",
+      "description": "Notifications that exhausted their retry budget.",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 352},
+      "targets": [{"expr": "tidewatch_maintenance_notification_jobs{status=\"failed\"}", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "short", "thresholds": {"steps": [{"color": "green", "value": null}, {"color": "red", "value": 1}]}}, "overrides": []}
+    },
+    {
+      "id": 65,
+      "title": "Expired maintenance notification leases",
+      "description": "Claimed notifications whose worker lease has expired.",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 352},
+      "targets": [{"expr": "tidewatch_maintenance_notification_expired_leases", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "short", "thresholds": {"steps": [{"color": "green", "value": null}, {"color": "red", "value": 1}]}}, "overrides": []}
+    },
+    {
+      "id": 66,
+      "title": "Retried maintenance notifications",
+      "description": "Notifications that have required more than one delivery attempt.",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 352},
+      "targets": [{"expr": "tidewatch_maintenance_notification_retried_jobs", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "short", "thresholds": {"steps": [{"color": "green", "value": null}, {"color": "orange", "value": 5}, {"color": "red", "value": 10}]}}, "overrides": []}
+    },
+    {
+      "id": 67,
+      "title": "Notification queue metrics collection",
+      "description": "One means queue metrics were refreshed successfully during the latest scrape; zero means the database query failed.",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 4, "x": 20, "y": 352},
+      "targets": [{"expr": "tidewatch_maintenance_notification_metrics_collection_success", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "short", "min": 0, "max": 1, "thresholds": {"steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}}, "overrides": []}
+    },
+    {
+      "id": 68,
+      "title": "Maintenance notification queue states",
+      "description": "Durable notification jobs by lifecycle status.",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 356},
+      "targets": [{"expr": "tidewatch_maintenance_notification_jobs", "legendFormat": "{{status}}", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "short", "decimals": 0}, "overrides": []},
+      "options": {"legend": {"displayMode": "table", "placement": "bottom"}}
     }
   ],
   "schemaVersion": 39,
@@ -585,5 +649,5 @@
   "time": {"from": "now-6h", "to": "now"},
   "title": "Tidewatch overview",
   "uid": "tidewatch-overview",
-  "version": 14
+  "version": 15
 }

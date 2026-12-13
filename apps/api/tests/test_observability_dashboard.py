@@ -149,3 +149,33 @@ def test_wave_gnss_rejection_metrics_are_visible_in_grafana_dashboard() -> None:
         if panel["title"] == "GNSS rejection rate in wave analysis"
     )
     assert rate_panel["targets"][0]["expr"] == "100 * tidewatch:wave_gnss_rejection_ratio"
+
+
+def test_maintenance_notification_queue_metrics_are_visible_in_grafana_dashboard() -> None:
+    dashboard = _dashboard()
+    panels = dashboard["panels"]
+    assert dashboard["version"] == 15
+
+    expected_metrics = {
+        "tidewatch_maintenance_notification_jobs{status=\"pending\"}",
+        "tidewatch_maintenance_notification_oldest_pending_seconds",
+        "tidewatch_maintenance_notification_jobs{status=\"failed\"}",
+        "tidewatch_maintenance_notification_expired_leases",
+        "tidewatch_maintenance_notification_retried_jobs",
+        "tidewatch_maintenance_notification_metrics_collection_success",
+        "tidewatch_maintenance_notification_jobs",
+    }
+    queue_panels = [
+        panel
+        for panel in panels
+        if "maintenance notification" in panel["title"].lower()
+        or "notification queue metrics" in panel["title"].lower()
+    ]
+    panel_metrics = {
+        target["expr"]
+        for panel in queue_panels
+        for target in panel.get("targets", [])
+    }
+
+    assert len(queue_panels) == 7
+    assert panel_metrics == expected_metrics

@@ -36,6 +36,9 @@ El dashboard `tidewatch-overview.json` muestra:
 - Profundidad del altímetro acústico en metros por boya y canal redundante.
 - Estado actual de concordancia de periodo GNSS/IMU por boya.
 - Antigüedad de la última ejecución del análisis experimental de oleaje.
+- Profundidad de la cola de notificaciones de mantenimiento, trabajo pendiente
+  más antiguo, fallos terminales, leases vencidas, reintentos, estado de
+  recolección y estados del ciclo de vida.
 
 La configuración de provisioning espera el dashboard en
 `/var/lib/grafana/dashboards/tidewatch`. El datasource Prometheus debe estar
