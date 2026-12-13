@@ -122,6 +122,8 @@ esta fase de aprendizaje.
 - [x] Generar datasets sintéticos y etiquetados de temperatura para probar
   herramientas de datos; no son mediciones operativas.
 - [x] Crear ventanas cronológicas de predicción sin fuga de datos sintéticos.
+- [x] Evaluar predictores deterministas de referencia en CPU con métricas
+  train/validation (MAE/RMSE) antes de elegir un modelo entrenado.
 - [ ] Procesar ventanas recientes mediante un flujo continuo.
 - [ ] Distribuir trabajos entre workers.
 - [ ] Probar un modelo simulado en CPU.

@@ -42,3 +42,17 @@ La partición se asigna según la fila objetivo. Las ventanas de validación pue
 usar observaciones anteriores de entrenamiento como historial, pero todas las
 marcas temporales de entrada preceden al objetivo. La salida JSON Lines conserva
 la marca explícita de datos sintéticos.
+
+## Evaluar predictores de referencia en CPU
+
+Compara persistencia (el último valor de entrada) y la media de la ventana, con
+MAE y RMSE separados para train y validation:
+
+```bash
+python scripts/evaluate_synthetic_temperature_baselines.py \
+  --input datasets/generated/temperature-windows.jsonl \
+  --output datasets/generated/temperature-baselines.json
+```
+
+Es una evaluación de referencia determinista, no un modelo predictivo entrenado
+ni operativo. El informe conserva la versión y semilla del dataset sintético.
