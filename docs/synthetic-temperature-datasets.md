@@ -100,4 +100,6 @@ the label is used for reporting only, never as a model input.
 Evaluation reads the JSON Lines file twice with online fit statistics and
 constant-size metric accumulators instead of loading all windows into memory. It
 checks the artifact hash before and after both passes and rejects a file that
-changes during evaluation.
+changes during evaluation. It also checks that input timestamps span exactly
+`window_size - 1` sample intervals and that the forecast timestamp is exactly
+`horizon` intervals after the last input, rejecting malformed or leaking windows.

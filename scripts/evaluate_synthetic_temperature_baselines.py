@@ -2,6 +2,7 @@
 
 import argparse
 from collections.abc import Iterable, Iterator, Sequence
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import math
@@ -66,6 +67,27 @@ def _validate_window(
         or sampling_interval < 1
     ):
         raise error("sampling interval must be a positive integer")
+    timestamps: list[datetime] = []
+    for field in ("window_start", "window_end", "forecast_at"):
+        value_at = window.get(field)
+        if not isinstance(value_at, str):
+            raise error(f"{field} must be a timezone-aware timestamp")
+        try:
+            parsed_at = datetime.fromisoformat(value_at.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise error(f"{field} must be a valid ISO-8601 timestamp") from exc
+        if parsed_at.tzinfo is None or parsed_at.utcoffset() is None:
+            raise error(f"{field} must be a timezone-aware timestamp")
+        timestamps.append(parsed_at.astimezone(timezone.utc))
+    window_start, window_end, forecast_at = timestamps
+    expected_input_duration = timedelta(
+        seconds=sampling_interval * (window_size - 1)
+    )
+    expected_forecast_delay = timedelta(seconds=sampling_interval * horizon)
+    if window_end - window_start != expected_input_duration:
+        raise error("input timestamps do not match window size and sampling interval")
+    if forecast_at - window_end != expected_forecast_delay:
+        raise error("forecast timestamp does not match horizon and sampling interval")
     try:
         if any(isinstance(item, bool) for item in inputs):
             raise ValueError

@@ -103,4 +103,6 @@ entrada del modelo.
 La evaluación recorre el JSON Lines dos veces con estadísticas de ajuste en
 flujo y acumuladores de métricas de tamaño constante, sin cargar todas las
 ventanas en memoria. Comprueba la huella antes y después y rechaza el archivo si
-cambia durante el cálculo.
+cambia durante el cálculo. También comprueba que las entradas abarquen exactamente
+`window_size - 1` intervalos y que el objetivo quede a `horizon` intervalos de la
+última entrada; rechaza ventanas mal formadas o con fuga temporal.

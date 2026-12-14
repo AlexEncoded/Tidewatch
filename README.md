@@ -131,7 +131,8 @@ in this learning phase.
   and compare it with reference predictors on validation data.
 - [x] Fingerprint synthetic window artifacts and CPU experiment outputs for
   reproducible local comparisons.
-- [x] Evaluate JSONL windows in bounded-memory passes and detect input changes.
+- [x] Evaluate JSONL windows in bounded-memory passes, validate cadence/horizon,
+  and detect input changes.
 - [x] Report forecast errors separately for normal and injected-anomaly targets.
 - [ ] Use Azure GPUs only when the experiment justifies them.
 - [ ] Version datasets, models, and predictions.

@@ -1,5 +1,6 @@
 import importlib.util
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import subprocess
 import sys
@@ -14,7 +15,16 @@ BASELINES = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(BASELINES)
 
 
-def _window(split: str, inputs: list[float], target: float) -> dict[str, object]:
+def _window(
+    split: str,
+    inputs: list[float],
+    target: float,
+    *,
+    horizon: int = 1,
+) -> dict[str, object]:
+    window_start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    window_end = window_start + timedelta(seconds=60 * max(0, len(inputs) - 1))
+    forecast_at = window_end + timedelta(seconds=60 * horizon)
     return {
         "data_origin": "synthetic",
         "window_schema_version": 2,
@@ -22,8 +32,11 @@ def _window(split: str, inputs: list[float], target: float) -> dict[str, object]
         "dataset_seed": 42,
         "split": split,
         "window_size": len(inputs),
-        "horizon": 1,
+        "horizon": horizon,
         "sampling_interval_seconds": 60,
+        "window_start": window_start.isoformat(),
+        "window_end": window_end.isoformat(),
+        "forecast_at": forecast_at.isoformat(),
         "input_temperatures_celsius": inputs,
         "target_temperature_celsius": target,
         "target_anomaly": 0,
@@ -81,6 +94,14 @@ def test_cpu_model_fits_training_rows_only() -> None:
         ({**_window("train", [1.0], 2.0), "data_origin": "field"}, "only synthetic"),
         ({**_window("other", [1.0], 2.0)}, "invalid split"),
         ({**_window("train", [1.0], 2.0), "target_anomaly": 2}, "target anomaly"),
+        (
+            {**_window("train", [1.0], 2.0), "forecast_at": "2026-01-01T00:02:00Z"},
+            "forecast timestamp does not match horizon",
+        ),
+        (
+            {**_window("train", [1.0, 2.0], 3.0), "window_end": "2026-01-01T00:02:00Z"},
+            "input timestamps do not match window size",
+        ),
     ),
 )
 def test_baseline_evaluator_rejects_invalid_windows(window, message) -> None:
@@ -112,7 +133,7 @@ def test_loader_rejects_mixed_window_configurations(tmp_path: Path) -> None:
             json.dumps(window)
             for window in (
                 _window("train", [1.0, 2.0], 3.0),
-                {**_window("validation", [2.0, 3.0], 4.0), "horizon": 2},
+                _window("validation", [2.0, 3.0], 4.0, horizon=2),
             )
         ),
         encoding="utf-8",
