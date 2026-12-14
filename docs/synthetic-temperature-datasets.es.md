@@ -52,6 +52,9 @@ El informe guarda el SHA-256 del CSV original además de la huella de las
 ventanas; el ID integral del experimento incluye ambos artefactos y el modelo.
 El hash se calcula por bloques acotados y se vuelve a comprobar alrededor de la
 generación de ventanas para detectar cambios concurrentes.
+El pipeline prepara los tres archivos en un directorio temporal y solo los
+publica cuando terminan correctamente la generación y la evaluación, conservando
+el experimento anterior si falla una fase.
 
 ## Crear ventanas de predicción
 

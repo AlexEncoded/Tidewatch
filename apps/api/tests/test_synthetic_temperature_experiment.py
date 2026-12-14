@@ -1,9 +1,12 @@
 import hashlib
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 import runpy
 import subprocess
 import sys
+
+import pytest
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -23,6 +26,50 @@ def test_source_dataset_hash_uses_streaming_reads(
 
     monkeypatch.setattr(Path, "read_bytes", reject_read_bytes)
     assert sha256_file(source) == hashlib.sha256(b"synthetic dataset").hexdigest()
+
+
+def test_failed_experiment_preserves_published_artifacts(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.syspath_prepend(str(SCRIPT.parent))
+    run_experiment = runpy.run_path(str(SCRIPT))[
+        "run_synthetic_temperature_experiment"
+    ]
+    output_dir = tmp_path / "experiment"
+    output_dir.mkdir()
+    artifact_names = (
+        "temperature.csv",
+        "temperature-windows.jsonl",
+        "temperature-evaluation.json",
+    )
+    for artifact_name in artifact_names:
+        (output_dir / artifact_name).write_text(
+            f"existing {artifact_name}", encoding="utf-8"
+        )
+
+    def fail_window_generation(*_args, **_kwargs):
+        raise ValueError("simulated window generation failure")
+
+    run_experiment.__globals__["write_synthetic_temperature_windows"] = (
+        fail_window_generation
+    )
+    with pytest.raises(ValueError, match="simulated window generation failure"):
+        run_experiment(
+            output_dir,
+            seed=42,
+            buoy_count=2,
+            samples_per_buoy=20,
+            interval_seconds=60,
+            start=datetime(2026, 1, 1, tzinfo=timezone.utc),
+            window_size=4,
+            horizon=2,
+        )
+
+    assert [
+        (output_dir / artifact_name).read_text(encoding="utf-8")
+        for artifact_name in artifact_names
+    ] == [f"existing {artifact_name}" for artifact_name in artifact_names]
+    assert list(output_dir.glob(".temperature-experiment-*")) == []
 
 
 def test_end_to_end_experiment_is_reproducible(tmp_path: Path) -> None:

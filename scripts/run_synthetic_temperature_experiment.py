@@ -49,74 +49,69 @@ def run_synthetic_temperature_experiment(
     horizon: int,
 ) -> dict[str, object]:
     """Generate synthetic readings, stream windows, and evaluate a CPU model."""
-    dataset_path = output_dir / "temperature.csv"
-    windows_path = output_dir / "temperature-windows.jsonl"
-    report_path = output_dir / "temperature-evaluation.json"
-
-    row_count = write_synthetic_temperature_dataset(
-        dataset_path,
-        seed=seed,
-        buoy_count=buoy_count,
-        samples_per_buoy=samples_per_buoy,
-        interval_seconds=interval_seconds,
-        start=start,
-    )
-    initial_dataset_sha256 = _sha256_file(dataset_path)
-    window_stats = WindowBuildStats()
-    window_count = write_synthetic_temperature_windows(
-        dataset_path,
-        windows_path,
-        window_size=window_size,
-        horizon=horizon,
-        stats=window_stats,
-    )
-    dataset_sha256 = _sha256_file(dataset_path)
-    if initial_dataset_sha256 != dataset_sha256:
-        raise ValueError("Source dataset changed during window generation")
-    report = evaluate_synthetic_temperature_window_file(windows_path)
-    report["dataset_artifact"] = {
-        "format": "synthetic-temperature-csv-v2",
-        "sha256": dataset_sha256,
-    }
-    report["experiment_id"] = hashlib.sha256(
-        json.dumps(
-            {
-                "dataset_sha256": dataset_sha256,
-                "window_experiment_id": report["experiment_id"],
-            },
-            sort_keys=True,
-            separators=(",", ":"),
-        ).encode("utf-8")
-    ).hexdigest()
-    report["window_generation"] = asdict(window_stats)
     output_dir.mkdir(parents=True, exist_ok=True)
-    temporary_path: Path | None = None
-    try:
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            newline="\n",
-            dir=output_dir,
-            prefix=f".{report_path.name}.",
-            suffix=".tmp",
-            delete=False,
-        ) as destination:
-            temporary_path = Path(destination.name)
+    final_paths = {
+        "dataset_path": output_dir / "temperature.csv",
+        "windows_path": output_dir / "temperature-windows.jsonl",
+        "report_path": output_dir / "temperature-evaluation.json",
+    }
+    with tempfile.TemporaryDirectory(
+        prefix=".temperature-experiment-", dir=output_dir
+    ) as temporary_dir:
+        staging_dir = Path(temporary_dir)
+        dataset_path = staging_dir / final_paths["dataset_path"].name
+        windows_path = staging_dir / final_paths["windows_path"].name
+        report_path = staging_dir / final_paths["report_path"].name
+
+        row_count = write_synthetic_temperature_dataset(
+            dataset_path,
+            seed=seed,
+            buoy_count=buoy_count,
+            samples_per_buoy=samples_per_buoy,
+            interval_seconds=interval_seconds,
+            start=start,
+        )
+        initial_dataset_sha256 = _sha256_file(dataset_path)
+        window_stats = WindowBuildStats()
+        window_count = write_synthetic_temperature_windows(
+            dataset_path,
+            windows_path,
+            window_size=window_size,
+            horizon=horizon,
+            stats=window_stats,
+        )
+        dataset_sha256 = _sha256_file(dataset_path)
+        if initial_dataset_sha256 != dataset_sha256:
+            raise ValueError("Source dataset changed during window generation")
+        report = evaluate_synthetic_temperature_window_file(windows_path)
+        report["dataset_artifact"] = {
+            "format": "synthetic-temperature-csv-v2",
+            "sha256": dataset_sha256,
+        }
+        report["experiment_id"] = hashlib.sha256(
+            json.dumps(
+                {
+                    "dataset_sha256": dataset_sha256,
+                    "window_experiment_id": report["experiment_id"],
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            ).encode("utf-8")
+        ).hexdigest()
+        report["window_generation"] = asdict(window_stats)
+        with report_path.open("w", encoding="utf-8", newline="\n") as destination:
             destination.write(json.dumps(report, indent=2, sort_keys=True) + "\n")
-        temporary_path.replace(report_path)
-        temporary_path = None
-    finally:
-        if temporary_path is not None:
-            temporary_path.unlink(missing_ok=True)
+
+        # Publish only after every artifact has been generated and validated.
+        for key in ("dataset_path", "windows_path", "report_path"):
+            (staging_dir / final_paths[key].name).replace(final_paths[key])
 
     return {
         "data_origin": "synthetic",
         "rows": row_count,
         "windows": window_count,
         "window_generation": asdict(window_stats),
-        "dataset_path": str(dataset_path),
-        "windows_path": str(windows_path),
-        "report_path": str(report_path),
+        **{key: str(path) for key, path in final_paths.items()},
         "experiment_id": report["experiment_id"],
     }
 
