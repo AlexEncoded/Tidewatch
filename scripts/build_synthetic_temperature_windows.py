@@ -9,6 +9,7 @@ import json
 import math
 from pathlib import Path
 import tempfile
+from dataclasses import dataclass
 
 
 REQUIRED_FIELDS = {
@@ -23,6 +24,16 @@ REQUIRED_FIELDS = {
     "anomaly",
     "split",
 }
+
+
+@dataclass
+class WindowBuildStats:
+    """Counts observed while constructing bounded-memory windows."""
+
+    input_rows: int = 0
+    series_count: int = 0
+    cadence_gaps: int = 0
+    windows_emitted: int = 0
 
 
 def load_synthetic_temperature_csv(input_path: Path) -> list[dict[str, str]]:
@@ -48,7 +59,11 @@ def iter_synthetic_temperature_csv(input_path: Path) -> Iterator[dict[str, str]]
 
 
 def iter_synthetic_temperature_windows(
-    rows: Iterable[dict[str, str]], *, window_size: int, horizon: int = 1
+    rows: Iterable[dict[str, str]],
+    *,
+    window_size: int,
+    horizon: int = 1,
+    stats: WindowBuildStats | None = None,
 ) -> Iterator[dict[str, object]]:
     """Yield windows as ordered synthetic CSV readings arrive, using bounded history."""
     if window_size < 1:
@@ -64,9 +79,11 @@ def iter_synthetic_temperature_windows(
     dataset_seeds: set[str] = set()
     dataset_intervals: set[int] = set()
     row_count = 0
+    build_stats = stats if stats is not None else WindowBuildStats()
 
     for row_number, row in enumerate(rows, start=2):
         row_count += 1
+        build_stats.input_rows += 1
         if row.get("data_origin") != "synthetic":
             raise ValueError(f"Line {row_number}: only synthetic data is accepted")
         dataset_version = row.get("dataset_version", "")
@@ -113,7 +130,10 @@ def iter_synthetic_temperature_windows(
         if not buoy_id:
             raise ValueError(f"Line {row_number}: buoy_id cannot be empty")
         key = (buoy_id, channel)
-        history = histories.setdefault(key, deque(maxlen=history_size))
+        if key not in histories:
+            histories[key] = deque(maxlen=history_size)
+            build_stats.series_count += 1
+        history = histories[key]
         previous_at = last_timestamps.get(key)
         if previous_at is not None and measured_at <= previous_at:
             raise ValueError(f"Series {buoy_id}/{channel} timestamps must be strictly increasing")
@@ -122,6 +142,7 @@ def iter_synthetic_temperature_windows(
             and measured_at - previous_at != timedelta(seconds=sampling_interval)
         ):
             history.clear()
+            build_stats.cadence_gaps += 1
         if split == "train" and key in seen_validation:
             raise ValueError(f"Series {buoy_id}/{channel} returns to train after validation")
         if split == "validation":
@@ -132,6 +153,7 @@ def iter_synthetic_temperature_windows(
             input_end = len(past_readings) - horizon + 1
             input_start = input_end - window_size
             input_readings = past_readings[input_start:input_end]
+            build_stats.windows_emitted += 1
             yield {
                 "data_origin": "synthetic",
                 "window_schema_version": 2,
@@ -301,12 +323,18 @@ def build_synthetic_temperature_windows(
 
 
 def write_synthetic_temperature_windows(
-    input_path: Path, output_path: Path, *, window_size: int, horizon: int = 1
+    input_path: Path,
+    output_path: Path,
+    *,
+    window_size: int,
+    horizon: int = 1,
+    stats: WindowBuildStats | None = None,
 ) -> int:
     """Stream stable JSON Lines windows to disk and return their count."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
     temporary_path: Path | None = None
     window_count = 0
+    build_stats = stats if stats is not None else WindowBuildStats()
     try:
         with tempfile.NamedTemporaryFile(
             mode="w",
@@ -322,6 +350,7 @@ def write_synthetic_temperature_windows(
                 iter_synthetic_temperature_csv(input_path),
                 window_size=window_size,
                 horizon=horizon,
+                stats=build_stats,
             ):
                 destination.write(
                     json.dumps(window, sort_keys=True, separators=(",", ":")) + "\n"
@@ -345,15 +374,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--horizon", type=int, default=1)
     args = parser.parse_args(argv)
     try:
+        build_stats = WindowBuildStats()
         window_count = write_synthetic_temperature_windows(
             args.input,
             args.output,
             window_size=args.window_size,
             horizon=args.horizon,
+            stats=build_stats,
         )
     except ValueError as exc:
         parser.error(str(exc))
-    print(f"Wrote {window_count} synthetic temperature windows to {args.output}")
+    print(
+        f"Read {build_stats.input_rows} rows across {build_stats.series_count} series; "
+        f"found {build_stats.cadence_gaps} cadence gaps and wrote "
+        f"{window_count} windows to {args.output}"
+    )
     return 0
 
 

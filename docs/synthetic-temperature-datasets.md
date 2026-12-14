@@ -70,6 +70,8 @@ completion. Dataset version 2 records `sampling_interval_seconds`; a missing or
 irregular sample resets that series' history so no window crosses the gap.
 Window schema version 2 carries the interval alongside window size and horizon,
 which are measured in samples.
+The window builder reports rows, series, cadence gaps, and windows emitted; the
+end-to-end evaluation report preserves those counts under `window_generation`.
 
 ## Fit and evaluate a simple CPU model
 

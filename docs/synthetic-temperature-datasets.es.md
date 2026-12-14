@@ -71,7 +71,9 @@ si la generación termina correctamente. La versión 2 del dataset registra
 `sampling_interval_seconds`; una muestra ausente o irregular reinicia el
 historial de esa serie para impedir ventanas que crucen el hueco. La versión 2
 del esquema de ventanas guarda el intervalo, el tamaño y el horizonte, medidos
-en número de muestras.
+en número de muestras. El constructor informa filas, series, huecos de cadencia
+y ventanas emitidas; el informe integral conserva esos conteos en
+`window_generation`.
 
 ## Ajustar y evaluar un modelo sencillo en CPU
 

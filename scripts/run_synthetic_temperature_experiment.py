@@ -2,12 +2,16 @@
 
 import argparse
 from collections.abc import Sequence
+from dataclasses import asdict
 from datetime import datetime, timezone
 import json
 from pathlib import Path
 import tempfile
 
-from build_synthetic_temperature_windows import write_synthetic_temperature_windows
+from build_synthetic_temperature_windows import (
+    WindowBuildStats,
+    write_synthetic_temperature_windows,
+)
 from evaluate_synthetic_temperature_baselines import (
     evaluate_synthetic_temperature_window_file,
 )
@@ -48,13 +52,16 @@ def run_synthetic_temperature_experiment(
         interval_seconds=interval_seconds,
         start=start,
     )
+    window_stats = WindowBuildStats()
     window_count = write_synthetic_temperature_windows(
         dataset_path,
         windows_path,
         window_size=window_size,
         horizon=horizon,
+        stats=window_stats,
     )
     report = evaluate_synthetic_temperature_window_file(windows_path)
+    report["window_generation"] = asdict(window_stats)
     output_dir.mkdir(parents=True, exist_ok=True)
     temporary_path: Path | None = None
     try:
@@ -79,6 +86,7 @@ def run_synthetic_temperature_experiment(
         "data_origin": "synthetic",
         "rows": row_count,
         "windows": window_count,
+        "window_generation": asdict(window_stats),
         "dataset_path": str(dataset_path),
         "windows_path": str(windows_path),
         "report_path": str(report_path),

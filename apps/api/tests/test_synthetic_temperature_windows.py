@@ -127,7 +127,10 @@ def test_windows_do_not_cross_a_missing_sample_and_match_batch_builder() -> None
         )
     ]
 
-    streamed = list(WINDOWS.iter_synthetic_temperature_windows(rows, window_size=3))
+    stats = WINDOWS.WindowBuildStats()
+    streamed = list(
+        WINDOWS.iter_synthetic_temperature_windows(rows, window_size=3, stats=stats)
+    )
     batched = WINDOWS.build_synthetic_temperature_windows(rows, window_size=3)
     affected_windows = [
         window
@@ -139,6 +142,10 @@ def test_windows_do_not_cross_a_missing_sample_and_match_batch_builder() -> None
 
     assert affected_windows
     assert all(window["window_start"] >= "2026-01-01T00:05:00+00:00" for window in affected_windows)
+    assert stats.input_rows == len(rows)
+    assert stats.series_count == 4
+    assert stats.cadence_gaps == 1
+    assert stats.windows_emitted == len(streamed)
     sort_key = lambda window: (
         window["buoy_id"],
         window["sensor_channel"],

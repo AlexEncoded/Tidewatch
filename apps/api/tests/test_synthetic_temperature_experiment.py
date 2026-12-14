@@ -48,6 +48,12 @@ def test_end_to_end_experiment_is_reproducible(tmp_path: Path) -> None:
         assert report["window_artifact"]["horizon"] == 2
         assert report["metrics"]["train"]["samples"] == 44
         assert report["metrics"]["validation"]["samples"] == 16
+        assert report["window_generation"] == {
+            "input_rows": 80,
+            "series_count": 4,
+            "cadence_gaps": 0,
+            "windows_emitted": 60,
+        }
         assert len(windows.read_text(encoding="utf-8").splitlines()) == 60
         reports.append((dataset.read_bytes(), windows.read_bytes(), report_path.read_bytes()))
 
