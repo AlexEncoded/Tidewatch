@@ -55,6 +55,8 @@ generación de ventanas para detectar cambios concurrentes.
 El pipeline prepara los tres archivos en un directorio temporal y solo los
 publica cuando terminan correctamente la generación y la evaluación, conservando
 el experimento anterior si falla una fase.
+El informe guarda también la configuración completa de generación y ventanas,
+con la hora inicial normalizada a UTC; el ID incluye esos parámetros.
 
 ## Crear ventanas de predicción
 

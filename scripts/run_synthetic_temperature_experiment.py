@@ -84,14 +84,25 @@ def run_synthetic_temperature_experiment(
         if initial_dataset_sha256 != dataset_sha256:
             raise ValueError("Source dataset changed during window generation")
         report = evaluate_synthetic_temperature_window_file(windows_path)
+        configuration = {
+            "seed": seed,
+            "buoy_count": buoy_count,
+            "samples_per_buoy": samples_per_buoy,
+            "sampling_interval_seconds": interval_seconds,
+            "start": start.astimezone(timezone.utc).isoformat(timespec="seconds"),
+            "window_size": window_size,
+            "horizon": horizon,
+        }
         report["dataset_artifact"] = {
             "format": "synthetic-temperature-csv-v2",
             "sha256": dataset_sha256,
         }
+        report["experiment_configuration"] = configuration
         report["experiment_id"] = hashlib.sha256(
             json.dumps(
                 {
                     "dataset_sha256": dataset_sha256,
+                    "configuration": configuration,
                     "window_experiment_id": report["experiment_id"],
                 },
                 sort_keys=True,

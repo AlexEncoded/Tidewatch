@@ -52,7 +52,9 @@ the end-to-end experiment ID includes both artifacts and the fitted model. The
 source hash is computed in bounded chunks and checked around window generation
 to detect concurrent changes. The pipeline stages all three outputs in a
 temporary directory and publishes them only after generation and evaluation
-succeed, preserving an earlier experiment if a stage fails.
+succeed, preserving an earlier experiment if a stage fails. The report also
+stores the full generation and window configuration, with the start time
+normalized to UTC; the experiment ID includes these parameters.
 
 ## Build forecast windows
 

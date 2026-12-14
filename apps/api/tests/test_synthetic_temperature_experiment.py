@@ -108,6 +108,15 @@ def test_end_to_end_experiment_is_reproducible(tmp_path: Path) -> None:
         report_path = output_dir / "temperature-evaluation.json"
         report = json.loads(report_path.read_text(encoding="utf-8"))
         assert report["data_origin"] == "synthetic"
+        assert report["experiment_configuration"] == {
+            "seed": 42,
+            "buoy_count": 2,
+            "samples_per_buoy": 20,
+            "sampling_interval_seconds": 60,
+            "start": "2026-01-01T00:00:00+00:00",
+            "window_size": 4,
+            "horizon": 2,
+        }
         assert report["dataset_artifact"] == {
             "format": "synthetic-temperature-csv-v2",
             "sha256": hashlib.sha256(dataset.read_bytes()).hexdigest(),
