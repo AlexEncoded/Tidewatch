@@ -50,6 +50,8 @@ El directorio contiene el CSV sintético, las ventanas JSON Lines y el informe
 JSON. Repetir el comando con las mismas opciones reproduce los tres archivos.
 El informe guarda el SHA-256 del CSV original además de la huella de las
 ventanas; el ID integral del experimento incluye ambos artefactos y el modelo.
+El hash se calcula por bloques acotados y se vuelve a comprobar alrededor de la
+generación de ventanas para detectar cambios concurrentes.
 
 ## Crear ventanas de predicción
 

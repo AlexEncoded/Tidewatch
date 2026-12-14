@@ -1,12 +1,28 @@
 import hashlib
 import json
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = ROOT / "scripts" / "run_synthetic_temperature_experiment.py"
+
+
+def test_source_dataset_hash_uses_streaming_reads(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.syspath_prepend(str(SCRIPT.parent))
+    sha256_file = runpy.run_path(str(SCRIPT))["_sha256_file"]
+    source = tmp_path / "dataset.csv"
+    source.write_bytes(b"synthetic dataset")
+
+    def reject_read_bytes(_path: Path) -> bytes:
+        raise AssertionError("file hashing must not load the complete artifact")
+
+    monkeypatch.setattr(Path, "read_bytes", reject_read_bytes)
+    assert sha256_file(source) == hashlib.sha256(b"synthetic dataset").hexdigest()
 
 
 def test_end_to_end_experiment_is_reproducible(tmp_path: Path) -> None:

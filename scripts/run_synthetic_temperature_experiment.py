@@ -29,6 +29,14 @@ def _parse_start(value: str) -> datetime:
     return parsed
 
 
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def run_synthetic_temperature_experiment(
     output_dir: Path,
     *,
@@ -53,6 +61,7 @@ def run_synthetic_temperature_experiment(
         interval_seconds=interval_seconds,
         start=start,
     )
+    initial_dataset_sha256 = _sha256_file(dataset_path)
     window_stats = WindowBuildStats()
     window_count = write_synthetic_temperature_windows(
         dataset_path,
@@ -61,8 +70,10 @@ def run_synthetic_temperature_experiment(
         horizon=horizon,
         stats=window_stats,
     )
+    dataset_sha256 = _sha256_file(dataset_path)
+    if initial_dataset_sha256 != dataset_sha256:
+        raise ValueError("Source dataset changed during window generation")
     report = evaluate_synthetic_temperature_window_file(windows_path)
-    dataset_sha256 = hashlib.sha256(dataset_path.read_bytes()).hexdigest()
     report["dataset_artifact"] = {
         "format": "synthetic-temperature-csv-v2",
         "sha256": dataset_sha256,
