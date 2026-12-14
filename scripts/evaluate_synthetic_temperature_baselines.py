@@ -35,7 +35,7 @@ def _validate_window(
         or anomaly not in (0, 1)
     ):
         raise error("target anomaly must be 0 or 1")
-    if window.get("window_schema_version") != 1:
+    if window.get("window_schema_version") != 2:
         raise error("unsupported window schema version")
     inputs = window.get("input_temperatures_celsius")
     if not isinstance(inputs, list) or not inputs:
@@ -59,6 +59,13 @@ def _validate_window(
         raise error("dataset seed is required")
     if len(inputs) != window_size:
         raise error("input window length does not match window_size")
+    sampling_interval = window.get("sampling_interval_seconds")
+    if (
+        not isinstance(sampling_interval, int)
+        or isinstance(sampling_interval, bool)
+        or sampling_interval < 1
+    ):
+        raise error("sampling interval must be a positive integer")
     try:
         if any(isinstance(item, bool) for item in inputs):
             raise ValueError
@@ -82,7 +89,7 @@ def iter_synthetic_temperature_windows(
     """Yield validated windows one line at a time with bounded memory."""
     first_version: str | None = None
     first_seed: str | None = None
-    first_configuration: tuple[int, int, int] | None = None
+    first_configuration: tuple[int, int, int, int] | None = None
     row_count = 0
     with input_path.open(encoding="utf-8") as source:
         for line_number, line in enumerate(source, start=1):
@@ -95,6 +102,7 @@ def iter_synthetic_temperature_windows(
             seed = str(window["dataset_seed"])
             configuration = (
                 int(window["window_schema_version"]),
+                int(window["sampling_interval_seconds"]),
                 int(window["window_size"]),
                 int(window["horizon"]),
             )
@@ -106,7 +114,7 @@ def iter_synthetic_temperature_windows(
                 raise ValueError("Input windows must share one dataset version and seed")
             elif configuration != first_configuration:
                 raise ValueError(
-                    "Input windows must share one schema, window size, and horizon"
+                    "Input windows must share one schema, sampling interval, window size, and horizon"
                 )
             row_count += 1
             yield window
@@ -234,8 +242,9 @@ def _create_report(
         "dataset_version": first["dataset_version"],
         "dataset_seed": first["dataset_seed"],
         "window_artifact": {
-            "format": "synthetic-temperature-windows-jsonl-v1",
+            "format": "synthetic-temperature-windows-jsonl-v2",
             "window_schema_version": first["window_schema_version"],
+            "sampling_interval_seconds": first["sampling_interval_seconds"],
             "window_size": first["window_size"],
             "horizon": first["horizon"],
         },

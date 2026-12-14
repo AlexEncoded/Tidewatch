@@ -66,7 +66,10 @@ The CSV is consumed as a stream with bounded per-buoy/channel history, so the
 builder does not need to hold the full dataset in memory. Timestamps must arrive
 in increasing order within each series. The JSON Lines output remains explicitly
 marked synthetic and replaces an existing output only after successful
-completion.
+completion. Dataset version 2 records `sampling_interval_seconds`; a missing or
+irregular sample resets that series' history so no window crosses the gap.
+Window schema version 2 carries the interval alongside window size and horizon,
+which are measured in samples.
 
 ## Fit and evaluate a simple CPU model
 

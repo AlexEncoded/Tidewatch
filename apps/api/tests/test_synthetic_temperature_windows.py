@@ -49,7 +49,8 @@ def test_windows_are_per_channel_and_keep_validation_inputs_in_the_past() -> Non
         "synthetic-buoy-002",
     }
     for window in windows:
-        assert window["window_schema_version"] == 1
+        assert window["window_schema_version"] == 2
+        assert window["sampling_interval_seconds"] == 60
         assert window["window_size"] == 3
         assert window["horizon"] == 2
         assert len(window["input_temperatures_celsius"]) == 3
@@ -103,6 +104,47 @@ def test_streaming_windows_reject_out_of_order_series() -> None:
 
     with pytest.raises(ValueError, match="timestamps must be strictly increasing"):
         list(WINDOWS.iter_synthetic_temperature_windows(rows, window_size=3))
+
+
+def test_streaming_windows_reject_mixed_sampling_intervals() -> None:
+    rows = _rows()
+    rows[-1]["sampling_interval_seconds"] = "120"
+
+    with pytest.raises(ValueError, match="share one sampling interval"):
+        list(WINDOWS.iter_synthetic_temperature_windows(rows, window_size=3))
+
+
+def test_windows_do_not_cross_a_missing_sample_and_match_batch_builder() -> None:
+    all_rows = _rows()
+    gap_at = "2026-01-01T00:04:00+00:00"
+    rows = [
+        row
+        for row in all_rows
+        if not (
+            row["buoy_id"] == "synthetic-buoy-001"
+            and row["sensor_channel"] == "A"
+            and row["measured_at"] == gap_at
+        )
+    ]
+
+    streamed = list(WINDOWS.iter_synthetic_temperature_windows(rows, window_size=3))
+    batched = WINDOWS.build_synthetic_temperature_windows(rows, window_size=3)
+    affected_windows = [
+        window
+        for window in streamed
+        if window["buoy_id"] == "synthetic-buoy-001"
+        and window["sensor_channel"] == "A"
+        and window["forecast_at"] >= "2026-01-01T00:05:00+00:00"
+    ]
+
+    assert affected_windows
+    assert all(window["window_start"] >= "2026-01-01T00:05:00+00:00" for window in affected_windows)
+    sort_key = lambda window: (
+        window["buoy_id"],
+        window["sensor_channel"],
+        window["forecast_at"],
+    )
+    assert sorted(streamed, key=sort_key) == sorted(batched, key=sort_key)
 
 
 @pytest.mark.parametrize(

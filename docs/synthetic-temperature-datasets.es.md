@@ -67,7 +67,11 @@ marcas temporales de entrada preceden al objetivo. El CSV se consume en flujo,
 con historial acotado por boya/canal, sin cargar el dataset completo en memoria.
 Las marcas temporales deben llegar en orden creciente dentro de cada serie. La
 salida JSON Lines conserva la marca sintética y solo reemplaza un archivo previo
-si la generación termina correctamente.
+si la generación termina correctamente. La versión 2 del dataset registra
+`sampling_interval_seconds`; una muestra ausente o irregular reinicia el
+historial de esa serie para impedir ventanas que crucen el hueco. La versión 2
+del esquema de ventanas guarda el intervalo, el tamaño y el horizonte, medidos
+en número de muestras.
 
 ## Ajustar y evaluar un modelo sencillo en CPU
 

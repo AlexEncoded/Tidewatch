@@ -17,12 +17,13 @@ spec.loader.exec_module(BASELINES)
 def _window(split: str, inputs: list[float], target: float) -> dict[str, object]:
     return {
         "data_origin": "synthetic",
-        "window_schema_version": 1,
+        "window_schema_version": 2,
         "dataset_version": "temperature-v1",
         "dataset_seed": 42,
         "split": split,
         "window_size": len(inputs),
         "horizon": 1,
+        "sampling_interval_seconds": 60,
         "input_temperatures_celsius": inputs,
         "target_temperature_celsius": target,
         "target_anomaly": 0,
@@ -117,7 +118,10 @@ def test_loader_rejects_mixed_window_configurations(tmp_path: Path) -> None:
         encoding="utf-8",
     )
 
-    with pytest.raises(ValueError, match="share one schema, window size, and horizon"):
+    with pytest.raises(
+        ValueError,
+        match="share one schema, sampling interval, window size, and horizon",
+    ):
         BASELINES.load_synthetic_temperature_windows(source)
 
 
@@ -218,6 +222,7 @@ def test_baseline_cli_writes_a_machine_readable_report(tmp_path: Path) -> None:
     assert report["data_origin"] == "synthetic"
     assert report["window_artifact"]["window_size"] == 2
     assert report["window_artifact"]["horizon"] == 1
+    assert report["window_artifact"]["sampling_interval_seconds"] == 60
     assert len(report["window_artifact"]["sha256"]) == 64
     assert len(report["experiment_id"]) == 64
 

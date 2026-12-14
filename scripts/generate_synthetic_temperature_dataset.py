@@ -10,7 +10,7 @@ import random
 import tempfile
 
 
-DATASET_VERSION = "1"
+DATASET_VERSION = "2"
 FIELDNAMES = (
     "data_origin",
     "dataset_version",
@@ -18,6 +18,7 @@ FIELDNAMES = (
     "buoy_id",
     "sensor_channel",
     "measured_at",
+    "sampling_interval_seconds",
     "temperature_celsius",
     "anomaly",
     "split",
@@ -100,6 +101,7 @@ def iter_synthetic_temperature_rows(
                     "buoy_id": f"synthetic-buoy-{buoy_index + 1:03d}",
                     "sensor_channel": channel,
                     "measured_at": measured_at.isoformat(timespec="seconds"),
+                    "sampling_interval_seconds": str(interval_seconds),
                     "temperature_celsius": f"{sensor_temperature:.4f}",
                     "anomaly": str(anomaly),
                     "split": split,

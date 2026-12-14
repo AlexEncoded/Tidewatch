@@ -4,7 +4,7 @@ import argparse
 import csv
 from collections import deque
 from collections.abc import Iterable, Iterator, Sequence
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import math
 from pathlib import Path
@@ -18,6 +18,7 @@ REQUIRED_FIELDS = {
     "buoy_id",
     "sensor_channel",
     "measured_at",
+    "sampling_interval_seconds",
     "temperature_celsius",
     "anomaly",
     "split",
@@ -61,6 +62,7 @@ def iter_synthetic_temperature_windows(
     seen_validation: set[tuple[str, str]] = set()
     dataset_versions: set[str] = set()
     dataset_seeds: set[str] = set()
+    dataset_intervals: set[int] = set()
     row_count = 0
 
     for row_number, row in enumerate(rows, start=2):
@@ -75,6 +77,17 @@ def iter_synthetic_temperature_windows(
         dataset_seeds.add(dataset_seed)
         if len(dataset_versions) > 1 or len(dataset_seeds) > 1:
             raise ValueError("Input rows must share one dataset version and seed")
+        try:
+            sampling_interval = int(row["sampling_interval_seconds"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(
+                f"Line {row_number}: invalid sampling interval"
+            ) from exc
+        if sampling_interval < 1:
+            raise ValueError(f"Line {row_number}: sampling interval must be positive")
+        dataset_intervals.add(sampling_interval)
+        if len(dataset_intervals) > 1:
+            raise ValueError("Input rows must share one sampling interval")
         if row.get("sensor_channel") not in {"A", "B"}:
             raise ValueError(f"Line {row_number}: sensor_channel must be A or B")
         split = row.get("split")
@@ -100,15 +113,20 @@ def iter_synthetic_temperature_windows(
         if not buoy_id:
             raise ValueError(f"Line {row_number}: buoy_id cannot be empty")
         key = (buoy_id, channel)
+        history = histories.setdefault(key, deque(maxlen=history_size))
         previous_at = last_timestamps.get(key)
         if previous_at is not None and measured_at <= previous_at:
             raise ValueError(f"Series {buoy_id}/{channel} timestamps must be strictly increasing")
+        if (
+            previous_at is not None
+            and measured_at - previous_at != timedelta(seconds=sampling_interval)
+        ):
+            history.clear()
         if split == "train" and key in seen_validation:
             raise ValueError(f"Series {buoy_id}/{channel} returns to train after validation")
         if split == "validation":
             seen_validation.add(key)
 
-        history = histories.setdefault(key, deque(maxlen=history_size))
         if len(history) == history_size:
             past_readings = list(history)
             input_end = len(past_readings) - horizon + 1
@@ -116,9 +134,10 @@ def iter_synthetic_temperature_windows(
             input_readings = past_readings[input_start:input_end]
             yield {
                 "data_origin": "synthetic",
-                "window_schema_version": 1,
+                "window_schema_version": 2,
                 "dataset_version": dataset_version,
                 "dataset_seed": dataset_seed,
+                "sampling_interval_seconds": sampling_interval,
                 "window_size": window_size,
                 "horizon": horizon,
                 "buoy_id": buoy_id,
@@ -156,6 +175,7 @@ def build_synthetic_temperature_windows(
     series: dict[tuple[str, str], list[dict[str, object]]] = {}
     dataset_versions: set[str] = set()
     dataset_seeds: set[str] = set()
+    dataset_intervals: set[int] = set()
     for row_number, row in enumerate(rows, start=2):
         if row.get("data_origin") != "synthetic":
             raise ValueError(f"Line {row_number}: only synthetic data is accepted")
@@ -165,6 +185,19 @@ def build_synthetic_temperature_windows(
             raise ValueError(f"Line {row_number}: dataset version and seed are required")
         dataset_versions.add(dataset_version)
         dataset_seeds.add(dataset_seed)
+        if len(dataset_versions) > 1 or len(dataset_seeds) > 1:
+            raise ValueError("Input rows must share one dataset version and seed")
+        try:
+            sampling_interval = int(row["sampling_interval_seconds"])
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(
+                f"Line {row_number}: invalid sampling interval"
+            ) from exc
+        if sampling_interval < 1:
+            raise ValueError(f"Line {row_number}: sampling interval must be positive")
+        dataset_intervals.add(sampling_interval)
+        if len(dataset_intervals) > 1:
+            raise ValueError("Input rows must share one sampling interval")
         if row.get("sensor_channel") not in {"A", "B"}:
             raise ValueError(f"Line {row_number}: sensor_channel must be A or B")
         if row.get("split") not in {"train", "validation"}:
@@ -191,6 +224,7 @@ def build_synthetic_temperature_windows(
         series.setdefault((buoy_id, channel), []).append(
             {
                 "measured_at": measured_at,
+                "sampling_interval_seconds": sampling_interval,
                 "temperature_celsius": temperature,
                 "anomaly": row["anomaly"],
                 "split": row["split"],
@@ -203,6 +237,8 @@ def build_synthetic_temperature_windows(
         raise ValueError("Input rows must share one non-empty dataset version")
     if len(dataset_seeds) != 1 or "" in dataset_seeds:
         raise ValueError("Input rows must share one non-empty dataset seed")
+    if len(dataset_intervals) != 1:
+        raise ValueError("Input rows must share one sampling interval")
 
     windows: list[dict[str, object]] = []
     for (buoy_id, channel), readings in sorted(series.items()):
@@ -219,33 +255,45 @@ def build_synthetic_temperature_windows(
                     f"Series {buoy_id}/{channel} returns to train after validation"
                 )
 
+        segments: list[list[dict[str, object]]] = [[]]
+        expected_interval = next(iter(dataset_intervals))
+        for reading in readings:
+            if segments[-1] and (
+                reading["measured_at"] - segments[-1][-1]["measured_at"]
+                != timedelta(seconds=expected_interval)
+            ):
+                segments.append([])
+            segments[-1].append(reading)
+
         first_target_index = window_size + horizon - 1
-        for target_index in range(first_target_index, len(readings)):
-            input_end = target_index - horizon + 1
-            input_start = input_end - window_size
-            input_readings = readings[input_start:input_end]
-            target = readings[target_index]
-            windows.append(
-                {
-                    "data_origin": "synthetic",
-                    "window_schema_version": 1,
-                    "dataset_version": next(iter(dataset_versions)),
-                    "dataset_seed": next(iter(dataset_seeds)),
-                    "window_size": window_size,
-                    "horizon": horizon,
-                    "buoy_id": buoy_id,
-                    "sensor_channel": channel,
-                    "split": target["split"],
-                    "window_start": input_readings[0]["measured_at"].isoformat(),
-                    "window_end": input_readings[-1]["measured_at"].isoformat(),
-                    "forecast_at": target["measured_at"].isoformat(),
-                    "input_temperatures_celsius": [
-                        reading["temperature_celsius"] for reading in input_readings
-                    ],
-                    "target_temperature_celsius": target["temperature_celsius"],
-                    "target_anomaly": int(target["anomaly"]),
-                }
-            )
+        for segment in segments:
+            for target_index in range(first_target_index, len(segment)):
+                input_end = target_index - horizon + 1
+                input_start = input_end - window_size
+                input_readings = segment[input_start:input_end]
+                target = segment[target_index]
+                windows.append(
+                    {
+                        "data_origin": "synthetic",
+                        "window_schema_version": 2,
+                        "dataset_version": next(iter(dataset_versions)),
+                        "dataset_seed": next(iter(dataset_seeds)),
+                        "sampling_interval_seconds": expected_interval,
+                        "window_size": window_size,
+                        "horizon": horizon,
+                        "buoy_id": buoy_id,
+                        "sensor_channel": channel,
+                        "split": target["split"],
+                        "window_start": input_readings[0]["measured_at"].isoformat(),
+                        "window_end": input_readings[-1]["measured_at"].isoformat(),
+                        "forecast_at": target["measured_at"].isoformat(),
+                        "input_temperatures_celsius": [
+                            reading["temperature_celsius"] for reading in input_readings
+                        ],
+                        "target_temperature_celsius": target["temperature_celsius"],
+                        "target_anomaly": int(target["anomaly"]),
+                    }
+                )
 
     if not windows:
         raise ValueError("No windows fit the selected window size and horizon")

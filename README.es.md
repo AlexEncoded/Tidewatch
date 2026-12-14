@@ -127,7 +127,7 @@ esta fase de aprendizaje.
   local reproducible.
 - [x] Crear ventanas cronológicas de predicción sin fuga de datos sintéticos.
 - [x] Procesar lecturas sintéticas ordenadas en flujo, con historial acotado por
-  boya/canal y reemplazo atómico del archivo de salida.
+  boya/canal, reinicio ante huecos de cadencia y reemplazo atómico del archivo.
 - [x] Evaluar predictores deterministas de referencia en CPU con métricas
   train/validation (MAE/RMSE) antes de elegir un modelo entrenado.
 - [ ] Procesar ventanas recientes mediante un flujo continuo.

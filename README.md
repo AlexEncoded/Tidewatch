@@ -121,7 +121,8 @@ in this learning phase.
   reproducible local command.
 - [x] Build chronological, leakage-safe forecast windows from synthetic data.
 - [x] Stream ordered synthetic readings into recent windows using bounded
-  per-buoy/channel history and atomic output replacement.
+  per-buoy/channel history, resetting at cadence gaps, and atomic output
+  replacement.
 - [x] Evaluate deterministic CPU reference predictors on train and validation
   windows (MAE/RMSE) before selecting a trained model.
 - [ ] Process recent data through a continuous window pipeline.

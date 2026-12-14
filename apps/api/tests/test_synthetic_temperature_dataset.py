@@ -66,6 +66,7 @@ def test_synthetic_dataset_has_chronological_splits_and_explicit_origin() -> Non
     assert {row["data_origin"] for row in rows} == {"synthetic"}
     assert {row["dataset_version"] for row in rows} == {DATASET.DATASET_VERSION}
     assert {row["sensor_channel"] for row in rows} == {"A", "B"}
+    assert {row["sampling_interval_seconds"] for row in rows} == {"900"}
 
 
 def test_synthetic_anomalies_are_labelled_in_both_chronological_splits() -> None:
