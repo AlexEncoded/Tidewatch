@@ -57,6 +57,8 @@ publica cuando terminan correctamente la generación y la evaluación, conservan
 el experimento anterior si falla una fase.
 El informe guarda también la configuración completa de generación y ventanas,
 con la hora inicial normalizada a UTC; el ID incluye esos parámetros.
+Los informes de evaluación incluyen `experiment_report_schema_version` para
+distinguir cambios de formato de las versiones del modelo y las ventanas.
 
 ## Crear ventanas de predicción
 

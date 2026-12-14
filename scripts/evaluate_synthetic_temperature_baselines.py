@@ -284,6 +284,7 @@ def _create_report(
         }
     return {
         "data_origin": "synthetic",
+        "experiment_report_schema_version": 1,
         "dataset_version": first["dataset_version"],
         "dataset_seed": first["dataset_seed"],
         "window_artifact": {

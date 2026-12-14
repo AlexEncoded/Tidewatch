@@ -55,6 +55,8 @@ temporary directory and publishes them only after generation and evaluation
 succeed, preserving an earlier experiment if a stage fails. The report also
 stores the full generation and window configuration, with the start time
 normalized to UTC; the experiment ID includes these parameters.
+Evaluation reports carry `experiment_report_schema_version` so downstream
+tools can distinguish report-format changes from model and window versions.
 
 ## Build forecast windows
 
