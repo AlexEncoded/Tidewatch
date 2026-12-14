@@ -259,6 +259,29 @@ def _create_report(
     metrics: dict[str, object],
     anomaly_metrics: dict[str, object],
 ) -> dict[str, object]:
+    validation = metrics.get("validation")
+    validation_summary: dict[str, object] | None = None
+    if validation is not None:
+        mae_winner = min(
+            PREDICTORS,
+            key=lambda name: validation[name]["mae_celsius"],
+        )
+        rmse_winner = min(
+            PREDICTORS,
+            key=lambda name: validation[name]["rmse_celsius"],
+        )
+        persistence_mae = validation["persistence"]["mae_celsius"]
+        linear_mae = validation["linear_last_value"]["mae_celsius"]
+        validation_summary = {
+            "samples": validation["samples"],
+            "lowest_mae_predictor": mae_winner,
+            "lowest_rmse_predictor": rmse_winner,
+            "linear_mae_skill_vs_persistence": (
+                None
+                if persistence_mae == 0
+                else 1 - linear_mae / persistence_mae
+            ),
+        }
     return {
         "data_origin": "synthetic",
         "dataset_version": first["dataset_version"],
@@ -281,6 +304,7 @@ def _create_report(
         },
         "metrics": metrics,
         "metrics_by_target_anomaly": anomaly_metrics,
+        "validation_summary": validation_summary,
     }
 
 

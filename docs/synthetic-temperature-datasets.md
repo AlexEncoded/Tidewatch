@@ -104,6 +104,11 @@ traceability, not a model registry.
 Metrics are also grouped by each target's synthetic anomaly label, separately
 for train and validation. This helps expose how injected spikes affect error;
 the label is used for reporting only, never as a model input.
+The report includes a validation-only summary naming the lowest-MAE and
+lowest-RMSE predictor, plus the linear model's MAE skill relative to persistence
+(1 means zero error; a negative value means worse MAE than persistence). Ties
+follow the fixed predictor order, and skill is omitted when persistence has zero
+MAE. This summary does not use training metrics to select the validation winner.
 
 Evaluation reads the JSON Lines file twice with online fit statistics and
 constant-size metric accumulators instead of loading all windows into memory. It

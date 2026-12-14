@@ -108,6 +108,11 @@ Las métricas también se agrupan por la etiqueta de anomalía sintética del
 objetivo, por separado en train y validation. Esto permite ver cómo afectan los
 picos inyectados al error; la etiqueta solo se usa para informar, nunca como
 entrada del modelo.
+El informe resume validation indicando los predictores con menor MAE y RMSE, y
+la mejora de MAE del modelo lineal frente a persistencia (1 equivale a error
+cero; un valor negativo indica peor MAE que persistencia). Los empates siguen el
+orden fijo de predictores y la mejora queda vacía si persistencia tiene MAE cero.
+La selección se basa solo en métricas de validation.
 
 La evaluación recorre el JSON Lines dos veces con estadísticas de ajuste en
 flujo y acumuladores de métricas de tamaño constante, sin cargar todas las

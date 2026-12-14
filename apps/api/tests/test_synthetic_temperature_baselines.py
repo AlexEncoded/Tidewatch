@@ -66,6 +66,8 @@ def test_baselines_report_split_metrics_and_provenance() -> None:
     assert report["model"]["algorithm"] == "ordinary_least_squares_one_lag"
     assert report["model"]["version"] == "linear-last-value-ols-v1"
     assert report["model"]["training_samples"] == 2
+    assert report["validation_summary"]["lowest_mae_predictor"] == "window_mean"
+    assert report["validation_summary"]["samples"] == 1
 
 
 def test_cpu_model_fits_training_rows_only() -> None:
@@ -84,6 +86,26 @@ def test_cpu_model_fits_training_rows_only() -> None:
     assert report["model"]["intercept_celsius"] == pytest.approx(1.0)
     assert report["metrics"]["validation"]["linear_last_value"]["mae_celsius"] == 0.0
     assert changed_report["model"] == report["model"]
+    assert report["validation_summary"]["lowest_mae_predictor"] == "linear_last_value"
+    assert report["validation_summary"]["linear_mae_skill_vs_persistence"] == 1.0
+
+
+def test_validation_summary_handles_zero_error_ties_and_missing_validation() -> None:
+    tied_report = BASELINES.evaluate_synthetic_temperature_baselines(
+        [
+            _window("train", [1.0], 1.0),
+            _window("train", [1.0], 1.0),
+            _window("validation", [1.0], 1.0),
+        ]
+    )
+    no_validation_report = BASELINES.evaluate_synthetic_temperature_baselines(
+        [_window("train", [1.0], 1.0), _window("train", [1.0], 1.0)]
+    )
+
+    assert tied_report["validation_summary"]["lowest_mae_predictor"] == "persistence"
+    assert tied_report["validation_summary"]["lowest_rmse_predictor"] == "persistence"
+    assert tied_report["validation_summary"]["linear_mae_skill_vs_persistence"] is None
+    assert no_validation_report["validation_summary"] is None
 
 
 @pytest.mark.parametrize(
