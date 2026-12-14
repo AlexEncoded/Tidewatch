@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -44,6 +45,10 @@ def test_end_to_end_experiment_is_reproducible(tmp_path: Path) -> None:
         report_path = output_dir / "temperature-evaluation.json"
         report = json.loads(report_path.read_text(encoding="utf-8"))
         assert report["data_origin"] == "synthetic"
+        assert report["dataset_artifact"] == {
+            "format": "synthetic-temperature-csv-v2",
+            "sha256": hashlib.sha256(dataset.read_bytes()).hexdigest(),
+        }
         assert report["window_artifact"]["window_size"] == 4
         assert report["window_artifact"]["horizon"] == 2
         assert report["metrics"]["train"]["samples"] == 44

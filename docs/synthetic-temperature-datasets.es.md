@@ -48,6 +48,8 @@ python scripts/run_synthetic_temperature_experiment.py \
 
 El directorio contiene el CSV sintético, las ventanas JSON Lines y el informe
 JSON. Repetir el comando con las mismas opciones reproduce los tres archivos.
+El informe guarda el SHA-256 del CSV original además de la huella de las
+ventanas; el ID integral del experimento incluye ambos artefactos y el modelo.
 
 ## Crear ventanas de predicción
 

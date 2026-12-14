@@ -4,6 +4,7 @@ import argparse
 from collections.abc import Sequence
 from dataclasses import asdict
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -61,6 +62,21 @@ def run_synthetic_temperature_experiment(
         stats=window_stats,
     )
     report = evaluate_synthetic_temperature_window_file(windows_path)
+    dataset_sha256 = hashlib.sha256(dataset_path.read_bytes()).hexdigest()
+    report["dataset_artifact"] = {
+        "format": "synthetic-temperature-csv-v2",
+        "sha256": dataset_sha256,
+    }
+    report["experiment_id"] = hashlib.sha256(
+        json.dumps(
+            {
+                "dataset_sha256": dataset_sha256,
+                "window_experiment_id": report["experiment_id"],
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    ).hexdigest()
     report["window_generation"] = asdict(window_stats)
     output_dir.mkdir(parents=True, exist_ok=True)
     temporary_path: Path | None = None

@@ -47,6 +47,8 @@ python scripts/run_synthetic_temperature_experiment.py \
 
 The directory contains the synthetic CSV, JSON Lines windows, and evaluation
 JSON. Repeating the command with the same options reproduces all three files.
+The report records the source CSV SHA-256 as well as the window artifact hash;
+the end-to-end experiment ID includes both artifacts and the fitted model.
 
 ## Build forecast windows
 
