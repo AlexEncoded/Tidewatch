@@ -18,6 +18,10 @@ tests:
         values: "121+0x90"
       - series: tidewatch_sensor_health_decision{buoy_id="all-sensors-missing",sensor="temperature",decision="invalid"}
         values: "1+0x90"
+      - series: tidewatch_sensor_channel_missing{buoy_id="both-channels-missing",sensor_family="temperature",sensor_channel="A"}
+        values: "1+0x360"
+      - series: tidewatch_sensor_channel_missing{buoy_id="both-channels-missing",sensor_family="temperature",sensor_channel="B"}
+        values: "1+0x360"
       - series: tidewatch_sensor_staleness_threshold_seconds{sensor_family="temperature"}
         values: "300+0x360"
       - series: tidewatch_sensor_staleness_threshold_seconds{sensor_family="ph"}
@@ -99,6 +103,25 @@ tests:
             exp_annotations:
               summary: "Tidewatch buoy has stopped reporting telemetry"
               description: "The buoy has not reported telemetry of any kind for more than 30 minutes."
+      - eval_time: 10m
+        alertname: TidewatchSensorChannelMissing
+        exp_alerts:
+          - exp_labels:
+              buoy_id: both-channels-missing
+              sensor_family: temperature
+              sensor_channel: A
+              severity: warning
+            exp_annotations:
+              summary: "Tidewatch sensor channel is missing"
+              description: "A redundant sensor channel has no recent usable reading; both channels may be missing."
+          - exp_labels:
+              buoy_id: both-channels-missing
+              sensor_family: temperature
+              sensor_channel: B
+              severity: warning
+            exp_annotations:
+              summary: "Tidewatch sensor channel is missing"
+              description: "A redundant sensor channel has no recent usable reading; both channels may be missing."
       - eval_time: 10m
         alertname: TidewatchSensorDecisionInvalid
         exp_alerts:
