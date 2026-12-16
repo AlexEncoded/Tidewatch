@@ -340,7 +340,7 @@ sensor_degraded = Gauge(
 
 sensor_channel_missing = Gauge(
     "tidewatch_sensor_channel_missing",
-    "Whether a redundant sensor channel is missing recent telemetry.",
+    "Whether a redundant sensor channel has no recent usable reading.",
     ["buoy_id", "sensor", "sensor_channel"],
 )
 

@@ -144,7 +144,7 @@ for the missing unit.
 
 Sensor health is available at `/sensor-health`. The
 `tidewatch_sensor_channel_missing` metric identifies the family and channel
-without recent telemetry; a missing channel is kept distinct from a divergence
+without a recent usable reading; a missing channel is kept distinct from a divergence
 between readings that are both available. The `max_age_minutes` parameter
 (default 30) defines how old a reading can be before it is considered missing.
 Request persistent evaluation with `POST /sensor-health/check`; read history

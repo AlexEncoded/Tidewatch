@@ -148,7 +148,7 @@ la incidencia `missing_redundant_device` para la unidad ausente.
 
 La salud de sensores se consulta con `/sensor-health`. La métrica
 `tidewatch_sensor_channel_missing` identifica la familia y el canal sin
-telemetría reciente; una ausencia se mantiene separada de una divergencia
+una lectura utilizable reciente; una ausencia se mantiene separada de una divergencia
 entre lecturas disponibles. El parámetro `max_age_minutes` (30 por defecto)
 define cuánto tiempo puede tener una lectura antes de considerarse ausente.
 La evaluación persistente se solicita con `POST /sensor-health/check`; el
