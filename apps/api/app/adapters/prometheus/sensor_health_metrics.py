@@ -27,11 +27,10 @@ class PrometheusSensorHealthMetrics(SensorHealthMetrics):
         decisions: Mapping[SensorFamily, ChannelDecision],
     ) -> None:
         for sensor, channels in readings.items():
-            has_reading = any(channels.values())
             for channel, reading in channels.items():
                 sensor_channel_missing.labels(
                     buoy_id=buoy_id, sensor=sensor, sensor_channel=channel
-                ).set(1 if has_reading and not reading else 0)
+                ).set(1 if not reading else 0)
             sensor_degraded.labels(buoy_id=buoy_id, sensor=sensor).set(
                 1
                 if sensor in degraded_sensors

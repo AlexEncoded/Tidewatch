@@ -62,6 +62,12 @@ def test_prometheus_sensor_health_metrics_publish_missing_and_decisions() -> Non
         assert sensor_health_decision.labels(
             buoy_id=buoy_id, sensor="temperature", decision="invalid"
         )._value.get() == 1
+        assert sensor_channel_missing.labels(
+            buoy_id=buoy_id, sensor="temperature", sensor_channel="A"
+        )._value.get() == 1
+        assert sensor_channel_missing.labels(
+            buoy_id=buoy_id, sensor="temperature", sensor_channel="B"
+        )._value.get() == 1
     finally:
         for (metric, labels), value in old_values.items():
             if value is None:
