@@ -2316,7 +2316,8 @@ def test_domain_layer_does_not_depend_on_application_layer() -> None:
     modules = imported_modules(domain)
 
     assert not any(
-        module == "app.application" or module.startswith("app.application.")
+        module in {"app.application", "application"}
+        or module.startswith(("app.application.", "application."))
         for module in modules
     )
 
