@@ -188,7 +188,7 @@ The initial Grafana dashboard is in `grafana/dashboards/` and is provisioned
 with the configuration in `grafana/provisioning/`.
 
 Prometheus rules are validated in CI with `promtool` using the pinned official
-Prometheus image `prom/prometheus:v2.55.1`.
+Prometheus image `quay.io/prometheus/prometheus:v2.55.1`.
 
 - Rainfall uses `tidewatch_current_rainfall_mm_h`; its A/B delta is stored as
   `rainfall_delta_mm_h` in sensor-health history.

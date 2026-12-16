@@ -181,7 +181,7 @@ El dashboard inicial de Grafana está en `grafana/dashboards/` y se provisiona
 con la configuración de `grafana/provisioning/`.
 
 Las reglas Prometheus se validan en CI con `promtool` usando la imagen oficial
-de Prometheus fijada en `prom/prometheus:v2.55.1`.
+de Prometheus fijada en `quay.io/prometheus/prometheus:v2.55.1`.
 
 La lluvia se observa con `tidewatch_current_rainfall_mm_h` y su delta A/B queda
 registrada como `rainfall_delta_mm_h` en el historial de salud.
