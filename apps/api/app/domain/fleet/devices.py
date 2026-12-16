@@ -33,6 +33,8 @@ class DeviceRegistrationCommand:
     firmware_version: str | None = None
 
     def __post_init__(self) -> None:
+        if not self.device_id.strip():
+            raise ValueError("Device ID must not be blank")
         if not DEVICE_ID_MIN_LENGTH <= len(self.device_id) <= DEVICE_ID_MAX_LENGTH:
             raise ValueError(
                 f"Device ID must contain between {DEVICE_ID_MIN_LENGTH} "

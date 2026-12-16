@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from ....domain.shared.device import (
     DEVICE_FIRMWARE_MAX_LENGTH,
@@ -17,6 +17,13 @@ class DeviceCreate(BaseModel):
     device_id: str = Field(min_length=DEVICE_ID_MIN_LENGTH, max_length=DEVICE_ID_MAX_LENGTH)
     sensor_channel: SensorChannel
     firmware_version: str | None = Field(default=None, max_length=DEVICE_FIRMWARE_MAX_LENGTH)
+
+    @field_validator("device_id")
+    @classmethod
+    def device_id_must_not_be_blank(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Device ID must not be blank")
+        return value
 
 
 class DeviceStatusUpdate(BaseModel):

@@ -92,6 +92,7 @@ def test_device_liveness_rejects_invalid_maximum_age(max_age_seconds: float) -> 
     "device_id, channel, firmware",
     [
         ("", "A", None),
+        ("   ", "A", None),
         ("d" * 101, "A", None),
         ("device-a", "C", None),
         ("device-a", "A", "f" * 51),

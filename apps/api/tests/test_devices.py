@@ -56,6 +56,17 @@ def test_registration_handles_conflict_after_precheck(client, monkeypatch, same_
     assert len(client.get(path).json()) == 1
 
 
+def test_device_registration_rejects_whitespace_only_id(client):
+    buoy_id = client.post("/api/v1/buoys", json={"name": "Whitespace ID"}).json()["id"]
+
+    response = client.post(
+        f"/api/v1/buoys/{buoy_id}/devices",
+        json={"device_id": "   ", "sensor_channel": "A"},
+    )
+
+    assert response.status_code == 422
+
+
 def test_device_status_cannot_be_changed_from_another_buoy(client):
     owner = client.post("/api/v1/buoys", json={"name": "Owner"}).json()["id"]
     other = client.post("/api/v1/buoys", json={"name": "Other"}).json()["id"]
