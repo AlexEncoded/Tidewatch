@@ -81,9 +81,7 @@ y no usan identificadores de job como etiquetas. Las alertas
 dashboard incluye paneles de profundidad y antigüedad de la cola.
 La ausencia de un canal ambiental se publica como
 `tidewatch_sensor_channel_missing` con las etiquetas de familia y canal, y
-dispara una alerta de mantenimiento tras cinco minutos. Detecta que falta un
-canal mientras su pareja sigue disponible. Si ninguno de los dos canales tiene
-una lectura utilizable, la decisión de salud pasa a `invalid` y activa
+dispara una alerta de mantenimiento tras cinco minutos. Detecta la falta de uno o de ambos canales. Cuando ninguno tiene una lectura utilizable, la decisión de salud pasa a `invalid` y activa
 `TidewatchSensorDecisionInvalid`. Ambas alertas dependen de que se evalúe la
 salud mediante `/sensor-health` o `/sensor-health/check`; no monitorizan de
 forma continua la frecuencia de cada familia. `TidewatchBuoySilent` indica que

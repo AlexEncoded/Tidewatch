@@ -114,9 +114,7 @@ dashboard includes queue-depth and queue-age panels.
 
 Missing environmental channels are published as
 `tidewatch_sensor_channel_missing` with family and channel labels and trigger a
-maintenance alert after five minutes. This detects a missing channel while its
-paired channel is available. If neither channel has a usable reading, the
-sensor-health decision becomes `invalid` and triggers
+maintenance alert after five minutes. This detects either one missing channel or both channels missing. When neither channel has a usable reading, the sensor-health decision becomes `invalid` and triggers
 `TidewatchSensorDecisionInvalid`. Both alerts depend on sensor-health
 evaluation through `/sensor-health` or `/sensor-health/check`; they are not a
 continuous per-family sampling monitor. `TidewatchBuoySilent` means the buoy
