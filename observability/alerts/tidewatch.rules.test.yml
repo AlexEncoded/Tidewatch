@@ -22,6 +22,10 @@ tests:
         values: "1+0x360"
       - series: tidewatch_sensor_channel_missing{buoy_id="both-channels-missing",sensor_family="temperature",sensor_channel="B"}
         values: "1+0x360"
+      - series: tidewatch_sensor_channel_missing{buoy_id="one-channel-missing",sensor_family="temperature",sensor_channel="A"}
+        values: "1+0x360"
+      - series: tidewatch_sensor_channel_missing{buoy_id="one-channel-missing",sensor_family="temperature",sensor_channel="B"}
+        values: "0+0x360"
       - series: tidewatch_sensor_staleness_threshold_seconds{sensor_family="temperature"}
         values: "300+0x360"
       - series: tidewatch_sensor_staleness_threshold_seconds{sensor_family="ph"}
@@ -118,6 +122,14 @@ tests:
               buoy_id: both-channels-missing
               sensor_family: temperature
               sensor_channel: B
+              severity: warning
+            exp_annotations:
+              summary: "Tidewatch sensor channel is missing"
+              description: "A redundant sensor channel has no recent usable reading; both channels may be missing."
+          - exp_labels:
+              buoy_id: one-channel-missing
+              sensor_family: temperature
+              sensor_channel: A
               severity: warning
             exp_annotations:
               summary: "Tidewatch sensor channel is missing"
