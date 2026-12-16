@@ -2311,13 +2311,19 @@ def test_shared_domain_primitives_do_not_depend_on_bounded_contexts() -> None:
     )
 
 
-def test_domain_layer_does_not_depend_on_application_layer() -> None:
+def test_domain_layer_does_not_depend_on_application_or_workers() -> None:
     domain = API_APP / "domain"
     modules = imported_modules(domain)
+    forbidden_prefixes = (
+        "app.application",
+        "application",
+        "app.workers",
+        "workers",
+    )
 
     assert not any(
-        module in {"app.application", "application"}
-        or module.startswith(("app.application.", "application."))
+        module in forbidden_prefixes
+        or module.startswith(tuple(f"{prefix}." for prefix in forbidden_prefixes))
         for module in modules
     )
 
@@ -2328,12 +2334,13 @@ def test_domain_layer_does_not_depend_on_application_layer() -> None:
                 continue
             imported_names = {alias.name for alias in node.names}
             assert not (
-                node.module == "app" and "application" in imported_names
+                node.module == "app"
+                and imported_names.intersection({"application", "workers"})
             ), path
             assert not (
                 node.level
                 and node.module is None
-                and "application" in imported_names
+                and imported_names.intersection({"application", "workers"})
             ), path
 
 
