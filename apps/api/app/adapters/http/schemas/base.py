@@ -1,8 +1,10 @@
 """Shared HTTP schema behavior."""
 
-from datetime import datetime, timezone
+from datetime import datetime
 
 from pydantic import BaseModel, field_validator
+
+from ....domain.shared.time_rules import assume_utc_if_naive
 
 
 class MeasuredAtSchema(BaseModel):
@@ -11,6 +13,4 @@ class MeasuredAtSchema(BaseModel):
     @field_validator("measured_at", mode="after", check_fields=False)
     @classmethod
     def measured_at_defaults_to_utc(cls, value: datetime) -> datetime:
-        if value.tzinfo is None or value.utcoffset() is None:
-            return value.replace(tzinfo=timezone.utc)
-        return value
+        return assume_utc_if_naive(value)
