@@ -766,6 +766,7 @@ def test_domain_and_application_layers_avoid_framework_and_persistence_imports()
                 {
                     "sqlalchemy",
                     "fastapi",
+                    "pydantic",
                     "prometheus_client",
                     "database",
                 }
