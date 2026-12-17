@@ -136,6 +136,17 @@ def test_sensor_snapshot_trims_optional_provenance_values() -> None:
     assert snapshot.firmware_version == "v1.2"
 
 
+def test_sensor_snapshot_interprets_naive_measurement_time_as_utc() -> None:
+    measured_at = datetime(2026, 12, 17, 12, 30)
+    snapshot = SalinityTelemetrySnapshot(
+        buoy_id="buoy-1",
+        salinity_psu=35,
+        measured_at=measured_at,
+    )
+
+    assert snapshot.measured_at == measured_at.replace(tzinfo=timezone.utc)
+
+
 @pytest.mark.parametrize("salinity_psu", [-0.01, 45.01])
 def test_salinity_snapshot_rejects_values_outside_domain_range(
     salinity_psu: float,

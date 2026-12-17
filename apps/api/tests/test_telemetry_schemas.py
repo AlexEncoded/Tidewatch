@@ -1,5 +1,7 @@
 """HTTP validation for shared telemetry metadata."""
 
+from datetime import datetime, timezone
+
 import pytest
 from pydantic import BaseModel, ValidationError
 
@@ -31,8 +33,10 @@ def test_temperature_schema_trims_optional_metadata_values():
         device_id=" device-a ",
         sensor_id=" sensor-a ",
         firmware_version=" v1.2 ",
+        measured_at=datetime(2026, 12, 17, 12, 30),
     )
 
     assert reading.device_id == "device-a"
     assert reading.sensor_id == "sensor-a"
     assert reading.firmware_version == "v1.2"
+    assert reading.measured_at.tzinfo == timezone.utc

@@ -67,6 +67,13 @@ from ....domain.shared.telemetry_family import TelemetryResultFamily
 
 
 class SensorReadingCreateBase(BaseModel):
+    @field_validator("measured_at", mode="after", check_fields=False)
+    @classmethod
+    def measured_at_defaults_to_utc(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value
+
     @field_validator(
         "device_id",
         "sensor_id",

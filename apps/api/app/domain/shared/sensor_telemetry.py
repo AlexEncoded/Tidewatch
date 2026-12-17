@@ -1,6 +1,6 @@
 """Shared invariants for telemetry snapshots from physical devices."""
 
-from datetime import datetime
+from datetime import datetime, timezone
 
 from ..shared.device import (
     DEVICE_ID_MAX_LENGTH,
@@ -28,6 +28,10 @@ class SensorTelemetrySnapshot:
     firmware_version: str | None
 
     def __post_init__(self) -> None:
+        if self.measured_at.tzinfo is None or self.measured_at.utcoffset() is None:
+            object.__setattr__(
+                self, "measured_at", self.measured_at.replace(tzinfo=timezone.utc)
+            )
         if self.sensor_channel not in VALID_SENSOR_CHANNELS:
             raise ValueError(f"Unsupported sensor channel {self.sensor_channel!r}")
         if self.quality not in VALID_READING_QUALITIES:
