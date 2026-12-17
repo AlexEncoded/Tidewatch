@@ -2,10 +2,11 @@
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime
 
 from ..shared.analysis import AnalysisConfidence
 from ..shared.percentages import validate_percentage
+from ..shared.time_rules import assume_utc_if_naive
 
 
 @dataclass(frozen=True)
@@ -15,10 +16,7 @@ class BatterySample:
 
     def __post_init__(self) -> None:
         validate_percentage(self.battery_percent, "Battery percentage")
-        if self.measured_at.tzinfo is None:
-            object.__setattr__(
-                self, "measured_at", self.measured_at.replace(tzinfo=timezone.utc)
-            )
+        object.__setattr__(self, "measured_at", assume_utc_if_naive(self.measured_at))
 
 
 @dataclass(frozen=True)

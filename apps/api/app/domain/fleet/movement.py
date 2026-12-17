@@ -1,10 +1,11 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime
 from math import asin, cos, radians, sin, sqrt
 from typing import Protocol
 
 from ..shared.analysis import AnalysisConfidence
+from ..shared.time_rules import assume_utc_if_naive
 
 
 EARTH_RADIUS_M = 6_371_000
@@ -76,12 +77,8 @@ def estimate_movement(locations: Sequence[MovementLocation]) -> MovementEstimate
         chronological[-1].latitude,
         chronological[-1].longitude,
     )
-    start_time = chronological[0].measured_at
-    end_time = chronological[-1].measured_at
-    if start_time.tzinfo is None:
-        start_time = start_time.replace(tzinfo=timezone.utc)
-    if end_time.tzinfo is None:
-        end_time = end_time.replace(tzinfo=timezone.utc)
+    start_time = assume_utc_if_naive(chronological[0].measured_at)
+    end_time = assume_utc_if_naive(chronological[-1].measured_at)
     elapsed_seconds = (end_time - start_time).total_seconds()
 
     return MovementEstimate(

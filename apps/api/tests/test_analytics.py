@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from math import pi, sin
 from random import Random
 from types import SimpleNamespace
@@ -94,6 +94,16 @@ def test_movement_estimator_exposes_a_structural_location_contract() -> None:
 
 
 def test_movement_domain_normalizes_mixed_datetime_awareness() -> None:
+    class NoOffsetTimezone(tzinfo):
+        def utcoffset(self, dt):
+            return None
+
+        def dst(self, dt):
+            return None
+
+        def tzname(self, dt):
+            return "no-offset"
+
     locations = [
         SimpleNamespace(
             latitude=36.71,
@@ -103,7 +113,7 @@ def test_movement_domain_normalizes_mixed_datetime_awareness() -> None:
         SimpleNamespace(
             latitude=36.7,
             longitude=3.1,
-            measured_at=datetime(2024, 1, 1, 0, 0),
+            measured_at=datetime(2024, 1, 1, 0, 0, tzinfo=NoOffsetTimezone()),
         ),
     ]
 
