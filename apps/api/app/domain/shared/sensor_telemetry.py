@@ -34,8 +34,11 @@ class SensorTelemetrySnapshot:
             raise ValueError(f"Unsupported reading quality {self.quality!r}")
         _validate_device_id(getattr(self, "device_id", None))
         sensor_id = getattr(self, "sensor_id", None)
-        if sensor_id is not None and len(sensor_id) > SENSOR_ID_MAX_LENGTH:
-            raise ValueError(f"Sensor ID must be at most {SENSOR_ID_MAX_LENGTH} characters")
+        if sensor_id is not None:
+            if not sensor_id.strip():
+                raise ValueError("Sensor ID must not be blank")
+            if len(sensor_id) > SENSOR_ID_MAX_LENGTH:
+                raise ValueError(f"Sensor ID must be at most {SENSOR_ID_MAX_LENGTH} characters")
         firmware_version = getattr(self, "firmware_version", None)
         if firmware_version is not None and len(firmware_version) > DEVICE_FIRMWARE_MAX_LENGTH:
             raise ValueError(
@@ -44,7 +47,11 @@ class SensorTelemetrySnapshot:
 
 
 def _validate_device_id(device_id: str | None) -> None:
-    if device_id is not None and not DEVICE_ID_MIN_LENGTH <= len(device_id) <= DEVICE_ID_MAX_LENGTH:
+    if device_id is None:
+        return
+    if not device_id.strip():
+        raise ValueError("Device ID must not be blank")
+    if not DEVICE_ID_MIN_LENGTH <= len(device_id) <= DEVICE_ID_MAX_LENGTH:
         raise ValueError(
             f"Device ID must contain between {DEVICE_ID_MIN_LENGTH} "
             f"and {DEVICE_ID_MAX_LENGTH} characters"

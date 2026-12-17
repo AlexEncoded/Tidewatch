@@ -84,7 +84,9 @@ def test_sensor_snapshot_accepts_supported_metadata() -> None:
     "field,value,error",
     [
         ("device_id", "", "Device ID"),
+        ("device_id", "   ", "Device ID"),
         ("device_id", "d" * 101, "Device ID"),
+        ("sensor_id", "   ", "Sensor ID"),
         ("sensor_id", "s" * 101, "Sensor ID"),
         ("firmware_version", "v" * 51, "Firmware version"),
     ],

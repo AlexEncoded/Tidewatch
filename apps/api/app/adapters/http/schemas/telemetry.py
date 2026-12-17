@@ -61,12 +61,28 @@ from ....domain.sensors.conductivity import (
     CONDUCTIVITY_MIN_US_CM,
 )
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from ....domain.shared.telemetry_family import TelemetryResultFamily
 
 
-class TemperatureReadingCreate(BaseModel):
+class SensorReadingCreateBase(BaseModel):
+    @field_validator("device_id", check_fields=False)
+    @classmethod
+    def device_id_must_not_be_blank(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("Device ID must not be blank")
+        return value
+
+    @field_validator("sensor_id", check_fields=False)
+    @classmethod
+    def sensor_id_must_not_be_blank(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("Sensor ID must not be blank")
+        return value
+
+
+class TemperatureReadingCreate(SensorReadingCreateBase):
     temperature_celsius: float = Field(
         ge=SEA_TEMPERATURE_MIN_CELSIUS,
         le=SEA_TEMPERATURE_MAX_CELSIUS,
@@ -85,7 +101,7 @@ class TemperatureReading(TemperatureReadingCreate):
     model_config = {"from_attributes": True}
 
 
-class PressureReadingCreate(BaseModel):
+class PressureReadingCreate(SensorReadingCreateBase):
     pressure_kpa: float = Field(ge=WATER_PRESSURE_MIN_KPA, le=WATER_PRESSURE_MAX_KPA)
     sensor_channel: SensorChannel = "A"
     device_id: str | None = Field(default=None, min_length=DEVICE_ID_MIN_LENGTH, max_length=DEVICE_ID_MAX_LENGTH)
@@ -101,7 +117,7 @@ class PressureReading(PressureReadingCreate):
     model_config = {"from_attributes": True}
 
 
-class SalinityReadingCreate(BaseModel):
+class SalinityReadingCreate(SensorReadingCreateBase):
     salinity_psu: float = Field(ge=SALINITY_MIN_PSU, le=SALINITY_MAX_PSU)
     sensor_channel: SensorChannel = "A"
     device_id: str | None = Field(default=None, min_length=DEVICE_ID_MIN_LENGTH, max_length=DEVICE_ID_MAX_LENGTH)
@@ -117,7 +133,7 @@ class SalinityReading(SalinityReadingCreate):
     model_config = {"from_attributes": True}
 
 
-class ImuReadingCreate(BaseModel):
+class ImuReadingCreate(SensorReadingCreateBase):
     acceleration_x_mps2: float = Field(ge=IMU_ACCELERATION_MIN_MPS2, le=IMU_ACCELERATION_MAX_MPS2)
     acceleration_y_mps2: float = Field(ge=IMU_ACCELERATION_MIN_MPS2, le=IMU_ACCELERATION_MAX_MPS2)
     acceleration_z_mps2: float = Field(ge=IMU_ACCELERATION_MIN_MPS2, le=IMU_ACCELERATION_MAX_MPS2)
@@ -147,7 +163,7 @@ class ImuReading(ImuReadingCreate):
     model_config = {"from_attributes": True}
 
 
-class AmbientLightReadingCreate(BaseModel):
+class AmbientLightReadingCreate(SensorReadingCreateBase):
     illuminance_lux: float = Field(
         ge=AMBIENT_LIGHT_MIN_LUX,
         le=AMBIENT_LIGHT_MAX_LUX,
@@ -166,7 +182,7 @@ class AmbientLightReading(AmbientLightReadingCreate):
     model_config = {"from_attributes": True}
 
 
-class WindReadingCreate(BaseModel):
+class WindReadingCreate(SensorReadingCreateBase):
     wind_speed_mps: float = Field(
         ge=WIND_SPEED_MIN_MPS,
         le=WIND_SPEED_MAX_MPS,
@@ -189,7 +205,7 @@ class WindReading(WindReadingCreate):
     model_config = {"from_attributes": True}
 
 
-class MarineCurrentReadingCreate(BaseModel):
+class MarineCurrentReadingCreate(SensorReadingCreateBase):
     current_speed_mps: float = Field(
         ge=MARINE_CURRENT_SPEED_MIN_MPS,
         le=MARINE_CURRENT_SPEED_MAX_MPS,
@@ -212,7 +228,7 @@ class MarineCurrentReading(MarineCurrentReadingCreate):
     model_config = {"from_attributes": True}
 
 
-class TurbidityReadingCreate(BaseModel):
+class TurbidityReadingCreate(SensorReadingCreateBase):
     turbidity_ntu: float = Field(ge=TURBIDITY_MIN_NTU, le=TURBIDITY_MAX_NTU)
     sensor_channel: SensorChannel = "A"
     device_id: str | None = Field(default=None, min_length=DEVICE_ID_MIN_LENGTH, max_length=DEVICE_ID_MAX_LENGTH)
@@ -228,7 +244,7 @@ class TurbidityReading(TurbidityReadingCreate):
     model_config = {"from_attributes": True}
 
 
-class DissolvedOxygenReadingCreate(BaseModel):
+class DissolvedOxygenReadingCreate(SensorReadingCreateBase):
     dissolved_oxygen_mg_l: float = Field(
         ge=DISSOLVED_OXYGEN_MIN_MG_L,
         le=DISSOLVED_OXYGEN_MAX_MG_L,
@@ -247,7 +263,7 @@ class DissolvedOxygenReading(DissolvedOxygenReadingCreate):
     model_config = {"from_attributes": True}
 
 
-class PHReadingCreate(BaseModel):
+class PHReadingCreate(SensorReadingCreateBase):
     ph: float = Field(ge=PH_MIN, le=PH_MAX)
     sensor_channel: SensorChannel = "A"
     device_id: str | None = Field(default=None, min_length=DEVICE_ID_MIN_LENGTH, max_length=DEVICE_ID_MAX_LENGTH)
@@ -263,7 +279,7 @@ class PHReading(PHReadingCreate):
     model_config = {"from_attributes": True}
 
 
-class ConductivityReadingCreate(BaseModel):
+class ConductivityReadingCreate(SensorReadingCreateBase):
     conductivity_us_cm: float = Field(
         ge=CONDUCTIVITY_MIN_US_CM,
         le=CONDUCTIVITY_MAX_US_CM,
@@ -282,7 +298,7 @@ class ConductivityReading(ConductivityReadingCreate):
     model_config = {"from_attributes": True}
 
 
-class ChlorophyllAReadingCreate(BaseModel):
+class ChlorophyllAReadingCreate(SensorReadingCreateBase):
     chlorophyll_a_ug_l: float = Field(
         ge=CHLOROPHYLL_A_MIN_UG_L,
         le=CHLOROPHYLL_A_MAX_UG_L,
@@ -301,7 +317,7 @@ class ChlorophyllAReading(ChlorophyllAReadingCreate):
     model_config = {"from_attributes": True}
 
 
-class RainfallReadingCreate(BaseModel):
+class RainfallReadingCreate(SensorReadingCreateBase):
     rainfall_mm_h: float = Field(
         ge=RAINFALL_MIN_MM_H,
         le=RAINFALL_MAX_MM_H,
@@ -320,7 +336,7 @@ class RainfallReading(RainfallReadingCreate):
     model_config = {"from_attributes": True}
 
 
-class HumidityReadingCreate(BaseModel):
+class HumidityReadingCreate(SensorReadingCreateBase):
     humidity_percent: float = Field(
         ge=HUMIDITY_MIN_PERCENT,
         le=HUMIDITY_MAX_PERCENT,
@@ -339,7 +355,7 @@ class HumidityReading(HumidityReadingCreate):
     model_config = {"from_attributes": True}
 
 
-class AirTemperatureReadingCreate(BaseModel):
+class AirTemperatureReadingCreate(SensorReadingCreateBase):
     air_temperature_celsius: float = Field(
         ge=AIR_TEMPERATURE_MIN_CELSIUS,
         le=AIR_TEMPERATURE_MAX_CELSIUS,
@@ -358,7 +374,7 @@ class AirTemperatureReading(AirTemperatureReadingCreate):
     model_config = {"from_attributes": True}
 
 
-class AtmosphericPressureReadingCreate(BaseModel):
+class AtmosphericPressureReadingCreate(SensorReadingCreateBase):
     atmospheric_pressure_kpa: float = Field(
         ge=ATMOSPHERIC_PRESSURE_MIN_KPA,
         le=ATMOSPHERIC_PRESSURE_MAX_KPA,
@@ -377,7 +393,7 @@ class AtmosphericPressureReading(AtmosphericPressureReadingCreate):
     model_config = {"from_attributes": True}
 
 
-class AcousticAltimeterReadingCreate(BaseModel):
+class AcousticAltimeterReadingCreate(SensorReadingCreateBase):
     depth_meters: float = Field(
         ge=ACOUSTIC_ALTIMETER_MIN_DEPTH_METERS,
         le=ACOUSTIC_ALTIMETER_MAX_DEPTH_METERS,
@@ -396,7 +412,7 @@ class AcousticAltimeterReading(AcousticAltimeterReadingCreate):
     model_config = {"from_attributes": True}
 
 
-class UnderwaterAcousticReadingCreate(BaseModel):
+class UnderwaterAcousticReadingCreate(SensorReadingCreateBase):
     echo_intensity_db: float = Field(
         ge=UNDERWATER_ACOUSTIC_MIN_ECHO_INTENSITY_DB,
         le=UNDERWATER_ACOUSTIC_MAX_ECHO_INTENSITY_DB,
