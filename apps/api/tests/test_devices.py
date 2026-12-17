@@ -81,6 +81,22 @@ def test_buoy_registration_trims_outer_name_whitespace(client):
     assert response.json()["name"] == "North buoy"
 
 
+def test_device_registration_trims_identifier_and_firmware_version(client):
+    buoy_id = client.post("/api/v1/buoys", json={"name": "Trimmed device"}).json()["id"]
+    response = client.post(
+        f"/api/v1/buoys/{buoy_id}/devices",
+        json={
+            "device_id": " unit-a ",
+            "sensor_channel": "A",
+            "firmware_version": " v1.2 ",
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["device_id"] == "unit-a"
+    assert response.json()["firmware_version"] == "v1.2"
+
+
 def test_device_status_cannot_be_changed_from_another_buoy(client):
     owner = client.post("/api/v1/buoys", json={"name": "Owner"}).json()["id"]
     other = client.post("/api/v1/buoys", json={"name": "Other"}).json()["id"]

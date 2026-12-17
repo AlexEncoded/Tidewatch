@@ -4,6 +4,7 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from app.adapters.http.schemas import telemetry
+from app.adapters.http.schemas.telemetry import TemperatureReadingCreate
 
 
 SENSOR_READING_SCHEMAS = tuple(
@@ -22,3 +23,16 @@ def test_sensor_reading_schemas_reject_blank_optional_identifiers(schema, field)
         schema(**{field: "   "})
 
     assert any(issue["loc"] == (field,) for issue in error.value.errors())
+
+
+def test_temperature_schema_trims_optional_metadata_values():
+    reading = TemperatureReadingCreate(
+        temperature_celsius=18.5,
+        device_id=" device-a ",
+        sensor_id=" sensor-a ",
+        firmware_version=" v1.2 ",
+    )
+
+    assert reading.device_id == "device-a"
+    assert reading.sensor_id == "sensor-a"
+    assert reading.firmware_version == "v1.2"

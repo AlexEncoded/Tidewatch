@@ -61,31 +61,31 @@ from ....domain.sensors.conductivity import (
     CONDUCTIVITY_MIN_US_CM,
 )
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, ValidationInfo, field_validator
 
 from ....domain.shared.telemetry_family import TelemetryResultFamily
 
 
 class SensorReadingCreateBase(BaseModel):
-    @field_validator("device_id", check_fields=False)
+    @field_validator(
+        "device_id",
+        "sensor_id",
+        "firmware_version",
+        mode="before",
+        check_fields=False,
+    )
     @classmethod
-    def device_id_must_not_be_blank(cls, value: str | None) -> str | None:
-        if value is not None and not value.strip():
-            raise ValueError("Device ID must not be blank")
-        return value
-
-    @field_validator("sensor_id", check_fields=False)
-    @classmethod
-    def sensor_id_must_not_be_blank(cls, value: str | None) -> str | None:
-        if value is not None and not value.strip():
-            raise ValueError("Sensor ID must not be blank")
-        return value
-
-    @field_validator("firmware_version", check_fields=False)
-    @classmethod
-    def firmware_version_must_not_be_blank(cls, value: str | None) -> str | None:
-        if value is not None and not value.strip():
-            raise ValueError("Firmware version must not be blank")
+    def normalize_optional_metadata(cls, value: object, info: ValidationInfo) -> object:
+        if value is None or not isinstance(value, str):
+            return value
+        value = value.strip()
+        if not value:
+            labels = {
+                "device_id": "Device ID",
+                "sensor_id": "Sensor ID",
+                "firmware_version": "Firmware version",
+            }
+            raise ValueError(f"{labels[info.field_name]} must not be blank")
         return value
 
 

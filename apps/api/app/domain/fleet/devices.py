@@ -33,24 +33,26 @@ class DeviceRegistrationCommand:
     firmware_version: str | None = None
 
     def __post_init__(self) -> None:
-        if not self.device_id.strip():
+        normalized_device_id = self.device_id.strip()
+        if not normalized_device_id:
             raise ValueError("Device ID must not be blank")
-        if not DEVICE_ID_MIN_LENGTH <= len(self.device_id) <= DEVICE_ID_MAX_LENGTH:
+        if not DEVICE_ID_MIN_LENGTH <= len(normalized_device_id) <= DEVICE_ID_MAX_LENGTH:
             raise ValueError(
                 f"Device ID must contain between {DEVICE_ID_MIN_LENGTH} "
                 f"and {DEVICE_ID_MAX_LENGTH} characters"
             )
+        object.__setattr__(self, "device_id", normalized_device_id)
         if self.sensor_channel not in ("A", "B"):
             raise ValueError("Device sensor channel must be A or B")
-        if self.firmware_version is not None and not self.firmware_version.strip():
-            raise ValueError("Firmware version must not be blank")
-        if (
-            self.firmware_version is not None
-            and len(self.firmware_version) > DEVICE_FIRMWARE_MAX_LENGTH
-        ):
-            raise ValueError(
-                f"Firmware version must contain at most {DEVICE_FIRMWARE_MAX_LENGTH} characters"
-            )
+        if self.firmware_version is not None:
+            normalized_firmware_version = self.firmware_version.strip()
+            if not normalized_firmware_version:
+                raise ValueError("Firmware version must not be blank")
+            if len(normalized_firmware_version) > DEVICE_FIRMWARE_MAX_LENGTH:
+                raise ValueError(
+                    f"Firmware version must contain at most {DEVICE_FIRMWARE_MAX_LENGTH} characters"
+                )
+            object.__setattr__(self, "firmware_version", normalized_firmware_version)
 
 
 @dataclass(frozen=True)

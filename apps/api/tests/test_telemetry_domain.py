@@ -121,6 +121,21 @@ def test_sensor_snapshot_accepts_provenance_at_contract_limits() -> None:
     assert len(snapshot.firmware_version or "") == 50
 
 
+def test_sensor_snapshot_trims_optional_provenance_values() -> None:
+    snapshot = SalinityTelemetrySnapshot(
+        buoy_id="buoy-1",
+        salinity_psu=35,
+        measured_at=datetime.now(timezone.utc),
+        device_id=" device-a ",
+        sensor_id=" sensor-a ",
+        firmware_version=" v1.2 ",
+    )
+
+    assert snapshot.device_id == "device-a"
+    assert snapshot.sensor_id == "sensor-a"
+    assert snapshot.firmware_version == "v1.2"
+
+
 @pytest.mark.parametrize("salinity_psu", [-0.01, 45.01])
 def test_salinity_snapshot_rejects_values_outside_domain_range(
     salinity_psu: float,

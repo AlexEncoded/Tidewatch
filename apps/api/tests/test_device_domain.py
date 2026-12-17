@@ -111,6 +111,13 @@ def test_device_status_command_rejects_unknown_status() -> None:
         DeviceStatusCommand("retired")
 
 
+def test_device_registration_command_trims_identifier_and_firmware_version() -> None:
+    command = DeviceRegistrationCommand(" unit-a ", "A", " v1.2 ")
+
+    assert command.device_id == "unit-a"
+    assert command.firmware_version == "v1.2"
+
+
 def test_device_listing_application_service_returns_domain_snapshots() -> None:
     registered_at = datetime(2026, 9, 24, tzinfo=timezone.utc)
     expected = DeviceSnapshot(

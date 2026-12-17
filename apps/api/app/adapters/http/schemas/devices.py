@@ -18,17 +18,23 @@ class DeviceCreate(BaseModel):
     sensor_channel: SensorChannel
     firmware_version: str | None = Field(default=None, max_length=DEVICE_FIRMWARE_MAX_LENGTH)
 
-    @field_validator("device_id")
+    @field_validator("device_id", mode="before")
     @classmethod
-    def device_id_must_not_be_blank(cls, value: str) -> str:
-        if not value.strip():
+    def device_id_must_not_be_blank(cls, value: object) -> object:
+        if not isinstance(value, str):
+            return value
+        value = value.strip()
+        if not value:
             raise ValueError("Device ID must not be blank")
         return value
 
-    @field_validator("firmware_version")
+    @field_validator("firmware_version", mode="before")
     @classmethod
-    def firmware_version_must_not_be_blank(cls, value: str | None) -> str | None:
-        if value is not None and not value.strip():
+    def firmware_version_must_not_be_blank(cls, value: object) -> object:
+        if value is None or not isinstance(value, str):
+            return value
+        value = value.strip()
+        if not value:
             raise ValueError("Firmware version must not be blank")
         return value
 
