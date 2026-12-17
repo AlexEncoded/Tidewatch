@@ -76,13 +76,15 @@ class BuoyRegistrationCommand:
     longitude: float | None = None
 
     def __post_init__(self) -> None:
-        if not self.name.strip():
+        normalized_name = self.name.strip()
+        if not normalized_name:
             raise ValueError("Buoy name must not be blank")
-        if not BUOY_NAME_MIN_LENGTH <= len(self.name) <= BUOY_NAME_MAX_LENGTH:
+        if not BUOY_NAME_MIN_LENGTH <= len(normalized_name) <= BUOY_NAME_MAX_LENGTH:
             raise ValueError(
                 f"Buoy name must contain between {BUOY_NAME_MIN_LENGTH} "
                 f"and {BUOY_NAME_MAX_LENGTH} characters"
             )
+        object.__setattr__(self, "name", normalized_name)
         if (self.latitude is None) != (self.longitude is None):
             raise ValueError("Latitude and longitude must be provided together")
         if self.latitude is not None and not LATITUDE_MIN <= self.latitude <= LATITUDE_MAX:

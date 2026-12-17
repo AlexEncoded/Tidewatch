@@ -33,6 +33,12 @@ def test_registration_assigns_generated_identity_and_persists_domain_snapshot():
     assert registrar.buoy is buoy
 
 
+def test_registration_command_trims_buoy_name():
+    command = BuoyRegistrationCommand("  North buoy \n")
+
+    assert command.name == "North buoy"
+
+
 def test_registration_publishes_initial_heartbeat_after_persisting():
     events = []
 

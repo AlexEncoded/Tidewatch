@@ -2,7 +2,7 @@
 
 from datetime import datetime, timezone
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from ....domain.fleet.buoy import (
     BUOY_NAME_MAX_LENGTH,
@@ -32,6 +32,11 @@ class BuoyCreate(BaseModel):
     name: str = Field(min_length=BUOY_NAME_MIN_LENGTH, max_length=BUOY_NAME_MAX_LENGTH)
     latitude: float | None = Field(default=None, ge=LATITUDE_MIN, le=LATITUDE_MAX)
     longitude: float | None = Field(default=None, ge=LONGITUDE_MIN, le=LONGITUDE_MAX)
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def trim_name(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
 
 
 class BuoyStatusUpdate(BaseModel):

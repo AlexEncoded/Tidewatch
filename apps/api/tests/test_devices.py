@@ -74,6 +74,13 @@ def test_device_registration_rejects_blank_identifiers(client, payload):
     assert response.status_code == 422
 
 
+def test_buoy_registration_trims_outer_name_whitespace(client):
+    response = client.post("/api/v1/buoys", json={"name": "  North buoy  "})
+
+    assert response.status_code == 201
+    assert response.json()["name"] == "North buoy"
+
+
 def test_device_status_cannot_be_changed_from_another_buoy(client):
     owner = client.post("/api/v1/buoys", json={"name": "Owner"}).json()["id"]
     other = client.post("/api/v1/buoys", json={"name": "Other"}).json()["id"]
