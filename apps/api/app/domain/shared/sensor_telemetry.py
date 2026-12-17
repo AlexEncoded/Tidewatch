@@ -40,10 +40,13 @@ class SensorTelemetrySnapshot:
             if len(sensor_id) > SENSOR_ID_MAX_LENGTH:
                 raise ValueError(f"Sensor ID must be at most {SENSOR_ID_MAX_LENGTH} characters")
         firmware_version = getattr(self, "firmware_version", None)
-        if firmware_version is not None and len(firmware_version) > DEVICE_FIRMWARE_MAX_LENGTH:
-            raise ValueError(
-                f"Firmware version must be at most {DEVICE_FIRMWARE_MAX_LENGTH} characters"
-            )
+        if firmware_version is not None:
+            if not firmware_version.strip():
+                raise ValueError("Firmware version must not be blank")
+            if len(firmware_version) > DEVICE_FIRMWARE_MAX_LENGTH:
+                raise ValueError(
+                    f"Firmware version must be at most {DEVICE_FIRMWARE_MAX_LENGTH} characters"
+                )
 
 
 def _validate_device_id(device_id: str | None) -> None:

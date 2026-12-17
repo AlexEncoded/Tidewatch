@@ -16,7 +16,7 @@ SENSOR_READING_SCHEMAS = tuple(
 
 
 @pytest.mark.parametrize("schema", SENSOR_READING_SCHEMAS, ids=lambda model: model.__name__)
-@pytest.mark.parametrize("field", ["device_id", "sensor_id"])
+@pytest.mark.parametrize("field", ["device_id", "sensor_id", "firmware_version"])
 def test_sensor_reading_schemas_reject_blank_optional_identifiers(schema, field):
     with pytest.raises(ValidationError) as error:
         schema(**{field: "   "})

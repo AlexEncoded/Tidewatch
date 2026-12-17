@@ -42,6 +42,8 @@ class DeviceRegistrationCommand:
             )
         if self.sensor_channel not in ("A", "B"):
             raise ValueError("Device sensor channel must be A or B")
+        if self.firmware_version is not None and not self.firmware_version.strip():
+            raise ValueError("Firmware version must not be blank")
         if (
             self.firmware_version is not None
             and len(self.firmware_version) > DEVICE_FIRMWARE_MAX_LENGTH

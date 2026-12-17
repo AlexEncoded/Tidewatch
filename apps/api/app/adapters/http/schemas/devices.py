@@ -25,6 +25,13 @@ class DeviceCreate(BaseModel):
             raise ValueError("Device ID must not be blank")
         return value
 
+    @field_validator("firmware_version")
+    @classmethod
+    def firmware_version_must_not_be_blank(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("Firmware version must not be blank")
+        return value
+
 
 class DeviceStatusUpdate(BaseModel):
     status: DeviceOperationalStatus

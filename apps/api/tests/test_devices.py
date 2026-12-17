@@ -56,12 +56,19 @@ def test_registration_handles_conflict_after_precheck(client, monkeypatch, same_
     assert len(client.get(path).json()) == 1
 
 
-def test_device_registration_rejects_whitespace_only_id(client):
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"device_id": "   ", "sensor_channel": "A"},
+        {"device_id": "unit-a", "sensor_channel": "A", "firmware_version": "   "},
+    ],
+)
+def test_device_registration_rejects_blank_identifiers(client, payload):
     buoy_id = client.post("/api/v1/buoys", json={"name": "Whitespace ID"}).json()["id"]
 
     response = client.post(
         f"/api/v1/buoys/{buoy_id}/devices",
-        json={"device_id": "   ", "sensor_channel": "A"},
+        json=payload,
     )
 
     assert response.status_code == 422
