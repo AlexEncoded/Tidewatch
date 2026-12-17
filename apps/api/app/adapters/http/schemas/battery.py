@@ -5,11 +5,12 @@ from ....domain.shared.analysis import AnalysisConfidence
 from ....domain.shared.battery import BATTERY_MAX_PERCENT, BATTERY_MIN_PERCENT
 from ....domain.sensors.battery_health import BatteryHealthStatus
 from ....domain.shared.device import DEVICE_ID_MAX_LENGTH, DEVICE_ID_MIN_LENGTH, SensorChannel
+from .base import MeasuredAtSchema
 
 from pydantic import BaseModel, Field
 
 
-class BatteryReadingCreate(BaseModel):
+class BatteryReadingCreate(MeasuredAtSchema):
     battery_percent: float = Field(
         ge=BATTERY_MIN_PERCENT,
         le=BATTERY_MAX_PERCENT,

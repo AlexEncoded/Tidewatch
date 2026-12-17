@@ -26,6 +26,7 @@ from ....domain.shared.location import (
     GNSS_VELOCITY_MAX_MPS,
     GNSS_VELOCITY_MIN_MPS,
 )
+from .base import MeasuredAtSchema
 
 
 class BuoyCreate(BaseModel):
@@ -43,7 +44,7 @@ class BuoyStatusUpdate(BaseModel):
     status: BuoyOperationalStatus
 
 
-class BuoyLocationUpdate(BaseModel):
+class BuoyLocationUpdate(MeasuredAtSchema):
     latitude: float = Field(ge=LATITUDE_MIN, le=LATITUDE_MAX)
     longitude: float = Field(ge=LONGITUDE_MIN, le=LONGITUDE_MAX)
 

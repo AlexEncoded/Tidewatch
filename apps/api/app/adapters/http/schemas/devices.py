@@ -11,6 +11,7 @@ from ....domain.shared.device import (
     DeviceOperationalStatus,
     SensorChannel,
 )
+from .base import MeasuredAtSchema
 
 
 class DeviceCreate(BaseModel):
@@ -43,13 +44,13 @@ class DeviceStatusUpdate(BaseModel):
     status: DeviceOperationalStatus
 
 
-class DeviceRuntimeTelemetry(BaseModel):
+class DeviceRuntimeTelemetry(MeasuredAtSchema):
     cpu_usage_percent: float = Field(ge=0, le=100)
     memory_usage_percent: float = Field(ge=0, le=100)
     measured_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
-class DeviceCommunicationTelemetry(BaseModel):
+class DeviceCommunicationTelemetry(MeasuredAtSchema):
     packet_loss_percent: float | None = Field(default=None, ge=0, le=100)
     round_trip_latency_ms: float | None = Field(default=None, ge=0, le=600_000)
     signal_strength_dbm: float | None = Field(default=None, ge=-150, le=0)

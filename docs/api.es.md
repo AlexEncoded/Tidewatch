@@ -11,9 +11,10 @@ Las lecturas ambientales de temperatura, presión y salinidad incluyen
 `measured_at`, `sensor_channel` (`A` o `B`), `sensor_id`,
 `firmware_version` y `quality` (`good`, `suspect` o `invalid`).
 `sensor_id` y `firmware_version` son opcionales para conservar compatibilidad
-con dispositivos antiguos. Un `measured_at` sin desplazamiento horario se
-interpreta como UTC. Las lecturas de batería usan `device_id` (`A` o `B`) y las
-posiciones usan `measured_at`.
+con dispositivos antiguos. Los timestamps de medición sin desplazamiento
+horario se interpretan como UTC en lecturas de sensores, batería, estado y
+comunicación de dispositivos, y posiciones. Las lecturas de batería usan
+`device_id` (`A` o `B`) y las posiciones usan `measured_at`.
 
 Las lecturas `invalid` se conservan para auditoría, pero no participan en los
 análisis de tendencia, oleaje ni generación de alertas.

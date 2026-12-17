@@ -11,7 +11,8 @@ Environmental temperature, pressure, and salinity readings include
 `measured_at`, `sensor_channel` (`A` or `B`), `sensor_id`,
 `firmware_version`, and `quality` (`good`, `suspect`, or `invalid`).
 `sensor_id` and `firmware_version` are optional for compatibility with older
-devices. A `measured_at` timestamp without a UTC offset is interpreted as UTC.
+devices. Measurement timestamps without a UTC offset are interpreted as UTC
+for sensor, battery, device-health, communication, and location readings.
 Battery readings use `device_id` (`A` or `B`), and locations use `measured_at`.
 
 `invalid` readings are retained for auditing but are excluded from trend and

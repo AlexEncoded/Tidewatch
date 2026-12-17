@@ -10,6 +10,7 @@ from .device import (
     VALID_SENSOR_CHANNELS,
 )
 from .percentages import validate_percentage
+from .time_rules import assume_utc_if_naive
 
 BATTERY_MIN_PERCENT = 0
 BATTERY_MAX_PERCENT = 100
@@ -26,6 +27,7 @@ class BatteryTelemetrySnapshot:
     physical_device_id: str | None = None
 
     def __post_init__(self) -> None:
+        object.__setattr__(self, "measured_at", assume_utc_if_naive(self.measured_at))
         if self.physical_device_id is not None and not (
             DEVICE_ID_MIN_LENGTH
             <= len(self.physical_device_id)

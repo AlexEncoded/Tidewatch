@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from .device import DEVICE_ID_MAX_LENGTH, DEVICE_ID_MIN_LENGTH
+from .time_rules import assume_utc_if_naive
 
 LATITUDE_MIN = -90
 LATITUDE_MAX = 90
@@ -40,6 +41,7 @@ class LocationTelemetrySnapshot:
     device_id: str | None = None
 
     def __post_init__(self) -> None:
+        object.__setattr__(self, "measured_at", assume_utc_if_naive(self.measured_at))
         if self.device_id is not None and not (
             DEVICE_ID_MIN_LENGTH <= len(self.device_id) <= DEVICE_ID_MAX_LENGTH
         ):

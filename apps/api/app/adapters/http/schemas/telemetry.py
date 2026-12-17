@@ -64,16 +64,10 @@ from ....domain.sensors.conductivity import (
 from pydantic import BaseModel, Field, ValidationInfo, field_validator
 
 from ....domain.shared.telemetry_family import TelemetryResultFamily
+from .base import MeasuredAtSchema
 
 
-class SensorReadingCreateBase(BaseModel):
-    @field_validator("measured_at", mode="after", check_fields=False)
-    @classmethod
-    def measured_at_defaults_to_utc(cls, value: datetime) -> datetime:
-        if value.tzinfo is None or value.utcoffset() is None:
-            return value.replace(tzinfo=timezone.utc)
-        return value
-
+class SensorReadingCreateBase(MeasuredAtSchema):
     @field_validator(
         "device_id",
         "sensor_id",
