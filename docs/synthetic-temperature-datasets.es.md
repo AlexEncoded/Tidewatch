@@ -102,6 +102,10 @@ Es un experimento pequeño con datos sintéticos, no un pronóstico operativo. E
 informe registra coeficientes y cantidad de muestras train, además de la versión
 y semilla del dataset sintético.
 
+`model_artifact.sha256` identifica el JSON canónico con la definición y los
+coeficientes ajustados. Permite identificar el modelo por separado del dataset
+y se reproduce cuando el entrenamiento produce la misma salida.
+
 Cada ventana incluye versión de esquema, tamaño y horizonte. El informe calcula
 el SHA-256 exacto del JSON Lines y deriva un ID estable del experimento a partir
 de esa huella y la definición del modelo ajustado. Repetir la ejecución sobre el

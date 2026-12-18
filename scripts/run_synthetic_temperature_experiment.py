@@ -98,12 +98,22 @@ def run_synthetic_temperature_experiment(
             "sha256": dataset_sha256,
         }
         report["experiment_configuration"] = configuration
+        model_sha256 = hashlib.sha256(
+            json.dumps(
+                report["model"], sort_keys=True, separators=(",", ":")
+            ).encode("utf-8")
+        ).hexdigest()
+        report["model_artifact"] = {
+            "format": "tidewatch-linear-model-json-v1",
+            "sha256": model_sha256,
+        }
         report["experiment_id"] = hashlib.sha256(
             json.dumps(
                 {
                     "dataset_sha256": dataset_sha256,
                     "configuration": configuration,
                     "window_experiment_id": report["experiment_id"],
+                    "model_sha256": model_sha256,
                 },
                 sort_keys=True,
                 separators=(",", ":"),

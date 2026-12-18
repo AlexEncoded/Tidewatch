@@ -121,6 +121,15 @@ def test_end_to_end_experiment_is_reproducible(tmp_path: Path) -> None:
             "format": "synthetic-temperature-csv-v2",
             "sha256": hashlib.sha256(dataset.read_bytes()).hexdigest(),
         }
+        model_sha256 = hashlib.sha256(
+            json.dumps(
+                report["model"], sort_keys=True, separators=(",", ":")
+            ).encode("utf-8")
+        ).hexdigest()
+        assert report["model_artifact"] == {
+            "format": "tidewatch-linear-model-json-v1",
+            "sha256": model_sha256,
+        }
         assert report["window_artifact"]["window_size"] == 4
         assert report["window_artifact"]["horizon"] == 2
         assert report["metrics"]["train"]["samples"] == 44

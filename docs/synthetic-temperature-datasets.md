@@ -99,6 +99,10 @@ This is a small synthetic-data experiment, not an operational forecast. The
 report records the model coefficients and training sample count, plus the
 synthetic dataset version and seed.
 
+`model_artifact.sha256` fingerprints the canonical JSON model definition and
+fitted coefficients. It identifies the model payload independently from the
+dataset while remaining reproducible for identical training output.
+
 Each window row includes a schema version, window size, and forecast horizon.
 The evaluation report hashes the exact JSON Lines artifact and derives a stable
 experiment ID from that hash and the fitted model definition. Re-running the
