@@ -41,6 +41,7 @@ def test_failed_experiment_preserves_published_artifacts(
         "temperature.csv",
         "temperature-windows.jsonl",
         "temperature-evaluation.json",
+        "temperature-manifest.json",
     )
     for artifact_name in artifact_names:
         (output_dir / artifact_name).write_text(
@@ -106,7 +107,9 @@ def test_end_to_end_experiment_is_reproducible(tmp_path: Path) -> None:
         dataset = output_dir / "temperature.csv"
         windows = output_dir / "temperature-windows.jsonl"
         report_path = output_dir / "temperature-evaluation.json"
+        manifest_path = output_dir / "temperature-manifest.json"
         report = json.loads(report_path.read_text(encoding="utf-8"))
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         assert report["data_origin"] == "synthetic"
         assert report["experiment_configuration"] == {
             "seed": 42,
@@ -130,6 +133,18 @@ def test_end_to_end_experiment_is_reproducible(tmp_path: Path) -> None:
             "format": "tidewatch-linear-model-json-v1",
             "sha256": model_sha256,
         }
+        assert manifest["artifact_manifest_schema_version"] == 1
+        assert manifest["experiment_id"] == report["experiment_id"]
+        assert manifest["model_artifact"] == report["model_artifact"]
+        assert manifest["artifacts"]["dataset"]["sha256"] == hashlib.sha256(
+            dataset.read_bytes()
+        ).hexdigest()
+        assert manifest["artifacts"]["windows"]["sha256"] == hashlib.sha256(
+            windows.read_bytes()
+        ).hexdigest()
+        assert manifest["artifacts"]["report"]["sha256"] == hashlib.sha256(
+            report_path.read_bytes()
+        ).hexdigest()
         assert report["window_artifact"]["window_size"] == 4
         assert report["window_artifact"]["horizon"] == 2
         assert report["metrics"]["train"]["samples"] == 44
@@ -141,6 +156,13 @@ def test_end_to_end_experiment_is_reproducible(tmp_path: Path) -> None:
             "windows_emitted": 60,
         }
         assert len(windows.read_text(encoding="utf-8").splitlines()) == 60
-        reports.append((dataset.read_bytes(), windows.read_bytes(), report_path.read_bytes()))
+        reports.append(
+            (
+                dataset.read_bytes(),
+                windows.read_bytes(),
+                report_path.read_bytes(),
+                manifest_path.read_bytes(),
+            )
+        )
 
     assert reports[0] == reports[1]

@@ -54,6 +54,7 @@ def run_synthetic_temperature_experiment(
         "dataset_path": output_dir / "temperature.csv",
         "windows_path": output_dir / "temperature-windows.jsonl",
         "report_path": output_dir / "temperature-evaluation.json",
+        "manifest_path": output_dir / "temperature-manifest.json",
     }
     with tempfile.TemporaryDirectory(
         prefix=".temperature-experiment-", dir=output_dir
@@ -62,6 +63,7 @@ def run_synthetic_temperature_experiment(
         dataset_path = staging_dir / final_paths["dataset_path"].name
         windows_path = staging_dir / final_paths["windows_path"].name
         report_path = staging_dir / final_paths["report_path"].name
+        manifest_path = staging_dir / final_paths["manifest_path"].name
 
         row_count = write_synthetic_temperature_dataset(
             dataset_path,
@@ -122,9 +124,39 @@ def run_synthetic_temperature_experiment(
         report["window_generation"] = asdict(window_stats)
         with report_path.open("w", encoding="utf-8", newline="\n") as destination:
             destination.write(json.dumps(report, indent=2, sort_keys=True) + "\n")
+        manifest = {
+            "artifact_manifest_schema_version": 1,
+            "experiment_id": report["experiment_id"],
+            "artifacts": {
+                "dataset": {
+                    "path": final_paths["dataset_path"].name,
+                    **report["dataset_artifact"],
+                },
+                "windows": {
+                    "path": final_paths["windows_path"].name,
+                    **report["window_artifact"],
+                },
+                "report": {
+                    "path": final_paths["report_path"].name,
+                    "format": (
+                        "temperature-evaluation-json-v"
+                        f"{report['experiment_report_schema_version']}"
+                    ),
+                    "sha256": _sha256_file(report_path),
+                },
+            },
+            "model_artifact": report["model_artifact"],
+        }
+        with manifest_path.open("w", encoding="utf-8", newline="\n") as destination:
+            destination.write(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
 
         # Publish only after every artifact has been generated and validated.
-        for key in ("dataset_path", "windows_path", "report_path"):
+        for key in (
+            "dataset_path",
+            "windows_path",
+            "report_path",
+            "manifest_path",
+        ):
             (staging_dir / final_paths[key].name).replace(final_paths[key])
 
     return {
@@ -174,6 +206,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         f"experiment_id={result['experiment_id']}"
     )
     print(f"Report: {result['report_path']}")
+    print(f"Manifest: {result['manifest_path']}")
     return 0
 
 

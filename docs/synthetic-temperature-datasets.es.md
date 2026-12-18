@@ -46,8 +46,9 @@ python scripts/run_synthetic_temperature_experiment.py \
   --horizon 1
 ```
 
-El directorio contiene el CSV sintético, las ventanas JSON Lines y el informe
-JSON. Repetir el comando con las mismas opciones reproduce los tres archivos.
+El directorio contiene el CSV sintético, las ventanas JSON Lines, el informe
+JSON y `temperature-manifest.json`. Repetir el comando con las mismas opciones
+reproduce los cuatro archivos.
 El informe guarda el SHA-256 del CSV original además de la huella de las
 ventanas; el ID integral del experimento incluye ambos artefactos y el modelo.
 El hash se calcula por bloques acotados y se vuelve a comprobar alrededor de la
@@ -57,6 +58,9 @@ publica cuando terminan correctamente la generación y la evaluación, conservan
 el experimento anterior si falla una fase.
 El informe guarda también la configuración completa de generación y ventanas,
 con la hora inicial normalizada a UTC; el ID incluye esos parámetros.
+El manifiesto enumera el dataset, las ventanas, el informe y la huella del
+modelo con sus formatos y hashes SHA-256, para verificar los artefactos copiados
+frente a un mismo ID reproducible de experimento.
 Los informes de evaluación incluyen `experiment_report_schema_version` para
 distinguir cambios de formato de las versiones del modelo y las ventanas.
 

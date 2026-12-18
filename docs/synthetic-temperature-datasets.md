@@ -45,8 +45,9 @@ python scripts/run_synthetic_temperature_experiment.py \
   --horizon 1
 ```
 
-The directory contains the synthetic CSV, JSON Lines windows, and evaluation
-JSON. Repeating the command with the same options reproduces all three files.
+The directory contains the synthetic CSV, JSON Lines windows, evaluation JSON,
+and `temperature-manifest.json`. Repeating the command with the same options
+reproduces all four files.
 The report records the source CSV SHA-256 as well as the window artifact hash;
 the end-to-end experiment ID includes both artifacts and the fitted model. The
 source hash is computed in bounded chunks and checked around window generation
@@ -55,6 +56,9 @@ temporary directory and publishes them only after generation and evaluation
 succeed, preserving an earlier experiment if a stage fails. The report also
 stores the full generation and window configuration, with the start time
 normalized to UTC; the experiment ID includes these parameters.
+The manifest lists the dataset, windows, report, and model fingerprint with
+their formats and SHA-256 hashes, so copied artifacts can be checked against
+one reproducible experiment ID.
 Evaluation reports carry `experiment_report_schema_version` so downstream
 tools can distinguish report-format changes from model and window versions.
 
