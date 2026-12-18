@@ -84,6 +84,28 @@ def test_manifest_verifier_rejects_paths_outside_manifest_directory(
         _verify(manifest_path, monkeypatch)
 
 
+def test_manifest_verifier_rejects_symlink_outside_manifest_directory(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+    outside_path = tmp_path / "outside.csv"
+    outside_path.write_text("outside artifact", encoding="utf-8")
+    link_path = manifest_path.parent / "linked-dataset.csv"
+    try:
+        link_path.symlink_to(outside_path)
+    except OSError as exc:
+        pytest.skip(f"symbolic links are unavailable: {exc}")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["artifacts"]["dataset"]["path"] = link_path.name
+    manifest["artifacts"]["dataset"]["sha256"] = hashlib.sha256(
+        outside_path.read_bytes()
+    ).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="must stay in the manifest directory"):
+        _verify(manifest_path, monkeypatch)
+
+
 def test_manifest_verifier_rejects_duplicate_artifact_paths(
     tmp_path: Path, monkeypatch
 ) -> None:
