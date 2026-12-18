@@ -17,6 +17,9 @@ from evaluate_synthetic_temperature_baselines import (
     evaluate_synthetic_temperature_window_file,
 )
 from generate_synthetic_temperature_dataset import write_synthetic_temperature_dataset
+from verify_synthetic_temperature_manifest import (
+    verify_synthetic_temperature_manifest,
+)
 
 
 def _parse_start(value: str) -> datetime:
@@ -165,6 +168,7 @@ def run_synthetic_temperature_experiment(
         }
         with manifest_path.open("w", encoding="utf-8", newline="\n") as destination:
             destination.write(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+        verify_synthetic_temperature_manifest(manifest_path)
 
         # Publish only after every artifact has been generated and validated.
         _publish_artifacts(staging_dir, final_paths)

@@ -54,8 +54,9 @@ ventanas; el ID integral del experimento incluye ambos artefactos y el modelo.
 El hash se calcula por bloques acotados y se vuelve a comprobar alrededor de la
 generación de ventanas para detectar cambios concurrentes.
 El pipeline prepara los cuatro archivos en un directorio temporal y solo los
-publica cuando terminan correctamente la generación y la evaluación, conservando
-el conjunto anterior si falla una fase o un reemplazo durante la publicación.
+publica cuando terminan correctamente la generación y la evaluación. Verifica
+el manifiesto temporal antes de publicar y conserva el conjunto anterior si
+falla la validación, una fase o un reemplazo durante la publicación.
 El informe guarda también la configuración completa de generación y ventanas,
 con la hora inicial normalizada a UTC; el ID incluye esos parámetros.
 El manifiesto enumera el dataset, las ventanas, el informe y la huella del

@@ -53,7 +53,8 @@ the end-to-end experiment ID includes both artifacts and the fitted model. The
 source hash is computed in bounded chunks and checked around window generation
 to detect concurrent changes. The pipeline stages all four outputs in a
 temporary directory and publishes them only after generation and evaluation
-succeed. If publishing any file fails, the previous artifact set is restored.
+succeed. The staged manifest is verified before publication. If validation or
+publishing any file fails, the previous artifact set is restored.
 The report also stores the full generation and window configuration, with the
 start time normalized to UTC; the experiment ID includes these parameters.
 The manifest lists the dataset, windows, report, and model fingerprint with
