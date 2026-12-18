@@ -3,9 +3,9 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import re
 from collections.abc import Sequence
+from pathlib import Path
 
 
 ARTIFACT_KEYS = ("dataset", "windows", "report")
@@ -42,6 +42,7 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
 
     manifest_directory = manifest_path.parent.resolve()
     verified_paths: dict[str, Path] = {}
+    artifact_names: set[str] = set()
     for key in ARTIFACT_KEYS:
         artifact = artifacts.get(key)
         if not isinstance(artifact, dict):
@@ -55,6 +56,9 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
             or "\\" in relative_path
         ):
             raise ValueError(f"manifest {key} path must be a plain file name")
+        if relative_path in artifact_names:
+            raise ValueError("manifest artifact paths must be unique")
+        artifact_names.add(relative_path)
         expected_hash = artifact.get("sha256")
         if not isinstance(expected_hash, str) or not SHA256_PATTERN.fullmatch(expected_hash):
             raise ValueError(f"manifest {key} SHA-256 is invalid")
@@ -72,6 +76,14 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
         verified_paths[key] = artifact_path
 
     report = _load_json(verified_paths["report"])
+    if report.get("data_origin") != "synthetic":
+        raise ValueError("report is not marked as synthetic data")
+    report_schema_version = report.get("experiment_report_schema_version")
+    if not isinstance(report_schema_version, int) or report_schema_version < 1:
+        raise ValueError("report schema version is invalid")
+    expected_report_format = f"temperature-evaluation-json-v{report_schema_version}"
+    if artifacts["report"].get("format") != expected_report_format:
+        raise ValueError("manifest report format does not match the report schema")
     experiment_id = manifest.get("experiment_id")
     if not isinstance(experiment_id, str) or report.get("experiment_id") != experiment_id:
         raise ValueError("manifest experiment ID does not match the report")
@@ -97,6 +109,8 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
     manifest_model_artifact = manifest.get("model_artifact")
     if not isinstance(report_model, dict) or not isinstance(report_model_artifact, dict):
         raise ValueError("report is missing model artifact metadata")
+    if report_model_artifact.get("format") != "tidewatch-linear-model-json-v1":
+        raise ValueError("report model artifact format is unsupported")
     calculated_model_hash = hashlib.sha256(
         json.dumps(report_model, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()

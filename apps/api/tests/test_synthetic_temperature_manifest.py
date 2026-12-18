@@ -84,6 +84,30 @@ def test_manifest_verifier_rejects_paths_outside_manifest_directory(
         _verify(manifest_path, monkeypatch)
 
 
+def test_manifest_verifier_rejects_duplicate_artifact_paths(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["artifacts"]["windows"]["path"] = manifest["artifacts"]["dataset"]["path"]
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="artifact paths must be unique"):
+        _verify(manifest_path, monkeypatch)
+
+
+def test_manifest_verifier_rejects_report_format_mismatch(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["artifacts"]["report"]["format"] = "temperature-evaluation-json-v1"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="report format does not match"):
+        _verify(manifest_path, monkeypatch)
+
+
 def test_manifest_verifier_checks_model_fingerprint(
     tmp_path: Path, monkeypatch
 ) -> None:
