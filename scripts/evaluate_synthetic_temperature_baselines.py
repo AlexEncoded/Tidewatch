@@ -282,9 +282,20 @@ def _create_report(
                 else 1 - linear_mae / persistence_mae
             ),
         }
+    model = {
+        "version": "linear-last-value-ols-v1",
+        "algorithm": "ordinary_least_squares_one_lag",
+        "feature": "last_input_temperature_celsius",
+        "training_samples": training_samples,
+        "intercept_celsius": intercept,
+        "slope": slope,
+    }
+    model_sha256 = hashlib.sha256(
+        json.dumps(model, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
     return {
         "data_origin": "synthetic",
-        "experiment_report_schema_version": 1,
+        "experiment_report_schema_version": 2,
         "dataset_version": first["dataset_version"],
         "dataset_seed": first["dataset_seed"],
         "window_artifact": {
@@ -295,13 +306,10 @@ def _create_report(
             "horizon": first["horizon"],
         },
         "predictors": list(PREDICTORS),
-        "model": {
-            "version": "linear-last-value-ols-v1",
-            "algorithm": "ordinary_least_squares_one_lag",
-            "feature": "last_input_temperature_celsius",
-            "training_samples": training_samples,
-            "intercept_celsius": intercept,
-            "slope": slope,
+        "model": model,
+        "model_artifact": {
+            "format": "tidewatch-linear-model-json-v1",
+            "sha256": model_sha256,
         },
         "metrics": metrics,
         "metrics_by_target_anomaly": anomaly_metrics,
@@ -350,6 +358,7 @@ def evaluate_synthetic_temperature_window_file(input_path: Path) -> dict[str, ob
         "dataset_seed": report["dataset_seed"],
         "window_artifact": report["window_artifact"],
         "model": report["model"],
+        "model_sha256": report["model_artifact"]["sha256"],
     }
     report["experiment_id"] = hashlib.sha256(
         json.dumps(experiment_definition, sort_keys=True, separators=(",", ":")).encode(

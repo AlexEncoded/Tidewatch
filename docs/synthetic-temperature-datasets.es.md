@@ -53,7 +53,7 @@ El informe guarda el SHA-256 del CSV original además de la huella de las
 ventanas; el ID integral del experimento incluye ambos artefactos y el modelo.
 El hash se calcula por bloques acotados y se vuelve a comprobar alrededor de la
 generación de ventanas para detectar cambios concurrentes.
-El pipeline prepara los tres archivos en un directorio temporal y solo los
+El pipeline prepara los cuatro archivos en un directorio temporal y solo los
 publica cuando terminan correctamente la generación y la evaluación, conservando
 el experimento anterior si falla una fase.
 El informe guarda también la configuración completa de generación y ventanas,
@@ -117,9 +117,10 @@ Es un experimento pequeño con datos sintéticos, no un pronóstico operativo. E
 informe registra coeficientes y cantidad de muestras train, además de la versión
 y semilla del dataset sintético.
 
-`model_artifact.sha256` identifica el JSON canónico con la definición y los
-coeficientes ajustados. Permite identificar el modelo por separado del dataset
-y se reproduce cuando el entrenamiento produce la misma salida.
+La versión 2 del informe incluye `model_artifact.sha256`, la huella del JSON
+canónico con la definición y los coeficientes ajustados. Los informes de
+evaluación independientes e integrales identifican el modelo por separado del
+dataset y reproducen la huella cuando el entrenamiento da la misma salida.
 
 Cada ventana incluye versión de esquema, tamaño y horizonte. El informe calcula
 el SHA-256 exacto del JSON Lines y deriva un ID estable del experimento a partir

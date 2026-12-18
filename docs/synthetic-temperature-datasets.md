@@ -51,7 +51,7 @@ reproduces all four files.
 The report records the source CSV SHA-256 as well as the window artifact hash;
 the end-to-end experiment ID includes both artifacts and the fitted model. The
 source hash is computed in bounded chunks and checked around window generation
-to detect concurrent changes. The pipeline stages all three outputs in a
+to detect concurrent changes. The pipeline stages all four outputs in a
 temporary directory and publishes them only after generation and evaluation
 succeed, preserving an earlier experiment if a stage fails. The report also
 stores the full generation and window configuration, with the start time
@@ -113,9 +113,10 @@ This is a small synthetic-data experiment, not an operational forecast. The
 report records the model coefficients and training sample count, plus the
 synthetic dataset version and seed.
 
-`model_artifact.sha256` fingerprints the canonical JSON model definition and
-fitted coefficients. It identifies the model payload independently from the
-dataset while remaining reproducible for identical training output.
+Report schema version 2 includes `model_artifact.sha256`, a fingerprint of the
+canonical JSON model definition and fitted coefficients. Both standalone and
+end-to-end evaluation reports identify the model independently from the dataset
+while remaining reproducible for identical training output.
 
 Each window row includes a schema version, window size, and forecast horizon.
 The evaluation report hashes the exact JSON Lines artifact and derives a stable

@@ -1,4 +1,5 @@
 import importlib.util
+import hashlib
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -53,7 +54,7 @@ def test_baselines_report_split_metrics_and_provenance() -> None:
     )
 
     assert report["data_origin"] == "synthetic"
-    assert report["experiment_report_schema_version"] == 1
+    assert report["experiment_report_schema_version"] == 2
     assert report["dataset_version"] == "temperature-v1"
     assert report["dataset_seed"] == 42
     assert report["metrics"]["train"]["samples"] == 2
@@ -67,6 +68,14 @@ def test_baselines_report_split_metrics_and_provenance() -> None:
     assert report["model"]["algorithm"] == "ordinary_least_squares_one_lag"
     assert report["model"]["version"] == "linear-last-value-ols-v1"
     assert report["model"]["training_samples"] == 2
+    assert report["model_artifact"] == {
+        "format": "tidewatch-linear-model-json-v1",
+        "sha256": hashlib.sha256(
+            json.dumps(
+                report["model"], sort_keys=True, separators=(",", ":")
+            ).encode("utf-8")
+        ).hexdigest(),
+    }
     assert report["validation_summary"]["lowest_mae_predictor"] == "window_mean"
     assert report["validation_summary"]["samples"] == 1
 
@@ -264,11 +273,12 @@ def test_baseline_cli_writes_a_machine_readable_report(tmp_path: Path) -> None:
     report = json.loads(first_report_bytes)
     assert report["metrics"]["validation"]["samples"] == 1
     assert report["data_origin"] == "synthetic"
-    assert report["experiment_report_schema_version"] == 1
+    assert report["experiment_report_schema_version"] == 2
     assert report["window_artifact"]["window_size"] == 2
     assert report["window_artifact"]["horizon"] == 1
     assert report["window_artifact"]["sampling_interval_seconds"] == 60
     assert len(report["window_artifact"]["sha256"]) == 64
+    assert len(report["model_artifact"]["sha256"]) == 64
     assert len(report["experiment_id"]) == 64
 
     repeated = subprocess.run(
