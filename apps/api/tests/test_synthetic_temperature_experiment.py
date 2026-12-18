@@ -73,6 +73,61 @@ def test_failed_experiment_preserves_published_artifacts(
     assert list(output_dir.glob(".temperature-experiment-*")) == []
 
 
+def test_failed_publication_restores_the_complete_previous_artifact_set(
+    tmp_path: Path, monkeypatch
+) -> None:
+    monkeypatch.syspath_prepend(str(SCRIPT.parent))
+    module = runpy.run_path(str(SCRIPT))
+    run_experiment = module["run_synthetic_temperature_experiment"]
+    output_dir = tmp_path / "experiment"
+    output_dir.mkdir()
+    artifact_names = (
+        "temperature.csv",
+        "temperature-windows.jsonl",
+        "temperature-evaluation.json",
+        "temperature-manifest.json",
+    )
+    previous_contents = {
+        name: f"previous {name}" for name in artifact_names
+    }
+    for name, contents in previous_contents.items():
+        (output_dir / name).write_text(contents, encoding="utf-8")
+
+    path_replace = Path.replace
+    publication_failed = False
+
+    def fail_while_publishing_windows(path: Path, target: Path) -> Path:
+        nonlocal publication_failed
+        if (
+            not publication_failed
+            and path.name == "temperature-windows.jsonl"
+            and path.parent != output_dir
+            and Path(target).parent == output_dir
+        ):
+            publication_failed = True
+            raise OSError("simulated publication failure")
+        return path_replace(path, target)
+
+    monkeypatch.setattr(Path, "replace", fail_while_publishing_windows)
+    with pytest.raises(OSError, match="simulated publication failure"):
+        run_experiment(
+            output_dir,
+            seed=42,
+            buoy_count=2,
+            samples_per_buoy=20,
+            interval_seconds=60,
+            start=datetime(2026, 1, 1, tzinfo=timezone.utc),
+            window_size=4,
+            horizon=2,
+        )
+
+    assert {
+        name: (output_dir / name).read_text(encoding="utf-8")
+        for name in artifact_names
+    } == previous_contents
+    assert list(output_dir.glob(".temperature-experiment-*")) == []
+
+
 def test_end_to_end_experiment_is_reproducible(tmp_path: Path) -> None:
     output_dirs = [tmp_path / "first", tmp_path / "second"]
     reports = []

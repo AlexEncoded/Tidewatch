@@ -37,6 +37,30 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _publish_artifacts(staging_dir: Path, final_paths: dict[str, Path]) -> None:
+    """Publish the complete artifact set or restore the previously published set."""
+    backup_dir = staging_dir / ".previous-artifacts"
+    backups: dict[Path, Path] = {}
+    published: list[Path] = []
+    try:
+        for final_path in final_paths.values():
+            if final_path.exists():
+                backup_dir.mkdir(exist_ok=True)
+                backup_path = backup_dir / final_path.name
+                final_path.replace(backup_path)
+                backups[final_path] = backup_path
+        for key, final_path in final_paths.items():
+            (staging_dir / final_path.name).replace(final_path)
+            published.append(final_path)
+    except Exception:
+        for final_path in reversed(published):
+            final_path.unlink(missing_ok=True)
+        for final_path, backup_path in reversed(tuple(backups.items())):
+            if backup_path.exists():
+                backup_path.replace(final_path)
+        raise
+
+
 def run_synthetic_temperature_experiment(
     output_dir: Path,
     *,
@@ -143,13 +167,7 @@ def run_synthetic_temperature_experiment(
             destination.write(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
 
         # Publish only after every artifact has been generated and validated.
-        for key in (
-            "dataset_path",
-            "windows_path",
-            "report_path",
-            "manifest_path",
-        ):
-            (staging_dir / final_paths[key].name).replace(final_paths[key])
+        _publish_artifacts(staging_dir, final_paths)
 
     return {
         "data_origin": "synthetic",

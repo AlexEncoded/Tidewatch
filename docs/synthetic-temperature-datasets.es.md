@@ -55,7 +55,7 @@ El hash se calcula por bloques acotados y se vuelve a comprobar alrededor de la
 generación de ventanas para detectar cambios concurrentes.
 El pipeline prepara los cuatro archivos en un directorio temporal y solo los
 publica cuando terminan correctamente la generación y la evaluación, conservando
-el experimento anterior si falla una fase.
+el conjunto anterior si falla una fase o un reemplazo durante la publicación.
 El informe guarda también la configuración completa de generación y ventanas,
 con la hora inicial normalizada a UTC; el ID incluye esos parámetros.
 El manifiesto enumera el dataset, las ventanas, el informe y la huella del
