@@ -39,6 +39,10 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
     artifacts = manifest.get("artifacts")
     if not isinstance(artifacts, dict):
         raise ValueError("manifest artifacts must be an object")
+    if set(artifacts) != set(ARTIFACT_KEYS):
+        raise ValueError(
+            "manifest must contain exactly dataset, windows, and report artifacts"
+        )
 
     manifest_directory = manifest_path.parent.resolve()
     verified_paths: dict[str, Path] = {}
@@ -85,7 +89,9 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
     if artifacts["report"].get("format") != expected_report_format:
         raise ValueError("manifest report format does not match the report schema")
     experiment_id = manifest.get("experiment_id")
-    if not isinstance(experiment_id, str) or report.get("experiment_id") != experiment_id:
+    if not isinstance(experiment_id, str) or not SHA256_PATTERN.fullmatch(experiment_id):
+        raise ValueError("manifest experiment ID must be a SHA-256 hash")
+    if report.get("experiment_id") != experiment_id:
         raise ValueError("manifest experiment ID does not match the report")
 
     report_dataset = report.get("dataset_artifact")

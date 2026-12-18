@@ -96,6 +96,30 @@ def test_manifest_verifier_rejects_duplicate_artifact_paths(
         _verify(manifest_path, monkeypatch)
 
 
+def test_manifest_verifier_rejects_unknown_artifacts(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["artifacts"]["extra"] = {}
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="exactly dataset, windows, and report"):
+        _verify(manifest_path, monkeypatch)
+
+
+def test_manifest_verifier_rejects_invalid_experiment_id(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["experiment_id"] = "not-a-sha256"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="experiment ID must be a SHA-256 hash"):
+        _verify(manifest_path, monkeypatch)
+
+
 def test_manifest_verifier_rejects_report_format_mismatch(
     tmp_path: Path, monkeypatch
 ) -> None:
