@@ -1,0 +1,132 @@
+"""Verify the files and lineage recorded by a synthetic experiment manifest."""
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+from collections.abc import Sequence
+
+
+ARTIFACT_KEYS = ("dataset", "windows", "report")
+SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _load_json(path: Path) -> dict[str, object]:
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Could not read JSON file {path}: {exc}") from exc
+    if not isinstance(value, dict):
+        raise ValueError(f"JSON file {path} must contain an object")
+    return value
+
+
+def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, object]:
+    """Verify artifact hashes and report lineage from a generated manifest."""
+    manifest = _load_json(manifest_path)
+    if manifest.get("artifact_manifest_schema_version") != 1:
+        raise ValueError("unsupported artifact manifest schema version")
+
+    artifacts = manifest.get("artifacts")
+    if not isinstance(artifacts, dict):
+        raise ValueError("manifest artifacts must be an object")
+
+    manifest_directory = manifest_path.parent.resolve()
+    verified_paths: dict[str, Path] = {}
+    for key in ARTIFACT_KEYS:
+        artifact = artifacts.get(key)
+        if not isinstance(artifact, dict):
+            raise ValueError(f"manifest is missing the {key} artifact")
+        relative_path = artifact.get("path")
+        if (
+            not isinstance(relative_path, str)
+            or not relative_path
+            or relative_path in {".", ".."}
+            or "/" in relative_path
+            or "\\" in relative_path
+        ):
+            raise ValueError(f"manifest {key} path must be a plain file name")
+        expected_hash = artifact.get("sha256")
+        if not isinstance(expected_hash, str) or not SHA256_PATTERN.fullmatch(expected_hash):
+            raise ValueError(f"manifest {key} SHA-256 is invalid")
+        artifact_path = manifest_directory / relative_path
+        try:
+            artifact_path = artifact_path.resolve(strict=True)
+        except (OSError, RuntimeError):
+            raise ValueError(f"manifest {key} artifact does not exist: {relative_path}")
+        if artifact_path.parent != manifest_directory:
+            raise ValueError(f"manifest {key} path must stay in the manifest directory")
+        if not artifact_path.is_file():
+            raise ValueError(f"manifest {key} artifact is not a file: {relative_path}")
+        if _sha256_file(artifact_path) != expected_hash:
+            raise ValueError(f"manifest {key} SHA-256 does not match: {relative_path}")
+        verified_paths[key] = artifact_path
+
+    report = _load_json(verified_paths["report"])
+    experiment_id = manifest.get("experiment_id")
+    if not isinstance(experiment_id, str) or report.get("experiment_id") != experiment_id:
+        raise ValueError("manifest experiment ID does not match the report")
+
+    report_dataset = report.get("dataset_artifact")
+    manifest_dataset = artifacts["dataset"]
+    if not isinstance(report_dataset, dict) or any(
+        report_dataset.get(field) != manifest_dataset.get(field)
+        for field in ("format", "sha256")
+    ):
+        raise ValueError("manifest dataset metadata does not match the report")
+
+    report_windows = report.get("window_artifact")
+    manifest_windows = artifacts["windows"]
+    if not isinstance(report_windows, dict) or any(
+        report_windows.get(field) != manifest_windows.get(field)
+        for field in ("format", "sha256")
+    ):
+        raise ValueError("manifest window metadata does not match the report")
+
+    report_model = report.get("model")
+    report_model_artifact = report.get("model_artifact")
+    manifest_model_artifact = manifest.get("model_artifact")
+    if not isinstance(report_model, dict) or not isinstance(report_model_artifact, dict):
+        raise ValueError("report is missing model artifact metadata")
+    calculated_model_hash = hashlib.sha256(
+        json.dumps(report_model, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    if (
+        report_model_artifact.get("sha256") != calculated_model_hash
+        or report_model_artifact != manifest_model_artifact
+    ):
+        raise ValueError("manifest model fingerprint does not match the report model")
+
+    return {
+        "experiment_id": experiment_id,
+        "verified_artifacts": len(verified_paths),
+        "model_sha256": calculated_model_hash,
+    }
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--manifest", type=Path, required=True)
+    args = parser.parse_args(argv)
+    try:
+        result = verify_synthetic_temperature_manifest(args.manifest)
+    except ValueError as exc:
+        parser.error(str(exc))
+    print(
+        f"Verified {result['verified_artifacts']} artifacts; "
+        f"experiment_id={result['experiment_id']}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

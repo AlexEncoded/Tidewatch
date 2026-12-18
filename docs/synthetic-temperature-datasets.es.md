@@ -61,6 +61,17 @@ con la hora inicial normalizada a UTC; el ID incluye esos parámetros.
 El manifiesto enumera el dataset, las ventanas, el informe y la huella del
 modelo con sus formatos y hashes SHA-256, para verificar los artefactos copiados
 frente a un mismo ID reproducible de experimento.
+
+Verifica el experimento copiado antes de usarlo:
+
+```bash
+python scripts/verify_synthetic_temperature_manifest.py \
+  --manifest datasets/generated/temperature-experiment/temperature-manifest.json
+```
+
+El verificador comprueba los hashes de los archivos, confirma el ID del
+experimento y la huella del modelo en el informe, y rechaza rutas que salgan del
+directorio del manifiesto.
 Los informes de evaluación incluyen `experiment_report_schema_version` para
 distinguir cambios de formato de las versiones del modelo y las ventanas.
 

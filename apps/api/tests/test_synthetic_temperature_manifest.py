@@ -1,0 +1,102 @@
+import hashlib
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+import runpy
+
+import pytest
+
+
+ROOT = Path(__file__).resolve().parents[3]
+SCRIPTS = ROOT / "scripts"
+
+
+def _create_experiment(output_dir: Path, monkeypatch) -> Path:
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    run_experiment = runpy.run_path(
+        str(SCRIPTS / "run_synthetic_temperature_experiment.py")
+    )["run_synthetic_temperature_experiment"]
+    run_experiment(
+        output_dir,
+        seed=42,
+        buoy_count=2,
+        samples_per_buoy=20,
+        interval_seconds=60,
+        start=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        window_size=4,
+        horizon=2,
+    )
+    return output_dir / "temperature-manifest.json"
+
+
+def _verify(manifest_path: Path, monkeypatch):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    verify = runpy.run_path(
+        str(SCRIPTS / "verify_synthetic_temperature_manifest.py")
+    )["verify_synthetic_temperature_manifest"]
+    return verify(manifest_path)
+
+
+def test_manifest_verifier_accepts_reproducible_artifacts(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+
+    result = _verify(manifest_path, monkeypatch)
+
+    assert result["verified_artifacts"] == 3
+    assert result["experiment_id"]
+    assert len(result["model_sha256"]) == 64
+
+
+def test_manifest_verifier_cli_accepts_manifest(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+    main = runpy.run_path(
+        str(SCRIPTS / "verify_synthetic_temperature_manifest.py")
+    )["main"]
+
+    assert main(["--manifest", str(manifest_path)]) == 0
+    assert "Verified 3 artifacts" in capsys.readouterr().out
+
+
+def test_manifest_verifier_rejects_changed_artifact(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+    with (manifest_path.parent / "temperature.csv").open("a", encoding="utf-8") as file:
+        file.write("tampered\n")
+
+    with pytest.raises(ValueError, match="dataset SHA-256 does not match"):
+        _verify(manifest_path, monkeypatch)
+
+
+def test_manifest_verifier_rejects_paths_outside_manifest_directory(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["artifacts"]["dataset"]["path"] = "../temperature.csv"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="plain file name"):
+        _verify(manifest_path, monkeypatch)
+
+
+def test_manifest_verifier_checks_model_fingerprint(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+    report_path = manifest_path.parent / "temperature-evaluation.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    report["model"]["slope"] += 1
+    report_path.write_text(json.dumps(report), encoding="utf-8")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["artifacts"]["report"]["sha256"] = hashlib.sha256(
+        report_path.read_bytes()
+    ).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="model fingerprint does not match"):
+        _verify(manifest_path, monkeypatch)

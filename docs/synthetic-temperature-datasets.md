@@ -59,6 +59,16 @@ normalized to UTC; the experiment ID includes these parameters.
 The manifest lists the dataset, windows, report, and model fingerprint with
 their formats and SHA-256 hashes, so copied artifacts can be checked against
 one reproducible experiment ID.
+
+Verify a copied experiment before using it:
+
+```bash
+python scripts/verify_synthetic_temperature_manifest.py \
+  --manifest datasets/generated/temperature-experiment/temperature-manifest.json
+```
+
+The verifier checks each file hash, confirms the report's experiment and model
+fingerprint, and rejects artifact paths that leave the manifest directory.
 Evaluation reports carry `experiment_report_schema_version` so downstream
 tools can distinguish report-format changes from model and window versions.
 
