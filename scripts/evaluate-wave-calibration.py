@@ -35,7 +35,9 @@ def load_windows(
     dict[str, list[WaveCalibrationWindow]],
     dict[str, list[dict]],
     dict[str, object],
+    str,
 ]:
+    input_sha256 = _sha256_file(path)
     grouped: dict[str, dict] = {}
     seen_timestamps: dict[datetime, tuple[str, set[str]]] = {}
     quality_column_present = False
@@ -258,7 +260,9 @@ def load_windows(
             )
         if active_interval is None or current_interval[1] > active_interval[1]:
             active_interval = current_interval
-    return result, coverage, quality_summary
+    if _sha256_file(path) != input_sha256:
+        raise ValueError("CSV changed while it was being loaded")
+    return result, coverage, quality_summary, input_sha256
 
 
 def _optional_number(value: str | None) -> float | None:
@@ -419,7 +423,9 @@ def main() -> int:
         parser.error(str(exc))
 
     try:
-        splits, window_coverage, quality_summary = load_windows(args.csv_path)
+        splits, window_coverage, quality_summary, input_sha256 = load_windows(
+            args.csv_path
+        )
         selected_factor, calibration_metrics = select_factor(
             splits["calibration"], candidates
         )
@@ -427,7 +433,7 @@ def main() -> int:
             "warning": "Offline experiment only; do not apply without domain review.",
             "dataset": {
                 "file_name": args.csv_path.name,
-                "sha256": _sha256_file(args.csv_path),
+                "sha256": input_sha256,
                 "quality_filter": quality_summary,
             },
             "search": {

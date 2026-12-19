@@ -1,6 +1,7 @@
 import csv
 import hashlib
 import json
+import runpy
 import subprocess
 import sys
 from pathlib import Path
@@ -180,6 +181,36 @@ def test_wave_calibration_cli_reports_holdout_metrics(tmp_path: Path) -> None:
     assert report["calibration_baseline_metrics"]["rmse_m"] > 0
     assert report["validation_selected_metrics"]["rmse_m"] == 0
     assert report["validation_baseline_metrics"]["rmse_m"] > 0
+
+
+def test_wave_calibration_rejects_csv_changed_during_loading(
+    tmp_path: Path, monkeypatch
+) -> None:
+    input_path = tmp_path / "changing.csv"
+    input_path.write_text(
+        "window_id,split,measured_at,gnss_altitude_m,"
+        "imu_vertical_acceleration_mps2,reference_wave_height_m\n"
+        "train,calibration,2026-01-01T00:00:00Z,0.0,,0.15\n"
+        "train,calibration,2026-01-01T00:00:00Z,,0.0,0.15\n"
+        "train,calibration,2026-01-01T00:00:01Z,0.1,,0.15\n"
+        "train,calibration,2026-01-01T00:00:01Z,,0.5,0.15\n"
+        "holdout,validation,2026-01-01T00:01:00Z,0.0,,0.26\n"
+        "holdout,validation,2026-01-01T00:01:00Z,,0.0,0.26\n"
+        "holdout,validation,2026-01-01T00:01:01Z,0.2,,0.26\n"
+        "holdout,validation,2026-01-01T00:01:01Z,,0.8,0.26\n",
+        encoding="utf-8",
+    )
+    script = Path(__file__).resolve().parents[3] / "scripts" / "evaluate-wave-calibration.py"
+    namespace = runpy.run_path(str(script))
+    digests = iter(("a" * 64, "b" * 64))
+    monkeypatch.setitem(
+        namespace["load_windows"].__globals__,
+        "_sha256_file",
+        lambda _: next(digests),
+    )
+
+    with pytest.raises(ValueError, match="CSV changed while it was being loaded"):
+        namespace["load_windows"](input_path)
 
 
 def test_wave_calibration_cli_rejects_uncertainty_changes_within_window(

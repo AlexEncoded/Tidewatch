@@ -79,7 +79,9 @@ window, compare results only across windows with durations appropriate
 to the same measurement protocol; investigate large duration differences
 before interpreting the error metrics. It includes the input file's SHA-256 and
 the factor-search bounds and step so the results can be traced back to their
-exact data and settings. The default search spans 0–10 in increments of 0.01.
+exact data and settings. The evaluator hashes the CSV before and after loading
+it and stops if the file changes during the read, so the recorded digest matches
+the evaluated input. The default search spans 0–10 in increments of 0.01.
 When reference uncertainty is supplied, the per-window errors are also reported
 as multiples of that stated uncertainty. These descriptive ratios do not change
 factor selection or represent statistical confidence.

@@ -86,7 +86,10 @@ solo ventanas con duraciones adecuadas para el mismo protocolo de medición;
 investiga diferencias grandes de duración antes de interpretar las métricas de
 error. El informe incluye el SHA-256 del archivo de entrada y los límites y el
 paso de búsqueda del factor para poder rastrear los datos y ajustes exactos. La
-búsqueda predeterminada abarca de 0 a 10 en incrementos de 0.01. Si se incluye
+herramienta calcula el hash antes y después de leer el CSV y se detiene si el
+archivo cambia durante la lectura, para que la huella registrada corresponda a
+los datos evaluados. La búsqueda predeterminada abarca de 0 a 10 en incrementos
+de 0.01. Si se incluye
 la incertidumbre de referencia, también se informan los errores por ventana
 como múltiplos de esa incertidumbre indicada. Estas proporciones son
 descriptivas: no cambian la selección del factor ni representan confianza
