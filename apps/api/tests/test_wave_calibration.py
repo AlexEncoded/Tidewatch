@@ -183,6 +183,73 @@ def test_wave_calibration_cli_reports_holdout_metrics(tmp_path: Path) -> None:
     assert report["validation_baseline_metrics"]["rmse_m"] > 0
 
 
+def test_wave_calibration_selection_is_independent_of_validation_references(
+    tmp_path: Path,
+) -> None:
+    script = Path(__file__).resolve().parents[3] / "scripts" / "evaluate-wave-calibration.py"
+    reports = []
+    for validation_reference in (0.26, 2.0):
+        input_path = tmp_path / f"waves-{validation_reference}.csv"
+        with input_path.open("w", newline="", encoding="utf-8") as target:
+            writer = csv.writer(target)
+            writer.writerow(
+                (
+                    "window_id",
+                    "split",
+                    "measured_at",
+                    "gnss_altitude_m",
+                    "imu_vertical_acceleration_mps2",
+                    "reference_wave_height_m",
+                )
+            )
+            writer.writerows(
+                (
+                    ("train-a", "calibration", "2026-01-01T00:00:00Z", 0.0, 0.0, 0.15),
+                    ("train-a", "calibration", "2026-01-01T00:00:01Z", 0.1, 0.5, 0.15),
+                    ("train-b", "calibration", "2026-01-01T00:01:00Z", 0.0, 0.0, 0.35),
+                    ("train-b", "calibration", "2026-01-01T00:01:01Z", 0.3, 1.0, 0.35),
+                    (
+                        "holdout",
+                        "validation",
+                        "2026-01-01T00:02:00Z",
+                        0.0,
+                        0.0,
+                        validation_reference,
+                    ),
+                    (
+                        "holdout",
+                        "validation",
+                        "2026-01-01T00:02:01Z",
+                        0.2,
+                        0.8,
+                        validation_reference,
+                    ),
+                )
+            )
+        result = subprocess.run(
+            [
+                sys.executable,
+                str(script),
+                str(input_path),
+                "--max-factor",
+                "1.0",
+                "--step",
+                "0.1",
+            ],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        assert result.returncode == 0, result.stderr
+        reports.append(json.loads(result.stdout))
+
+    assert reports[0]["selected_factor"] == reports[1]["selected_factor"]
+    assert (
+        reports[0]["validation_selected_metrics"]["rmse_m"]
+        != reports[1]["validation_selected_metrics"]["rmse_m"]
+    )
+
+
 def test_wave_calibration_rejects_csv_changed_during_loading(
     tmp_path: Path, monkeypatch
 ) -> None:
