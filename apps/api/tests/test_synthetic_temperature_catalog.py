@@ -1,0 +1,83 @@
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+import runpy
+
+import pytest
+
+
+ROOT = Path(__file__).resolve().parents[3]
+SCRIPTS = ROOT / "scripts"
+
+
+def _catalog_function(monkeypatch):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    return runpy.run_path(
+        str(SCRIPTS / "catalog_synthetic_temperature_experiments.py")
+    )["catalog_synthetic_temperature_experiments"]
+
+
+def _create_experiment(root: Path, name: str, seed: int, monkeypatch) -> None:
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    run_experiment = runpy.run_path(
+        str(SCRIPTS / "run_synthetic_temperature_experiment.py")
+    )["run_synthetic_temperature_experiment"]
+    run_experiment(
+        root / name,
+        seed=seed,
+        buoy_count=2,
+        samples_per_buoy=20,
+        interval_seconds=60,
+        start=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        window_size=4,
+        horizon=2,
+    )
+
+
+def test_catalog_lists_verified_experiments_in_stable_order(
+    tmp_path: Path, monkeypatch
+) -> None:
+    _create_experiment(tmp_path, "z-run", 43, monkeypatch)
+    _create_experiment(tmp_path, "a-run", 42, monkeypatch)
+
+    catalog = _catalog_function(monkeypatch)(tmp_path)
+
+    assert catalog["catalog_schema_version"] == 1
+    assert [entry["manifest"] for entry in catalog["experiments"]] == [
+        "a-run/temperature-manifest.json",
+        "z-run/temperature-manifest.json",
+    ]
+    assert catalog["experiments"][0]["dataset"]["seed"] == 42
+    assert catalog["experiments"][0]["model"]["version"] == "linear-last-value-ols-v1"
+
+
+def test_catalog_rejects_an_invalid_experiment_bundle(
+    tmp_path: Path, monkeypatch
+) -> None:
+    _create_experiment(tmp_path, "broken-run", 42, monkeypatch)
+    dataset_path = tmp_path / "broken-run" / "temperature.csv"
+    dataset_path.write_text("tampered\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="invalid manifest broken-run/temperature-manifest.json"):
+        _catalog_function(monkeypatch)(tmp_path)
+
+
+def test_catalog_returns_empty_list_when_root_has_no_manifests(
+    tmp_path: Path, monkeypatch
+) -> None:
+    assert _catalog_function(monkeypatch)(tmp_path) == {
+        "catalog_schema_version": 1,
+        "experiments": [],
+    }
+
+
+def test_catalog_cli_emits_json(tmp_path: Path, monkeypatch, capsys) -> None:
+    _create_experiment(tmp_path, "one-run", 42, monkeypatch)
+    main = runpy.run_path(
+        str(SCRIPTS / "catalog_synthetic_temperature_experiments.py")
+    )["main"]
+
+    assert main(["--root", str(tmp_path)]) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert len(result["experiments"]) == 1
+    assert result["experiments"][0]["dataset"]["version"] == "2"

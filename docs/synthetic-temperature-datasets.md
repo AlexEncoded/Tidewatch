@@ -70,6 +70,17 @@ python scripts/verify_synthetic_temperature_manifest.py \
 
 The verifier checks each file hash, confirms the report's experiment and model
 fingerprint, and rejects artifact paths that leave the manifest directory.
+
+List all verified experiments beneath a local archive:
+
+```bash
+python scripts/catalog_synthetic_temperature_experiments.py \
+  --root datasets/generated
+```
+
+The catalog emits stable JSON entries with manifest paths, experiment IDs,
+dataset versions and seeds, and model versions and fingerprints. An invalid
+manifest stops catalog generation with its relative path in the error.
 Evaluation reports carry `experiment_report_schema_version` so downstream
 tools can distinguish report-format changes from model and window versions.
 

@@ -73,6 +73,17 @@ python scripts/verify_synthetic_temperature_manifest.py \
 El verificador comprueba los hashes de los archivos, confirma el ID del
 experimento y la huella del modelo en el informe, y rechaza rutas que salgan del
 directorio del manifiesto.
+
+Lista los experimentos verificados de un archivo local:
+
+```bash
+python scripts/catalog_synthetic_temperature_experiments.py \
+  --root datasets/generated
+```
+
+El catálogo emite JSON estable con rutas de manifiestos, IDs de experimento,
+versiones y semillas de datasets, y versiones y huellas de modelos. Si un
+manifiesto no es válido, detiene el catálogo e indica su ruta relativa.
 Los informes de evaluación incluyen `experiment_report_schema_version` para
 distinguir cambios de formato de las versiones del modelo y las ventanas.
 
