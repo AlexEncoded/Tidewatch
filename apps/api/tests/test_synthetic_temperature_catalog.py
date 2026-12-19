@@ -120,3 +120,46 @@ def test_catalog_cli_emits_json(tmp_path: Path, monkeypatch, capsys) -> None:
     result = json.loads(capsys.readouterr().out)
     assert len(result["experiments"]) == 1
     assert result["experiments"][0]["dataset"]["version"] == "2"
+
+
+def test_catalog_cli_writes_snapshot_to_output_path(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    _create_experiment(tmp_path, "one-run", 42, monkeypatch)
+    output_path = tmp_path / "archive" / "catalog.json"
+    main = runpy.run_path(
+        str(SCRIPTS / "catalog_synthetic_temperature_experiments.py")
+    )["main"]
+
+    assert main(["--root", str(tmp_path), "--output", str(output_path)]) == 0
+
+    assert "Catalog:" in capsys.readouterr().out
+    snapshot = json.loads(output_path.read_text(encoding="utf-8"))
+    assert snapshot["catalog_schema_version"] == 2
+    assert len(snapshot["experiments"]) == 1
+    assert list(output_path.parent.glob("*.tmp")) == []
+
+
+def test_catalog_snapshot_failure_preserves_previous_file(
+    tmp_path: Path, monkeypatch
+) -> None:
+    module = runpy.run_path(
+        str(SCRIPTS / "catalog_synthetic_temperature_experiments.py")
+    )
+    write_catalog = module["write_catalog_atomically"]
+    output_path = tmp_path / "catalog.json"
+    output_path.write_text("previous snapshot\n", encoding="utf-8")
+    original_replace = Path.replace
+
+    def fail_snapshot_replace(path: Path, target: Path) -> Path:
+        if path.name.startswith(".catalog.json.") and Path(target) == output_path:
+            raise OSError("simulated snapshot publication failure")
+        return original_replace(path, target)
+
+    monkeypatch.setattr(Path, "replace", fail_snapshot_replace)
+
+    with pytest.raises(OSError, match="simulated snapshot publication failure"):
+        write_catalog(output_path, {"catalog_schema_version": 2, "experiments": []})
+
+    assert output_path.read_text(encoding="utf-8") == "previous snapshot\n"
+    assert list(tmp_path.glob(".catalog.json.*.tmp")) == []

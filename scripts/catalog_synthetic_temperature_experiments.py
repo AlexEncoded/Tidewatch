@@ -3,7 +3,9 @@
 import argparse
 from collections.abc import Sequence
 import json
+import os
 from pathlib import Path
+import tempfile
 
 from verify_synthetic_temperature_manifest import (
     verify_synthetic_temperature_manifest,
@@ -11,6 +13,30 @@ from verify_synthetic_temperature_manifest import (
 
 
 MANIFEST_NAME = "temperature-manifest.json"
+
+
+def write_catalog_atomically(path: Path, catalog: dict[str, object]) -> None:
+    """Write a complete catalog snapshot without exposing a partial file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            newline="\n",
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            dir=path.parent,
+            delete=False,
+        ) as destination:
+            temporary_path = Path(destination.name)
+            destination.write(json.dumps(catalog, indent=2, sort_keys=True) + "\n")
+            destination.flush()
+            os.fsync(destination.fileno())
+        temporary_path.replace(path)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
 
 
 def catalog_synthetic_temperature_experiments(root: Path) -> dict[str, object]:
@@ -79,12 +105,22 @@ def catalog_synthetic_temperature_experiments(root: Path) -> dict[str, object]:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="atomically write the catalog JSON snapshot to this path",
+    )
     args = parser.parse_args(argv)
     try:
         catalog = catalog_synthetic_temperature_experiments(args.root)
-    except ValueError as exc:
+        if args.output is not None:
+            write_catalog_atomically(args.output, catalog)
+    except (OSError, ValueError) as exc:
         parser.error(str(exc))
-    print(json.dumps(catalog, indent=2, sort_keys=True))
+    if args.output is None:
+        print(json.dumps(catalog, indent=2, sort_keys=True))
+    else:
+        print(f"Catalog: {args.output}")
     return 0
 
 
