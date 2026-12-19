@@ -29,11 +29,16 @@ def catalog_synthetic_temperature_experiments(root: Path) -> dict[str, object]:
             report = json.loads(report_path.read_text(encoding="utf-8"))
             dataset_seed = int(report["dataset_seed"])
             dataset_version = report["dataset_version"]
+            window_artifact = report["window_artifact"]
+            window_version = window_artifact["window_schema_version"]
+            report_version = report["experiment_report_schema_version"]
             model_version = report["model"]["version"]
             if not isinstance(dataset_version, (str, int)) or not isinstance(
                 model_version, str
             ):
                 raise ValueError("dataset or model version has an invalid type")
+            if not isinstance(window_version, int) or not isinstance(report_version, int):
+                raise ValueError("window or report schema version has an invalid type")
         except ValueError as exc:
             raise ValueError(f"invalid manifest {relative_path}: {exc}") from exc
         except (KeyError, OSError, TypeError, json.JSONDecodeError) as exc:
@@ -50,6 +55,16 @@ def catalog_synthetic_temperature_experiments(root: Path) -> dict[str, object]:
                     "seed": dataset_seed,
                     "sha256": manifest["artifacts"]["dataset"]["sha256"],
                 },
+                "windows": {
+                    "format": manifest["artifacts"]["windows"]["format"],
+                    "version": window_version,
+                    "sha256": manifest["artifacts"]["windows"]["sha256"],
+                },
+                "report": {
+                    "format": manifest["artifacts"]["report"]["format"],
+                    "version": report_version,
+                    "sha256": manifest["artifacts"]["report"]["sha256"],
+                },
                 "model": {
                     "format": manifest["model_artifact"]["format"],
                     "version": model_version,
@@ -58,7 +73,7 @@ def catalog_synthetic_temperature_experiments(root: Path) -> dict[str, object]:
             }
         )
 
-    return {"catalog_schema_version": 1, "experiments": experiments}
+    return {"catalog_schema_version": 2, "experiments": experiments}
 
 
 def main(argv: Sequence[str] | None = None) -> int:

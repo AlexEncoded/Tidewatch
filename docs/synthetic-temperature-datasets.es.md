@@ -81,9 +81,11 @@ python scripts/catalog_synthetic_temperature_experiments.py \
   --root datasets/generated
 ```
 
-El catálogo emite JSON estable con rutas de manifiestos, IDs de experimento,
-versiones y semillas de datasets, y versiones y huellas de modelos. Si un
-manifiesto no es válido, detiene el catálogo e indica su ruta relativa.
+El catálogo emite JSON estable con rutas de manifiestos e IDs de experimento,
+además de formatos, versiones de esquema y hashes SHA-256 del dataset, las
+ventanas, el informe de evaluación y el modelo. La versión del esquema identifica
+este formato del catálogo. Si un manifiesto no es válido, detiene el catálogo e
+indica su ruta relativa.
 Los informes de evaluación incluyen `experiment_report_schema_version` para
 distinguir cambios de formato de las versiones del modelo y las ventanas.
 

@@ -1,4 +1,5 @@
 import hashlib
+import hashlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -43,12 +44,26 @@ def test_catalog_lists_verified_experiments_in_stable_order(
 
     catalog = _catalog_function(monkeypatch)(tmp_path)
 
-    assert catalog["catalog_schema_version"] == 1
+    assert catalog["catalog_schema_version"] == 2
     assert [entry["manifest"] for entry in catalog["experiments"]] == [
         "a-run/temperature-manifest.json",
         "z-run/temperature-manifest.json",
     ]
     assert catalog["experiments"][0]["dataset"]["seed"] == 42
+    assert catalog["experiments"][0]["windows"] == {
+        "format": "synthetic-temperature-windows-jsonl-v2",
+        "version": 2,
+        "sha256": hashlib.sha256(
+            (tmp_path / "a-run" / "temperature-windows.jsonl").read_bytes()
+        ).hexdigest(),
+    }
+    assert catalog["experiments"][0]["report"] == {
+        "format": "temperature-evaluation-json-v2",
+        "version": 2,
+        "sha256": hashlib.sha256(
+            (tmp_path / "a-run" / "temperature-evaluation.json").read_bytes()
+        ).hexdigest(),
+    }
     assert catalog["experiments"][0]["model"]["version"] == "linear-last-value-ols-v1"
 
 
@@ -90,7 +105,7 @@ def test_catalog_returns_empty_list_when_root_has_no_manifests(
     tmp_path: Path, monkeypatch
 ) -> None:
     assert _catalog_function(monkeypatch)(tmp_path) == {
-        "catalog_schema_version": 1,
+        "catalog_schema_version": 2,
         "experiments": [],
     }
 

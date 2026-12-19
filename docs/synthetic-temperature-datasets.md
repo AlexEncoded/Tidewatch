@@ -78,9 +78,11 @@ python scripts/catalog_synthetic_temperature_experiments.py \
   --root datasets/generated
 ```
 
-The catalog emits stable JSON entries with manifest paths, experiment IDs,
-dataset versions and seeds, and model versions and fingerprints. An invalid
-manifest stops catalog generation with its relative path in the error.
+The catalog emits stable JSON entries with manifest paths and experiment IDs,
+plus formats, schema versions, and SHA-256 hashes for the dataset, windows,
+evaluation report, and model. Its schema version identifies this catalog
+layout. An invalid manifest stops catalog generation with its relative path in
+the error.
 Evaluation reports carry `experiment_report_schema_version` so downstream
 tools can distinguish report-format changes from model and window versions.
 
