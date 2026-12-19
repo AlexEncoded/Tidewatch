@@ -1,3 +1,4 @@
+import hashlib
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -59,6 +60,29 @@ def test_catalog_rejects_an_invalid_experiment_bundle(
     dataset_path.write_text("tampered\n", encoding="utf-8")
 
     with pytest.raises(ValueError, match="invalid manifest broken-run/temperature-manifest.json"):
+        _catalog_function(monkeypatch)(tmp_path)
+
+
+def test_catalog_reports_missing_metadata_with_manifest_path(
+    tmp_path: Path, monkeypatch
+) -> None:
+    _create_experiment(tmp_path, "incomplete-run", 42, monkeypatch)
+    experiment_dir = tmp_path / "incomplete-run"
+    manifest_path = experiment_dir / "temperature-manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    report_path = experiment_dir / manifest["artifacts"]["report"]["path"]
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    del report["dataset_version"]
+    report_path.write_text(json.dumps(report), encoding="utf-8")
+    manifest["artifacts"]["report"]["sha256"] = hashlib.sha256(
+        report_path.read_bytes()
+    ).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(
+        ValueError,
+        match="invalid manifest incomplete-run/temperature-manifest.json: missing or unreadable catalog metadata",
+    ):
         _catalog_function(monkeypatch)(tmp_path)
 
 

@@ -21,20 +21,24 @@ def catalog_synthetic_temperature_experiments(root: Path) -> dict[str, object]:
 
     experiments = []
     for manifest_path in sorted(root.rglob(MANIFEST_NAME)):
+        relative_path = manifest_path.relative_to(root).as_posix()
         try:
             verified = verify_synthetic_temperature_manifest(manifest_path)
-        except ValueError as exc:
-            relative_path = manifest_path.relative_to(root).as_posix()
-            raise ValueError(f"invalid manifest {relative_path}: {exc}") from exc
-
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        report_path = manifest_path.parent / manifest["artifacts"]["report"]["path"]
-        report = json.loads(report_path.read_text(encoding="utf-8"))
-        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            report_path = manifest_path.parent / manifest["artifacts"]["report"]["path"]
+            report = json.loads(report_path.read_text(encoding="utf-8"))
             dataset_seed = int(report["dataset_seed"])
-        except (KeyError, TypeError, ValueError) as exc:
+            dataset_version = report["dataset_version"]
+            model_version = report["model"]["version"]
+            if not isinstance(dataset_version, (str, int)) or not isinstance(
+                model_version, str
+            ):
+                raise ValueError("dataset or model version has an invalid type")
+        except ValueError as exc:
+            raise ValueError(f"invalid manifest {relative_path}: {exc}") from exc
+        except (KeyError, OSError, TypeError, json.JSONDecodeError) as exc:
             raise ValueError(
-                f"invalid dataset seed in report for {manifest_path.relative_to(root)}"
+                f"invalid manifest {relative_path}: missing or unreadable catalog metadata ({exc})"
             ) from exc
         experiments.append(
             {
@@ -42,13 +46,13 @@ def catalog_synthetic_temperature_experiments(root: Path) -> dict[str, object]:
                 "experiment_id": verified["experiment_id"],
                 "dataset": {
                     "format": manifest["artifacts"]["dataset"]["format"],
-                    "version": report["dataset_version"],
+                    "version": dataset_version,
                     "seed": dataset_seed,
                     "sha256": manifest["artifacts"]["dataset"]["sha256"],
                 },
                 "model": {
                     "format": manifest["model_artifact"]["format"],
-                    "version": report["model"]["version"],
+                    "version": model_version,
                     "sha256": verified["model_sha256"],
                 },
             }
