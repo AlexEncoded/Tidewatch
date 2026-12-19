@@ -73,7 +73,8 @@ python scripts/evaluate-wave-calibration.py data/labeled-waves.csv
 
 Selecciona el factor con menor RMSE en las ventanas `calibration` y después
 informa MAE, RMSE y sesgo firmado para los factores de referencia y seleccionado
-en las divisiones `calibration` y `validation` intacta. Comparar los errores de
+en las divisiones `calibration` y `validation` intacta. Si hay empate en RMSE,
+gana de forma determinista el factor menor. Comparar los errores de
 calibración y validación ayuda a detectar sobreajuste. El informe JSON también
 enumera, para cada ventana, las estimaciones de altura de referencia y
 seleccionada con el error firmado frente a su referencia, junto con los

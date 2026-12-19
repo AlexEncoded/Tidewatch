@@ -51,6 +51,15 @@ def test_select_factor_minimizes_calibration_error() -> None:
     assert metrics["rmse_m"] == 0
 
 
+def test_select_factor_chooses_lower_candidate_when_rmse_ties() -> None:
+    window = WaveCalibrationWindow((0.0, 1.0), (0.0, 1.0), 0.625)
+
+    factor, metrics = select_factor((window,), (0.5, 0.0, 0.5))
+
+    assert factor == 0.0
+    assert metrics["rmse_m"] == 0.125
+
+
 def test_select_factor_rejects_empty_windows_and_invalid_candidates() -> None:
     window = WaveCalibrationWindow((0.0, 0.1), (0.0, 0.5), 0.15)
 

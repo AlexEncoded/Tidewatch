@@ -68,7 +68,8 @@ python scripts/evaluate-wave-calibration.py data/labeled-waves.csv
 
 It selects the factor with the lowest RMSE on `calibration` windows, then
 reports MAE, RMSE and signed bias for both baseline and selected factors on the
-calibration and untouched `validation` splits. Comparing calibration and
+calibration and untouched `validation` splits. If candidates tie on RMSE, the
+lower factor wins deterministically. Comparing calibration and
 validation errors helps reveal overfitting. The JSON report also lists each
 window's baseline and selected height estimates with signed error against its
 reference, along with sample counts by sensor, elapsed duration, and median and
