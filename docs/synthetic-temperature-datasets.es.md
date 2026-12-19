@@ -81,10 +81,11 @@ python scripts/catalog_synthetic_temperature_experiments.py \
   --root datasets/generated
 ```
 
-El catálogo emite JSON estable con rutas de manifiestos e IDs de experimento,
-además de formatos, versiones de esquema y hashes SHA-256 del dataset, las
-ventanas, el informe de evaluación y el modelo. La versión del esquema identifica
-este formato del catálogo. Si un manifiesto no es válido, detiene el catálogo e
+El catálogo emite JSON estable con rutas de manifiestos, IDs de experimento y
+la configuración completa del experimento, además de formatos, versiones de
+esquema y hashes SHA-256 del dataset, las ventanas, el informe de evaluación y
+el modelo. La versión 3 del esquema identifica este formato del catálogo. Si un
+manifiesto no es válido, detiene el catálogo e
 indica su ruta relativa. Para guardar una instantánea reutilizable, usa
 `--output`; se escribe en un archivo temporal y sustituye el destino de forma
 atómica cuando termina la serialización:

@@ -59,12 +59,15 @@ def catalog_synthetic_temperature_experiments(root: Path) -> dict[str, object]:
             window_version = window_artifact["window_schema_version"]
             report_version = report["experiment_report_schema_version"]
             model_version = report["model"]["version"]
+            configuration = report["experiment_configuration"]
             if not isinstance(dataset_version, (str, int)) or not isinstance(
                 model_version, str
             ):
                 raise ValueError("dataset or model version has an invalid type")
             if not isinstance(window_version, int) or not isinstance(report_version, int):
                 raise ValueError("window or report schema version has an invalid type")
+            if not isinstance(configuration, dict):
+                raise ValueError("experiment configuration must be an object")
         except ValueError as exc:
             raise ValueError(f"invalid manifest {relative_path}: {exc}") from exc
         except (KeyError, OSError, TypeError, json.JSONDecodeError) as exc:
@@ -75,6 +78,7 @@ def catalog_synthetic_temperature_experiments(root: Path) -> dict[str, object]:
             {
                 "manifest": manifest_path.relative_to(root).as_posix(),
                 "experiment_id": verified["experiment_id"],
+                "configuration": configuration,
                 "dataset": {
                     "format": manifest["artifacts"]["dataset"]["format"],
                     "version": dataset_version,
@@ -99,7 +103,7 @@ def catalog_synthetic_temperature_experiments(root: Path) -> dict[str, object]:
             }
         )
 
-    return {"catalog_schema_version": 2, "experiments": experiments}
+    return {"catalog_schema_version": 3, "experiments": experiments}
 
 
 def main(argv: Sequence[str] | None = None) -> int:

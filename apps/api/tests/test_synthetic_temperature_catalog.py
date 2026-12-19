@@ -44,12 +44,21 @@ def test_catalog_lists_verified_experiments_in_stable_order(
 
     catalog = _catalog_function(monkeypatch)(tmp_path)
 
-    assert catalog["catalog_schema_version"] == 2
+    assert catalog["catalog_schema_version"] == 3
     assert [entry["manifest"] for entry in catalog["experiments"]] == [
         "a-run/temperature-manifest.json",
         "z-run/temperature-manifest.json",
     ]
     assert catalog["experiments"][0]["dataset"]["seed"] == 42
+    assert catalog["experiments"][0]["configuration"] == {
+        "seed": 42,
+        "buoy_count": 2,
+        "samples_per_buoy": 20,
+        "sampling_interval_seconds": 60,
+        "start": "2026-01-01T00:00:00+00:00",
+        "window_size": 4,
+        "horizon": 2,
+    }
     assert catalog["experiments"][0]["windows"] == {
         "format": "synthetic-temperature-windows-jsonl-v2",
         "version": 2,
@@ -105,7 +114,7 @@ def test_catalog_returns_empty_list_when_root_has_no_manifests(
     tmp_path: Path, monkeypatch
 ) -> None:
     assert _catalog_function(monkeypatch)(tmp_path) == {
-        "catalog_schema_version": 2,
+        "catalog_schema_version": 3,
         "experiments": [],
     }
 
@@ -135,7 +144,7 @@ def test_catalog_cli_writes_snapshot_to_output_path(
 
     assert "Catalog:" in capsys.readouterr().out
     snapshot = json.loads(output_path.read_text(encoding="utf-8"))
-    assert snapshot["catalog_schema_version"] == 2
+    assert snapshot["catalog_schema_version"] == 3
     assert len(snapshot["experiments"]) == 1
     assert list(output_path.parent.glob("*.tmp")) == []
 
@@ -159,7 +168,7 @@ def test_catalog_snapshot_failure_preserves_previous_file(
     monkeypatch.setattr(Path, "replace", fail_snapshot_replace)
 
     with pytest.raises(OSError, match="simulated snapshot publication failure"):
-        write_catalog(output_path, {"catalog_schema_version": 2, "experiments": []})
+        write_catalog(output_path, {"catalog_schema_version": 3, "experiments": []})
 
     assert output_path.read_text(encoding="utf-8") == "previous snapshot\n"
     assert list(tmp_path.glob(".catalog.json.*.tmp")) == []

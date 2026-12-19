@@ -79,10 +79,11 @@ python scripts/catalog_synthetic_temperature_experiments.py \
 ```
 
 The catalog emits stable JSON entries with manifest paths and experiment IDs,
-plus formats, schema versions, and SHA-256 hashes for the dataset, windows,
-evaluation report, and model. Its schema version identifies this catalog
-layout. An invalid manifest stops catalog generation with its relative path in
-the error. Save a reusable snapshot with `--output`; it is written through a
+the full experiment configuration, and formats, schema versions, and SHA-256
+hashes for the dataset, windows, evaluation report, and model. Catalog schema
+version 3 identifies this layout. An invalid manifest stops catalog generation
+with its relative path in the error. Save a reusable snapshot with `--output`;
+it is written through a
 temporary file and atomically replaces the target after serialization completes:
 
 ```bash
