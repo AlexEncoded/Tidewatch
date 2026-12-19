@@ -2,10 +2,13 @@ import csv
 import hashlib
 import json
 import math
+import runpy
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+
+import pytest
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -173,6 +176,25 @@ def test_wave_direction_cli_reports_holdout_angular_metrics(tmp_path: Path) -> N
     }
     assert report["dataset"]["sha256"] == hashlib.sha256(dataset.read_bytes()).hexdigest()
     assert report["warning"].startswith("Offline exploratory estimate only")
+
+
+def test_wave_direction_rejects_csv_changed_during_loading(
+    tmp_path: Path, monkeypatch
+) -> None:
+    dataset = tmp_path / "changing-directions.csv"
+    _write_dataset(dataset)
+    namespace = runpy.run_path(str(SCRIPT))
+    digests = iter(("a" * 64, "b" * 64))
+    monkeypatch.setitem(
+        namespace["load_windows"].__globals__,
+        "_sha256_file",
+        lambda _: next(digests),
+    )
+
+    with pytest.raises(ValueError, match="CSV changed while it was being loaded"):
+        namespace["load_windows"](
+            dataset, maximum_hdop=None, minimum_satellites=None
+        )
 
 
 def test_wave_direction_cli_reports_windows_without_an_angle(tmp_path: Path) -> None:

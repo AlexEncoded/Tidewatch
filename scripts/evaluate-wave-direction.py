@@ -37,7 +37,8 @@ def load_windows(
     *,
     maximum_hdop: float | None,
     minimum_satellites: int | None,
-) -> tuple[dict[str, dict], dict[str, object]]:
+) -> tuple[dict[str, dict], dict[str, object], str]:
+    input_sha256 = _sha256_file(path)
     windows: dict[str, dict] = {}
     seen_timestamps: dict[datetime, str] = {}
     quality_counts = {quality: 0 for quality in VALID_QUALITIES}
@@ -197,7 +198,9 @@ def load_windows(
         "excluded_satellite_rows": excluded_satellite_rows,
         "excluded_missing_satellite_rows": excluded_missing_satellite_rows,
     }
-    return windows, quality_summary
+    if _sha256_file(path) != input_sha256:
+        raise ValueError("CSV changed while it was being loaded")
+    return windows, quality_summary, input_sha256
 
 
 def evaluate_windows(
@@ -412,7 +415,7 @@ def main() -> int:
     if args.minimum_satellites is not None and not 0 <= args.minimum_satellites <= 100:
         parser.error("--minimum-satellites must be an integer in [0, 100]")
     try:
-        windows, quality_summary = load_windows(
+        windows, quality_summary, input_sha256 = load_windows(
             args.csv_path,
             maximum_hdop=args.maximum_hdop,
             minimum_satellites=args.minimum_satellites,
@@ -430,7 +433,7 @@ def main() -> int:
         "warning": "Offline exploratory estimate only; not validated for operational use.",
         "dataset": {
             "file_name": args.csv_path.name,
-            "sha256": _sha256_file(args.csv_path),
+            "sha256": input_sha256,
             "quality_filter": quality_summary,
         },
         "frequency_band_hz": [args.minimum_frequency_hz, args.maximum_frequency_hz],

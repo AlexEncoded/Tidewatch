@@ -75,7 +75,9 @@ cadencia de muestras por ventana, la disponibilidad y los resúmenes de HDOP y
 satélites (HDOP mediano y máximo, y número mínimo de satélites), las
 estimaciones, los ángulos omitidos y las métricas de error angular circular
 para cada partición, incluida la longitud y el número efectivos de segmentos
-de Welch. Cada estimación también incluye los intervalos de frecuencia
+de Welch. La herramienta calcula el hash del CSV antes y después de cargarlo y
+se detiene si cambia durante la lectura, para que la huella registrada
+corresponda a los datos evaluados. Cada estimación también incluye los intervalos de frecuencia
 resolubles con energía relativa de elevación y, cuando estén disponibles, la
 dirección y concentración del momento de primer orden. Son datos diagnósticos:
 no reconstruyen una distribución direccional.

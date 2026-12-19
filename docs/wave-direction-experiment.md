@@ -64,7 +64,9 @@ The JSON report records the input SHA-256, quality counts, per-window sample
 cadence, HDOP and satellite availability and summaries (median, maximum HDOP,
 and minimum satellite count), estimates, withheld angles, and circular angular
 error metrics for each split, including the effective Welch segment length and
-count. Each estimate also includes resolved frequency bins with relative
+count. The evaluator hashes the CSV before and after loading and stops if it
+changes during the read, so the recorded digest matches the evaluated input.
+Each estimate also includes resolved frequency bins with relative
 elevation energy and a first-moment direction and concentration where available;
 this is diagnostic and does not reconstruct a directional distribution.
 Metadata summaries describe accepted good-quality samples, including
