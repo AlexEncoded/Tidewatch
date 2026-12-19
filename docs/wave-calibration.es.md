@@ -90,8 +90,9 @@ paso de búsqueda del factor para poder rastrear los datos y ajustes exactos. La
 herramienta calcula el hash antes y después de leer el CSV y se detiene si el
 archivo cambia durante la lectura, para que la huella registrada corresponda a
 los datos evaluados. La búsqueda predeterminada abarca de 0 a 10 en incrementos
-de 0.01. Si se incluye
-la incertidumbre de referencia, también se informan los errores por ventana
+de 0.01; la búsqueda admite como máximo 100.001 candidatos y rechaza pasos que
+superen ese límite antes de evaluar los datos. Si se incluye la incertidumbre
+de referencia, también se informan los errores por ventana
 como múltiplos de esa incertidumbre indicada. Estas proporciones son
 descriptivas: no cambian la selección del factor ni representan confianza
 estadística.

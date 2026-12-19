@@ -376,6 +376,8 @@ def _window_estimates(
 
 def _factor_candidates(max_factor: float, step: float) -> list[float]:
     ratio = max_factor / step
+    if not math.isfinite(ratio) or ratio > 100_000:
+        raise ValueError("--step would produce more than 100,001 factor candidates")
     nearest_step_count = round(ratio)
     reaches_maximum = math.isclose(
         ratio, nearest_step_count, rel_tol=1e-12, abs_tol=0.0

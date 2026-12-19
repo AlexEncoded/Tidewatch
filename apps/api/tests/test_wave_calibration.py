@@ -361,11 +361,11 @@ def test_wave_calibration_cli_includes_max_factor(
     assert search["max_factor"] == max_factor
 
 
+@pytest.mark.parametrize("step", (10 / 100_000.5, 1e-320))
 def test_wave_calibration_cli_rejects_candidate_count_over_limit(
-    tmp_path: Path,
+    tmp_path: Path, step: float
 ) -> None:
     script = Path(__file__).resolve().parents[3] / "scripts" / "evaluate-wave-calibration.py"
-    step = 10 / 100_000.5
 
     result = subprocess.run(
         [

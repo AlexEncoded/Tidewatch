@@ -82,7 +82,9 @@ before interpreting the error metrics. It includes the input file's SHA-256 and
 the factor-search bounds and step so the results can be traced back to their
 exact data and settings. The evaluator hashes the CSV before and after loading
 it and stops if the file changes during the read, so the recorded digest matches
-the evaluated input. The default search spans 0–10 in increments of 0.01.
+the evaluated input. The default search spans 0–10 in increments of 0.01; a
+search is limited to 100,001 candidates, and steps that exceed this limit are
+rejected before evaluation.
 When reference uncertainty is supplied, the per-window errors are also reported
 as multiples of that stated uncertainty. These descriptive ratios do not change
 factor selection or represent statistical confidence.
