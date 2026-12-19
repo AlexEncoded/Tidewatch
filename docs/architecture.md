@@ -85,6 +85,9 @@ Domain contexts depend on their own context and shared domain contracts. They
 do not depend on FastAPI, SQLAlchemy, or HTTP schemas. Application services
 depend on domain rules and ports; the composition root connects those ports to
 adapters. HTTP routers do not access repositories directly.
+Application services also remain independent of HTTP frameworks, validation
+libraries, database drivers, observability SDKs, and HTTP clients; architecture
+tests guard these boundaries.
 
 Application contexts are checked for cross-context dependencies. Telemetry
 also has a narrowly enumerated dependency on sensor domain snapshots: batch

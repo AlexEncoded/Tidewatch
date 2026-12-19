@@ -88,6 +88,9 @@ compartidos. No dependen de FastAPI, SQLAlchemy ni schemas HTTP. Los servicios
 de aplicación dependen de reglas de dominio y puertos; el punto de composición
 conecta esos puertos con los adaptadores. Los routers HTTP no acceden
 directamente a los repositorios.
+Los servicios de aplicación también se mantienen independientes de frameworks
+HTTP, librerías de validación, drivers de base de datos, SDKs de observabilidad
+y clientes HTTP; los tests de arquitectura protegen estos límites.
 
 Las dependencias entre contextos de aplicación se verifican en tests. Además,
 telemetry tiene una dependencia estrictamente enumerada sobre snapshots del

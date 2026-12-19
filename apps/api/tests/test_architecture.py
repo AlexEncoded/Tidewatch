@@ -2695,6 +2695,17 @@ def test_adapter_and_composition_functions_declare_input_and_return_annotations(
 
 def test_application_does_not_depend_on_http_or_database_frameworks() -> None:
     modules = imported_modules(API_APP / "application")
+    infrastructure_packages = (
+        "fastapi",
+        "httpx",
+        "opentelemetry",
+        "prometheus_client",
+        "psycopg",
+        "pydantic",
+        "requests",
+        "sqlalchemy",
+        "starlette",
+    )
 
     assert "app.application.ports" not in modules
     assert not (API_APP / "application" / "ports.py").exists()
@@ -2707,9 +2718,9 @@ def test_application_does_not_depend_on_http_or_database_frameworks() -> None:
         )
         for module in modules
     )
-    assert not imports_package(modules, "fastapi")
-    assert not imports_package(modules, "sqlalchemy")
-    assert not imports_package(modules, "pydantic")
+    assert not any(
+        imports_package(modules, package) for package in infrastructure_packages
+    )
     assert "os" not in modules
 
 
