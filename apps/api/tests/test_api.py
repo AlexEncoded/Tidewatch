@@ -888,7 +888,7 @@ def test_batch_telemetry_publishes_device_clock_offset() -> None:
     assert float(samples[0].rsplit(" ", 1)[-1]) > 175
 
 
-def test_synchronous_telemetry_rejects_sensor_channel_mismatch_before_persisting() -> None:
+def test_synchronous_telemetry_rejects_any_channel_mismatch_before_persisting() -> None:
     buoy_id = client.post(
         "/api/v1/buoys", json={"name": "Channel Guard Buoy"}
     ).json()["id"]
@@ -903,14 +903,63 @@ def test_synchronous_telemetry_rejects_sensor_channel_mismatch_before_persisting
         f"/api/v1/buoys/{buoy_id}/telemetry",
         json={
             "device_id": device_id,
-            "temperatures": [
-                {"temperature_celsius": 18.5, "sensor_channel": "B"}
-            ],
+            "temperatures": [{"temperature_celsius": 18.5}],
+            "pressures": [{"pressure_kpa": 101.3}],
+            "salinity": [{"salinity_psu": 35}],
+            "imu": [{
+                "acceleration_x_mps2": 0,
+                "acceleration_y_mps2": 0,
+                "acceleration_z_mps2": 9.8,
+                "angular_velocity_x_dps": 0,
+                "angular_velocity_y_dps": 0,
+                "angular_velocity_z_dps": 0,
+            }],
+            "ambient_light": [{"illuminance_lux": 100}],
+            "wind": [{"wind_speed_mps": 3, "wind_direction_degrees": 90}],
+            "marine_current": [{"current_speed_mps": 0.5, "current_direction_degrees": 90}],
+            "turbidity": [{"turbidity_ntu": 1}],
+            "dissolved_oxygen": [{"dissolved_oxygen_mg_l": 7}],
+            "ph": [{"ph": 8.1}],
+            "conductivity": [{"conductivity_us_cm": 500}],
+            "chlorophyll_a": [{"chlorophyll_a_ug_l": 0.5}],
+            "rainfall": [{"rainfall_mm_h": 0}],
+            "humidity": [{"humidity_percent": 50}],
+            "air_temperature": [{"air_temperature_celsius": 20}],
+            "atmospheric_pressure": [{"atmospheric_pressure_kpa": 101.3}],
+            "acoustic_altimeter": [{"depth_meters": 5}],
+            "underwater_acoustic": [{
+                "echo_intensity_db": -42,
+                "sensor_channel": "B",
+            }],
         },
     )
 
     assert response.status_code == 422
-    assert client.get(f"/api/v1/buoys/{buoy_id}/temperatures").json() == []
+    family_paths = (
+        "temperatures",
+        "pressures",
+        "salinity",
+        "imu",
+        "ambient-light",
+        "wind",
+        "marine-current",
+        "turbidity",
+        "dissolved-oxygen",
+        "ph",
+        "conductivity",
+        "chlorophyll-a",
+        "rainfall",
+        "humidity",
+        "air-temperature",
+        "atmospheric-pressure",
+        "acoustic-altimeter",
+        "underwater-acoustic",
+    )
+    for family_path in family_paths:
+        readings = client.get(
+            f"/api/v1/buoys/{buoy_id}/{family_path}"
+        ).json()
+        assert readings == [], family_path
 
 
 def test_batch_telemetry_publishes_per_device_runtime_metrics() -> None:
