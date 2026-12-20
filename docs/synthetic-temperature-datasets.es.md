@@ -74,7 +74,7 @@ El verificador comprueba los hashes de los archivos, recalcula el ID del
 experimento a partir del dataset, la configuración, las ventanas y el modelo,
 confirma la huella del modelo, comprueba que la cadencia, el tamaño de ventana
 y el horizonte configurados coincidan con el artefacto, y rechaza rutas que
-salgan del directorio del manifiesto.
+salgan del directorio del manifiesto, incluido el propio archivo de manifiesto.
 
 Lista los experimentos verificados de un archivo local:
 

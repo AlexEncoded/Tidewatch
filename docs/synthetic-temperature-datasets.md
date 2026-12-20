@@ -71,7 +71,8 @@ python scripts/verify_synthetic_temperature_manifest.py \
 The verifier checks each file hash, recalculates the experiment ID from the
 dataset, configuration, windows, and model, confirms the model fingerprint, and
 checks that the configured cadence, window size, and horizon match the window
-artifact, and rejects artifact paths that leave the manifest directory.
+artifact, and rejects manifests or artifact paths that resolve outside the
+manifest directory.
 
 List all verified experiments beneath a local archive:
 

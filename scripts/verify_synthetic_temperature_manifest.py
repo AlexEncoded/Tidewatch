@@ -39,7 +39,16 @@ def _load_json(path: Path) -> dict[str, object]:
 
 def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, object]:
     """Verify artifact hashes and report lineage from a generated manifest."""
-    manifest = _load_json(manifest_path)
+    manifest_directory = manifest_path.parent.resolve()
+    try:
+        resolved_manifest_path = manifest_path.resolve(strict=True)
+    except (OSError, RuntimeError) as exc:
+        raise ValueError("manifest file does not exist or cannot be resolved") from exc
+    if resolved_manifest_path.parent != manifest_directory:
+        raise ValueError("manifest path must stay in its directory")
+    if not resolved_manifest_path.is_file():
+        raise ValueError("manifest path is not a file")
+    manifest = _load_json(resolved_manifest_path)
     if manifest.get("artifact_manifest_schema_version") != 1:
         raise ValueError("unsupported artifact manifest schema version")
 
@@ -51,7 +60,6 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
             "manifest must contain exactly dataset, windows, and report artifacts"
         )
 
-    manifest_directory = manifest_path.parent.resolve()
     verified_paths: dict[str, Path] = {}
     artifact_names: set[str] = set()
     for key in ARTIFACT_KEYS:

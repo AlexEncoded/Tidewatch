@@ -106,6 +106,20 @@ def test_manifest_verifier_rejects_symlink_outside_manifest_directory(
         _verify(manifest_path, monkeypatch)
 
 
+def test_manifest_verifier_rejects_manifest_symlink_outside_its_directory(
+    tmp_path: Path, monkeypatch
+) -> None:
+    actual_manifest = _create_experiment(tmp_path / "experiment", monkeypatch)
+    link_path = tmp_path / "linked-manifest.json"
+    try:
+        link_path.symlink_to(actual_manifest)
+    except OSError as exc:
+        pytest.skip(f"symbolic links are unavailable: {exc}")
+
+    with pytest.raises(ValueError, match="manifest path must stay in its directory"):
+        _verify(link_path, monkeypatch)
+
+
 def test_manifest_verifier_rejects_duplicate_artifact_paths(
     tmp_path: Path, monkeypatch
 ) -> None:
