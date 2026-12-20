@@ -3373,10 +3373,12 @@ def test_sensor_family_catalog_matches_postgres_ingestion_registry() -> None:
         _SENSOR_SNAPSHOT_TYPES,
         _SENSOR_WRITERS,
     )
+    from app.application.sensors.sensor_snapshot_factory import _SNAPSHOT_TYPES
     from app.domain.shared.sensor_family import VALID_SENSOR_FAMILIES
 
     assert set(_SENSOR_SNAPSHOT_TYPES) == set(VALID_SENSOR_FAMILIES)
     assert set(_SENSOR_WRITERS) == set(VALID_SENSOR_FAMILIES)
+    assert _SNAPSHOT_TYPES == _SENSOR_SNAPSHOT_TYPES
     for family, (repository_name, writer_name) in _SENSOR_WRITERS.items():
         assert repository_name == family
         assert writer_name == f"add_{family}"
