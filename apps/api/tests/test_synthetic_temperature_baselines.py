@@ -13,7 +13,11 @@ ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = ROOT / "scripts" / "evaluate_synthetic_temperature_baselines.py"
 spec = importlib.util.spec_from_file_location("synthetic_temperature_baselines", SCRIPT)
 BASELINES = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(BASELINES)
+sys.path.insert(0, str(SCRIPT.parent))
+try:
+    spec.loader.exec_module(BASELINES)
+finally:
+    sys.path.remove(str(SCRIPT.parent))
 
 
 def _window(

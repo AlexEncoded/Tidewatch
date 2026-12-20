@@ -20,6 +20,7 @@ from generate_synthetic_temperature_dataset import write_synthetic_temperature_d
 from verify_synthetic_temperature_manifest import (
     verify_synthetic_temperature_manifest,
 )
+from synthetic_temperature_identity import synthetic_temperature_experiment_id
 
 
 def _parse_start(value: str) -> datetime:
@@ -128,18 +129,12 @@ def run_synthetic_temperature_experiment(
         }
         report["experiment_configuration"] = configuration
         model_sha256 = report["model_artifact"]["sha256"]
-        report["experiment_id"] = hashlib.sha256(
-            json.dumps(
-                {
-                    "dataset_sha256": dataset_sha256,
-                    "configuration": configuration,
-                    "window_experiment_id": report["experiment_id"],
-                    "model_sha256": model_sha256,
-                },
-                sort_keys=True,
-                separators=(",", ":"),
-            ).encode("utf-8")
-        ).hexdigest()
+        report["experiment_id"] = synthetic_temperature_experiment_id(
+            dataset_sha256=dataset_sha256,
+            configuration=configuration,
+            window_experiment_id=report["experiment_id"],
+            model_sha256=model_sha256,
+        )
         report["window_generation"] = asdict(window_stats)
         with report_path.open("w", encoding="utf-8", newline="\n") as destination:
             destination.write(json.dumps(report, indent=2, sort_keys=True) + "\n")

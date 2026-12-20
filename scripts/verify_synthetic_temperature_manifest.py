@@ -7,6 +7,12 @@ import re
 from collections.abc import Sequence
 from pathlib import Path
 
+from synthetic_temperature_identity import (
+    canonical_json_sha256,
+    synthetic_temperature_experiment_id,
+    window_experiment_id,
+)
+
 
 ARTIFACT_KEYS = ("dataset", "windows", "report")
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
@@ -18,11 +24,6 @@ def _sha256_file(path: Path) -> str:
         for chunk in iter(lambda: source.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
-
-
-def _sha256_json(value: object) -> str:
-    canonical = json.dumps(value, sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def _load_json(path: Path) -> dict[str, object]:
@@ -141,9 +142,7 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
         raise ValueError("report is missing model artifact metadata")
     if report_model_artifact.get("format") != "tidewatch-linear-model-json-v1":
         raise ValueError("report model artifact format is unsupported")
-    calculated_model_hash = hashlib.sha256(
-        json.dumps(report_model, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    ).hexdigest()
+    calculated_model_hash = canonical_json_sha256(report_model)
     if (
         report_model_artifact.get("sha256") != calculated_model_hash
         or report_model_artifact != manifest_model_artifact
@@ -155,23 +154,19 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
         raise ValueError("report experiment configuration is missing")
     if configuration.get("seed") != normalized_dataset_seed:
         raise ValueError("experiment configuration seed does not match the dataset")
-    window_experiment_id = _sha256_json(
-        {
-            "dataset_sha256": report_windows["sha256"],
-            "dataset_version": dataset_version,
-            "dataset_seed": dataset_seed,
-            "window_artifact": report_windows,
-            "model": report_model,
-            "model_sha256": calculated_model_hash,
-        }
+    calculated_window_experiment_id = window_experiment_id(
+        dataset_sha256=report_windows["sha256"],
+        dataset_version=dataset_version,
+        dataset_seed=dataset_seed,
+        window_artifact=report_windows,
+        model=report_model,
+        model_sha256=calculated_model_hash,
     )
-    calculated_experiment_id = _sha256_json(
-        {
-            "dataset_sha256": report_dataset["sha256"],
-            "configuration": configuration,
-            "window_experiment_id": window_experiment_id,
-            "model_sha256": calculated_model_hash,
-        }
+    calculated_experiment_id = synthetic_temperature_experiment_id(
+        dataset_sha256=report_dataset["sha256"],
+        configuration=configuration,
+        window_experiment_id=calculated_window_experiment_id,
+        model_sha256=calculated_model_hash,
     )
     if calculated_experiment_id != experiment_id:
         raise ValueError("experiment ID does not match calculated lineage")

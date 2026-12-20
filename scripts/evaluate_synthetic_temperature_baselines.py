@@ -9,6 +9,8 @@ import math
 from pathlib import Path
 import tempfile
 
+from synthetic_temperature_identity import canonical_json_sha256, window_experiment_id
+
 
 PREDICTORS = ("persistence", "window_mean", "linear_last_value")
 
@@ -290,9 +292,7 @@ def _create_report(
         "intercept_celsius": intercept,
         "slope": slope,
     }
-    model_sha256 = hashlib.sha256(
-        json.dumps(model, sort_keys=True, separators=(",", ":")).encode("utf-8")
-    ).hexdigest()
+    model_sha256 = canonical_json_sha256(model)
     return {
         "data_origin": "synthetic",
         "experiment_report_schema_version": 2,
@@ -352,19 +352,14 @@ def evaluate_synthetic_temperature_window_file(input_path: Path) -> dict[str, ob
     if initial_sha256 != final_sha256:
         raise ValueError("Input window artifact changed during evaluation")
     report["window_artifact"]["sha256"] = final_sha256
-    experiment_definition = {
-        "dataset_sha256": final_sha256,
-        "dataset_version": report["dataset_version"],
-        "dataset_seed": report["dataset_seed"],
-        "window_artifact": report["window_artifact"],
-        "model": report["model"],
-        "model_sha256": report["model_artifact"]["sha256"],
-    }
-    report["experiment_id"] = hashlib.sha256(
-        json.dumps(experiment_definition, sort_keys=True, separators=(",", ":")).encode(
-            "utf-8"
-        )
-    ).hexdigest()
+    report["experiment_id"] = window_experiment_id(
+        dataset_sha256=final_sha256,
+        dataset_version=report["dataset_version"],
+        dataset_seed=report["dataset_seed"],
+        window_artifact=report["window_artifact"],
+        model=report["model"],
+        model_sha256=report["model_artifact"]["sha256"],
+    )
     return report
 
 
