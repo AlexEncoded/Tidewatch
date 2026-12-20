@@ -72,8 +72,9 @@ python scripts/verify_synthetic_temperature_manifest.py \
 
 El verificador comprueba los hashes de los archivos, recalcula el ID del
 experimento a partir del dataset, la configuración, las ventanas y el modelo,
-confirma la huella del modelo y rechaza rutas que salgan del directorio del
-manifiesto.
+confirma la huella del modelo, comprueba que la cadencia, el tamaño de ventana
+y el horizonte configurados coincidan con el artefacto, y rechaza rutas que
+salgan del directorio del manifiesto.
 
 Lista los experimentos verificados de un archivo local:
 

@@ -1,6 +1,7 @@
 """Verify the files and lineage recorded by a synthetic experiment manifest."""
 
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import re
@@ -152,8 +153,47 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
     configuration = report.get("experiment_configuration")
     if not isinstance(configuration, dict):
         raise ValueError("report experiment configuration is missing")
-    if configuration.get("seed") != normalized_dataset_seed:
+    expected_configuration_keys = {
+        "seed",
+        "buoy_count",
+        "samples_per_buoy",
+        "sampling_interval_seconds",
+        "start",
+        "window_size",
+        "horizon",
+    }
+    if set(configuration) != expected_configuration_keys:
+        raise ValueError("experiment configuration fields are invalid")
+    if type(configuration["seed"]) is not int or configuration["seed"] != normalized_dataset_seed:
         raise ValueError("experiment configuration seed does not match the dataset")
+    for field, minimum in (
+        ("buoy_count", 1),
+        ("samples_per_buoy", 2),
+        ("sampling_interval_seconds", 1),
+        ("window_size", 1),
+        ("horizon", 1),
+    ):
+        value = configuration[field]
+        if type(value) is not int or value < minimum:
+            raise ValueError(f"experiment configuration {field} is invalid")
+    try:
+        configured_start = datetime.fromisoformat(
+            configuration["start"].replace("Z", "+00:00")
+        )
+    except (AttributeError, ValueError) as exc:
+        raise ValueError("experiment configuration start is invalid") from exc
+    if (
+        configured_start.tzinfo is None
+        or configured_start.utcoffset() is None
+        or configured_start.astimezone(timezone.utc).isoformat(timespec="seconds")
+        != configuration["start"]
+    ):
+        raise ValueError("experiment configuration start is not normalized UTC")
+    for field in ("sampling_interval_seconds", "window_size", "horizon"):
+        if configuration[field] != report_windows.get(field):
+            raise ValueError(
+                f"experiment configuration {field} does not match window metadata"
+            )
     calculated_window_experiment_id = window_experiment_id(
         dataset_sha256=report_windows["sha256"],
         dataset_version=dataset_version,
