@@ -68,8 +68,9 @@ python scripts/verify_synthetic_temperature_manifest.py \
   --manifest datasets/generated/temperature-experiment/temperature-manifest.json
 ```
 
-The verifier checks each file hash, confirms the report's experiment and model
-fingerprint, and rejects artifact paths that leave the manifest directory.
+The verifier checks each file hash, recalculates the experiment ID from the
+dataset, configuration, windows, and model, confirms the model fingerprint, and
+rejects artifact paths that leave the manifest directory.
 
 List all verified experiments beneath a local archive:
 

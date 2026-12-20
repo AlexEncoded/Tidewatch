@@ -20,6 +20,11 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _sha256_json(value: object) -> str:
+    canonical = json.dumps(value, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def _load_json(path: Path) -> dict[str, object]:
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
@@ -101,6 +106,18 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
         for field in ("format", "sha256")
     ):
         raise ValueError("manifest dataset metadata does not match the report")
+    dataset_version = report.get("dataset_version")
+    dataset_seed = report.get("dataset_seed")
+    if not isinstance(dataset_version, (str, int)) or isinstance(dataset_version, bool):
+        raise ValueError("report dataset version is invalid")
+    if not isinstance(dataset_seed, (str, int)) or isinstance(dataset_seed, bool):
+        raise ValueError("report dataset seed is invalid")
+    try:
+        normalized_dataset_seed = int(dataset_seed)
+    except ValueError as exc:
+        raise ValueError("report dataset seed is invalid") from exc
+    if report_dataset.get("format") != f"synthetic-temperature-csv-v{dataset_version}":
+        raise ValueError("manifest dataset format does not match the dataset version")
 
     report_windows = report.get("window_artifact")
     manifest_windows = artifacts["windows"]
@@ -109,6 +126,13 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
         for field in ("format", "sha256")
     ):
         raise ValueError("manifest window metadata does not match the report")
+    window_schema_version = report_windows.get("window_schema_version")
+    if not isinstance(window_schema_version, int) or isinstance(window_schema_version, bool):
+        raise ValueError("report window schema version is invalid")
+    if report_windows.get("format") != (
+        f"synthetic-temperature-windows-jsonl-v{window_schema_version}"
+    ):
+        raise ValueError("manifest window format does not match the window schema")
 
     report_model = report.get("model")
     report_model_artifact = report.get("model_artifact")
@@ -125,6 +149,32 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
         or report_model_artifact != manifest_model_artifact
     ):
         raise ValueError("manifest model fingerprint does not match the report model")
+
+    configuration = report.get("experiment_configuration")
+    if not isinstance(configuration, dict):
+        raise ValueError("report experiment configuration is missing")
+    if configuration.get("seed") != normalized_dataset_seed:
+        raise ValueError("experiment configuration seed does not match the dataset")
+    window_experiment_id = _sha256_json(
+        {
+            "dataset_sha256": report_windows["sha256"],
+            "dataset_version": dataset_version,
+            "dataset_seed": dataset_seed,
+            "window_artifact": report_windows,
+            "model": report_model,
+            "model_sha256": calculated_model_hash,
+        }
+    )
+    calculated_experiment_id = _sha256_json(
+        {
+            "dataset_sha256": report_dataset["sha256"],
+            "configuration": configuration,
+            "window_experiment_id": window_experiment_id,
+            "model_sha256": calculated_model_hash,
+        }
+    )
+    if calculated_experiment_id != experiment_id:
+        raise ValueError("experiment ID does not match calculated lineage")
 
     return {
         "experiment_id": experiment_id,

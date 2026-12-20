@@ -170,3 +170,21 @@ def test_manifest_verifier_checks_model_fingerprint(
 
     with pytest.raises(ValueError, match="model fingerprint does not match"):
         _verify(manifest_path, monkeypatch)
+
+
+def test_manifest_verifier_recalculates_experiment_lineage(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+    report_path = manifest_path.parent / "temperature-evaluation.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    report["experiment_configuration"]["horizon"] = 99
+    report_path.write_text(json.dumps(report), encoding="utf-8")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["artifacts"]["report"]["sha256"] = hashlib.sha256(
+        report_path.read_bytes()
+    ).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="experiment ID does not match calculated lineage"):
+        _verify(manifest_path, monkeypatch)

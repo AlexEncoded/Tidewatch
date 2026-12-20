@@ -105,7 +105,7 @@ def test_catalog_reports_missing_metadata_with_manifest_path(
 
     with pytest.raises(
         ValueError,
-        match="invalid manifest incomplete-run/temperature-manifest.json: missing or unreadable catalog metadata",
+        match="invalid manifest incomplete-run/temperature-manifest.json: report dataset version is invalid",
     ):
         _catalog_function(monkeypatch)(tmp_path)
 

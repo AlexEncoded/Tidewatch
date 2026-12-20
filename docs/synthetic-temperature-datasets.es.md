@@ -70,9 +70,10 @@ python scripts/verify_synthetic_temperature_manifest.py \
   --manifest datasets/generated/temperature-experiment/temperature-manifest.json
 ```
 
-El verificador comprueba los hashes de los archivos, confirma el ID del
-experimento y la huella del modelo en el informe, y rechaza rutas que salgan del
-directorio del manifiesto.
+El verificador comprueba los hashes de los archivos, recalcula el ID del
+experimento a partir del dataset, la configuración, las ventanas y el modelo,
+confirma la huella del modelo y rechaza rutas que salgan del directorio del
+manifiesto.
 
 Lista los experimentos verificados de un archivo local:
 
