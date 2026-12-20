@@ -3374,14 +3374,19 @@ def test_sensor_family_catalog_matches_postgres_ingestion_registry() -> None:
         _SENSOR_WRITERS,
     )
     from app.application.sensors.sensor_snapshot_factory import _SNAPSHOT_TYPES
+    from app.adapters.postgres.sensors.sensor_telemetry_repositories import (
+        SensorTelemetryRepositories,
+    )
     from app.domain.shared.sensor_family import VALID_SENSOR_FAMILIES
 
     assert set(_SENSOR_SNAPSHOT_TYPES) == set(VALID_SENSOR_FAMILIES)
     assert set(_SENSOR_WRITERS) == set(VALID_SENSOR_FAMILIES)
     assert _SNAPSHOT_TYPES == _SENSOR_SNAPSHOT_TYPES
+    repositories = SensorTelemetryRepositories(db=object())
     for family, (repository_name, writer_name) in _SENSOR_WRITERS.items():
         assert repository_name == family
         assert writer_name == f"add_{family}"
+        assert hasattr(getattr(repositories, repository_name), writer_name)
 
 
 def test_sensor_application_uses_shared_sensor_family_contract() -> None:
