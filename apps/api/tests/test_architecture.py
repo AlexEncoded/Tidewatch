@@ -3368,6 +3368,20 @@ def test_sensor_family_catalog_matches_metric_adapters() -> None:
     assert LegacySensorFamily is SensorFamily
 
 
+def test_sensor_family_catalog_matches_postgres_ingestion_registry() -> None:
+    from app.adapters.postgres.telemetry.telemetry_ingestion import (
+        _SENSOR_SNAPSHOT_TYPES,
+        _SENSOR_WRITERS,
+    )
+    from app.domain.shared.sensor_family import VALID_SENSOR_FAMILIES
+
+    assert set(_SENSOR_SNAPSHOT_TYPES) == set(VALID_SENSOR_FAMILIES)
+    assert set(_SENSOR_WRITERS) == set(VALID_SENSOR_FAMILIES)
+    for family, (repository_name, writer_name) in _SENSOR_WRITERS.items():
+        assert repository_name == family
+        assert writer_name == f"add_{family}"
+
+
 def test_sensor_application_uses_shared_sensor_family_contract() -> None:
     modules = imported_modules(API_APP / "application" / "sensors")
 
