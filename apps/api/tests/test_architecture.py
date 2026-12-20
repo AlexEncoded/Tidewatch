@@ -3386,7 +3386,11 @@ def test_sensor_family_catalog_matches_postgres_ingestion_registry() -> None:
     for family, (repository_name, writer_name) in _SENSOR_WRITERS.items():
         assert repository_name == family
         assert writer_name == f"add_{family}"
-        assert hasattr(getattr(repositories, repository_name), writer_name)
+        writer = getattr(getattr(repositories, repository_name), writer_name)
+        assert callable(writer)
+        writer_types = get_type_hints(writer)
+        assert writer_types["reading"] is _SENSOR_SNAPSHOT_TYPES[family]
+        assert writer_types["return"] is _SENSOR_SNAPSHOT_TYPES[family]
 
 
 def test_sensor_application_uses_shared_sensor_family_contract() -> None:
