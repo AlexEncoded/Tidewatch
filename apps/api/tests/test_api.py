@@ -888,6 +888,31 @@ def test_batch_telemetry_publishes_device_clock_offset() -> None:
     assert float(samples[0].rsplit(" ", 1)[-1]) > 175
 
 
+def test_synchronous_telemetry_rejects_sensor_channel_mismatch_before_persisting() -> None:
+    buoy_id = client.post(
+        "/api/v1/buoys", json={"name": "Channel Guard Buoy"}
+    ).json()["id"]
+    device_id = "channel-guard-device-a"
+    registered = client.post(
+        f"/api/v1/buoys/{buoy_id}/devices",
+        json={"device_id": device_id, "sensor_channel": "A"},
+    )
+    assert registered.status_code == 201
+
+    response = client.post(
+        f"/api/v1/buoys/{buoy_id}/telemetry",
+        json={
+            "device_id": device_id,
+            "temperatures": [
+                {"temperature_celsius": 18.5, "sensor_channel": "B"}
+            ],
+        },
+    )
+
+    assert response.status_code == 422
+    assert client.get(f"/api/v1/buoys/{buoy_id}/temperatures").json() == []
+
+
 def test_batch_telemetry_publishes_per_device_runtime_metrics() -> None:
     buoy_id = client.post("/api/v1/buoys", json={"name": "Runtime Metrics Buoy"}).json()["id"]
     device_id = "runtime-device-a"
