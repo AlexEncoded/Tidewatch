@@ -677,25 +677,29 @@ def test_buoy_can_register_two_physical_devices() -> None:
 
 def test_batch_telemetry_ingestion_accepts_all_sensor_families() -> None:
     buoy_id = client.post("/api/v1/buoys", json={"name": "Batch Buoy"}).json()["id"]
+    device_id = "batch-device-a"
+    registered_device = client.post(
+        f"/api/v1/buoys/{buoy_id}/devices",
+        json={"device_id": device_id, "sensor_channel": "A"},
+    )
+    assert registered_device.status_code == 201
 
     response = client.post(
         f"/api/v1/buoys/{buoy_id}/telemetry",
         json={
+            "device_id": device_id,
             "temperatures": [{
                 "temperature_celsius": 19.8,
                 "sensor_channel": "A",
                 "sensor_id": "temp-a-01",
                 "firmware_version": "2.4.1",
             }],
-            "pressures": [
-                {
-                    "pressure_kpa": 101.4,
-                    "sensor_channel": "A",
-                    "sensor_id": "pressure-a-01",
-                    "firmware_version": "2.4.1",
-                },
-                {"pressure_kpa": 101.5, "sensor_channel": "B"},
-            ],
+            "pressures": [{
+                "pressure_kpa": 101.4,
+                "sensor_channel": "A",
+                "sensor_id": "pressure-a-01",
+                "firmware_version": "2.4.1",
+            }],
             "salinity": [{
                 "salinity_psu": 35.1,
                 "sensor_id": "salinity-a-01",
@@ -734,10 +738,10 @@ def test_batch_telemetry_ingestion_accepts_all_sensor_families() -> None:
     assert response.status_code == 200
     assert response.json() == {
         "buoy_id": buoy_id,
-        "accepted_readings": 20,
+        "accepted_readings": 19,
         "accepted_by_family": {
             "temperature": 1,
-            "pressure": 2,
+            "pressure": 1,
             "salinity": 1,
             "imu": 1,
             "ambient_light": 1,
@@ -774,6 +778,31 @@ def test_batch_telemetry_ingestion_accepts_all_sensor_families() -> None:
     assert summary["latest_atmospheric_pressure"]["atmospheric_pressure_kpa"] == 101.3
     assert summary["latest_acoustic_altimeter"]["depth_meters"] == 5
     assert summary["latest_underwater_acoustic"]["echo_intensity_db"] == -42
+    family_paths = (
+        "temperatures",
+        "pressures",
+        "salinity",
+        "imu",
+        "ambient-light",
+        "wind",
+        "marine-current",
+        "turbidity",
+        "dissolved-oxygen",
+        "ph",
+        "conductivity",
+        "chlorophyll-a",
+        "rainfall",
+        "humidity",
+        "air-temperature",
+        "atmospheric-pressure",
+        "acoustic-altimeter",
+        "underwater-acoustic",
+    )
+    for family_path in family_paths:
+        readings = client.get(
+            f"/api/v1/buoys/{buoy_id}/{family_path}"
+        ).json()
+        assert readings[0]["device_id"] == device_id, family_path
     metrics = client.get("/metrics")
     assert "tidewatch_imu_readings_total" in metrics.text
     assert 'tidewatch_current_imu_acceleration_mps2{axis="z"' in metrics.text
@@ -781,17 +810,13 @@ def test_batch_telemetry_ingestion_accepts_all_sensor_families() -> None:
     assert summary["latest_temperature_b"] is None
     assert summary["latest_pressure"]["pressure_kpa"] == 101.4
     assert summary["latest_pressure_a"]["pressure_kpa"] == 101.4
-    assert summary["latest_pressure_b"]["pressure_kpa"] == 101.5
+    assert summary["latest_pressure_b"] is None
     assert summary["latest_salinity"]["salinity_psu"] == 35.1
     assert summary["latest_salinity_a"]["salinity_psu"] == 35.1
     assert summary["latest_salinity_b"] is None
     assert summary["latest_battery"]["battery_percent"] == 87.5
     assert summary["buoy"]["latitude"] == 36.9
     assert summary["buoy"]["longitude"] == 2.7
-    redundant_pressure = client.get(
-        f"/api/v1/buoys/{buoy_id}/pressures?sensor_channel=B"
-    )
-    assert redundant_pressure.json()[0]["pressure_kpa"] == 101.5
     temperature = client.get(f"/api/v1/buoys/{buoy_id}/temperatures").json()[0]
     assert temperature["sensor_id"] == "temp-a-01"
     assert temperature["firmware_version"] == "2.4.1"
