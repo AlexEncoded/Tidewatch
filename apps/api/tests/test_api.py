@@ -712,6 +712,20 @@ def test_batch_telemetry_ingestion_accepts_all_sensor_families() -> None:
                 "sensor_id": "imu-a-01",
                 "firmware_version": "2.4.1",
             }],
+            "ambient_light": [{"illuminance_lux": 100}],
+            "wind": [{"wind_speed_mps": 3, "wind_direction_degrees": 90}],
+            "marine_current": [{"current_speed_mps": 0.5, "current_direction_degrees": 90}],
+            "turbidity": [{"turbidity_ntu": 1}],
+            "dissolved_oxygen": [{"dissolved_oxygen_mg_l": 7}],
+            "ph": [{"ph": 8.1}],
+            "conductivity": [{"conductivity_us_cm": 500}],
+            "chlorophyll_a": [{"chlorophyll_a_ug_l": 0.5}],
+            "rainfall": [{"rainfall_mm_h": 0}],
+            "humidity": [{"humidity_percent": 50}],
+            "air_temperature": [{"air_temperature_celsius": 20}],
+            "atmospheric_pressure": [{"atmospheric_pressure_kpa": 101.3}],
+            "acoustic_altimeter": [{"depth_meters": 5}],
+            "underwater_acoustic": [{"echo_intensity_db": -42}],
             "battery": {"battery_percent": 87.5},
             "location": {"latitude": 36.9, "longitude": 2.7},
         },
@@ -720,32 +734,46 @@ def test_batch_telemetry_ingestion_accepts_all_sensor_families() -> None:
     assert response.status_code == 200
     assert response.json() == {
         "buoy_id": buoy_id,
-        "accepted_readings": 6,
+        "accepted_readings": 20,
         "accepted_by_family": {
             "temperature": 1,
             "pressure": 2,
             "salinity": 1,
             "imu": 1,
-            "ambient_light": 0,
-            "wind": 0,
-            "marine_current": 0,
-            "turbidity": 0,
-            "dissolved_oxygen": 0,
-            "ph": 0,
-            "conductivity": 0,
-            "chlorophyll_a": 0,
-            "rainfall": 0,
-            "humidity": 0,
-            "air_temperature": 0,
-            "atmospheric_pressure": 0,
-            "acoustic_altimeter": 0,
-            "underwater_acoustic": 0,
+            "ambient_light": 1,
+            "wind": 1,
+            "marine_current": 1,
+            "turbidity": 1,
+            "dissolved_oxygen": 1,
+            "ph": 1,
+            "conductivity": 1,
+            "chlorophyll_a": 1,
+            "rainfall": 1,
+            "humidity": 1,
+            "air_temperature": 1,
+            "atmospheric_pressure": 1,
+            "acoustic_altimeter": 1,
+            "underwater_acoustic": 1,
             "battery": 1,
         },
     }
     summary = client.get("/api/v1/buoys").json()[0]
     assert summary["latest_temperature"]["temperature_celsius"] == 19.8
     assert summary["latest_imu"]["acceleration_z_mps2"] == 9.79
+    assert summary["latest_ambient_light"]["illuminance_lux"] == 100
+    assert summary["latest_wind"]["wind_speed_mps"] == 3
+    assert summary["latest_marine_current"]["current_speed_mps"] == 0.5
+    assert summary["latest_turbidity"]["turbidity_ntu"] == 1
+    assert summary["latest_dissolved_oxygen"]["dissolved_oxygen_mg_l"] == 7
+    assert summary["latest_ph"]["ph"] == 8.1
+    assert summary["latest_conductivity"]["conductivity_us_cm"] == 500
+    assert summary["latest_chlorophyll_a"]["chlorophyll_a_ug_l"] == 0.5
+    assert summary["latest_rainfall"]["rainfall_mm_h"] == 0
+    assert summary["latest_humidity"]["humidity_percent"] == 50
+    assert summary["latest_air_temperature"]["air_temperature_celsius"] == 20
+    assert summary["latest_atmospheric_pressure"]["atmospheric_pressure_kpa"] == 101.3
+    assert summary["latest_acoustic_altimeter"]["depth_meters"] == 5
+    assert summary["latest_underwater_acoustic"]["echo_intensity_db"] == -42
     metrics = client.get("/metrics")
     assert "tidewatch_imu_readings_total" in metrics.text
     assert 'tidewatch_current_imu_acceleration_mps2{axis="z"' in metrics.text
