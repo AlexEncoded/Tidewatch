@@ -39,6 +39,16 @@ def write_catalog_atomically(path: Path, catalog: dict[str, object]) -> None:
             temporary_path.unlink(missing_ok=True)
 
 
+def verify_catalog_snapshot(path: Path, catalog: dict[str, object]) -> None:
+    """Require a saved JSON snapshot to equal the current verified catalog."""
+    try:
+        snapshot = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"cannot read catalog snapshot {path}: {exc}") from exc
+    if snapshot != catalog:
+        raise ValueError(f"catalog snapshot does not match current experiments: {path}")
+
+
 def catalog_synthetic_temperature_experiments(root: Path) -> dict[str, object]:
     """Return a stable catalog of every valid experiment manifest under root."""
     root = root.resolve()
@@ -109,22 +119,30 @@ def catalog_synthetic_temperature_experiments(root: Path) -> dict[str, object]:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
-    parser.add_argument(
-        "--output",
+    snapshot_group = parser.add_mutually_exclusive_group()
+    snapshot_group.add_argument(
+        "--output", type=Path, help="atomically write a catalog JSON snapshot"
+    )
+    snapshot_group.add_argument(
+        "--verify-output",
         type=Path,
-        help="atomically write the catalog JSON snapshot to this path",
+        help="check that a saved catalog snapshot matches current experiments",
     )
     args = parser.parse_args(argv)
     try:
         catalog = catalog_synthetic_temperature_experiments(args.root)
         if args.output is not None:
             write_catalog_atomically(args.output, catalog)
+        elif args.verify_output is not None:
+            verify_catalog_snapshot(args.verify_output, catalog)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
-    if args.output is None:
+    if args.output is None and args.verify_output is None:
         print(json.dumps(catalog, indent=2, sort_keys=True))
-    else:
+    elif args.output is not None:
         print(f"Catalog: {args.output}")
+    else:
+        print(f"Catalog snapshot is current: {args.verify_output}")
     return 0
 
 

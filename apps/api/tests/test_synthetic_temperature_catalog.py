@@ -149,6 +149,27 @@ def test_catalog_cli_writes_snapshot_to_output_path(
     assert list(output_path.parent.glob("*.tmp")) == []
 
 
+def test_catalog_cli_verifies_saved_snapshot_and_rejects_stale_snapshot(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    _create_experiment(tmp_path, "one-run", 42, monkeypatch)
+    output_path = tmp_path / "catalog.json"
+    main = runpy.run_path(
+        str(SCRIPTS / "catalog_synthetic_temperature_experiments.py")
+    )["main"]
+    assert main(["--root", str(tmp_path), "--output", str(output_path)]) == 0
+
+    assert main(["--root", str(tmp_path), "--verify-output", str(output_path)]) == 0
+    assert "snapshot is current" in capsys.readouterr().out
+
+    output_path.write_text("{}\n", encoding="utf-8")
+    with pytest.raises(SystemExit) as exc_info:
+        main(["--root", str(tmp_path), "--verify-output", str(output_path)])
+
+    assert exc_info.value.code == 2
+    assert "does not match current experiments" in capsys.readouterr().err
+
+
 def test_catalog_snapshot_failure_preserves_previous_file(
     tmp_path: Path, monkeypatch
 ) -> None:

@@ -98,6 +98,15 @@ python scripts/catalog_synthetic_temperature_experiments.py \
   --output datasets/generated/temperature-catalog.json
 ```
 
+Comprueba después que la instantánea aún coincide con los bundles de
+experimentos verificados:
+
+```bash
+python scripts/catalog_synthetic_temperature_experiments.py \
+  --root datasets/generated \
+  --verify-output datasets/generated/temperature-catalog.json
+```
+
 Los informes de evaluación incluyen `experiment_report_schema_version` para
 distinguir cambios de formato de las versiones del modelo y las ventanas.
 

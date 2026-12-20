@@ -95,6 +95,14 @@ python scripts/catalog_synthetic_temperature_experiments.py \
   --output datasets/generated/temperature-catalog.json
 ```
 
+Check later that the snapshot still matches the verified experiment bundles:
+
+```bash
+python scripts/catalog_synthetic_temperature_experiments.py \
+  --root datasets/generated \
+  --verify-output datasets/generated/temperature-catalog.json
+```
+
 Evaluation reports carry `experiment_report_schema_version` so downstream
 tools can distinguish report-format changes from model and window versions.
 
