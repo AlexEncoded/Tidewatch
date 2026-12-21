@@ -1,6 +1,6 @@
 """Transport-independent orchestration for telemetry batch ingestion."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from datetime import datetime, timezone
 from typing import cast
 
@@ -24,6 +24,7 @@ from .ingestion import (
 from ..shared.sensor_snapshot_factory import SensorTelemetrySnapshotFactory
 from ...domain.shared.device import SensorChannel
 from ...domain.shared.reading_quality import ReadingQuality
+from ...domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 from ...domain.shared.telemetry_family import (
     TELEMETRY_SENSOR_FAMILIES,
     TelemetryResultFamily,
@@ -88,6 +89,16 @@ def _latest_measurement_time(payload: TelemetryBatchCommand) -> datetime | None:
         for value in timestamps
     ]
     return max(normalized, key=lambda value: value.timestamp())
+
+
+def _sensor_metric_values(reading: SensorTelemetrySnapshot) -> dict[str, float]:
+    """Return numeric measurements from a validated sensor snapshot."""
+    return {
+        item.name: float(value)
+        for item in fields(reading)
+        if isinstance((value := getattr(reading, item.name)), (int, float))
+        and not isinstance(value, bool)
+    }
 
 
 @atomic_telemetry_batch
@@ -255,234 +266,22 @@ def process_telemetry_batch(
 
     accepted = 0
     accepted_by_family = empty_accepted_reading_counts()
-    for reading_payload in payload.readings["temperatures"]:
-        reading = snapshot_factory.build(
-            "temperature", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("temperature", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "temperature", reading.sensor_channel, reading.quality,
-            {"temperature_celsius": reading.temperature_celsius},
-        )
-        accepted_by_family["temperature"] += 1
-        accepted += 1
-
-    for reading_payload in payload.readings["pressures"]:
-        reading = snapshot_factory.build(
-            "pressure", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("pressure", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "pressure", reading.sensor_channel, reading.quality,
-            {"pressure_kpa": reading.pressure_kpa},
-        )
-        accepted_by_family["pressure"] += 1
-        accepted += 1
-
-    for reading_payload in payload.readings["salinity"]:
-        reading = snapshot_factory.build(
-            "salinity", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("salinity", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "salinity", reading.sensor_channel, reading.quality,
-            {"salinity_psu": reading.salinity_psu},
-        )
-        accepted_by_family["salinity"] += 1
-        accepted += 1
-
-    for reading_payload in payload.readings["imu"]:
-        reading = snapshot_factory.build(
-            "imu", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("imu", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "imu", reading.sensor_channel, reading.quality,
-            {
-                "acceleration_x_mps2": reading.acceleration_x_mps2,
-                "acceleration_y_mps2": reading.acceleration_y_mps2,
-                "acceleration_z_mps2": reading.acceleration_z_mps2,
-                "angular_velocity_x_dps": reading.angular_velocity_x_dps,
-                "angular_velocity_y_dps": reading.angular_velocity_y_dps,
-                "angular_velocity_z_dps": reading.angular_velocity_z_dps,
-            },
-        )
-        accepted_by_family["imu"] += 1
-        accepted += 1
-
-    for reading_payload in payload.readings["ambient_light"]:
-        reading = snapshot_factory.build(
-            "ambient_light", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("ambient_light", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "ambient_light", reading.sensor_channel, reading.quality,
-            {"illuminance_lux": reading.illuminance_lux},
-        )
-        accepted_by_family["ambient_light"] += 1
-        accepted += 1
-
-    for reading_payload in payload.readings["wind"]:
-        reading = snapshot_factory.build(
-            "wind", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("wind", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "wind", reading.sensor_channel, reading.quality,
-            {
-                "wind_speed_mps": reading.wind_speed_mps,
-                "wind_direction_degrees": reading.wind_direction_degrees,
-            },
-        )
-        accepted_by_family["wind"] += 1
-        accepted += 1
-
-    for reading_payload in payload.readings["marine_current"]:
-        reading = snapshot_factory.build(
-            "marine_current", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("marine_current", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "marine_current", reading.sensor_channel, reading.quality,
-            {
-                "current_speed_mps": reading.current_speed_mps,
-                "current_direction_degrees": reading.current_direction_degrees,
-            },
-        )
-        accepted_by_family["marine_current"] += 1
-        accepted += 1
-
-    for reading_payload in payload.readings["turbidity"]:
-        reading = snapshot_factory.build(
-            "turbidity", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("turbidity", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "turbidity", reading.sensor_channel, reading.quality,
-            {"turbidity_ntu": reading.turbidity_ntu},
-        )
-        accepted_by_family["turbidity"] += 1
-        accepted += 1
-
-    for reading_payload in payload.readings["dissolved_oxygen"]:
-        reading = snapshot_factory.build(
-            "dissolved_oxygen", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("dissolved_oxygen", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "dissolved_oxygen", reading.sensor_channel,
-            reading.quality, {"dissolved_oxygen_mg_l": reading.dissolved_oxygen_mg_l},
-        )
-        accepted_by_family["dissolved_oxygen"] += 1
-        accepted += 1
-
-    for reading_payload in payload.readings["ph"]:
-        reading = snapshot_factory.build(
-            "ph", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("ph", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "ph", reading.sensor_channel, reading.quality,
-            {"ph": reading.ph},
-        )
-        accepted_by_family["ph"] += 1
-        accepted += 1
-
-    for reading_payload in payload.readings["conductivity"]:
-        reading = snapshot_factory.build(
-            "conductivity", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("conductivity", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "conductivity", reading.sensor_channel,
-            reading.quality, {"conductivity_us_cm": reading.conductivity_us_cm},
-        )
-        accepted_by_family["conductivity"] += 1
-        accepted += 1
-
-    for reading_payload in payload.readings["chlorophyll_a"]:
-        reading = snapshot_factory.build(
-            "chlorophyll_a", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("chlorophyll_a", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "chlorophyll_a", reading.sensor_channel,
-            reading.quality, {"chlorophyll_a_ug_l": reading.chlorophyll_a_ug_l},
-        )
-        accepted_by_family["chlorophyll_a"] += 1
-        accepted += 1
-
-    for reading_payload in payload.readings["rainfall"]:
-        reading = snapshot_factory.build(
-            "rainfall", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("rainfall", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "rainfall", reading.sensor_channel, reading.quality,
-            {"rainfall_mm_h": reading.rainfall_mm_h},
-        )
-        accepted_by_family["rainfall"] += 1
-        accepted += 1
-
-    for reading_payload in payload.readings["humidity"]:
-        reading = snapshot_factory.build(
-            "humidity", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("humidity", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "humidity", reading.sensor_channel, reading.quality,
-            {"humidity_percent": reading.humidity_percent},
-        )
-        accepted_by_family["humidity"] += 1
-        accepted += 1
-
-    for reading_payload in payload.readings["air_temperature"]:
-        reading = snapshot_factory.build(
-            "air_temperature", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("air_temperature", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "air_temperature", reading.sensor_channel, reading.quality,
-            {"air_temperature_celsius": reading.air_temperature_celsius},
-        )
-        accepted_by_family["air_temperature"] += 1
-        accepted += 1
-
-    for reading_payload in payload.readings["atmospheric_pressure"]:
-        reading = snapshot_factory.build(
-            "atmospheric_pressure", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("atmospheric_pressure", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "atmospheric_pressure", reading.sensor_channel,
-            reading.quality, {"atmospheric_pressure_kpa": reading.atmospheric_pressure_kpa},
-        )
-        accepted_by_family["atmospheric_pressure"] += 1
-        accepted += 1
-
-    for reading_payload in payload.readings["acoustic_altimeter"]:
-        reading = snapshot_factory.build(
-            "acoustic_altimeter", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("acoustic_altimeter", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "acoustic_altimeter", reading.sensor_channel,
-            reading.quality, {"depth_meters": reading.depth_meters},
-        )
-        accepted_by_family["acoustic_altimeter"] += 1
-        accepted += 1
-
-    for reading_payload in payload.readings["underwater_acoustic"]:
-        reading = snapshot_factory.build(
-            "underwater_acoustic", buoy_id, reading_payload, payload.device_id
-        )
-        gateway.add_sensor_reading("underwater_acoustic", reading)
-        record_sensor_metrics(
-            metrics, buoy_id, "underwater_acoustic", reading.sensor_channel,
-            reading.quality, {"echo_intensity_db": reading.echo_intensity_db},
-        )
-        accepted_by_family["underwater_acoustic"] += 1
-        accepted += 1
+    for input_family, sensor_family in TELEMETRY_SENSOR_FAMILIES:
+        for reading_payload in payload.readings[input_family]:
+            reading = snapshot_factory.build(
+                sensor_family, buoy_id, reading_payload, payload.device_id
+            )
+            gateway.add_sensor_reading(sensor_family, reading)
+            record_sensor_metrics(
+                metrics,
+                buoy_id,
+                sensor_family,
+                reading.sensor_channel,
+                reading.quality,
+                _sensor_metric_values(reading),
+            )
+            accepted_by_family[sensor_family] += 1
+            accepted += 1
 
     for battery_payload in payload.readings["battery"]:
         battery_data = dict(battery_payload)
