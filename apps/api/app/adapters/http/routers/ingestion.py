@@ -27,13 +27,15 @@ from ....application.sensors.battery_ingestion import record_battery_reading
 from ....application.sensors.sensor_reading_metrics import record_sensor_reading_metrics
 from ....application.telemetry.batch import TelemetryBatchCommand
 from ....application.telemetry.batch_ingestion import (
+    TelemetryIngestOutcome,
+    TelemetryQueuedOutcome,
+    process_telemetry_batch,
+)
+from ....application.telemetry.errors import (
     TelemetryBatchInvalid,
     TelemetryBuoyNotFound,
     TelemetryDeviceNotFound,
-    TelemetryIngestOutcome,
-    TelemetryQueuedOutcome,
     TelemetryIdempotencyConflict,
-    process_telemetry_batch,
 )
 from ....application.telemetry.job_queries import get_telemetry_job
 from ..schemas.ingestion import TelemetryBatchCreate

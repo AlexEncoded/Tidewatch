@@ -13,6 +13,8 @@ from app.application.telemetry.ingestion import (
     empty_accepted_reading_counts,
     with_device_provenance,
 )
+from app.application.telemetry.battery_ingestion import ingest_battery_readings
+from app.application.telemetry.errors import TelemetryBatchInvalid
 from app.application.sensors.sensor_snapshot_factory import (
     build_acoustic_altimeter_snapshot,
     build_air_temperature_snapshot,
@@ -489,6 +491,31 @@ def test_battery_payload_maps_to_domain_snapshot() -> None:
     assert snapshot.battery_percent == 87.5
     assert snapshot.device_id == "B"
     assert snapshot.measured_at == measured_at
+
+
+def test_battery_metrics_error_is_not_mapped_to_invalid_telemetry() -> None:
+    class FailingMetrics:
+        def metric(self, name):
+            raise ValueError("metrics backend unavailable")
+
+    with pytest.raises(ValueError, match="metrics backend unavailable") as error:
+        ingest_battery_readings(
+            "buoy-1",
+            ({
+                "battery_percent": 87.5,
+                "device_id": "A",
+                "physical_device_id": None,
+                "measured_at": datetime(2026, 9, 26, tzinfo=timezone.utc),
+            },),
+            None,
+            None,
+            gateway=object(),
+            metrics=FailingMetrics(),
+            record_battery=lambda gateway, reading, received_at: reading,
+        )
+
+    assert type(error.value) is ValueError
+    assert not isinstance(error.value, TelemetryBatchInvalid)
 
 
 def test_accepted_reading_counts_cover_all_supported_families() -> None:

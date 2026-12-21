@@ -3972,7 +3972,7 @@ def test_telemetry_router_maps_application_idempotency_error() -> None:
     }
 
     assert ("domain.telemetry.job", "TelemetryJobIdempotencyConflict") not in imports
-    assert ("application.telemetry.batch_ingestion", "TelemetryIdempotencyConflict") in imports
+    assert ("application.telemetry.errors", "TelemetryIdempotencyConflict") in imports
 
 
 def test_telemetry_worker_does_not_depend_on_http_composition() -> None:

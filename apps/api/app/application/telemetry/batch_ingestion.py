@@ -22,28 +22,18 @@ from .device_health_metrics import record_device_health_metrics
 from .location_ingestion import ingest_location_reading
 from .sensor_ingestion import ingest_sensor_readings
 from .queued_ingestion import enqueue_telemetry_batch
+from .errors import (
+    TelemetryBatchInvalid,
+    TelemetryBuoyNotFound,
+    TelemetryDeviceNotFound,
+    TelemetryIdempotencyConflict,
+)
 from ..shared.sensor_snapshot_factory import SensorTelemetrySnapshotFactory
 from ...domain.shared.telemetry_family import (
     TelemetryResultFamily,
 )
 from ...domain.telemetry.job import TelemetryJobIdempotencyConflict, TelemetryJobStatus
 from ...domain.shared.device import DeviceOwnershipError
-
-
-class TelemetryBuoyNotFound(LookupError):
-    """Raised when a telemetry batch references an unknown buoy."""
-
-
-class TelemetryDeviceNotFound(LookupError):
-    """Raised when a batch references an unknown or foreign device."""
-
-
-class TelemetryBatchInvalid(ValueError):
-    """Raised when a telemetry batch violates a device or sensor rule."""
-
-
-class TelemetryIdempotencyConflict(ValueError):
-    """Raised when an idempotency key is reused with a different payload."""
 
 
 @dataclass(frozen=True)
@@ -163,20 +153,15 @@ def process_telemetry_batch(
         accepted_by_family[family] += count
         accepted += count
 
-    try:
-        battery_count = ingest_battery_readings(
-            buoy_id,
-            payload.readings["battery"],
-            payload.device_id,
-            seen_at,
-            gateway=gateway,
-            metrics=metrics,
-            record_battery=record_battery,
-        )
-    except DeviceOwnershipError as exc:
-        raise TelemetryDeviceNotFound(str(exc)) from None
-    except ValueError as exc:
-        raise TelemetryBatchInvalid(str(exc)) from None
+    battery_count = ingest_battery_readings(
+        buoy_id,
+        payload.readings["battery"],
+        payload.device_id,
+        seen_at,
+        gateway=gateway,
+        metrics=metrics,
+        record_battery=record_battery,
+    )
     accepted_by_family["battery"] += battery_count
     accepted += battery_count
 

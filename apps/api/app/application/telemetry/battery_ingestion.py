@@ -4,6 +4,8 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 from typing import Any
 
+from ...domain.shared.device import DeviceOwnershipError
+from .errors import TelemetryBatchInvalid, TelemetryDeviceNotFound
 from .ingestion import build_battery_snapshot
 from .ports import (
     TelemetryBatteryRecorder,
@@ -30,7 +32,12 @@ def ingest_battery_readings(
             battery_data["physical_device_id"] = batch_device_id
         battery = build_battery_snapshot(buoy_id, battery_data)
         received_at = seen_at or datetime.now(timezone.utc)
-        saved_battery = record_battery(gateway, battery, received_at)
+        try:
+            saved_battery = record_battery(gateway, battery, received_at)
+        except DeviceOwnershipError as exc:
+            raise TelemetryDeviceNotFound(str(exc)) from None
+        except ValueError as exc:
+            raise TelemetryBatchInvalid(str(exc)) from None
         metrics.metric("battery_percent").labels(buoy_id=buoy_id).set(
             battery.battery_percent
         )
