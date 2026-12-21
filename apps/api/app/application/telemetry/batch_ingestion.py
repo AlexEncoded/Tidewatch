@@ -21,6 +21,7 @@ from .ingestion import (
     build_battery_snapshot,
     empty_accepted_reading_counts,
 )
+from .device_health_metrics import record_device_health_metrics
 from ..shared.sensor_snapshot_factory import SensorTelemetrySnapshotFactory
 from ...domain.shared.device import SensorChannel
 from ...domain.shared.reading_quality import ReadingQuality
@@ -61,34 +62,6 @@ class TelemetryQueuedOutcome:
     job_id: str
     status: TelemetryJobStatus
     status_url: str
-
-
-def _latest_measurement_time(payload: TelemetryBatchCommand) -> datetime | None:
-    timestamps = [
-        reading.get("measured_at")
-        for family in payload.readings.values()
-        for reading in family
-        if isinstance(reading.get("measured_at"), datetime)
-    ]
-    if payload.location is not None:
-        location_time = payload.location.get("measured_at")
-        if isinstance(location_time, datetime):
-            timestamps.append(location_time)
-    if payload.device_runtime is not None:
-        runtime_time = payload.device_runtime.get("measured_at")
-        if isinstance(runtime_time, datetime):
-            timestamps.append(runtime_time)
-    if payload.device_communications is not None:
-        communications_time = payload.device_communications.get("measured_at")
-        if isinstance(communications_time, datetime):
-            timestamps.append(communications_time)
-    if not timestamps:
-        return None
-    normalized = [
-        value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value
-        for value in timestamps
-    ]
-    return max(normalized, key=lambda value: value.timestamp())
 
 
 def _sensor_metric_values(reading: SensorTelemetrySnapshot) -> dict[str, float]:
@@ -146,52 +119,14 @@ def process_telemetry_batch(
             raise TelemetryDeviceNotFound(str(exc)) from None
         except ValueError as exc:
             raise TelemetryBatchInvalid(str(exc)) from None
-        metrics.metric("device_last_seen_timestamp_seconds").labels(
-            buoy_id=buoy_id,
-            device_id=device.device_id,
-            sensor_channel=device.sensor_channel,
-        ).set(seen_at.timestamp())
-        metrics.metric("buoy_last_seen_timestamp_seconds").labels(buoy_id=buoy_id).set(
-            seen_at.timestamp()
+        record_device_health_metrics(
+            metrics,
+            buoy_id,
+            device,
+            seen_at,
+            payload,
+            clock_observation_at,
         )
-        if clock_observation_at is not None:
-            latest_measurement = _latest_measurement_time(payload)
-            if latest_measurement is not None:
-                metrics.metric("device_clock_offset_seconds").labels(
-                    buoy_id=buoy_id,
-                    device_id=device.device_id,
-                    sensor_channel=device.sensor_channel,
-                ).set((latest_measurement - clock_observation_at).total_seconds())
-        runtime_labels = {
-            "buoy_id": buoy_id,
-            "device_id": device.device_id,
-            "sensor_channel": device.sensor_channel,
-        }
-        if payload.device_runtime is not None:
-            metrics.metric("device_cpu_usage_percent").labels(
-                **runtime_labels
-            ).set(payload.device_runtime["cpu_usage_percent"])
-            metrics.metric("device_memory_usage_percent").labels(
-                **runtime_labels
-            ).set(payload.device_runtime["memory_usage_percent"])
-        if payload.device_communications is not None:
-            communications = payload.device_communications
-            if communications["packet_loss_percent"] is not None:
-                metrics.metric("device_packet_loss_percent").labels(
-                    **runtime_labels
-                ).set(communications["packet_loss_percent"])
-            if communications["round_trip_latency_ms"] is not None:
-                metrics.metric("device_round_trip_latency_ms").labels(
-                    **runtime_labels
-                ).set(communications["round_trip_latency_ms"])
-            if communications["signal_strength_dbm"] is not None:
-                metrics.metric("device_signal_strength_dbm").labels(
-                    **runtime_labels
-                ).set(communications["signal_strength_dbm"])
-            if communications["signal_to_noise_ratio_db"] is not None:
-                metrics.metric("device_signal_to_noise_ratio_db").labels(
-                    **runtime_labels
-                ).set(communications["signal_to_noise_ratio_db"])
     else:
         seen_at = None
 
