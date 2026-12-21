@@ -1,6 +1,6 @@
 """Transport-independent orchestration for telemetry batch ingestion."""
 
-from dataclasses import dataclass, fields
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import cast
 
@@ -22,10 +22,10 @@ from .ingestion import (
 from .battery_ingestion import ingest_battery_readings
 from .device_health_metrics import record_device_health_metrics
 from .location_ingestion import ingest_location_reading
+from .sensor_ingestion import ingest_sensor_readings
 from ..shared.sensor_snapshot_factory import SensorTelemetrySnapshotFactory
 from ...domain.shared.device import SensorChannel
 from ...domain.shared.reading_quality import ReadingQuality
-from ...domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 from ...domain.shared.telemetry_family import (
     TELEMETRY_SENSOR_FAMILIES,
     TelemetryResultFamily,
@@ -62,16 +62,6 @@ class TelemetryQueuedOutcome:
     job_id: str
     status: TelemetryJobStatus
     status_url: str
-
-
-def _sensor_metric_values(reading: SensorTelemetrySnapshot) -> dict[str, float]:
-    """Return numeric measurements from a validated sensor snapshot."""
-    return {
-        item.name: float(value)
-        for item in fields(reading)
-        if isinstance((value := getattr(reading, item.name)), (int, float))
-        and not isinstance(value, bool)
-    }
 
 
 @atomic_telemetry_batch
@@ -182,22 +172,18 @@ def process_telemetry_batch(
 
     accepted = 0
     accepted_by_family = empty_accepted_reading_counts()
-    for input_family, sensor_family in TELEMETRY_SENSOR_FAMILIES:
-        for reading_payload in payload.readings[input_family]:
-            reading = snapshot_factory.build(
-                sensor_family, buoy_id, reading_payload, payload.device_id
-            )
-            gateway.add_sensor_reading(sensor_family, reading)
-            record_sensor_metrics(
-                metrics,
-                buoy_id,
-                sensor_family,
-                reading.sensor_channel,
-                reading.quality,
-                _sensor_metric_values(reading),
-            )
-            accepted_by_family[sensor_family] += 1
-            accepted += 1
+    sensor_counts = ingest_sensor_readings(
+        buoy_id,
+        payload.readings,
+        payload.device_id,
+        gateway=gateway,
+        snapshot_factory=snapshot_factory,
+        metrics=metrics,
+        record_sensor_metrics=record_sensor_metrics,
+    )
+    for family, count in sensor_counts.items():
+        accepted_by_family[family] += count
+        accepted += count
 
     try:
         battery_count = ingest_battery_readings(
