@@ -830,6 +830,82 @@ def test_batch_telemetry_ingestion_accepts_all_sensor_families() -> None:
     assert locations.json()[0]["longitude"] == 2.7
 
 
+def test_physical_device_b_can_ingest_all_sensor_families() -> None:
+    buoy_id = client.post("/api/v1/buoys", json={"name": "Batch Buoy B"}).json()["id"]
+    device_id = "batch-device-b"
+    registered_device = client.post(
+        f"/api/v1/buoys/{buoy_id}/devices",
+        json={"device_id": device_id, "sensor_channel": "B"},
+    )
+    assert registered_device.status_code == 201
+
+    response = client.post(
+        f"/api/v1/buoys/{buoy_id}/telemetry",
+        json={
+            "device_id": device_id,
+            "temperatures": [{"temperature_celsius": 18.5, "sensor_channel": "B"}],
+            "pressures": [{"pressure_kpa": 101.3, "sensor_channel": "B"}],
+            "salinity": [{"salinity_psu": 35, "sensor_channel": "B"}],
+            "imu": [{
+                "acceleration_x_mps2": 0,
+                "acceleration_y_mps2": 0,
+                "acceleration_z_mps2": 9.8,
+                "angular_velocity_x_dps": 0,
+                "angular_velocity_y_dps": 0,
+                "angular_velocity_z_dps": 0,
+                "sensor_channel": "B",
+            }],
+            "ambient_light": [{"illuminance_lux": 100, "sensor_channel": "B"}],
+            "wind": [{"wind_speed_mps": 3, "wind_direction_degrees": 90, "sensor_channel": "B"}],
+            "marine_current": [{
+                "current_speed_mps": 0.5,
+                "current_direction_degrees": 90,
+                "sensor_channel": "B",
+            }],
+            "turbidity": [{"turbidity_ntu": 1, "sensor_channel": "B"}],
+            "dissolved_oxygen": [{"dissolved_oxygen_mg_l": 7, "sensor_channel": "B"}],
+            "ph": [{"ph": 8.1, "sensor_channel": "B"}],
+            "conductivity": [{"conductivity_us_cm": 500, "sensor_channel": "B"}],
+            "chlorophyll_a": [{"chlorophyll_a_ug_l": 0.5, "sensor_channel": "B"}],
+            "rainfall": [{"rainfall_mm_h": 0, "sensor_channel": "B"}],
+            "humidity": [{"humidity_percent": 50, "sensor_channel": "B"}],
+            "air_temperature": [{"air_temperature_celsius": 20, "sensor_channel": "B"}],
+            "atmospheric_pressure": [{"atmospheric_pressure_kpa": 101.3, "sensor_channel": "B"}],
+            "acoustic_altimeter": [{"depth_meters": 5, "sensor_channel": "B"}],
+            "underwater_acoustic": [{"echo_intensity_db": -42, "sensor_channel": "B"}],
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["accepted_readings"] == 18
+    family_paths = (
+        "temperatures",
+        "pressures",
+        "salinity",
+        "imu",
+        "ambient-light",
+        "wind",
+        "marine-current",
+        "turbidity",
+        "dissolved-oxygen",
+        "ph",
+        "conductivity",
+        "chlorophyll-a",
+        "rainfall",
+        "humidity",
+        "air-temperature",
+        "atmospheric-pressure",
+        "acoustic-altimeter",
+        "underwater-acoustic",
+    )
+    for family_path in family_paths:
+        readings = client.get(
+            f"/api/v1/buoys/{buoy_id}/{family_path}?sensor_channel=B"
+        ).json()
+        assert len(readings) == 1, family_path
+        assert readings[0]["device_id"] == device_id, family_path
+
+
 def test_batch_telemetry_accepts_redundant_batteries() -> None:
     buoy_id = client.post("/api/v1/buoys", json={"name": "Dual Battery Buoy"}).json()["id"]
 
