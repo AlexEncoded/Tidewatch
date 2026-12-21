@@ -17,11 +17,11 @@ from .ports import (
 from .ports import TelemetryIngestionGateway
 from .ingestion import (
     atomic_telemetry_batch,
-    build_location_snapshot,
     build_battery_snapshot,
     empty_accepted_reading_counts,
 )
 from .device_health_metrics import record_device_health_metrics
+from .location_ingestion import ingest_location_reading
 from ..shared.sensor_snapshot_factory import SensorTelemetrySnapshotFactory
 from ...domain.shared.device import SensorChannel
 from ...domain.shared.reading_quality import ReadingQuality
@@ -171,33 +171,14 @@ def process_telemetry_batch(
         )
 
     if payload.location is not None:
-        location = build_location_snapshot(
-            buoy_id, dict(payload.location), payload.device_id
+        ingest_location_reading(
+            buoy_id,
+            payload.location,
+            payload.device_id,
+            gateway=gateway,
+            metrics=metrics,
+            record_movement=record_movement,
         )
-        gateway.add_location(location)
-        if location.altitude_meters is not None:
-            metrics.metric("current_gnss_altitude_meters").labels(
-                buoy_id=buoy_id
-            ).set(location.altitude_meters)
-        if location.speed_mps is not None:
-            metrics.metric("current_gnss_speed_mps").labels(
-                buoy_id=buoy_id
-            ).set(location.speed_mps)
-        for axis in ("east", "north", "up"):
-            velocity = getattr(location, f"velocity_{axis}_mps")
-            if velocity is not None:
-                metrics.metric(f"current_gnss_velocity_{axis}_mps").labels(
-                    buoy_id=buoy_id
-                ).set(velocity)
-        if location.hdop is not None:
-            metrics.metric("current_gnss_hdop").labels(
-                buoy_id=buoy_id
-            ).set(location.hdop)
-        if location.satellites is not None:
-            metrics.metric("current_gnss_satellites").labels(
-                buoy_id=buoy_id
-            ).set(location.satellites)
-        record_movement(gateway, metrics, buoy_id)
 
     accepted = 0
     accepted_by_family = empty_accepted_reading_counts()
