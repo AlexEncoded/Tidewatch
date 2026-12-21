@@ -70,6 +70,16 @@ shared domain contracts. Telemetry batch ingestion creates sensor snapshots
 through a shared factory port; the sensor application owns the implementation,
 and the PostgreSQL adapter dispatches family-specific writes while verifying
 that each snapshot matches its declared family.
+
+Batch ingestion composes focused telemetry use cases: `sensor_ingestion.py`
+builds and persists catalogued sensor families, `location_ingestion.py` handles
+GNSS persistence and movement, and `battery_ingestion.py` handles physical
+battery readings. `device_health_metrics.py` publishes heartbeat, clock,
+runtime, and communications metrics; `queued_ingestion.py` owns durable job
+enqueueing and idempotency. `batch_ingestion.py` validates device ownership,
+selects synchronous or queued processing, translates application errors, and
+combines family counts.
+
 Device registration coordinates buoy existence, domain uniqueness checks,
 device persistence, and heartbeat publication through `DeviceRegistry` and
 `FleetMetrics` ports.

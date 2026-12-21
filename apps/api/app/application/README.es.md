@@ -87,6 +87,16 @@ implementación pertenece a la aplicación de sensores, y el adaptador PostgreSQ
 despacha las escrituras por familia y verifica que cada instantánea corresponda
 a la familia declarada.
 
+La ingesta por lotes compone casos de uso de telemetría acotados:
+`sensor_ingestion.py` construye y persiste las familias del catálogo,
+`location_ingestion.py` trata la persistencia GNSS y el movimiento, y
+`battery_ingestion.py` las lecturas físicas de batería. `device_health_metrics.py`
+publica heartbeat, desfase de reloj, runtime y métricas de comunicaciones;
+`queued_ingestion.py` gestiona el encolado durable y la idempotencia.
+`batch_ingestion.py` valida la pertenencia del dispositivo, elige entre
+procesamiento síncrono o en cola, traduce errores de aplicación y agrega los
+conteos por familia.
+
 ## Flota y sensores
 
 El registro de dispositivos coordina la existencia de la boya, la unicidad de
