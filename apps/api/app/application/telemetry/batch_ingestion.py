@@ -17,9 +17,9 @@ from .ports import (
 from .ports import TelemetryIngestionGateway
 from .ingestion import (
     atomic_telemetry_batch,
-    build_battery_snapshot,
     empty_accepted_reading_counts,
 )
+from .battery_ingestion import ingest_battery_readings
 from .device_health_metrics import record_device_health_metrics
 from .location_ingestion import ingest_location_reading
 from ..shared.sensor_snapshot_factory import SensorTelemetrySnapshotFactory
@@ -199,35 +199,22 @@ def process_telemetry_batch(
             accepted_by_family[sensor_family] += 1
             accepted += 1
 
-    for battery_payload in payload.readings["battery"]:
-        battery_data = dict(battery_payload)
-        if battery_data["physical_device_id"] is None:
-            battery_data["physical_device_id"] = payload.device_id
-        battery = build_battery_snapshot(buoy_id, battery_data)
-        battery_received_at = seen_at or datetime.now(timezone.utc)
-        try:
-            saved_battery = record_battery(
-                gateway, battery, battery_received_at
-            )
-        except DeviceOwnershipError as exc:
-            raise TelemetryDeviceNotFound(str(exc)) from None
-        except ValueError as exc:
-            raise TelemetryBatchInvalid(str(exc)) from None
-        metrics.metric("battery_percent").labels(buoy_id=buoy_id).set(battery.battery_percent)
-        metrics.metric("battery_device_percent").labels(
-            buoy_id=buoy_id, device_id=battery.device_id
-        ).set(battery.battery_percent)
-        if saved_battery.physical_device_id is not None and payload.device_id is None:
-            metrics.metric("device_last_seen_timestamp_seconds").labels(
-                buoy_id=buoy_id,
-                device_id=saved_battery.physical_device_id,
-                sensor_channel=saved_battery.device_id,
-            ).set(battery_received_at.timestamp())
-        metrics.metric("buoy_last_seen_timestamp_seconds").labels(buoy_id=buoy_id).set(
-            battery_received_at.timestamp()
+    try:
+        battery_count = ingest_battery_readings(
+            buoy_id,
+            payload.readings["battery"],
+            payload.device_id,
+            seen_at,
+            gateway=gateway,
+            metrics=metrics,
+            record_battery=record_battery,
         )
-        accepted_by_family["battery"] += 1
-        accepted += 1
+    except DeviceOwnershipError as exc:
+        raise TelemetryDeviceNotFound(str(exc)) from None
+    except ValueError as exc:
+        raise TelemetryBatchInvalid(str(exc)) from None
+    accepted_by_family["battery"] += battery_count
+    accepted += battery_count
 
     if payload.device_id is None and accepted:
         buoy_seen_at = clock_observation_at or datetime.now(timezone.utc)
