@@ -2,8 +2,6 @@
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import cast
-
 from .batch import TelemetryBatchCommand
 from .ports import (
     TelemetryBatchUnitOfWork,
@@ -23,11 +21,9 @@ from .battery_ingestion import ingest_battery_readings
 from .device_health_metrics import record_device_health_metrics
 from .location_ingestion import ingest_location_reading
 from .sensor_ingestion import ingest_sensor_readings
+from .queued_ingestion import enqueue_telemetry_batch
 from ..shared.sensor_snapshot_factory import SensorTelemetrySnapshotFactory
-from ...domain.shared.device import SensorChannel
-from ...domain.shared.reading_quality import ReadingQuality
 from ...domain.shared.telemetry_family import (
-    TELEMETRY_SENSOR_FAMILIES,
     TelemetryResultFamily,
 )
 from ...domain.telemetry.job import TelemetryJobIdempotencyConflict, TelemetryJobStatus
@@ -121,39 +117,21 @@ def process_telemetry_batch(
         seen_at = None
 
     if queued_mode and jobs is not None:
-        if payload.device_id is None:
-            seen_at = datetime.now(timezone.utc)
-            gateway.mark_buoy_seen_by_id(buoy_id, seen_at)
-            metrics.metric("buoy_last_seen_timestamp_seconds").labels(buoy_id=buoy_id).set(
-                seen_at.timestamp()
-            )
         try:
-            enqueue_result = jobs.enqueue_with_result(
+            enqueue_result = enqueue_telemetry_batch(
                 buoy_id,
-                payload.as_json_mapping(),
-                now=clock_observation_at,
+                payload,
+                gateway=gateway,
+                metrics=metrics,
+                jobs=jobs,
+                record_sensor_metrics=record_sensor_metrics,
+                clock_observation_at=clock_observation_at,
                 idempotency_key=idempotency_key,
                 idempotency_fingerprint=idempotency_fingerprint,
                 trace_context=trace_context,
             )
         except TelemetryJobIdempotencyConflict as exc:
             raise TelemetryIdempotencyConflict(str(exc)) from exc
-        if enqueue_result.created:
-            for input_family, sensor_family in TELEMETRY_SENSOR_FAMILIES:
-                for reading in payload.readings[input_family]:
-                    values = {
-                        name: value
-                        for name, value in reading.items()
-                        if isinstance(value, (int, float)) and not isinstance(value, bool)
-                    }
-                    record_sensor_metrics(
-                        metrics,
-                        buoy_id,
-                        sensor_family,
-                        cast(SensorChannel, reading.get("sensor_channel", "A")),
-                        cast(ReadingQuality, reading.get("quality", "good")),
-                        values,
-                    )
         job = enqueue_result.job
         status_url = f"/api/v1/telemetry/jobs/{job.job_id}"
         return TelemetryQueuedOutcome(

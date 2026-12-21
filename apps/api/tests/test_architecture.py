@@ -4208,19 +4208,28 @@ def test_sensor_router_uses_shared_metrics_port_not_prometheus() -> None:
     assert "application.shared.metrics" in imported_modules
 
 
-def test_batch_ingestion_uses_injected_sensor_reading_metrics_publisher() -> None:
-    tree = ast.parse(
-        (API_APP / "application" / "telemetry" / "batch_ingestion.py").read_text(
-            encoding="utf-8"
-        )
+def test_batch_ingestion_delegates_sensor_metrics_to_application_use_cases() -> None:
+    batch_source = (API_APP / "application" / "telemetry" / "batch_ingestion.py").read_text(
+        encoding="utf-8"
     )
+    sensor_source = (
+        API_APP / "application" / "telemetry" / "sensor_ingestion.py"
+    ).read_text(encoding="utf-8")
+    queued_source = (
+        API_APP / "application" / "telemetry" / "queued_ingestion.py"
+    ).read_text(encoding="utf-8")
+    tree = ast.parse(batch_source)
     calls = {
         node.func.id
         for node in ast.walk(tree)
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
     }
 
-    assert "record_sensor_metrics" in calls
+    assert "ingest_sensor_readings" in calls
+    assert "enqueue_telemetry_batch" in calls
+    assert "record_sensor_metrics" not in calls
+    assert "record_sensor_metrics(" in sensor_source
+    assert "record_sensor_metrics(" in queued_source
     assert "record_quality_metric" not in calls
 
 
