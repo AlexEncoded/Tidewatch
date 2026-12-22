@@ -1303,9 +1303,6 @@ def test_maintenance_read_ports_accept_sequences_and_postgres_returns_lists() ->
         "list_batteries",
         "list_device_snapshots",
         "list_locations",
-        "list_temperatures",
-        "list_pressures",
-        "list_salinity",
     )
     alert_reads = ("list_temperatures", "list_buoy_identities")
     for method_name in maintenance_reads:

@@ -14,7 +14,6 @@ from ...domain.shared.sensor_family import SensorFamily
 from .contracts import (
     MaintenanceBatteryHealth,
     MaintenanceSensorHealth,
-    MaintenanceTemperatureReading,
 )
 from ..shared.sensor_telemetry_reader import SensorHealthEvaluationReader
 
@@ -66,20 +65,7 @@ class MaintenanceReader(SensorHealthEvaluationReader, Protocol):
     ) -> Sequence[LocationTelemetrySnapshot]:
         ...
 
-    def list_temperatures(
-        self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> Sequence[MaintenanceTemperatureReading]:
-        ...
-
-    def list_pressures(
-        self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> Sequence[MeasuredReading]:
-        ...
-
-    def list_salinity(
-        self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
-    ) -> Sequence[MeasuredReading]:
-        ...
+    # Sensor family reads come from SensorHealthEvaluationReader.
 
 
 
