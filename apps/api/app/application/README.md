@@ -116,9 +116,10 @@ Cross-sensor health, quality, and analysis contracts live in their
 context-specific port modules.
 
 Maintenance quality evaluation checks the latest reading from every catalogued
-sensor family across both redundant channels. The same domain catalog drives
-direct and durable telemetry ingestion, so new sensor families enter the
-maintenance quality checks with the ingestion mapping.
+sensor family across both redundant channels, reusing the raw samples collected
+by sensor-health evaluation. The same domain catalog drives direct and durable
+telemetry ingestion, so new sensor families enter the maintenance quality
+checks with the ingestion mapping without another database read per family.
 
 Maintenance notifications expose a `MaintenanceNotificationTransport` input
 port, an API job-store port for enqueueing and lookup, and a separate worker
