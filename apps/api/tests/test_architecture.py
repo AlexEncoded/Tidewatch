@@ -5696,8 +5696,19 @@ def test_telemetry_batch_delegates_movement_metrics_to_fleet_port() -> None:
     }
 
     assert ("domain.fleet.movement", 3) not in imported_modules
-    assert ("domain.shared.device", 3) in imported_modules
+    assert ("domain.shared.device", 3) not in imported_modules
     assert ("domain.fleet.devices", 3) not in imported_modules
+    device_ingestion = ast.parse(
+        (API_APP / "application" / "telemetry" / "device_ingestion.py").read_text(
+            encoding="utf-8"
+        )
+    )
+    device_imports = {
+        (node.module, node.level)
+        for node in ast.walk(device_ingestion)
+        if isinstance(node, ast.ImportFrom)
+    }
+    assert ("domain.shared.device", 3) in device_imports
     process_batch = next(
         node
         for node in ast.walk(tree)

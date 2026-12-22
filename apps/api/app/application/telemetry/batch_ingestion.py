@@ -18,14 +18,12 @@ from .ingestion import (
     empty_accepted_reading_counts,
 )
 from .battery_ingestion import ingest_battery_readings
-from .device_health_metrics import record_device_health_metrics
 from .location_ingestion import ingest_location_reading
 from .sensor_ingestion import ingest_sensor_readings
 from .queued_ingestion import enqueue_telemetry_batch
+from .device_ingestion import register_batch_device
 from .errors import (
-    TelemetryBatchInvalid,
     TelemetryBuoyNotFound,
-    TelemetryDeviceNotFound,
     TelemetryIdempotencyConflict,
 )
 from ..shared.sensor_snapshot_factory import SensorTelemetrySnapshotFactory
@@ -33,7 +31,6 @@ from ...domain.shared.telemetry_family import (
     TelemetryResultFamily,
 )
 from ...domain.telemetry.job import TelemetryJobIdempotencyConflict, TelemetryJobStatus
-from ...domain.shared.device import DeviceOwnershipError
 
 
 @dataclass(frozen=True)
@@ -72,39 +69,14 @@ def process_telemetry_batch(
 ) -> TelemetryIngestOutcome | TelemetryQueuedOutcome:
     if not gateway.buoy_exists(buoy_id):
         raise TelemetryBuoyNotFound("Buoy not found")
-    if payload.device_id is not None:
-        try:
-            sensor_channels = (
-                reading["sensor_channel"]
-                for family_name, family in payload.readings.items()
-                if family_name != "battery"
-                for reading in family
-            )
-            sensor_channels = (
-                *sensor_channels,
-                *(reading["device_id"] for reading in payload.readings["battery"]),
-            )
-            device, seen_at = record_heartbeat(
-                gateway,
-                buoy_id,
-                payload.device_id,
-                seen_at=clock_observation_at,
-                sensor_channels=sensor_channels,
-            )
-        except DeviceOwnershipError as exc:
-            raise TelemetryDeviceNotFound(str(exc)) from None
-        except ValueError as exc:
-            raise TelemetryBatchInvalid(str(exc)) from None
-        record_device_health_metrics(
-            metrics,
-            buoy_id,
-            device,
-            seen_at,
-            payload,
-            clock_observation_at,
-        )
-    else:
-        seen_at = None
+    seen_at = register_batch_device(
+        buoy_id,
+        payload,
+        gateway=gateway,
+        metrics=metrics,
+        record_heartbeat=record_heartbeat,
+        clock_observation_at=clock_observation_at,
+    )
 
     if queued_mode and jobs is not None:
         try:
