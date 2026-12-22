@@ -42,13 +42,13 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Build API image
-        run: docker build --tag tidewatch-api:security apps/api
+        run: bash scripts/docker_build_with_retry.sh tidewatch-api:security apps/api
 
       - name: Build worker image
-        run: docker build --tag tidewatch-worker:security apps/worker
+        run: bash scripts/docker_build_with_retry.sh tidewatch-worker:security apps/worker
 
       - name: Build frontend image
-        run: docker build --tag tidewatch-frontend:security apps/frontend
+        run: bash scripts/docker_build_with_retry.sh tidewatch-frontend:security apps/frontend
 
       - name: Scan API image
         uses: aquasecurity/trivy-action@v0.36.0
