@@ -115,6 +115,11 @@ air temperature, and atmospheric pressure gateways live in `sensors/weather_port
 Cross-sensor health, quality, and analysis contracts live in their
 context-specific port modules.
 
+Maintenance quality evaluation checks the latest reading from every catalogued
+sensor family across both redundant channels. The same domain catalog drives
+direct and durable telemetry ingestion, so new sensor families enter the
+maintenance quality checks with the ingestion mapping.
+
 Maintenance notifications expose a `MaintenanceNotificationTransport` input
 port, an API job-store port for enqueueing and lookup, and a separate worker
 port for claiming, completing, and retrying jobs. The application service

@@ -144,6 +144,10 @@ devuelve incidencias de dominio para que la ruta las convierta a HTTP.
 `evaluate_maintenance_buoy` coordina estos servicios para una boya y devuelve
 los contratos de incidencias y los valores que necesita el adaptador de
 métricas, sin depender de FastAPI ni SQLAlchemy.
+La evaluación de calidad de mantenimiento comprueba la lectura más reciente de
+cada familia del catálogo en ambos canales redundantes. El mismo catálogo guía
+la ingesta directa y durable, por lo que las nuevas familias entran en estas
+comprobaciones junto con su mapeo de ingesta.
 
 ## Consultas y análisis
 
