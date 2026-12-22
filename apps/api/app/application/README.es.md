@@ -90,12 +90,12 @@ a la familia declarada.
 La ingesta por lotes compone casos de uso de telemetría acotados:
 `sensor_ingestion.py` construye y persiste las familias del catálogo,
 `location_ingestion.py` trata la persistencia GNSS y el movimiento, y
-`battery_ingestion.py` las lecturas físicas de batería. `device_health_metrics.py`
-publica heartbeat, desfase de reloj, runtime y métricas de comunicaciones;
+`battery_ingestion.py` las lecturas físicas de batería. `device_ingestion.py`
+valida la pertenencia del dispositivo y sus canales, y registra el heartbeat.
+`device_health_metrics.py` publica desfase de reloj, runtime y métricas de comunicaciones;
 `queued_ingestion.py` gestiona el encolado durable y la idempotencia.
-`batch_ingestion.py` valida la pertenencia del dispositivo, elige entre
-procesamiento síncrono o en cola, traduce errores de aplicación y agrega los
-conteos por familia.
+`batch_ingestion.py` elige entre procesamiento síncrono o en cola, traduce
+errores de aplicación y agrega los conteos por familia.
 
 ## Flota y sensores
 

@@ -74,11 +74,11 @@ that each snapshot matches its declared family.
 Batch ingestion composes focused telemetry use cases: `sensor_ingestion.py`
 builds and persists catalogued sensor families, `location_ingestion.py` handles
 GNSS persistence and movement, and `battery_ingestion.py` handles physical
-battery readings. `device_health_metrics.py` publishes heartbeat, clock,
+battery readings. `device_ingestion.py` validates device ownership and channel
+membership and records the device heartbeat. `device_health_metrics.py` publishes clock,
 runtime, and communications metrics; `queued_ingestion.py` owns durable job
-enqueueing and idempotency. `batch_ingestion.py` validates device ownership,
-selects synchronous or queued processing, translates application errors, and
-combines family counts.
+enqueueing and idempotency. `batch_ingestion.py` selects synchronous or queued
+processing, translates application errors, and combines family counts.
 
 Device registration coordinates buoy existence, domain uniqueness checks,
 device persistence, and heartbeat publication through `DeviceRegistry` and
