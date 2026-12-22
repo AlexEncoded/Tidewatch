@@ -176,6 +176,59 @@ def test_maintenance_checks_reading_quality_for_every_sensor_family() -> None:
     }
 
 
+def test_maintenance_reuses_sensor_health_reads_without_duplicate_queries() -> None:
+    now = datetime.now(timezone.utc)
+    calls = []
+
+    class Reader:
+        def latest_battery(self, buoy_id, device_id):
+            return None
+
+        def list_locations(self, buoy_id, limit):
+            return []
+
+        def list_device_snapshots(self, buoy_id):
+            return []
+
+        def __getattr__(self, name):
+            if not name.startswith("list_"):
+                raise AttributeError(name)
+
+            def list_readings(buoy_id, limit, sensor_channel):
+                calls.append((name, sensor_channel))
+                if name == "list_ph" and sensor_channel == "B":
+                    return [SimpleNamespace(quality="invalid", measured_at=now)]
+                return []
+
+            return list_readings
+
+    buoy = BuoySnapshot(
+        buoy_id="buoy-1",
+        name="North buoy",
+        latitude=None,
+        longitude=None,
+        status="active",
+        last_seen_at=now,
+        created_at=now,
+    )
+
+    result = evaluate_maintenance_buoy(
+        Reader(),
+        buoy,
+        now,
+        30,
+        1,
+        evaluate_sensor_health_snapshot,
+        build_battery_health_snapshot,
+        lambda *args: SimpleNamespace(average_speed_mps=None),
+        lambda *args: [],
+    )
+
+    assert [issue.issue_type for issue in result.issues] == ["invalid_reading"]
+    assert len(calls) == 36
+    assert len(set(calls)) == 36
+
+
 def test_maintenance_evaluation_uses_injected_fleet_services() -> None:
     import ast
     from pathlib import Path
