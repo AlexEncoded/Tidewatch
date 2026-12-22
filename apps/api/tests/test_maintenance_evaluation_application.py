@@ -96,6 +96,7 @@ def test_maintenance_uses_sensor_owned_degradation_description() -> None:
     def sensor_health_evaluator(reader, buoy_id, max_age_seconds, checked_at):
         return SimpleNamespace(
             health=health,
+            latest_readings={},
             degradation_description=(
                 "temperature (A/B delta 0.8 °C > tolerance 0.5 °C; selected B)"
             ),
@@ -125,10 +126,7 @@ def test_maintenance_uses_sensor_owned_degradation_description() -> None:
 def test_maintenance_checks_reading_quality_for_every_sensor_family() -> None:
     from types import SimpleNamespace
 
-    from app.domain.shared.telemetry_family import TELEMETRY_SENSOR_FAMILIES
-
     now = datetime.now(timezone.utc)
-    calls = []
 
     class Reader:
         def latest_battery(self, buoy_id, device_id):
@@ -140,24 +138,6 @@ def test_maintenance_checks_reading_quality_for_every_sensor_family() -> None:
         def list_device_snapshots(self, buoy_id):
             return []
 
-        def __getattr__(self, name):
-            if not name.startswith("list_"):
-                raise AttributeError(name)
-
-            def list_readings(buoy_id, limit, sensor_channel="A"):
-                calls.append((name, buoy_id, limit, sensor_channel))
-                quality = {
-                    "list_imu": "suspect",
-                    "list_ph": "invalid",
-                }.get(name)
-                return (
-                    [SimpleNamespace(quality=quality, measured_at=now)]
-                    if quality
-                    else []
-                )
-
-            return list_readings
-
     buoy = BuoySnapshot(
         buoy_id="buoy-1",
         name="North buoy",
@@ -167,8 +147,15 @@ def test_maintenance_checks_reading_quality_for_every_sensor_family() -> None:
         last_seen_at=now,
         created_at=now,
     )
-    healthy_sensor_state = SensorHealthSnapshot(
-        buoy_id="buoy-1", status="healthy", checked_at=now
+    sensor_health_result = SimpleNamespace(
+        health=SensorHealthSnapshot(
+            buoy_id="buoy-1", status="healthy", checked_at=now
+        ),
+        degradation_description="",
+        latest_readings={
+            "imu": [SimpleNamespace(quality="suspect", measured_at=now)],
+            "ph": [SimpleNamespace(quality="invalid", measured_at=now)],
+        },
     )
 
     result = evaluate_maintenance_buoy(
@@ -177,9 +164,7 @@ def test_maintenance_checks_reading_quality_for_every_sensor_family() -> None:
         now,
         30,
         1,
-        lambda *args: SimpleNamespace(
-            health=healthy_sensor_state, degradation_description=""
-        ),
+        lambda *args: sensor_health_result,
         build_battery_health_snapshot,
         lambda *args: SimpleNamespace(average_speed_mps=None),
         lambda *args: [],
@@ -189,8 +174,6 @@ def test_maintenance_checks_reading_quality_for_every_sensor_family() -> None:
         "invalid_reading",
         "suspect_reading",
     }
-    assert len(calls) == len(TELEMETRY_SENSOR_FAMILIES)
-    assert all(call[2:] == (1, None) for call in calls)
 
 
 def test_maintenance_evaluation_uses_injected_fleet_services() -> None:

@@ -104,6 +104,52 @@ def test_sensor_health_application_service_maps_a_complete_snapshot() -> None:
 
     assert snapshot.health.buoy_id == "buoy-1"
     assert snapshot.health.status == "insufficient_data"
+    assert len(snapshot.latest_readings) == 18
+    assert all(not readings for readings in snapshot.latest_readings.values())
+
+
+def test_sensor_health_snapshot_retains_raw_latest_reading_for_quality_checks() -> None:
+    from app.domain.sensors.ph import PHTelemetrySnapshot
+    from app.domain.shared.telemetry_family import TELEMETRY_SENSOR_FAMILIES
+
+    now = datetime.now(timezone.utc)
+    previous_good = PHTelemetrySnapshot(
+        buoy_id="buoy-1",
+        ph=7.1,
+        measured_at=now - timedelta(minutes=1),
+        sensor_channel="A",
+        quality="good",
+    )
+    latest_invalid = PHTelemetrySnapshot(
+        buoy_id="buoy-1",
+        ph=7.2,
+        measured_at=now,
+        sensor_channel="A",
+        quality="invalid",
+    )
+    calls = []
+
+    class Reader:
+        def __getattr__(self, name):
+            if not name.startswith("list_"):
+                raise AttributeError(name)
+
+            def list_readings(buoy_id, limit, channel):
+                calls.append((name, channel))
+                if name == "list_ph" and channel == "A":
+                    return [previous_good, latest_invalid]
+                return []
+
+            return list_readings
+
+    snapshot = evaluate_sensor_health_snapshot(Reader(), "buoy-1", 1800, now)
+
+    assert set(snapshot.latest_readings) == {
+        sensor_family for _, sensor_family in TELEMETRY_SENSOR_FAMILIES
+    }
+    assert snapshot.latest_readings["ph"] == [latest_invalid]
+    assert snapshot.readings["ph"]["A"] == [previous_good]
+    assert len(calls) == 2 * len(TELEMETRY_SENSOR_FAMILIES)
     assert snapshot.readings["temperature"]["A"] == []
 
 

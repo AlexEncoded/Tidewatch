@@ -1,7 +1,7 @@
 """Application service for sensor-health evaluation."""
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 from ...domain.sensors.sensor_health import (
@@ -11,7 +11,11 @@ from ...domain.sensors.sensor_health import (
     evaluate_sensor_health,
 )
 from ...domain.shared.device import SensorChannel
-from ...domain.shared.reading_quality import MeasuredReading, latest_usable_reading
+from ...domain.shared.reading_quality import (
+    MeasuredReading,
+    latest_usable_reading,
+    most_recent_reading,
+)
 from ...domain.shared.sensor_family import SensorFamily
 from ...domain.sensors.sensor_health_analysis import calculate_sensor_health_deltas
 from ...domain.sensors.sensor_health_rules import (
@@ -33,6 +37,7 @@ SENSOR_HEALTH_READING_FAMILIES = TELEMETRY_SENSOR_FAMILIES
 SensorHealthReadings = dict[
     SensorFamily, dict[SensorChannel, list[SensorTelemetrySnapshot]]
 ]
+LatestSensorReadings = dict[SensorFamily, list[SensorTelemetrySnapshot]]
 
 
 @dataclass(frozen=True)
@@ -46,6 +51,7 @@ class SensorHealthSnapshot:
     last_valid_readings: SensorHealthReadings
     degradation_thresholds: Mapping[SensorHealthDeltaName, float]
     degradation_description: str
+    latest_readings: LatestSensorReadings = field(default_factory=dict)
 
 
 def assess_sensor_health(
@@ -63,7 +69,7 @@ def evaluate_sensor_health_snapshot(
     now: datetime,
 ) -> SensorHealthSnapshot:
     """Collect, compare and map a buoy's redundant sensor readings."""
-    readings, last_valid_readings = _collect_sensor_readings(
+    readings, last_valid_readings, latest_readings = _collect_sensor_readings(
         reader, buoy_id, max_age_seconds, now
     )
     deltas = calculate_sensor_health_deltas(readings)
@@ -113,6 +119,7 @@ def evaluate_sensor_health_snapshot(
         describe_degraded_sensors(
             health, last_valid_readings, SENSOR_DEGRADATION_THRESHOLDS
         ),
+        latest_readings,
     )
 
 
@@ -185,17 +192,22 @@ def _collect_sensor_readings(
     buoy_id: str,
     max_age_seconds: float,
     now: datetime,
-) -> tuple[SensorHealthReadings, SensorHealthReadings]:
+) -> tuple[SensorHealthReadings, SensorHealthReadings, LatestSensorReadings]:
     """Collect current usable readings and each channel's latest good sample."""
     readings: SensorHealthReadings = {}
     last_valid_readings: SensorHealthReadings = {}
+    latest_readings: LatestSensorReadings = {}
     channels: tuple[SensorChannel, ...] = ("A", "B")
     for batch_family, sensor_family in SENSOR_HEALTH_READING_FAMILIES:
         list_readings = getattr(reader, f"list_{batch_family}")
         readings[sensor_family] = {}
         last_valid_readings[sensor_family] = {}
+        latest_readings[sensor_family] = []
         for channel in channels:
             samples = list_readings(buoy_id, 50, channel)
+            latest = most_recent_reading(samples)
+            if latest is not None:
+                latest_readings[sensor_family].append(latest)
             readings[sensor_family][channel] = latest_usable_reading(
                 samples, max_age_seconds, now
             )
@@ -203,4 +215,4 @@ def _collect_sensor_readings(
             last_valid_readings[sensor_family][channel] = latest_usable_reading(
                 good_samples, now=now
             )
-    return readings, last_valid_readings
+    return readings, last_valid_readings, latest_readings

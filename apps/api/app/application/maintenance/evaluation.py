@@ -12,15 +12,9 @@ from .ports import (
     MaintenanceSensorHealthEvaluator,
 )
 from ...domain.shared.buoy import BuoySnapshot
-from ...domain.shared.telemetry_family import TELEMETRY_SENSOR_FAMILIES
 from ...domain.maintenance import MaintenanceIssueSnapshot
 from .contracts import MaintenanceBatteryHealth
 from .issue_builder import build_maintenance_issues_for_buoy
-
-_SENSOR_READING_METHODS = {
-    "temperature": "list_temperatures",
-    "pressure": "list_pressures",
-}
 
 
 @dataclass(frozen=True)
@@ -109,15 +103,7 @@ def evaluate_maintenance_buoy(
         reader, buoy_id, max_age_minutes * 60, now
     )
     sensor_health = sensor_health_snapshot.health
-    latest_readings = {
-        sensor_family: getattr(
-            reader,
-            _SENSOR_READING_METHODS.get(
-                sensor_family, f"list_{sensor_family}"
-            ),
-        )(buoy_id, 1, None)
-        for _, sensor_family in TELEMETRY_SENSOR_FAMILIES
-    }
+    latest_readings = sensor_health_snapshot.latest_readings
     latest_batteries = {
         device_id: reader.latest_battery(buoy_id, device_id)
         for device_id in ("A", "B")

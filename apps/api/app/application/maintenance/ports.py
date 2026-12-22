@@ -10,6 +10,7 @@ from ...domain.shared.location import LocationTelemetrySnapshot
 from ...domain.shared.device import SensorChannel
 from ...domain.shared.battery import BatteryTelemetrySnapshot
 from ...domain.shared.reading_quality import MeasuredReading
+from ...domain.shared.sensor_family import SensorFamily
 from .contracts import (
     MaintenanceBatteryHealth,
     MaintenanceSensorHealth,
@@ -100,6 +101,7 @@ class MaintenanceSensorHealthResult(Protocol):
 
     health: MaintenanceSensorHealth
     degradation_description: str
+    latest_readings: Mapping[SensorFamily, Sequence[MeasuredReading]]
 
 
 MaintenanceSensorHealthEvaluator = Callable[

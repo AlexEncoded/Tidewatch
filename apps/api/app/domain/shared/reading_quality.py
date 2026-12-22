@@ -44,6 +44,13 @@ def latest_usable_reading(
     return [latest_reading] if latest_reading is not None else []
 
 
+def most_recent_reading(readings: Sequence[ReadingT]) -> ReadingT | None:
+    """Return the newest reading regardless of its quality classification."""
+    if not readings:
+        return None
+    return max(readings, key=lambda reading: _as_utc(reading.measured_at))
+
+
 def classify_latest_readings(
     readings_by_sensor: Mapping[str, Sequence[MeasuredReading]],
 ) -> tuple[list[str], list[str]]:
@@ -53,9 +60,9 @@ def classify_latest_readings(
     for sensor, readings in readings_by_sensor.items():
         if not readings:
             continue
-        latest_reading = max(
-            readings, key=lambda reading: _as_utc(reading.measured_at)
-        )
+        latest_reading = most_recent_reading(readings)
+        if latest_reading is None:
+            continue
         quality = latest_reading.quality
         if quality == "invalid":
             invalid_sensors.append(sensor)

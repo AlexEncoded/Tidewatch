@@ -2807,6 +2807,8 @@ def test_analytics_application_ports_use_structural_sensor_contracts() -> None:
 
 
 def test_maintenance_application_ports_use_structural_sensor_contracts() -> None:
+    from collections.abc import Mapping, Sequence
+
     modules = imported_modules(API_APP / "application" / "maintenance")
 
     assert not imports_package(modules, "app.domain.sensors")
@@ -2816,6 +2818,8 @@ def test_maintenance_application_ports_use_structural_sensor_contracts() -> None
         MaintenanceTemperatureReading,
     )
     from app.application.maintenance.ports import MaintenanceSensorHealthResult
+    from app.domain.shared.reading_quality import MeasuredReading
+    from app.domain.shared.sensor_family import SensorFamily
 
     assert (
         MaintenanceTemperatureReading.__module__
@@ -2824,6 +2828,7 @@ def test_maintenance_application_ports_use_structural_sensor_contracts() -> None
     assert get_type_hints(MaintenanceSensorHealthResult) == {
         "health": MaintenanceSensorHealth,
         "degradation_description": str,
+        "latest_readings": Mapping[SensorFamily, Sequence[MeasuredReading]],
     }
 
 
