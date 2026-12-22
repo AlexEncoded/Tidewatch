@@ -3393,6 +3393,22 @@ def test_sensor_family_catalog_matches_postgres_ingestion_registry() -> None:
         assert writer_types["return"] is _SENSOR_SNAPSHOT_TYPES[family]
 
 
+def test_telemetry_ingestion_catalog_covers_each_sensor_family_once() -> None:
+    from app.domain.shared.sensor_family import VALID_SENSOR_FAMILIES
+    from app.domain.shared.telemetry_family import (
+        TELEMETRY_READING_FAMILIES,
+        TELEMETRY_SENSOR_FAMILIES,
+    )
+
+    input_families = [input_family for input_family, _ in TELEMETRY_SENSOR_FAMILIES]
+    sensor_families = [sensor_family for _, sensor_family in TELEMETRY_SENSOR_FAMILIES]
+
+    assert len(input_families) == len(set(input_families))
+    assert len(sensor_families) == len(set(sensor_families))
+    assert set(input_families) == set(TELEMETRY_READING_FAMILIES) - {"battery"}
+    assert set(sensor_families) == set(VALID_SENSOR_FAMILIES)
+
+
 def test_sensor_application_uses_shared_sensor_family_contract() -> None:
     modules = imported_modules(API_APP / "application" / "sensors")
 
