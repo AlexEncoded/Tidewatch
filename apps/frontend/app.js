@@ -5,6 +5,7 @@ const {
   escapeHtml,
   formatReading,
   formatRedundantPair,
+  formatChannelDecision,
   formatSensorMeasurement,
   formatSensorIssues,
   SENSOR_MEASUREMENTS,
@@ -159,12 +160,15 @@ function renderBuoys(
         ? "unknown"
         : movementSpeed > 1 ? "drifting" : "stable";
       const sensorIssues = formatSensorIssues(health);
-      const sensorReadings = SENSOR_MEASUREMENTS.map((measurement) => `
+      const sensorReadings = SENSOR_MEASUREMENTS.map((measurement) => {
+        const decision = formatChannelDecision(health?.decisions?.[measurement.family]);
+        return `
             <div><dt>${measurement.label}</dt><dd>${formatRedundantPair(
     summary[measurement.a],
     summary[measurement.b],
     (reading) => formatSensorMeasurement(reading, measurement),
-  )}</dd></div>`).join("");
+  )}${decision ? `<small class="channel-decision">Decision: ${decision}</small>` : ""}</dd></div>`;
+      }).join("");
       return `
         <article class="card">
           <div class="card-top">

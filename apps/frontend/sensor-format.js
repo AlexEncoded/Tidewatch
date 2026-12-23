@@ -101,6 +101,16 @@
     return details.join(" · ");
   }
 
+  function formatChannelDecision(decision) {
+    if (decision == null) return null;
+    return ({
+      average: "A/B averaged",
+      fallback_a: "using A",
+      fallback_b: "using B",
+      invalid: "pair invalid",
+    })[decision] ?? "unknown";
+  }
+
   function escapeHtml(value) {
     return String(value).replace(/[&<>\'"]/g, (character) => ({
       "&": "&amp;",
@@ -118,6 +128,7 @@
     formatRedundantPair,
     formatSensorMeasurement,
     formatSensorIssues,
+    formatChannelDecision,
     SENSOR_MEASUREMENTS,
     updateReadingAgeLabels,
   };

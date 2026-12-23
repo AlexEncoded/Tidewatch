@@ -10,6 +10,7 @@ const {
   formatSensorMeasurement,
   SENSOR_MEASUREMENTS,
   formatSensorIssues,
+  formatChannelDecision,
 } = require("../sensor-format.js");
 
 test("formats a sensor value with its precision and unit", () => {
@@ -59,6 +60,15 @@ test("explains degraded sensors and missing redundant channels", () => {
   );
   assert.equal(formatSensorIssues({ degraded_sensors: [], missing_sensors: [] }), "");
   assert.equal(formatSensorIssues(null), "");
+});
+
+test("formats every redundant-channel decision and skips absent decisions", () => {
+  assert.equal(formatChannelDecision("average"), "A/B averaged");
+  assert.equal(formatChannelDecision("fallback_a"), "using A");
+  assert.equal(formatChannelDecision("fallback_b"), "using B");
+  assert.equal(formatChannelDecision("invalid"), "pair invalid");
+  assert.equal(formatChannelDecision("unexpected"), "unknown");
+  assert.equal(formatChannelDecision(null), null);
 });
 
 test("shows a stable placeholder for missing sensor data", () => {
