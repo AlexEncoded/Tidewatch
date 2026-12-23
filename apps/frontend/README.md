@@ -9,7 +9,8 @@ latest reading from each redundant A/B sensor channel.
 The dashboard's sensor measurement catalog covers all 18 sensor families and
 battery; wind and current each show speed and direction.
 Sensor health also identifies which channels are missing, alongside degraded
-families.
+families. Each redundant sensor row shows the API's channel decision: average,
+fallback to A or B, or invalid pair.
 Each channel reading includes its own `good`, `suspect`, or `invalid` quality
 label where the sensor contract provides one, plus its age from `measured_at`.
 Missing or invalid timestamps are shown as unknown; future timestamps are
