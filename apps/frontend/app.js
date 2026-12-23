@@ -6,6 +6,7 @@ const {
   formatReading,
   formatRedundantPair,
   formatSensorMeasurement,
+  formatSensorIssues,
   SENSOR_MEASUREMENTS,
   updateReadingAgeLabels,
 } = window.TidewatchSensorFormatting;
@@ -157,9 +158,7 @@ function renderBuoys(
       const movementStatus = movementSpeed == null
         ? "unknown"
         : movementSpeed > 1 ? "drifting" : "stable";
-      const degradedSensors = health?.degraded_sensors?.length
-        ? ` (${health.degraded_sensors.map(escapeHtml).join(", ")})`
-        : "";
+      const sensorIssues = formatSensorIssues(health);
       const sensorReadings = SENSOR_MEASUREMENTS.map((measurement) => `
             <div><dt>${measurement.label}</dt><dd>${formatRedundantPair(
     summary[measurement.a],
@@ -173,7 +172,7 @@ function renderBuoys(
             <span class="buoy-id">${escapeHtml(buoy.id)}</span>
           </div>
           <h3>${escapeHtml(buoy.name)}</h3>
-          <p class="sensor-health sensor-health-${sensorStatus}">Sensors A/B: ${sensorStatus}${degradedSensors}</p>
+          <p class="sensor-health sensor-health-${sensorStatus}">Sensors A/B: ${sensorStatus}${sensorIssues ? ` · ${escapeHtml(sensorIssues)}` : ""}</p>
           <p class="temperature">${formatTemperature(latest_temperature)}</p>
           <dl>
             ${sensorReadings}

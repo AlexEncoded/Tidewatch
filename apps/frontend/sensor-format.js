@@ -90,6 +90,17 @@
     });
   }
 
+  function formatSensorIssues(health) {
+    const details = [];
+    if (health?.degraded_sensors?.length) {
+      details.push(`degraded: ${health.degraded_sensors.join(", ")}`);
+    }
+    if (health?.missing_sensors?.length) {
+      details.push(`missing channels: ${health.missing_sensors.join(", ")}`);
+    }
+    return details.join(" · ");
+  }
+
   function escapeHtml(value) {
     return String(value).replace(/[&<>\'"]/g, (character) => ({
       "&": "&amp;",
@@ -106,6 +117,7 @@
     formatReadingAge,
     formatRedundantPair,
     formatSensorMeasurement,
+    formatSensorIssues,
     SENSOR_MEASUREMENTS,
     updateReadingAgeLabels,
   };

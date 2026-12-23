@@ -9,6 +9,7 @@ const {
   updateReadingAgeLabels,
   formatSensorMeasurement,
   SENSOR_MEASUREMENTS,
+  formatSensorIssues,
 } = require("../sensor-format.js");
 
 test("formats a sensor value with its precision and unit", () => {
@@ -46,6 +47,18 @@ test("formats vector measurements from the catalogued IMU family", () => {
     "1.00 m/s² · -2.00 m/s² · 9.81 m/s²",
   );
   assert.equal(formatSensorMeasurement({ acceleration_x_mps2: Infinity }, imu), "No reading");
+});
+
+test("explains degraded sensors and missing redundant channels", () => {
+  assert.equal(
+    formatSensorIssues({
+      degraded_sensors: ["temperature"],
+      missing_sensors: ["wind:B", "ph:A"],
+    }),
+    "degraded: temperature · missing channels: wind:B, ph:A",
+  );
+  assert.equal(formatSensorIssues({ degraded_sensors: [], missing_sensors: [] }), "");
+  assert.equal(formatSensorIssues(null), "");
 });
 
 test("shows a stable placeholder for missing sensor data", () => {
