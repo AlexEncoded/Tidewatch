@@ -2052,6 +2052,39 @@ def test_sensor_health_identifies_degraded_sensor() -> None:
     assert health.json()["degraded_sensors"] == ["temperature"]
 
 
+@pytest.mark.parametrize(
+    ("quality_a", "quality_b", "expected_decision"),
+    [
+        ("good", "good", "average"),
+        ("good", "suspect", "fallback_a"),
+        ("suspect", "good", "fallback_b"),
+        ("invalid", "good", "fallback_b"),
+        ("good", "invalid", "fallback_a"),
+        ("invalid", "invalid", "invalid"),
+    ],
+)
+def test_sensor_health_channel_decision_matches_reading_quality(
+    quality_a: str,
+    quality_b: str,
+    expected_decision: str,
+) -> None:
+    buoy_id = client.post("/api/v1/buoys", json={"name": "Channel Decision Buoy"}).json()["id"]
+    for channel, quality in (("A", quality_a), ("B", quality_b)):
+        client.post(
+            f"/api/v1/buoys/{buoy_id}/temperatures",
+            json={
+                "temperature_celsius": 20.0,
+                "sensor_channel": channel,
+                "quality": quality,
+            },
+        )
+
+    health = client.get(f"/api/v1/buoys/{buoy_id}/sensor-health")
+
+    assert health.status_code == 200
+    assert health.json()["decisions"]["temperature"] == expected_decision
+
+
 def test_sensor_health_identifies_missing_redundant_channel() -> None:
     buoy_id = client.post("/api/v1/buoys", json={"name": "Missing Sensor Buoy"}).json()["id"]
     client.post(
