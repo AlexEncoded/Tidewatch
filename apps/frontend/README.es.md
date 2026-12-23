@@ -11,6 +11,8 @@ Cada lectura muestra su propia calidad `good`, `suspect` o `invalid` cuando el
 contrato del sensor la proporciona, además de su antigüedad calculada desde
 `measured_at`. Las fechas ausentes o inválidas se muestran como desconocidas y
 las fechas futuras se marcan como relojes adelantados.
+La antigüedad avanza en el navegador cada segundo sin enviar peticiones
+adicionales a la API.
 
 ## Ejecutar con Docker Compose
 

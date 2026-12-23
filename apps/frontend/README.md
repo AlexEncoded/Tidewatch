@@ -9,7 +9,8 @@ latest reading from each redundant A/B sensor channel.
 Each channel reading includes its own `good`, `suspect`, or `invalid` quality
 label where the sensor contract provides one, plus its age from `measured_at`.
 Missing or invalid timestamps are shown as unknown; future timestamps are
-flagged as clock-ahead readings.
+flagged as clock-ahead readings. Reading ages advance in the browser every
+second without sending additional API requests.
 
 ## Run with Docker Compose
 
