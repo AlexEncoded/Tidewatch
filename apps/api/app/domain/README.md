@@ -6,6 +6,8 @@ The domain package contains Tidewatch business rules that do not require a
 database, HTTP framework, metrics client, or persistence entity. Its services
 operate on simple values or small domain inputs and return immutable estimates
 or decisions.
+Business contexts are independent of one another; cross-context primitives and
+contracts belong in `shared/`. An architecture test checks this boundary.
 
 Current rules include:
 

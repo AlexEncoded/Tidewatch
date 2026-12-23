@@ -6,6 +6,9 @@ El paquete de dominio contiene reglas de negocio de Tidewatch que no requieren
 base de datos, framework HTTP, cliente de métricas ni entidades de
 persistencia. Sus servicios operan con valores simples o entradas pequeñas de
 dominio y devuelven estimaciones o decisiones inmutables.
+Los contextos de negocio son independientes entre sí; los contratos y tipos
+primitivos compartidos viven en `shared/`. Una prueba arquitectónica protege
+este límite.
 
 Las reglas actuales incluyen:
 
