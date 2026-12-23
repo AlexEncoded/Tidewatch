@@ -2756,6 +2756,27 @@ def test_application_context_domain_imports_follow_the_allowlist() -> None:
     )
 
 
+def test_domain_contexts_do_not_import_each_other_directly() -> None:
+    contexts = {"analytics", "fleet", "maintenance", "sensors", "telemetry"}
+    violations = []
+
+    for context in contexts:
+        modules = imported_modules(API_APP / "domain" / context)
+        imported_contexts = {
+            module.split(".")[2]
+            for module in modules
+            if module.startswith("app.domain.")
+            and len(module.split(".")) > 2
+            and module.split(".")[2] not in {"shared", context}
+        }
+        violations.extend((context, dependency) for dependency in imported_contexts)
+
+    assert not violations, (
+        "Domain contexts imported each other instead of using shared contracts: "
+        f"{sorted(violations)}"
+    )
+
+
 def test_telemetry_application_uses_shared_sensor_contracts() -> None:
     telemetry_application = API_APP / "application" / "telemetry"
     imported_sensor_modules = set()
