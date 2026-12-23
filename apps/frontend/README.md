@@ -4,7 +4,8 @@
 
 Operational dashboard for the buoy fleet, environmental conditions, status,
 redundant battery levels, movement, and last communication. Each card also
-shows the status, channel, and heartbeat age of physical units A/B.
+shows the status, channel, and heartbeat age of physical units A/B, plus the
+latest reading from each redundant A/B sensor channel.
 
 ## Run with Docker Compose
 
