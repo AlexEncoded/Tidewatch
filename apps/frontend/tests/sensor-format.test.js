@@ -30,11 +30,22 @@ test("shows a stable placeholder for missing sensor data", () => {
 test("formats both redundant channels independently", () => {
   assert.equal(
     formatRedundantPair(
-      { ph: 7.126 },
-      null,
+      { ph: 7.126, quality: "good" },
+      { ph: 8.2, quality: "invalid" },
       (reading) => formatReading(reading, "ph", 2, "pH"),
     ),
-    "A: 7.13 pH · B: No reading",
+    "A: 7.13 pH (good) · B: 8.20 pH (invalid)",
+  );
+});
+
+test("keeps missing channel quality empty and normalizes unknown labels", () => {
+  assert.equal(
+    formatRedundantPair(
+      null,
+      { ph: 7.4, quality: "unexpected" },
+      (reading) => formatReading(reading, "ph", 1, "pH"),
+    ),
+    "A: No reading · B: 7.4 pH (unknown)",
   );
 });
 

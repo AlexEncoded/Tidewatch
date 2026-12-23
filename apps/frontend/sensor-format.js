@@ -15,7 +15,15 @@
   }
 
   function formatRedundantPair(readingA, readingB, formatter) {
-    return `A: ${formatter(readingA)} · B: ${formatter(readingB)}`;
+    function formatChannel(channel, reading) {
+      const quality = reading?.quality;
+      const qualityLabel = quality == null
+        ? ""
+        : ` (${["good", "suspect", "invalid"].includes(quality) ? quality : "unknown"})`;
+      return `${channel}: ${formatter(reading)}${qualityLabel}`;
+    }
+
+    return `${formatChannel("A", readingA)} · ${formatChannel("B", readingB)}`;
   }
 
   function escapeHtml(value) {
