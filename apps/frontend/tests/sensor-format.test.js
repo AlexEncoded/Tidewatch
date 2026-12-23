@@ -6,6 +6,7 @@ const {
   formatReading,
   formatReadingAge,
   formatRedundantPair,
+  updateReadingAgeLabels,
 } = require("../sensor-format.js");
 
 test("formats a sensor value with its precision and unit", () => {
@@ -36,7 +37,7 @@ test("formats both redundant channels independently", () => {
       (reading) => formatReading(reading, "ph", 2, "pH"),
       Date.parse("2026-12-23T12:00:00Z"),
     ),
-    "A: 7.13 pH (good) · 10s ago · B: 8.20 pH (invalid) · 3m ago",
+    'A: 7.13 pH (good) · <span class="reading-age" data-measured-at="2026-12-23T11:59:50Z">10s ago</span> · B: 8.20 pH (invalid) · <span class="reading-age" data-measured-at="2026-12-23T11:57:00Z">3m ago</span>',
   );
 });
 
@@ -48,7 +49,7 @@ test("keeps missing channel quality empty and normalizes unknown labels", () => 
       (reading) => formatReading(reading, "ph", 1, "pH"),
       Date.parse("2026-12-23T12:00:00Z"),
     ),
-    "A: No reading · B: 7.4 pH (unknown) · just now",
+    'A: No reading · B: 7.4 pH (unknown) · <span class="reading-age" data-measured-at="2026-12-23T12:00:00Z">just now</span>',
   );
 });
 
@@ -66,6 +67,16 @@ test("handles missing, invalid, and future reading timestamps", () => {
   assert.equal(formatReadingAge(null, now), "time unknown");
   assert.equal(formatReadingAge({ measured_at: "not-a-date" }, now), "time unknown");
   assert.equal(formatReadingAge({ measured_at: "2026-12-23T12:00:01Z" }, now), "clock ahead");
+});
+
+test("refreshes displayed ages without changing reading timestamps", () => {
+  const elements = [
+    { dataset: { measuredAt: "2026-12-23T11:59:50Z" }, textContent: "just now" },
+    { dataset: { measuredAt: "invalid" }, textContent: "old label" },
+  ];
+  updateReadingAgeLabels(elements, Date.parse("2026-12-23T12:00:00Z"));
+  assert.deepEqual(elements.map(({ textContent }) => textContent), ["10s ago", "time unknown"]);
+  assert.equal(elements[0].dataset.measuredAt, "2026-12-23T11:59:50Z");
 });
 
 test("does not render non-finite telemetry values", () => {

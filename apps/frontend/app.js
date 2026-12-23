@@ -5,6 +5,7 @@ const {
   escapeHtml,
   formatReading,
   formatRedundantPair,
+  updateReadingAgeLabels,
 } = window.TidewatchSensorFormatting;
 let fleetMap;
 let buoyMarkers;
@@ -391,3 +392,6 @@ async function loadBuoys() {
 refreshButton.addEventListener("click", loadBuoys);
 loadBuoys();
 setInterval(loadBuoys, 15000);
+setInterval(() => {
+  updateReadingAgeLabels(document.querySelectorAll(".reading-age"));
+}, 1000);

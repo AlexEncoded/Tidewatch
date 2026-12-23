@@ -33,11 +33,22 @@
       const qualityLabel = quality == null
         ? ""
         : ` (${["good", "suspect", "invalid"].includes(quality) ? quality : "unknown"})`;
-      const ageLabel = reading == null ? "" : ` · ${formatReadingAge(reading, now)}`;
+      const ageLabel = reading == null
+        ? ""
+        : ` · <span class="reading-age" data-measured-at="${escapeHtml(reading.measured_at ?? "")}">${formatReadingAge(reading, now)}</span>`;
       return `${channel}: ${formatter(reading)}${qualityLabel}${ageLabel}`;
     }
 
     return `${formatChannel("A", readingA)} · ${formatChannel("B", readingB)}`;
+  }
+
+  function updateReadingAgeLabels(elements, now = Date.now()) {
+    elements.forEach((element) => {
+      element.textContent = formatReadingAge(
+        { measured_at: element.dataset.measuredAt },
+        now,
+      );
+    });
   }
 
   function escapeHtml(value) {
@@ -50,5 +61,11 @@
     })[character]);
   }
 
-  return { escapeHtml, formatReading, formatReadingAge, formatRedundantPair };
+  return {
+    escapeHtml,
+    formatReading,
+    formatReadingAge,
+    formatRedundantPair,
+    updateReadingAgeLabels,
+  };
 });
