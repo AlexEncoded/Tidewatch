@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const {
   escapeHtml,
   formatReading,
+  formatReadingAge,
   formatRedundantPair,
 } = require("../sensor-format.js");
 
@@ -30,11 +31,12 @@ test("shows a stable placeholder for missing sensor data", () => {
 test("formats both redundant channels independently", () => {
   assert.equal(
     formatRedundantPair(
-      { ph: 7.126, quality: "good" },
-      { ph: 8.2, quality: "invalid" },
+      { ph: 7.126, quality: "good", measured_at: "2026-12-23T11:59:50Z" },
+      { ph: 8.2, quality: "invalid", measured_at: "2026-12-23T11:57:00Z" },
       (reading) => formatReading(reading, "ph", 2, "pH"),
+      Date.parse("2026-12-23T12:00:00Z"),
     ),
-    "A: 7.13 pH (good) · B: 8.20 pH (invalid)",
+    "A: 7.13 pH (good) · 10s ago · B: 8.20 pH (invalid) · 3m ago",
   );
 });
 
@@ -42,11 +44,28 @@ test("keeps missing channel quality empty and normalizes unknown labels", () => 
   assert.equal(
     formatRedundantPair(
       null,
-      { ph: 7.4, quality: "unexpected" },
+      { ph: 7.4, quality: "unexpected", measured_at: "2026-12-23T12:00:00Z" },
       (reading) => formatReading(reading, "ph", 1, "pH"),
+      Date.parse("2026-12-23T12:00:00Z"),
     ),
-    "A: No reading · B: 7.4 pH (unknown)",
+    "A: No reading · B: 7.4 pH (unknown) · just now",
   );
+});
+
+test("formats per-channel age across seconds, minutes, hours, and days", () => {
+  const now = Date.parse("2026-12-23T12:00:00Z");
+  assert.equal(formatReadingAge({ measured_at: "2026-12-23T11:59:50Z" }, now), "10s ago");
+  assert.equal(formatReadingAge({ measured_at: "2026-12-23T11:57:00Z" }, now), "3m ago");
+  assert.equal(formatReadingAge({ measured_at: "2026-12-23T09:00:00Z" }, now), "3h ago");
+  assert.equal(formatReadingAge({ measured_at: "2026-12-20T12:00:00Z" }, now), "3d ago");
+  assert.equal(formatReadingAge({ measured_at: "2026-12-23T12:00:00Z" }, now), "just now");
+});
+
+test("handles missing, invalid, and future reading timestamps", () => {
+  const now = Date.parse("2026-12-23T12:00:00Z");
+  assert.equal(formatReadingAge(null, now), "time unknown");
+  assert.equal(formatReadingAge({ measured_at: "not-a-date" }, now), "time unknown");
+  assert.equal(formatReadingAge({ measured_at: "2026-12-23T12:00:01Z" }, now), "clock ahead");
 });
 
 test("does not render non-finite telemetry values", () => {

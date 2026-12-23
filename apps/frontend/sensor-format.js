@@ -14,13 +14,27 @@
     return `${value.toFixed(digits)} ${unit}`;
   }
 
-  function formatRedundantPair(readingA, readingB, formatter) {
+  function formatReadingAge(reading, now = Date.now()) {
+    const measuredAt = Date.parse(reading?.measured_at);
+    if (!Number.isFinite(measuredAt)) return "time unknown";
+
+    const ageSeconds = Math.floor((now - measuredAt) / 1000);
+    if (ageSeconds < 0) return "clock ahead";
+    if (ageSeconds < 5) return "just now";
+    if (ageSeconds < 60) return `${ageSeconds}s ago`;
+    if (ageSeconds < 3600) return `${Math.floor(ageSeconds / 60)}m ago`;
+    if (ageSeconds < 86400) return `${Math.floor(ageSeconds / 3600)}h ago`;
+    return `${Math.floor(ageSeconds / 86400)}d ago`;
+  }
+
+  function formatRedundantPair(readingA, readingB, formatter, now = Date.now()) {
     function formatChannel(channel, reading) {
       const quality = reading?.quality;
       const qualityLabel = quality == null
         ? ""
         : ` (${["good", "suspect", "invalid"].includes(quality) ? quality : "unknown"})`;
-      return `${channel}: ${formatter(reading)}${qualityLabel}`;
+      const ageLabel = reading == null ? "" : ` · ${formatReadingAge(reading, now)}`;
+      return `${channel}: ${formatter(reading)}${qualityLabel}${ageLabel}`;
     }
 
     return `${formatChannel("A", readingA)} · ${formatChannel("B", readingB)}`;
@@ -36,5 +50,5 @@
     })[character]);
   }
 
-  return { escapeHtml, formatReading, formatRedundantPair };
+  return { escapeHtml, formatReading, formatReadingAge, formatRedundantPair };
 });
