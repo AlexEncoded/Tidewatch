@@ -7,7 +7,9 @@ redundant battery levels, movement, and last communication. Each card also
 shows the status, channel, and heartbeat age of physical units A/B, plus the
 latest reading from each redundant A/B sensor channel.
 Each channel reading includes its own `good`, `suspect`, or `invalid` quality
-label where the sensor contract provides one.
+label where the sensor contract provides one, plus its age from `measured_at`.
+Missing or invalid timestamps are shown as unknown; future timestamps are
+flagged as clock-ahead readings.
 
 ## Run with Docker Compose
 

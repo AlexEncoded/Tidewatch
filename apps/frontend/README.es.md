@@ -8,7 +8,9 @@ Cada tarjeta muestra también el estado, canal y antigüedad del heartbeat de su
 unidades físicas A/B, además de la última lectura de cada canal de sensor
 redundante A/B.
 Cada lectura muestra su propia calidad `good`, `suspect` o `invalid` cuando el
-contrato del sensor la proporciona.
+contrato del sensor la proporciona, además de su antigüedad calculada desde
+`measured_at`. Las fechas ausentes o inválidas se muestran como desconocidas y
+las fechas futuras se marcan como relojes adelantados.
 
 ## Ejecutar con Docker Compose
 
