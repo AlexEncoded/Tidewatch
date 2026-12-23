@@ -1,4 +1,5 @@
 import ast
+import re
 from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
@@ -3368,6 +3369,20 @@ def test_sensor_family_catalog_matches_metric_adapters() -> None:
     from app.domain.sensors.sensor_family import SensorFamily as LegacySensorFamily
 
     assert LegacySensorFamily is SensorFamily
+
+
+def test_frontend_sensor_measurement_catalog_covers_every_api_family() -> None:
+    from app.domain.shared.sensor_family import VALID_SENSOR_FAMILIES
+
+    frontend_formatting = API_APP.parents[1] / "frontend" / "sensor-format.js"
+    source = frontend_formatting.read_text(encoding="utf-8")
+    configured_families = re.findall(r'\{ family: "([a-z_]+)", label:', source)
+
+    repeated_families = {
+        family for family in configured_families if configured_families.count(family) > 1
+    }
+    assert repeated_families == {"wind", "marine_current"}
+    assert set(configured_families) == set(VALID_SENSOR_FAMILIES) | {"battery"}
 
 
 def test_sensor_family_catalog_matches_postgres_ingestion_registry() -> None:
