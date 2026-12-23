@@ -7,6 +7,8 @@ const {
   formatReadingAge,
   formatRedundantPair,
   updateReadingAgeLabels,
+  formatSensorMeasurement,
+  SENSOR_MEASUREMENTS,
 } = require("../sensor-format.js");
 
 test("formats a sensor value with its precision and unit", () => {
@@ -22,6 +24,28 @@ test("preserves valid zero values", () => {
 
 test("formats wind and current directions in degrees", () => {
   assert.equal(formatReading({ direction: 128.56 }, "direction", 1, "°"), "128.6 °");
+});
+
+test("dashboard measurement catalog covers every sensor family and battery", () => {
+  const expectedFamilies = new Set([
+    "imu", "wind", "ambient_light", "temperature", "pressure", "salinity",
+    "marine_current", "turbidity", "dissolved_oxygen", "ph", "conductivity",
+    "chlorophyll_a", "rainfall", "humidity", "air_temperature",
+    "atmospheric_pressure", "acoustic_altimeter", "underwater_acoustic", "battery",
+  ]);
+  const configuredFamilies = new Set(SENSOR_MEASUREMENTS.map(({ family }) => family));
+  assert.deepEqual(configuredFamilies, expectedFamilies);
+  assert.ok(SENSOR_MEASUREMENTS.every(({ label, a, b }) => label && a && b));
+  assert.equal(new Set(SENSOR_MEASUREMENTS.map(({ a, b, property, kind }) => `${a}|${b}|${property ?? kind}`)).size, SENSOR_MEASUREMENTS.length);
+});
+
+test("formats vector measurements from the catalogued IMU family", () => {
+  const imu = SENSOR_MEASUREMENTS.find(({ family }) => family === "imu");
+  assert.equal(
+    formatSensorMeasurement({ acceleration_x_mps2: 1, acceleration_y_mps2: -2, acceleration_z_mps2: 9.81 }, imu),
+    "1.00 m/s² · -2.00 m/s² · 9.81 m/s²",
+  );
+  assert.equal(formatSensorMeasurement({ acceleration_x_mps2: Infinity }, imu), "No reading");
 });
 
 test("shows a stable placeholder for missing sensor data", () => {

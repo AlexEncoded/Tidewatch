@@ -5,6 +5,8 @@ const {
   escapeHtml,
   formatReading,
   formatRedundantPair,
+  formatSensorMeasurement,
+  SENSOR_MEASUREMENTS,
   updateReadingAgeLabels,
 } = window.TidewatchSensorFormatting;
 let fleetMap;
@@ -13,30 +15,6 @@ let buoyTracks;
 
 function formatTemperature(reading) {
   return formatReading(reading, "temperature_celsius", 1, "°C");
-}
-
-function formatPressure(reading) {
-  return formatReading(reading, "pressure_kpa", 2, "kPa");
-}
-
-function formatSalinity(reading) {
-  return formatReading(reading, "salinity_psu", 2, "PSU");
-}
-
-function formatBattery(reading) {
-  return formatReading(reading, "battery_percent", 1, "%");
-}
-
-function formatImu(reading) {
-  const axes = [
-    reading?.acceleration_x_mps2,
-    reading?.acceleration_y_mps2,
-    reading?.acceleration_z_mps2,
-  ];
-  if (!axes.every((value) => typeof value === "number" && Number.isFinite(value))) {
-    return "No reading";
-  }
-  return axes.map((value) => `${value.toFixed(2)} m/s²`).join(" · ");
 }
 
 function formatBatteryHealth(health) {
@@ -163,48 +141,8 @@ function renderBuoys(
   }
 
   grid.innerHTML = buoys
-    .map(({
-      buoy,
-      latest_temperature,
-      latest_temperature_a,
-      latest_temperature_b,
-      latest_pressure_a,
-      latest_pressure_b,
-      latest_salinity_a,
-      latest_salinity_b,
-      latest_battery_a,
-      latest_battery_b,
-      latest_dissolved_oxygen_a,
-      latest_dissolved_oxygen_b,
-      latest_imu_a,
-      latest_imu_b,
-      latest_ambient_light_a,
-      latest_ambient_light_b,
-      latest_ph_a,
-      latest_ph_b,
-      latest_turbidity_a,
-      latest_turbidity_b,
-      latest_conductivity_a,
-      latest_conductivity_b,
-      latest_chlorophyll_a_a,
-      latest_chlorophyll_a_b,
-      latest_wind_a,
-      latest_wind_b,
-      latest_marine_current_a,
-      latest_marine_current_b,
-      latest_rainfall_a,
-      latest_rainfall_b,
-      latest_humidity_a,
-      latest_humidity_b,
-      latest_air_temperature_a,
-      latest_air_temperature_b,
-      latest_atmospheric_pressure_a,
-      latest_atmospheric_pressure_b,
-      latest_acoustic_altimeter_a,
-      latest_acoustic_altimeter_b,
-      latest_underwater_acoustic_a,
-      latest_underwater_acoustic_b,
-    }, index) => {
+    .map((summary, index) => {
+      const { buoy, latest_temperature } = summary;
       const status = escapeHtml(buoy.status.toLowerCase());
       const analysis = analyses[index];
       const health = sensorHealth[index];
@@ -222,6 +160,12 @@ function renderBuoys(
       const degradedSensors = health?.degraded_sensors?.length
         ? ` (${health.degraded_sensors.map(escapeHtml).join(", ")})`
         : "";
+      const sensorReadings = SENSOR_MEASUREMENTS.map((measurement) => `
+            <div><dt>${measurement.label}</dt><dd>${formatRedundantPair(
+    summary[measurement.a],
+    summary[measurement.b],
+    (reading) => formatSensorMeasurement(reading, measurement),
+  )}</dd></div>`).join("");
       return `
         <article class="card">
           <div class="card-top">
@@ -232,27 +176,7 @@ function renderBuoys(
           <p class="sensor-health sensor-health-${sensorStatus}">Sensors A/B: ${sensorStatus}${degradedSensors}</p>
           <p class="temperature">${formatTemperature(latest_temperature)}</p>
           <dl>
-            <div><dt>Temperature A/B</dt><dd>${formatRedundantPair(latest_temperature_a, latest_temperature_b, formatTemperature)}</dd></div>
-            <div><dt>Pressure</dt><dd>${formatRedundantPair(latest_pressure_a, latest_pressure_b, formatPressure)}</dd></div>
-            <div><dt>Salinity</dt><dd>${formatRedundantPair(latest_salinity_a, latest_salinity_b, formatSalinity)}</dd></div>
-            <div><dt>Air temperature</dt><dd>${formatRedundantPair(latest_air_temperature_a, latest_air_temperature_b, (reading) => formatReading(reading, "air_temperature_celsius", 1, "°C"))}</dd></div>
-            <div><dt>Air pressure</dt><dd>${formatRedundantPair(latest_atmospheric_pressure_a, latest_atmospheric_pressure_b, (reading) => formatReading(reading, "atmospheric_pressure_kpa", 2, "kPa"))}</dd></div>
-            <div><dt>Humidity</dt><dd>${formatRedundantPair(latest_humidity_a, latest_humidity_b, (reading) => formatReading(reading, "humidity_percent", 1, "%"))}</dd></div>
-            <div><dt>Ambient light</dt><dd>${formatRedundantPair(latest_ambient_light_a, latest_ambient_light_b, (reading) => formatReading(reading, "illuminance_lux", 1, "lux"))}</dd></div>
-            <div><dt>Wind speed</dt><dd>${formatRedundantPair(latest_wind_a, latest_wind_b, (reading) => formatReading(reading, "wind_speed_mps", 2, "m/s"))}</dd></div>
-            <div><dt>Wind direction</dt><dd>${formatRedundantPair(latest_wind_a, latest_wind_b, (reading) => formatReading(reading, "wind_direction_degrees", 1, "°"))}</dd></div>
-            <div><dt>Current speed</dt><dd>${formatRedundantPair(latest_marine_current_a, latest_marine_current_b, (reading) => formatReading(reading, "current_speed_mps", 2, "m/s"))}</dd></div>
-            <div><dt>Current direction</dt><dd>${formatRedundantPair(latest_marine_current_a, latest_marine_current_b, (reading) => formatReading(reading, "current_direction_degrees", 1, "°"))}</dd></div>
-            <div><dt>Rainfall</dt><dd>${formatRedundantPair(latest_rainfall_a, latest_rainfall_b, (reading) => formatReading(reading, "rainfall_mm_h", 2, "mm/h"))}</dd></div>
-            <div><dt>IMU acceleration</dt><dd>${formatRedundantPair(latest_imu_a, latest_imu_b, formatImu)}</dd></div>
-            <div><dt>Dissolved oxygen</dt><dd>${formatRedundantPair(latest_dissolved_oxygen_a, latest_dissolved_oxygen_b, (reading) => formatReading(reading, "dissolved_oxygen_mg_l", 2, "mg/L"))}</dd></div>
-            <div><dt>pH</dt><dd>${formatRedundantPair(latest_ph_a, latest_ph_b, (reading) => formatReading(reading, "ph", 2, "pH"))}</dd></div>
-            <div><dt>Turbidity</dt><dd>${formatRedundantPair(latest_turbidity_a, latest_turbidity_b, (reading) => formatReading(reading, "turbidity_ntu", 2, "NTU"))}</dd></div>
-            <div><dt>Conductivity</dt><dd>${formatRedundantPair(latest_conductivity_a, latest_conductivity_b, (reading) => formatReading(reading, "conductivity_us_cm", 1, "µS/cm"))}</dd></div>
-            <div><dt>Chlorophyll-a</dt><dd>${formatRedundantPair(latest_chlorophyll_a_a, latest_chlorophyll_a_b, (reading) => formatReading(reading, "chlorophyll_a_ug_l", 2, "µg/L"))}</dd></div>
-            <div><dt>Acoustic depth</dt><dd>${formatRedundantPair(latest_acoustic_altimeter_a, latest_acoustic_altimeter_b, (reading) => formatReading(reading, "depth_meters", 2, "m"))}</dd></div>
-            <div><dt>Underwater echo</dt><dd>${formatRedundantPair(latest_underwater_acoustic_a, latest_underwater_acoustic_b, (reading) => formatReading(reading, "echo_intensity_db", 1, "dB"))}</dd></div>
-            <div><dt>Battery</dt><dd>${formatRedundantPair(latest_battery_a, latest_battery_b, formatBattery)}</dd></div>
+            ${sensorReadings}
             <div><dt>Battery A/B</dt><dd>${formatBatteryHealth(batteryStatus)}</dd></div>
             <div><dt>Autonomy A/B</dt><dd>${formatBatteryAutonomy(batteryAnalysis.A)} / ${formatBatteryAutonomy(batteryAnalysis.B)}</dd></div>
             <div><dt>Physical units</dt><dd class="device-health-list">${formatDeviceHealth(devices)}</dd></div>
