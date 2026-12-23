@@ -14,6 +14,10 @@
     return `${value.toFixed(digits)} ${unit}`;
   }
 
+  function formatRedundantPair(readingA, readingB, formatter) {
+    return `A: ${formatter(readingA)} · B: ${formatter(readingB)}`;
+  }
+
   function escapeHtml(value) {
     return String(value).replace(/[&<>\'"]/g, (character) => ({
       "&": "&amp;",
@@ -24,5 +28,5 @@
     })[character]);
   }
 
-  return { escapeHtml, formatReading };
+  return { escapeHtml, formatReading, formatRedundantPair };
 });

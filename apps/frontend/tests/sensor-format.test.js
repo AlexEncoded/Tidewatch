@@ -1,7 +1,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { escapeHtml, formatReading } = require("../sensor-format.js");
+const {
+  escapeHtml,
+  formatReading,
+  formatRedundantPair,
+} = require("../sensor-format.js");
 
 test("formats a sensor value with its precision and unit", () => {
   assert.equal(
@@ -21,6 +25,17 @@ test("formats wind and current directions in degrees", () => {
 test("shows a stable placeholder for missing sensor data", () => {
   assert.equal(formatReading(null, "turbidity_ntu", 1, "NTU"), "No reading");
   assert.equal(formatReading({}, "turbidity_ntu", 1, "NTU"), "No reading");
+});
+
+test("formats both redundant channels independently", () => {
+  assert.equal(
+    formatRedundantPair(
+      { ph: 7.126 },
+      null,
+      (reading) => formatReading(reading, "ph", 2, "pH"),
+    ),
+    "A: 7.13 pH · B: No reading",
+  );
 });
 
 test("does not render non-finite telemetry values", () => {
