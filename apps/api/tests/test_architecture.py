@@ -2777,6 +2777,39 @@ def test_domain_contexts_do_not_import_each_other_directly() -> None:
     )
 
 
+def test_postgres_adapter_context_imports_follow_approved_matrix() -> None:
+    contexts = {"analytics", "fleet", "maintenance", "sensors", "system", "telemetry"}
+    allowed = {
+        "analytics": {"fleet", "sensors"},
+        "fleet": {"sensors"},
+        "maintenance": {"fleet", "sensors"},
+        "sensors": {"fleet"},
+        "system": set(),
+        "telemetry": {"fleet", "sensors"},
+    }
+    violations = []
+
+    for context in contexts:
+        modules = imported_modules(API_APP / "adapters" / "postgres" / context)
+        imported_contexts = {
+            module.split(".")[3]
+            for module in modules
+            if module.startswith("app.adapters.postgres.")
+            and len(module.split(".")) > 3
+            and module.split(".")[3] not in {"shared", context}
+        }
+        violations.extend(
+            (context, dependency)
+            for dependency in imported_contexts
+            if dependency not in allowed[context]
+        )
+
+    assert not violations, (
+        "PostgreSQL adapter contexts added unapproved cross-context imports: "
+        f"{sorted(violations)}"
+    )
+
+
 def test_telemetry_application_uses_shared_sensor_contracts() -> None:
     telemetry_application = API_APP / "application" / "telemetry"
     imported_sensor_modules = set()
