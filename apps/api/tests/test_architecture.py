@@ -3500,14 +3500,16 @@ def test_http_schemas_preserve_domain_value_types() -> None:
     from app.domain.analytics.wave import WaveConfidence
     from app.adapters.http.schemas.analytics import (
         PressureAnalysis,
-        StoredTemperatureAlert,
-        TemperatureAlert,
         TemperatureAnalysis,
         WaveAnalysis,
     )
     from app.adapters.http.schemas.battery import BatteryAnalysis, BatteryHealth
     from app.adapters.http.schemas.fleet import Buoy, BuoyHealth, MovementAnalysis
-    from app.adapters.http.schemas.maintenance import MaintenanceIssue
+    from app.adapters.http.schemas.maintenance import (
+        MaintenanceIssue,
+        StoredTemperatureAlert,
+        TemperatureAlert,
+    )
     from app.adapters.http.schemas.sensors import SensorHealth
 
     assert get_type_hints(PressureAnalysis)["confidence"] is AnalysisConfidence
@@ -3532,12 +3534,11 @@ def test_http_schemas_preserve_domain_value_types() -> None:
 def test_http_schema_exports_domain_literals_as_openapi_enums() -> None:
     from app.adapters.http.schemas.analytics import (
         PressureAnalysis,
-        TemperatureAlert,
         WaveAnalysis,
     )
     from app.adapters.http.schemas.battery import BatteryHealth
     from app.adapters.http.schemas.fleet import Buoy
-    from app.adapters.http.schemas.maintenance import MaintenanceIssue
+    from app.adapters.http.schemas.maintenance import MaintenanceIssue, TemperatureAlert
     from app.adapters.http.schemas.sensors import SensorHealth
 
     assert PressureAnalysis.model_json_schema()["properties"]["confidence"]["enum"] == [
@@ -4480,7 +4481,7 @@ def test_temperature_analysis_route_uses_injected_reader_not_repository_construc
 
 
 def test_temperature_alerts_route_delegates_to_application_service() -> None:
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "analytics.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "alerts.py").read_text(encoding="utf-8"))
     route = next(
         node for node in tree.body
         if isinstance(node, ast.FunctionDef) and node.name == "temperature_alerts"

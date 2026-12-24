@@ -1,19 +1,40 @@
 """Persisted temperature alert endpoints."""
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from ..analytics_dependencies import get_temperature_alert_store
-from ....application.maintenance.alert_ports import TemperatureAlertStore
+from ..operations_dependencies import (
+    get_temperature_alert_store,
+    get_temperature_alerts_reader,
+)
+from ....application.maintenance.alert_ports import (
+    TemperatureAlertStore,
+    TemperatureAlertsReader,
+)
 from ....application.maintenance.temperature_alerts import (
     evaluate_and_store_temperature_alerts,
+    find_temperature_anomalies,
     list_stored_temperature_alerts,
     resolve_stored_temperature_alert,
 )
 from ....application.analytics.temperature_analysis import (
     analyze_temperature_samples_for_alert,
 )
-from ..schemas.analytics import StoredTemperatureAlert
+from ..schemas.maintenance import StoredTemperatureAlert, TemperatureAlert
 
 router = APIRouter()
+
+
+@router.get("/api/v1/alerts/temperature", response_model=list[TemperatureAlert], tags=["alerts"])
+def temperature_alerts(
+    threshold: float = Query(default=2.0, gt=0, le=20),
+    window: int = Query(default=50, ge=1, le=500),
+    reader: TemperatureAlertsReader = Depends(get_temperature_alerts_reader),
+) -> list[TemperatureAlert]:
+    return [
+        TemperatureAlert.model_validate(alert, from_attributes=True)
+        for alert in find_temperature_anomalies(
+            reader, analyze_temperature_samples_for_alert, threshold, window
+        )
+    ]
 
 
 @router.post("/api/v1/alerts/temperature/evaluate", response_model=list[StoredTemperatureAlert], tags=["alerts"])

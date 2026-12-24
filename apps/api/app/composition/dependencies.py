@@ -5,6 +5,8 @@ from ..adapters.http.operations_dependencies import (
     get_maintenance_reader,
     get_maintenance_metrics,
     get_maintenance_notification_job_store,
+    get_temperature_alerts_reader,
+    get_temperature_alert_store,
 )
 from ..adapters.http.system_dependencies import (
     get_database_health_reader,
@@ -65,6 +67,4 @@ from ..adapters.http.analytics_dependencies import (
     get_wave_analysis_reader,
     get_wave_analysis_metrics,
     get_temperature_analysis_reader,
-    get_temperature_alerts_reader,
-    get_temperature_alert_store,
 )

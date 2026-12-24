@@ -8,9 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from ....application.analytics.pressure_analysis import analyze_pressure_for_buoy
 from ....application.analytics.temperature_analysis import (
     analyze_temperature_for_buoy,
-    analyze_temperature_samples_for_alert,
 )
-from ....application.maintenance.temperature_alerts import find_temperature_anomalies
 from ....application.analytics.wave_analysis import analyze_and_publish_wave_for_buoy
 from ....application.analytics.analysis_queries import (
     BuoyAnalysisReader,
@@ -21,7 +19,6 @@ from ..analytics_dependencies import (
     get_wave_analysis_reader,
     get_wave_analysis_metrics,
     get_temperature_analysis_reader,
-    get_temperature_alerts_reader,
 )
 from ....application.analytics.ports import (
     PressureAnalysisReader,
@@ -29,10 +26,8 @@ from ....application.analytics.ports import (
     WaveAnalysisMetrics,
     WaveAnalysisReader,
 )
-from ....application.maintenance.alert_ports import TemperatureAlertsReader
 from ..schemas.analytics import (
     PressureAnalysis,
-    TemperatureAlert,
     TemperatureAnalysis,
     WaveAnalysis,
 )
@@ -105,21 +100,3 @@ def temperature_analysis(
         lambda: analyze_temperature_for_buoy(reader, buoy_id, window, threshold),
     )
     return TemperatureAnalysis.model_validate(result, from_attributes=True)
-
-
-@router.get(
-    "/api/v1/alerts/temperature",
-    response_model=list[TemperatureAlert],
-    tags=["alerts"],
-)
-def temperature_alerts(
-    threshold: float = Query(default=2.0, gt=0, le=20),
-    window: int = Query(default=50, ge=1, le=500),
-    reader: TemperatureAlertsReader = Depends(get_temperature_alerts_reader),
-) -> list[TemperatureAlert]:
-    return [
-        TemperatureAlert.model_validate(alert, from_attributes=True)
-        for alert in find_temperature_anomalies(
-            reader, analyze_temperature_samples_for_alert, threshold, window
-        )
-    ]
