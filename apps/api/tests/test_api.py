@@ -58,7 +58,6 @@ from app.adapters.http.routers.devices import router as devices_router
 from app.adapters.http.routers.ingestion import router as ingestion_router
 from app.adapters.http.routers.maintenance import router as maintenance_router
 from app.adapters.http.routers.quality import router as quality_router
-from app.adapters.http.routers.telemetry import router as telemetry_router
 import app.adapters.http.routers.maintenance as maintenance_module
 from app.adapters.http.routers.sensors import router as sensors_router
 from app.adapters.http.routers.system import router as system_router
@@ -546,12 +545,14 @@ def test_modularized_routes_are_owned_by_routers() -> None:
             quality_router,
             sensors_router,
             system_router,
-            telemetry_router,
         )
         for route in router.routes
     }
 
     assert all(module.startswith("app.adapters.http.routers.") for module in route_modules.values())
+    assert route_modules["/api/v1/locations/export"] == (
+        "app.adapters.http.routers.buoys"
+    )
     assert all(
         route_modules[path].startswith("app.adapters.http.routers.") for path in modularized_paths
     )

@@ -539,7 +539,6 @@ def test_http_inbound_adapters_are_grouped_under_http_adapter_package() -> None:
         "quality.py",
         "sensors.py",
         "system.py",
-        "telemetry.py",
     }
 
     assert routers.is_dir()
@@ -4496,7 +4495,7 @@ def test_quality_router_depends_on_sensor_port_not_repository_adapter() -> None:
 
 
 def test_fleet_telemetry_router_depends_on_application_port_not_repository_adapter() -> None:
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "telemetry.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "buoys.py").read_text(encoding="utf-8"))
     imported_modules = {
         node.module
         for node in ast.walk(tree)
@@ -4873,7 +4872,7 @@ def test_buoy_summary_route_delegates_query_to_application():
 
 
 def test_fleet_location_export_delegates_range_validation_to_application():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "telemetry.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "buoys.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body

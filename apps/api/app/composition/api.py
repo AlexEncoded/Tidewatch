@@ -38,7 +38,6 @@ from ..adapters.http.routers.maintenance import router as maintenance_router
 from ..adapters.http.routers.quality import router as quality_router
 from ..adapters.http.routers.sensors import router as sensors_router
 from ..adapters.http.routers.system import router as system_router
-from ..adapters.http.routers.telemetry import router as telemetry_router
 from ..config.settings import configured_sensor_staleness_thresholds
 
 
@@ -85,7 +84,6 @@ def create_app() -> FastAPI:
     for router in (
         devices_router,
         buoys_router,
-        telemetry_router,
         ingestion_router,
         analytics_router,
         battery_router,
