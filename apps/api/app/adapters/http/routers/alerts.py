@@ -2,10 +2,12 @@
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from ..maintenance_dependencies import (
+    get_temperature_alert_analyzer,
     get_temperature_alert_store,
     get_temperature_alerts_reader,
 )
 from ....application.maintenance.alert_ports import (
+    TemperatureAlertAnalyzer,
     TemperatureAlertStore,
     TemperatureAlertsReader,
 )
@@ -14,9 +16,6 @@ from ....application.maintenance.temperature_alerts import (
     find_temperature_anomalies,
     list_stored_temperature_alerts,
     resolve_stored_temperature_alert,
-)
-from ....application.analytics.temperature_analysis import (
-    analyze_temperature_samples_for_alert,
 )
 from ..schemas.maintenance import StoredTemperatureAlert, TemperatureAlert
 
@@ -28,11 +27,12 @@ def temperature_alerts(
     threshold: float = Query(default=2.0, gt=0, le=20),
     window: int = Query(default=50, ge=1, le=500),
     reader: TemperatureAlertsReader = Depends(get_temperature_alerts_reader),
+    analyze: TemperatureAlertAnalyzer = Depends(get_temperature_alert_analyzer),
 ) -> list[TemperatureAlert]:
     return [
         TemperatureAlert.model_validate(alert, from_attributes=True)
         for alert in find_temperature_anomalies(
-            reader, analyze_temperature_samples_for_alert, threshold, window
+            reader, analyze, threshold, window
         )
     ]
 
@@ -42,11 +42,12 @@ def evaluate_temperature_alerts(
     threshold: float = Query(default=2.0, gt=0, le=20),
     window: int = Query(default=50, ge=1, le=500),
     store: TemperatureAlertStore = Depends(get_temperature_alert_store),
+    analyze: TemperatureAlertAnalyzer = Depends(get_temperature_alert_analyzer),
 ) -> list[StoredTemperatureAlert]:
     return [
         StoredTemperatureAlert.model_validate(alert, from_attributes=True)
         for alert in evaluate_and_store_temperature_alerts(
-            store, analyze_temperature_samples_for_alert, threshold, window
+            store, analyze, threshold, window
         )
     ]
 

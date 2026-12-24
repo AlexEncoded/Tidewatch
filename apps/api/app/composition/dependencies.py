@@ -8,6 +8,7 @@ from ..adapters.http.maintenance_dependencies import (
     get_maintenance_evaluators,
     get_temperature_alerts_reader,
     get_temperature_alert_store,
+    get_temperature_alert_analyzer,
 )
 from ..adapters.http.system_dependencies import (
     get_database_health_reader,

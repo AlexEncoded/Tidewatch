@@ -14,6 +14,9 @@ from ..application.fleet.availability_metrics import initialize_availability_met
 from ..application.fleet.device_health import summarize_device_health_for_buoy
 from ..application.fleet.movement_analysis import analyze_movement_for_buoy
 from ..application.maintenance.ports import MaintenanceEvaluators
+from ..application.analytics.temperature_analysis import (
+    analyze_temperature_samples_for_alert,
+)
 from ..application.sensors.battery_health import build_battery_health_snapshot
 from ..application.sensors.sensor_health import evaluate_sensor_health_snapshot
 from ..adapters.postgres.fleet.buoy_registry_repository import BuoyRegistryRepository
@@ -78,6 +81,7 @@ def create_app() -> FastAPI:
         movement=analyze_movement_for_buoy,
         device_health=summarize_device_health_for_buoy,
     )
+    app.state.temperature_alert_analyzer = analyze_temperature_samples_for_alert
     for router in (
         devices_router,
         buoys_router,

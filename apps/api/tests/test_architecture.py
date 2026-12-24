@@ -563,6 +563,10 @@ def test_dependency_facade_reexports_context_specific_providers() -> None:
         is maintenance_dependencies.get_maintenance_reader
     )
     assert (
+        dependencies.get_temperature_alert_analyzer
+        is maintenance_dependencies.get_temperature_alert_analyzer
+    )
+    assert (
         dependencies.get_quality_summary_reader
         is operations_dependencies.get_quality_summary_reader
     )
@@ -2017,6 +2021,23 @@ def test_maintenance_http_provider_composes_context_owned_evaluators() -> None:
     assert evaluators.movement is analyze_movement_for_buoy
     assert evaluators.device_health is summarize_device_health_for_buoy
     assert get_maintenance_evaluators(request) is evaluators
+
+
+def test_temperature_alert_provider_reads_analyzer_composed_at_root() -> None:
+    from types import SimpleNamespace
+
+    from app.adapters.http.maintenance_dependencies import (
+        get_temperature_alert_analyzer,
+    )
+    from app.application.analytics.temperature_analysis import (
+        analyze_temperature_samples_for_alert,
+    )
+    from app.main import app
+
+    request = SimpleNamespace(app=SimpleNamespace(state=app.state))
+
+    assert app.state.temperature_alert_analyzer is analyze_temperature_samples_for_alert
+    assert get_temperature_alert_analyzer(request) is analyze_temperature_samples_for_alert
 
 
 def test_telemetry_job_http_port_is_implemented_by_sql_adapter() -> None:
@@ -3766,6 +3787,14 @@ def test_analytics_routers_use_scoped_http_contracts() -> None:
         if isinstance(node, ast.ImportFrom)
     }
     assert "schemas.analytics" in imported_modules
+    alert_application_contexts = {
+        node.module.split(".")[1]
+        for node in ast.walk(alert_router)
+        if isinstance(node, ast.ImportFrom)
+        and node.module
+        and node.module.startswith("application.")
+    }
+    assert alert_application_contexts == {"maintenance"}
     route_names = {
         node.name for node in analytics_router.body if isinstance(node, ast.FunctionDef)
     }

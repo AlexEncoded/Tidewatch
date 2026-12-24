@@ -4,6 +4,7 @@ from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
 from ...application.maintenance.alert_ports import (
+    TemperatureAlertAnalyzer,
     TemperatureAlertStore,
     TemperatureAlertsReader,
 )
@@ -32,6 +33,11 @@ from ..prometheus.maintenance_metrics import PrometheusMaintenanceMetrics
 def get_maintenance_evaluators(request: Request) -> MaintenanceEvaluators:
     """Read the typed evaluator set installed by the composition root."""
     return request.app.state.maintenance_evaluators
+
+
+def get_temperature_alert_analyzer(request: Request) -> TemperatureAlertAnalyzer:
+    """Read the analyzer composed by the application root for maintenance."""
+    return request.app.state.temperature_alert_analyzer
 
 
 def get_maintenance_reader(
