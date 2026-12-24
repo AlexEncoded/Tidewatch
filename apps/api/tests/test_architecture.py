@@ -555,8 +555,13 @@ def test_dependency_facade_reexports_context_specific_providers() -> None:
     from app.adapters.http import telemetry_dependencies
     from app.adapters.http import analytics_dependencies
     from app.adapters.http import operations_dependencies
+    from app.adapters.http import maintenance_dependencies
     from app.composition import dependencies
 
+    assert (
+        dependencies.get_maintenance_reader
+        is maintenance_dependencies.get_maintenance_reader
+    )
     assert (
         dependencies.get_quality_summary_reader
         is operations_dependencies.get_quality_summary_reader
@@ -910,6 +915,7 @@ def test_http_routers_import_providers_from_public_or_http_adapters() -> None:
             "telemetry_dependencies",
             "analytics_dependencies",
             "operations_dependencies",
+            "maintenance_dependencies",
         }, path
 
 
@@ -1976,7 +1982,7 @@ def test_temperature_alert_ports_use_the_composed_alert_adapter() -> None:
 
 
 def test_maintenance_http_provider_composes_context_owned_evaluators() -> None:
-    from app.adapters.http.operations_dependencies import get_maintenance_evaluators
+    from app.adapters.http.maintenance_dependencies import get_maintenance_evaluators
     from app.application.fleet.device_health import summarize_device_health_for_buoy
     from app.application.fleet.movement_analysis import analyze_movement_for_buoy
     from app.application.sensors.battery_health import build_battery_health_snapshot
@@ -3941,7 +3947,7 @@ def test_maintenance_routes_use_injected_reader() -> None:
         alias.name
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
-        and node.module == "operations_dependencies"
+        and node.module == "maintenance_dependencies"
         for alias in node.names
     }
     assert "get_maintenance_reader" in imported_dependencies

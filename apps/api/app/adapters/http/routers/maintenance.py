@@ -18,7 +18,7 @@ from ....application.maintenance.notification_ports import (
     MaintenanceNotificationIdempotencyConflict,
     MaintenanceNotificationJobStore,
 )
-from ..operations_dependencies import (
+from ..maintenance_dependencies import (
     get_maintenance_metrics,
     get_maintenance_notification_job_store,
     get_maintenance_notification_trace_context,

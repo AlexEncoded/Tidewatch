@@ -1,7 +1,7 @@
 """Persisted temperature alert endpoints."""
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from ..operations_dependencies import (
+from ..maintenance_dependencies import (
     get_temperature_alert_store,
     get_temperature_alerts_reader,
 )

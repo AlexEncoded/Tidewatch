@@ -1,7 +1,7 @@
 """Public dependency provider facade for the HTTP application."""
 
-from ..adapters.http.operations_dependencies import (
-    get_quality_summary_reader,
+from ..adapters.http.operations_dependencies import get_quality_summary_reader
+from ..adapters.http.maintenance_dependencies import (
     get_maintenance_reader,
     get_maintenance_metrics,
     get_maintenance_notification_job_store,

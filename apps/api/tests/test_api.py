@@ -42,7 +42,7 @@ from app.adapters.postgres.maintenance.maintenance_entities import (
     MaintenanceNotificationJobEntity,
 )
 from app.adapters.http.telemetry_dependencies import get_telemetry_trace_context
-from app.adapters.http.operations_dependencies import (
+from app.adapters.http.maintenance_dependencies import (
     get_maintenance_notification_trace_context,
 )
 from app.main import app
