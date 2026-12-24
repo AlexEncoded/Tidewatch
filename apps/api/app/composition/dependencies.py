@@ -44,6 +44,7 @@ from ..adapters.http.sensor_dependencies import (
     get_underwater_acoustic_telemetry_gateway,
 )
 from ..adapters.http.telemetry_dependencies import (
+    get_telemetry_batch_collaborators,
     get_telemetry_ingestion_gateway,
     get_telemetry_batch_unit_of_work,
     get_telemetry_metrics,

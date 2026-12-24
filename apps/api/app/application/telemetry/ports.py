@@ -1,6 +1,7 @@
 """Application ports for telemetry ingestion, queueing, and metrics."""
 
 from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol, TypeVar, runtime_checkable
 
@@ -17,6 +18,7 @@ from ...domain.telemetry.job import (
     TelemetryIngestionJobSnapshot,
 )
 from ..shared.metrics import TelemetryMetric, TelemetryMetrics, TelemetryMetricSample
+from ..shared.sensor_snapshot_factory import SensorTelemetrySnapshotFactory
 
 T = TypeVar("T")
 
@@ -208,3 +210,14 @@ TelemetrySensorMetricsRecorder = Callable[
     ],
     None,
 ]
+
+
+@dataclass(frozen=True)
+class TelemetryBatchCollaborators:
+    """Cross-context use cases assembled for telemetry batch processing."""
+
+    snapshot_factory: SensorTelemetrySnapshotFactory
+    record_battery: TelemetryBatteryRecorder
+    record_heartbeat: TelemetryDeviceHeartbeatRecorder
+    record_sensor_metrics: TelemetrySensorMetricsRecorder
+    record_movement: TelemetryMovementMetricsRecorder

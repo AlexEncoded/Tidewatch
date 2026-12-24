@@ -577,6 +577,10 @@ def test_dependency_facade_reexports_context_specific_providers() -> None:
         dependencies.get_telemetry_ingestion_gateway
         is telemetry_dependencies.get_telemetry_ingestion_gateway
     )
+    assert (
+        dependencies.get_telemetry_batch_collaborators
+        is telemetry_dependencies.get_telemetry_batch_collaborators
+    )
     from app.adapters.http import system_dependencies
 
     assert (
@@ -2037,6 +2041,32 @@ def test_temperature_alert_provider_reads_analyzer_composed_at_root() -> None:
 
     assert app.state.temperature_alert_analyzer is analyze_temperature_samples_for_alert
     assert get_temperature_alert_analyzer(request) is analyze_temperature_samples_for_alert
+
+
+def test_telemetry_batch_provider_reads_collaborators_composed_at_root() -> None:
+    from app.adapters.http.telemetry_dependencies import (
+        get_telemetry_batch_collaborators,
+    )
+    from app.application.fleet.device_heartbeat import record_device_heartbeat
+    from app.application.fleet.movement_metrics import record_buoy_movement_metrics
+    from app.application.sensors.battery_ingestion import record_battery_reading
+    from app.application.sensors.sensor_reading_metrics import (
+        record_sensor_reading_metrics,
+    )
+    from app.main import app
+    from types import SimpleNamespace
+
+    collaborators = app.state.telemetry_batch_collaborators
+    request = SimpleNamespace(app=SimpleNamespace(state=app.state))
+
+    assert collaborators.record_battery is record_battery_reading
+    assert collaborators.record_heartbeat is record_device_heartbeat
+    assert collaborators.record_sensor_metrics is record_sensor_reading_metrics
+    assert collaborators.record_movement is record_buoy_movement_metrics
+    assert collaborators.snapshot_factory.__class__.__name__ == (
+        "DomainSensorTelemetrySnapshotFactory"
+    )
+    assert get_telemetry_batch_collaborators(request) is collaborators
 
 
 def test_telemetry_job_http_port_is_implemented_by_sql_adapter() -> None:
@@ -3839,6 +3869,14 @@ def test_ingestion_router_uses_scoped_http_contracts() -> None:
     }
     assert "schemas.telemetry" in imported_modules
     assert "models" not in imported_modules
+    application_contexts = {
+        node.module.split(".")[1]
+        for node in ast.walk(ingestion_router)
+        if isinstance(node, ast.ImportFrom)
+        and node.module
+        and node.module.startswith("application.")
+    }
+    assert application_contexts == {"shared", "telemetry"}
 
 
 def test_core_sensor_http_contracts_use_scoped_schema_modules() -> None:
@@ -3892,6 +3930,11 @@ def test_batch_ingestion_route_uses_injected_gateway() -> None:
     assert "BuoyRepository" not in calls
     assert isinstance(gateway_parameter.annotation, ast.Name)
     assert gateway_parameter.annotation.id == "TelemetryIngestionGateway"
+    collaborators_parameter = next(
+        argument for argument in route.args.args if argument.arg == "collaborators"
+    )
+    assert isinstance(collaborators_parameter.annotation, ast.Name)
+    assert collaborators_parameter.annotation.id == "TelemetryBatchCollaborators"
 
     imported_dependencies = {
         alias.name
@@ -3901,6 +3944,7 @@ def test_batch_ingestion_route_uses_injected_gateway() -> None:
         for alias in node.names
     }
     assert "get_telemetry_ingestion_gateway" in imported_dependencies
+    assert "get_telemetry_batch_collaborators" in imported_dependencies
 
 
 def test_database_health_route_uses_injected_reader() -> None:

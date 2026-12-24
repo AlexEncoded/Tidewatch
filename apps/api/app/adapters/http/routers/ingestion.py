@@ -12,19 +12,15 @@ from ..telemetry_dependencies import (
     get_telemetry_ingestion_job_repository,
     get_telemetry_batch_unit_of_work,
     get_telemetry_trace_context,
+    get_telemetry_batch_collaborators,
 )
 from ....application.telemetry.ports import (
     TelemetryBatchUnitOfWork,
+    TelemetryBatchCollaborators,
     TelemetryIngestionGateway,
     TelemetryIngestionJobStore,
 )
 from ....application.shared.metrics import TelemetryMetrics
-from ....application.shared.sensor_snapshot_factory import SensorTelemetrySnapshotFactory
-from ....application.sensors.sensor_snapshot_factory import DomainSensorTelemetrySnapshotFactory
-from ....application.fleet.device_heartbeat import record_device_heartbeat
-from ....application.fleet.movement_metrics import record_buoy_movement_metrics
-from ....application.sensors.battery_ingestion import record_battery_reading
-from ....application.sensors.sensor_reading_metrics import record_sensor_reading_metrics
 from ....application.telemetry.batch import TelemetryBatchCommand
 from ....application.telemetry.batch_ingestion import (
     TelemetryIngestOutcome,
@@ -62,8 +58,8 @@ def ingest_telemetry(
     response: Response,
     idempotency_key: str | None = Header(default=None, min_length=1, max_length=64),
     gateway: TelemetryIngestionGateway = Depends(get_telemetry_ingestion_gateway),
-    snapshot_factory: SensorTelemetrySnapshotFactory = Depends(
-        DomainSensorTelemetrySnapshotFactory
+    collaborators: TelemetryBatchCollaborators = Depends(
+        get_telemetry_batch_collaborators
     ),
     unit_of_work: TelemetryBatchUnitOfWork = Depends(get_telemetry_batch_unit_of_work),
     jobs: TelemetryIngestionJobStore | None = Depends(
@@ -89,13 +85,13 @@ def ingest_telemetry(
             buoy_id,
             command,
             gateway=gateway,
-            snapshot_factory=snapshot_factory,
+            snapshot_factory=collaborators.snapshot_factory,
             unit_of_work=unit_of_work,
             metrics=metrics,
-            record_battery=record_battery_reading,
-            record_heartbeat=record_device_heartbeat,
-            record_sensor_metrics=record_sensor_reading_metrics,
-            record_movement=record_buoy_movement_metrics,
+            record_battery=collaborators.record_battery,
+            record_heartbeat=collaborators.record_heartbeat,
+            record_sensor_metrics=collaborators.record_sensor_metrics,
+            record_movement=collaborators.record_movement,
             jobs=jobs,
             idempotency_key=idempotency_key,
             queued_mode=queued_mode,

@@ -1,10 +1,11 @@
 """Telemetry HTTP dependency providers."""
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
 from ..opentelemetry.tracing import current_trace_context
 from ...application.telemetry.ports import (
+    TelemetryBatchCollaborators,
     TelemetryBatchUnitOfWork,
     TelemetryIngestionGateway,
 )
@@ -14,6 +15,13 @@ from ..postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepositor
 from ..postgres.telemetry.telemetry_jobs import TelemetryIngestionJobRepository
 from ..postgres.telemetry.telemetry_unit_of_work import SQLAlchemyTelemetryBatchUnitOfWork
 from ..prometheus.telemetry_metrics import PrometheusTelemetryMetrics
+
+
+def get_telemetry_batch_collaborators(
+    request: Request,
+) -> TelemetryBatchCollaborators:
+    """Read batch collaborators assembled by the API composition root."""
+    return request.app.state.telemetry_batch_collaborators
 
 def get_telemetry_ingestion_gateway(
     db: Session = Depends(get_db),

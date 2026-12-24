@@ -19,6 +19,12 @@ from ..application.analytics.temperature_analysis import (
 )
 from ..application.sensors.battery_health import build_battery_health_snapshot
 from ..application.sensors.sensor_health import evaluate_sensor_health_snapshot
+from ..application.fleet.device_heartbeat import record_device_heartbeat
+from ..application.fleet.movement_metrics import record_buoy_movement_metrics
+from ..application.sensors.battery_ingestion import record_battery_reading
+from ..application.sensors.sensor_reading_metrics import record_sensor_reading_metrics
+from ..application.sensors.sensor_snapshot_factory import DomainSensorTelemetrySnapshotFactory
+from ..application.telemetry.ports import TelemetryBatchCollaborators
 from ..adapters.postgres.fleet.buoy_registry_repository import BuoyRegistryRepository
 from ..adapters.postgres.fleet.device_repository import DeviceRepository
 from ..adapters.opentelemetry.tracing import configure_telemetry
@@ -81,6 +87,13 @@ def create_app() -> FastAPI:
         device_health=summarize_device_health_for_buoy,
     )
     app.state.temperature_alert_analyzer = analyze_temperature_samples_for_alert
+    app.state.telemetry_batch_collaborators = TelemetryBatchCollaborators(
+        snapshot_factory=DomainSensorTelemetrySnapshotFactory(),
+        record_battery=record_battery_reading,
+        record_heartbeat=record_device_heartbeat,
+        record_sensor_metrics=record_sensor_reading_metrics,
+        record_movement=record_buoy_movement_metrics,
+    )
     for router in (
         devices_router,
         buoys_router,
