@@ -19,3 +19,14 @@ def analyze_movement_for_buoy(
         average_speed_mps=estimate.average_speed_mps,
         confidence=estimate.confidence,
     )
+
+
+def analyze_movement_if_buoy_exists(
+    reader: MovementAnalysisReader,
+    buoy_id: str,
+    window: int,
+) -> MovementAnalysisSnapshot | None:
+    """Analyze a buoy only when it exists in the fleet registry."""
+    if not reader.buoy_exists(buoy_id):
+        return None
+    return analyze_movement_for_buoy(reader, buoy_id, window)

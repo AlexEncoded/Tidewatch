@@ -3499,7 +3499,6 @@ def test_http_schemas_preserve_domain_value_types() -> None:
     from app.domain.maintenance.temperature_alert import TemperatureAlertSeverity, TemperatureAlertStatus
     from app.domain.analytics.wave import WaveConfidence
     from app.adapters.http.schemas.analytics import (
-        MovementAnalysis,
         PressureAnalysis,
         StoredTemperatureAlert,
         TemperatureAlert,
@@ -3507,7 +3506,7 @@ def test_http_schemas_preserve_domain_value_types() -> None:
         WaveAnalysis,
     )
     from app.adapters.http.schemas.battery import BatteryAnalysis, BatteryHealth
-    from app.adapters.http.schemas.fleet import Buoy, BuoyHealth
+    from app.adapters.http.schemas.fleet import Buoy, BuoyHealth, MovementAnalysis
     from app.adapters.http.schemas.maintenance import MaintenanceIssue
     from app.adapters.http.schemas.sensors import SensorHealth
 
@@ -4416,7 +4415,7 @@ def test_fleet_telemetry_router_depends_on_application_port_not_repository_adapt
 
 
 def test_movement_route_uses_injected_reader_and_not_repository_constructor() -> None:
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "analytics.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "buoys.py").read_text(encoding="utf-8"))
     route = next(
         node for node in tree.body
         if isinstance(node, ast.FunctionDef) and node.name == "buoy_movement_analysis"
@@ -4428,7 +4427,7 @@ def test_movement_route_uses_injected_reader_and_not_repository_constructor() ->
     }
 
     assert "BuoyRepository" not in calls
-    assert "analyze_movement_for_buoy" in calls
+    assert "analyze_movement_if_buoy_exists" in calls
 
 
 def test_pressure_analysis_route_uses_injected_reader_not_repository_constructor() -> None:
@@ -5676,7 +5675,6 @@ def test_buoy_analysis_routes_delegate_existence_check_to_application():
 
     for name in (
         "pressure_analysis",
-        "buoy_movement_analysis",
         "buoy_wave_analysis",
         "temperature_analysis",
     ):
@@ -5691,6 +5689,22 @@ def test_buoy_analysis_routes_delegate_existence_check_to_application():
         else:
             assert "_analyze_buoy" in calls
         assert "buoy_exists" not in calls
+
+
+def test_movement_route_lives_in_fleet_router_and_checks_buoy_in_application():
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "buoys.py").read_text(encoding="utf-8"))
+    route = next(
+        node for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "buoy_movement_analysis"
+    )
+    calls = {
+        child.func.id
+        for child in ast.walk(route)
+        if isinstance(child, ast.Call) and isinstance(child.func, ast.Name)
+    }
+
+    assert "analyze_movement_if_buoy_exists" in calls
+    assert "buoy_exists" not in calls
 
 
 def test_application_context_imports_follow_the_approved_matrix() -> None:

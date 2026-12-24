@@ -10,6 +10,7 @@ from fastapi.responses import Response
 
 from ....application.fleet.buoy_location_update import update_buoy_location_and_publish_movement
 from ....application.fleet.buoy_registration import register_buoy_and_publish_heartbeat
+from ....application.fleet.movement_analysis import analyze_movement_if_buoy_exists
 from ....application.fleet.buoy_locations import (
     BuoyLocationRecord,
     InvalidBuoyLocationTimeRange,
@@ -46,10 +47,27 @@ from ..schemas.fleet import (
     BuoyLocationReading,
     BuoyLocationUpdate,
     BuoyStatusUpdate,
+    MovementAnalysis,
 )
 
 
 router = APIRouter()
+
+
+@router.get(
+    "/api/v1/buoys/{buoy_id}/movement-analysis",
+    response_model=MovementAnalysis,
+    tags=["buoys"],
+)
+def buoy_movement_analysis(
+    buoy_id: str,
+    window: int = Query(default=100, ge=2, le=500),
+    reader: MovementAnalysisReader = Depends(get_movement_analysis_reader),
+) -> MovementAnalysis:
+    result = analyze_movement_if_buoy_exists(reader, buoy_id, window)
+    if result is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found")
+    return MovementAnalysis.model_validate(result, from_attributes=True)
 
 
 def _read_buoy_locations(

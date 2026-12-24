@@ -10,6 +10,7 @@ from ....domain.fleet.buoy import (
 )
 from ....domain.shared.device import DEVICE_ID_MAX_LENGTH, DEVICE_ID_MIN_LENGTH
 from ....domain.shared.buoy_status import BuoyOperationalStatus
+from ....domain.shared.analysis import AnalysisConfidence
 from ....domain.shared.location import (
     LATITUDE_MAX,
     LATITUDE_MIN,
@@ -114,3 +115,12 @@ class BuoyHealth(BaseModel):
     last_seen_at: datetime | None = None
     age_seconds: float | None = None
     is_stale: bool
+
+
+class MovementAnalysis(BaseModel):
+    buoy_id: str
+    sample_count: int
+    distance_travelled_m: float | None = None
+    displacement_m: float | None = None
+    average_speed_mps: float | None = None
+    confidence: AnalysisConfidence = "insufficient_data"

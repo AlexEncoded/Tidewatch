@@ -5,7 +5,6 @@ from typing import TypeVar
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from ....application.fleet.movement_analysis import analyze_movement_for_buoy
 from ....application.analytics.pressure_analysis import analyze_pressure_for_buoy
 from ....application.analytics.temperature_analysis import (
     analyze_temperature_for_buoy,
@@ -17,7 +16,6 @@ from ....application.analytics.analysis_queries import (
     BuoyAnalysisReader,
     analyze_if_buoy_exists,
 )
-from ..fleet_dependencies import get_movement_analysis_reader
 from ..analytics_dependencies import (
     get_pressure_analysis_reader,
     get_wave_analysis_reader,
@@ -25,7 +23,6 @@ from ..analytics_dependencies import (
     get_temperature_analysis_reader,
     get_temperature_alerts_reader,
 )
-from ....application.fleet.ports import MovementAnalysisReader
 from ....application.analytics.ports import (
     PressureAnalysisReader,
     TemperatureAnalysisReader,
@@ -34,7 +31,6 @@ from ....application.analytics.ports import (
 )
 from ....application.maintenance.alert_ports import TemperatureAlertsReader
 from ..schemas.analytics import (
-    MovementAnalysis,
     PressureAnalysis,
     TemperatureAlert,
     TemperatureAnalysis,
@@ -68,18 +64,6 @@ def pressure_analysis(
         reader, buoy_id, lambda: analyze_pressure_for_buoy(reader, buoy_id, window)
     )
     return PressureAnalysis.model_validate(result, from_attributes=True)
-
-
-@router.get("/api/v1/buoys/{buoy_id}/movement-analysis", response_model=MovementAnalysis, tags=["buoys"])
-def buoy_movement_analysis(
-    buoy_id: str,
-    window: int = Query(default=100, ge=2, le=500),
-    reader: MovementAnalysisReader = Depends(get_movement_analysis_reader),
-) -> MovementAnalysis:
-    result = _analyze_buoy(
-        reader, buoy_id, lambda: analyze_movement_for_buoy(reader, buoy_id, window)
-    )
-    return MovementAnalysis.model_validate(result, from_attributes=True)
 
 
 @router.get("/api/v1/buoys/{buoy_id}/wave-analysis", response_model=WaveAnalysis, tags=["analytics"])

@@ -30,7 +30,10 @@ from app.application.analytics.wave_analysis import (
     analyze_wave_for_buoy,
 )
 from app.domain.analytics.wave import WaveAnalysisSnapshot
-from app.application.fleet.movement_analysis import analyze_movement_for_buoy
+from app.application.fleet.movement_analysis import (
+    analyze_movement_for_buoy,
+    analyze_movement_if_buoy_exists,
+)
 from app.domain.fleet.movement import MovementAnalysisSnapshot
 from app.application.analytics.pressure_analysis import analyze_pressure_for_buoy
 from app.domain.analytics.pressure import PressureAnalysisSnapshot
@@ -139,6 +142,17 @@ def test_movement_application_service_uses_a_telemetry_port() -> None:
     assert analysis.buoy_id == "TW-PORT"
     assert analysis.sample_count == 2
     assert analysis.confidence == "experimental"
+
+
+def test_movement_application_query_returns_none_for_unknown_buoy() -> None:
+    class MissingBuoyReader:
+        def buoy_exists(self, buoy_id):
+            return False
+
+        def list_locations(self, buoy_id, limit):
+            raise AssertionError("unknown buoy should not load locations")
+
+    assert analyze_movement_if_buoy_exists(MissingBuoyReader(), "missing", 10) is None
 
 
 

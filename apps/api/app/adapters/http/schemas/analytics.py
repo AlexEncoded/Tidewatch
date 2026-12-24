@@ -38,15 +38,6 @@ class WaveAnalysis(BaseModel):
     confidence: WaveConfidence = "insufficient_data"
 
 
-class MovementAnalysis(BaseModel):
-    buoy_id: str
-    sample_count: int
-    distance_travelled_m: float | None = None
-    displacement_m: float | None = None
-    average_speed_mps: float | None = None
-    confidence: AnalysisConfidence = "insufficient_data"
-
-
 class TemperatureAnalysis(BaseModel):
     buoy_id: str
     sample_count: int
