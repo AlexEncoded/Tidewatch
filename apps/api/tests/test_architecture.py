@@ -3733,6 +3733,7 @@ def test_battery_router_uses_scoped_http_contracts() -> None:
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
     }
     assert "schemas.battery" in imported_modules
+    assert "telemetry.ingestion" not in imported_modules
     assert "models" not in imported_modules
     assert "get_device_snapshot" not in called_attributes
     assert "get_device" not in called_attributes

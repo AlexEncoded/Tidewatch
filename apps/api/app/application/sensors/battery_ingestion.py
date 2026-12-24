@@ -7,6 +7,7 @@ from ...domain.shared.device import (
     validate_sensor_channel_assignment,
 )
 from ...domain.shared.battery import BatteryTelemetrySnapshot
+from ..shared.battery_snapshot import build_battery_snapshot
 from .battery_errors import BatteryDeviceNotFound, BatteryTelemetryInvalid
 from .battery_ports import BatteryMetrics, BatteryTelemetryReader
 

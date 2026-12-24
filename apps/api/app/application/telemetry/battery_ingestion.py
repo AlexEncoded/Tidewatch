@@ -6,7 +6,7 @@ from typing import Any
 
 from ...domain.shared.device import DeviceOwnershipError
 from .errors import TelemetryBatchInvalid, TelemetryDeviceNotFound
-from .ingestion import build_battery_snapshot
+from ..shared.battery_snapshot import build_battery_snapshot
 from .ports import (
     TelemetryBatteryRecorder,
     TelemetryIngestionGateway,

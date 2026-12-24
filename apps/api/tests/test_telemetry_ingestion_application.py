@@ -5,11 +5,11 @@ from types import SimpleNamespace
 import pytest
 
 from app.application.sensors.sensor_snapshot_factory import build_sensor_snapshot
+from app.application.shared.battery_snapshot import build_battery_snapshot
 from app.adapters.postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepository
 from app.application.telemetry.ingestion import (
     TELEMETRY_FAMILIES,
     build_location_snapshot,
-    build_battery_snapshot,
     empty_accepted_reading_counts,
     with_device_provenance,
 )
