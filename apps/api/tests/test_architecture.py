@@ -589,6 +589,10 @@ def test_dependency_facade_reexports_context_specific_providers() -> None:
         dependencies.get_wave_analysis_reader
         is analytics_dependencies.get_wave_analysis_reader
     )
+    assert (
+        dependencies.get_battery_analysis_reader
+        is analytics_dependencies.get_battery_analysis_reader
+    )
 
     providers = {
         name: provider
@@ -1979,6 +1983,17 @@ def test_temperature_alert_ports_use_the_composed_alert_adapter() -> None:
     session = object()
     assert isinstance(get_temperature_alerts_reader(session), TemperatureAlertRepository)
     assert isinstance(get_temperature_alert_store(session), TemperatureAlertRepository)
+
+
+def test_battery_analysis_port_uses_the_battery_repository_adapter() -> None:
+    from app.adapters.postgres.sensors.battery_repository import BatteryRepository
+    from app.composition.dependencies import get_battery_analysis_reader
+
+    reader = get_battery_analysis_reader(object())
+
+    assert isinstance(reader, BatteryRepository)
+    assert callable(reader.buoy_exists)
+    assert callable(reader.list_batteries)
 
 
 def test_maintenance_http_provider_composes_context_owned_evaluators() -> None:
@@ -3721,6 +3736,9 @@ def test_battery_router_uses_scoped_http_contracts() -> None:
     assert "models" not in imported_modules
     assert "get_device_snapshot" not in called_attributes
     assert "get_device" not in called_attributes
+    assert "battery_analysis" not in {
+        node.name for node in battery_router.body if isinstance(node, ast.FunctionDef)
+    }
     battery_queries = ast.parse(
         (API_APP / "application" / "sensors" / "battery_queries.py").read_text(encoding="utf-8")
     )
@@ -3746,6 +3764,11 @@ def test_analytics_routers_use_scoped_http_contracts() -> None:
         if isinstance(node, ast.ImportFrom)
     }
     assert "schemas.analytics" in imported_modules
+    route_names = {
+        node.name for node in analytics_router.body if isinstance(node, ast.FunctionDef)
+    }
+    assert "battery_analysis" in route_names
+    assert "analytics_dependencies" in imported_modules
     assert "models" not in imported_modules
 
 
@@ -4867,8 +4890,7 @@ def test_battery_routes_use_injected_telemetry_port():
     assert "ensure_buoy_exists" not in routes["battery_health"]
     assert "evaluate_battery_health_for_buoy" in routes["battery_health"]
     assert "record_health" not in routes["battery_health"]
-    assert "ensure_buoy_exists" not in routes["battery_analysis"]
-    assert "analyze_if_buoy_exists" in routes["battery_analysis"]
+    assert "battery_analysis" not in routes
     assert all("buoy_exists" not in calls for calls in routes.values())
 
 

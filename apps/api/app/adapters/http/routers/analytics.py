@@ -5,6 +5,7 @@ from typing import TypeVar
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
+from ....application.analytics.battery_analysis import analyze_battery_for_buoy
 from ....application.analytics.pressure_analysis import analyze_pressure_for_buoy
 from ....application.analytics.temperature_analysis import (
     analyze_temperature_for_buoy,
@@ -15,17 +16,20 @@ from ....application.analytics.analysis_queries import (
     analyze_if_buoy_exists,
 )
 from ..analytics_dependencies import (
+    get_battery_analysis_reader,
     get_pressure_analysis_reader,
     get_wave_analysis_reader,
     get_wave_analysis_metrics,
     get_temperature_analysis_reader,
 )
 from ....application.analytics.ports import (
+    BatteryAnalysisReader,
     PressureAnalysisReader,
     TemperatureAnalysisReader,
     WaveAnalysisMetrics,
     WaveAnalysisReader,
 )
+from ..schemas.battery import BatteryAnalysis
 from ..schemas.analytics import (
     PressureAnalysis,
     TemperatureAnalysis,
@@ -34,6 +38,29 @@ from ..schemas.analytics import (
 from ....config.settings import configured_wave_imu_factor, configured_wave_max_gnss_hdop
 router = APIRouter()
 AnalysisT = TypeVar("AnalysisT")
+
+
+@router.get(
+    "/api/v1/buoys/{buoy_id}/battery-analysis",
+    response_model=BatteryAnalysis,
+    tags=["battery"],
+)
+def battery_analysis(
+    buoy_id: str,
+    device_id: str = Query(default="A", pattern="^(A|B)$"),
+    window: int = Query(default=50, ge=1, le=500),
+    reader: BatteryAnalysisReader = Depends(get_battery_analysis_reader),
+) -> BatteryAnalysis:
+    result = analyze_if_buoy_exists(
+        reader,
+        buoy_id,
+        lambda: analyze_battery_for_buoy(reader, buoy_id, device_id, window),
+    )
+    if result is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found"
+        )
+    return BatteryAnalysis.model_validate(result, from_attributes=True)
 
 
 def _analyze_buoy(

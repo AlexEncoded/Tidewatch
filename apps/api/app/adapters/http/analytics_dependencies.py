@@ -3,17 +3,25 @@
 from fastapi import Depends
 from sqlalchemy.orm import Session
 from ...application.analytics.ports import (
+    BatteryAnalysisReader,
     PressureAnalysisReader,
     TemperatureAnalysisReader,
     WaveAnalysisMetrics,
     WaveAnalysisReader,
 )
-from ..postgres.shared.database import get_db
-from ..postgres.sensors.temperature_repository import TemperatureRepository
+from ..postgres.sensors.battery_repository import BatteryRepository
 from ..postgres.sensors.pressure_repository import PressureRepository
-from ..prometheus.wave_analysis import PrometheusWaveAnalysisMetrics
+from ..postgres.sensors.temperature_repository import TemperatureRepository
 from ..postgres.analytics.wave_analysis import WaveAnalysisRepository
+from ..postgres.shared.database import get_db
+from ..prometheus.wave_analysis import PrometheusWaveAnalysisMetrics
 
+
+def get_battery_analysis_reader(
+    db: Session = Depends(get_db),
+) -> BatteryAnalysisReader:
+    """Compose historical battery analysis with its SQL telemetry adapter."""
+    return BatteryRepository(db)
 
 
 def get_pressure_analysis_reader(

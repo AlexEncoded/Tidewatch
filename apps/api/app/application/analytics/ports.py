@@ -20,6 +20,9 @@ class BatteryAnalysisReading(Protocol):
 class BatteryAnalysisReader(Protocol):
     """Read battery telemetry needed for historical discharge analysis."""
 
+    def buoy_exists(self, buoy_id: str) -> bool:
+        ...
+
     def list_batteries(
         self,
         buoy_id: str,

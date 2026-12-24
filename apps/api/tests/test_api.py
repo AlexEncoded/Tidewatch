@@ -3039,6 +3039,15 @@ def test_battery_analysis_estimates_discharge_rate() -> None:
     assert 'device_id="B"' in metrics.text
 
 
+def test_battery_analysis_returns_not_found_for_unknown_buoy() -> None:
+    response = client.get(
+        "/api/v1/buoys/missing-battery-analysis-buoy/battery-analysis"
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Buoy not found"
+
+
 def test_temperature_analysis_detects_anomaly() -> None:
     buoy_id = client.post("/api/v1/buoys", json={"name": "Analysis Buoy"}).json()["id"]
 

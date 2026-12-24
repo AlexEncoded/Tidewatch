@@ -4,7 +4,6 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
-from ....application.analytics.battery_analysis import analyze_battery_for_buoy
 from ....application.sensors.battery_ingestion import ingest_battery_reading
 from ....application.sensors.battery_health import evaluate_battery_health_for_buoy
 from ....application.sensors.battery_queries import (
@@ -16,7 +15,6 @@ from ....application.sensors.battery_errors import (
     BatteryDeviceNotFound,
     BatteryTelemetryInvalid,
 )
-from ....application.analytics.analysis_queries import analyze_if_buoy_exists
 from ....application.telemetry.ingestion import build_battery_snapshot
 from ..sensor_dependencies import (
     get_battery_metrics,
@@ -24,7 +22,6 @@ from ..sensor_dependencies import (
 )
 from ....application.sensors.battery_ports import BatteryMetrics, BatteryTelemetryReader
 from ..schemas.battery import (
-    BatteryAnalysis,
     BatteryHealth,
     BatteryReading,
     BatteryReadingCreate,
@@ -92,25 +89,6 @@ def battery_history(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
         ) from None
-
-
-@router.get("/api/v1/buoys/{buoy_id}/battery-analysis", response_model=BatteryAnalysis, tags=["battery"])
-def battery_analysis(
-    buoy_id: str,
-    device_id: str = Query(default="A", pattern="^(A|B)$"),
-    window: int = Query(default=50, ge=1, le=500),
-    reader: BatteryTelemetryReader = Depends(get_battery_telemetry_reader),
-) -> BatteryAnalysis:
-    result = analyze_if_buoy_exists(
-        reader,
-        buoy_id,
-        lambda: analyze_battery_for_buoy(reader, buoy_id, device_id, window),
-    )
-    if result is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found"
-        )
-    return BatteryAnalysis.model_validate(result, from_attributes=True)
 
 
 @router.get("/api/v1/buoys/{buoy_id}/battery-health", response_model=BatteryHealth, tags=["battery"])

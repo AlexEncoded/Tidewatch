@@ -64,6 +64,7 @@ from ..adapters.http.fleet_dependencies import (
     get_device_status_registry,
 )
 from ..adapters.http.analytics_dependencies import (
+    get_battery_analysis_reader,
     get_pressure_analysis_reader,
     get_wave_analysis_reader,
     get_wave_analysis_metrics,
