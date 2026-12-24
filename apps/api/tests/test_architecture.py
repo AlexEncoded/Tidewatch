@@ -1975,6 +1975,29 @@ def test_temperature_alert_ports_use_the_composed_alert_adapter() -> None:
     assert isinstance(get_temperature_alert_store(session), TemperatureAlertRepository)
 
 
+def test_maintenance_http_provider_composes_context_owned_evaluators() -> None:
+    from app.adapters.http.operations_dependencies import get_maintenance_evaluators
+    from app.application.fleet.device_health import summarize_device_health_for_buoy
+    from app.application.fleet.movement_analysis import analyze_movement_for_buoy
+    from app.application.sensors.battery_health import build_battery_health_snapshot
+    from app.application.sensors.sensor_health import evaluate_sensor_health_snapshot
+    from app.main import app
+    from types import SimpleNamespace
+
+    evaluators = app.state.maintenance_evaluators
+    request = SimpleNamespace(
+        app=SimpleNamespace(
+            state=SimpleNamespace(maintenance_evaluators=evaluators)
+        )
+    )
+
+    assert evaluators.sensor_health is evaluate_sensor_health_snapshot
+    assert evaluators.battery_health is build_battery_health_snapshot
+    assert evaluators.movement is analyze_movement_for_buoy
+    assert evaluators.device_health is summarize_device_health_for_buoy
+    assert get_maintenance_evaluators(request) is evaluators
+
+
 def test_telemetry_job_http_port_is_implemented_by_sql_adapter() -> None:
     from app.composition.dependencies import get_telemetry_ingestion_job_repository
 
@@ -3922,6 +3945,15 @@ def test_maintenance_routes_use_injected_reader() -> None:
         for alias in node.names
     }
     assert "get_maintenance_reader" in imported_dependencies
+    assert "get_maintenance_evaluators" in imported_dependencies
+    application_contexts = {
+        node.module.split(".")[1]
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom)
+        and node.module
+        and node.module.startswith("application.")
+    }
+    assert application_contexts == {"maintenance"}
 
 
 def test_main_only_assembles_the_api_and_does_not_define_routes() -> None:

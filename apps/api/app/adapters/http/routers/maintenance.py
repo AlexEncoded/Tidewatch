@@ -5,24 +5,25 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 
 from ....application.maintenance.evaluation import evaluate_maintenance_issues
-from ....application.fleet.movement_analysis import analyze_movement_for_buoy
-from ....application.fleet.device_health import summarize_device_health_for_buoy
-from ....application.sensors.sensor_health import evaluate_sensor_health_snapshot
-from ....application.sensors.battery_health import build_battery_health_snapshot
 from ....application.maintenance.notifications import (
     evaluate_and_enqueue_maintenance_notification,
     find_maintenance_notification_job,
+)
+from ....application.maintenance.ports import (
+    MaintenanceEvaluators,
+    MaintenanceMetrics,
+    MaintenanceReader,
+)
+from ....application.maintenance.notification_ports import (
+    MaintenanceNotificationIdempotencyConflict,
+    MaintenanceNotificationJobStore,
 )
 from ..operations_dependencies import (
     get_maintenance_metrics,
     get_maintenance_notification_job_store,
     get_maintenance_notification_trace_context,
     get_maintenance_reader,
-)
-from ....application.maintenance.ports import MaintenanceMetrics, MaintenanceReader
-from ....application.maintenance.notification_ports import (
-    MaintenanceNotificationIdempotencyConflict,
-    MaintenanceNotificationJobStore,
+    get_maintenance_evaluators,
 )
 from ..schemas.maintenance import (
     MaintenanceIssue,
@@ -45,6 +46,7 @@ def maintenance_issues(
     drift_speed_mps: float = Query(default=1.0, gt=0, le=100),
     reader: MaintenanceReader = Depends(get_maintenance_reader),
     metrics: MaintenanceMetrics = Depends(get_maintenance_metrics),
+    evaluators: MaintenanceEvaluators = Depends(get_maintenance_evaluators),
 ) -> list[MaintenanceIssue]:
     issues = evaluate_maintenance_issues(
         reader,
@@ -52,10 +54,10 @@ def maintenance_issues(
         datetime.now(timezone.utc),
         max_age_minutes,
         drift_speed_mps,
-        evaluate_sensor_health_snapshot,
-        build_battery_health_snapshot,
-        analyze_movement_for_buoy,
-        summarize_device_health_for_buoy,
+        evaluators.sensor_health,
+        evaluators.battery_health,
+        evaluators.movement,
+        evaluators.device_health,
     )
     return [
         MaintenanceIssue.model_validate(issue, from_attributes=True) for issue in issues
@@ -79,6 +81,7 @@ def notify_maintenance(
     jobs: MaintenanceNotificationJobStore = Depends(
         get_maintenance_notification_job_store
     ),
+    evaluators: MaintenanceEvaluators = Depends(get_maintenance_evaluators),
     trace_context: dict[str, str] | None = Depends(
         get_maintenance_notification_trace_context
     ),
@@ -101,10 +104,10 @@ def notify_maintenance(
             requested_at,
             max_age_minutes,
             drift_speed_mps,
-            evaluate_sensor_health_snapshot,
-            build_battery_health_snapshot,
-            analyze_movement_for_buoy,
-            summarize_device_health_for_buoy,
+            evaluators.sensor_health,
+            evaluators.battery_health,
+            evaluators.movement,
+            evaluators.device_health,
             idempotency_key,
             trace_context,
         )

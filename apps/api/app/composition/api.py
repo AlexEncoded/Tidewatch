@@ -11,6 +11,11 @@ from sqlalchemy.exc import SQLAlchemyError
 from starlette.middleware.base import RequestResponseEndpoint
 
 from ..application.fleet.availability_metrics import initialize_availability_metrics
+from ..application.fleet.device_health import summarize_device_health_for_buoy
+from ..application.fleet.movement_analysis import analyze_movement_for_buoy
+from ..application.maintenance.ports import MaintenanceEvaluators
+from ..application.sensors.battery_health import build_battery_health_snapshot
+from ..application.sensors.sensor_health import evaluate_sensor_health_snapshot
 from ..adapters.postgres.fleet.buoy_registry_repository import BuoyRegistryRepository
 from ..adapters.postgres.fleet.device_repository import DeviceRepository
 from ..adapters.opentelemetry.tracing import configure_telemetry
@@ -67,6 +72,12 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     app.state.otel_enabled = configure_telemetry(app)
+    app.state.maintenance_evaluators = MaintenanceEvaluators(
+        sensor_health=evaluate_sensor_health_snapshot,
+        battery_health=build_battery_health_snapshot,
+        movement=analyze_movement_for_buoy,
+        device_health=summarize_device_health_for_buoy,
+    )
     for router in (
         devices_router,
         buoys_router,

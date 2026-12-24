@@ -5,6 +5,7 @@ from ..adapters.http.operations_dependencies import (
     get_maintenance_reader,
     get_maintenance_metrics,
     get_maintenance_notification_job_store,
+    get_maintenance_evaluators,
     get_temperature_alerts_reader,
     get_temperature_alert_store,
 )

@@ -1,21 +1,37 @@
 """Operations HTTP dependency providers."""
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from sqlalchemy.orm import Session
-from ...application.maintenance.ports import MaintenanceMetrics, MaintenanceReader
-from ...application.maintenance.alert_ports import TemperatureAlertsReader, TemperatureAlertStore
+from ...application.maintenance.alert_ports import (
+    TemperatureAlertStore,
+    TemperatureAlertsReader,
+)
 from ...application.maintenance.notification_ports import MaintenanceNotificationJobStore
+from ...application.maintenance.ports import (
+    MaintenanceBatteryHealthEvaluator,
+    MaintenanceDeviceHealthEvaluator,
+    MaintenanceMetrics,
+    MaintenanceEvaluators,
+    MaintenanceMovementEstimator,
+    MaintenanceReader,
+    MaintenanceSensorHealthEvaluator,
+)
 from ...application.telemetry.quality_ports import QualitySummaryReader
-from ..postgres.shared.database import get_db
-from ..postgres.telemetry.quality_summary_repository import QualitySummaryRepository
+from ..opentelemetry.tracing import current_trace_context
 from ..postgres.maintenance.maintenance_notification_job_repository import (
     MaintenanceNotificationJobRepository,
 )
-from ..prometheus.maintenance_metrics import PrometheusMaintenanceMetrics
 from ..postgres.maintenance.maintenance_repository import MaintenanceRepository
-from ..postgres.maintenance.temperature_alert_repository import TemperatureAlertRepository
-from ..opentelemetry.tracing import current_trace_context
+from ..postgres.maintenance.temperature_alert_repository import (
+    TemperatureAlertRepository,
+)
+from ..postgres.shared.database import get_db
+from ..postgres.telemetry.quality_summary_repository import QualitySummaryRepository
+from ..prometheus.maintenance_metrics import PrometheusMaintenanceMetrics
 
+def get_maintenance_evaluators(request: Request) -> MaintenanceEvaluators:
+    """Read the typed evaluator set installed by the composition root."""
+    return request.app.state.maintenance_evaluators
 
 
 def get_quality_summary_reader(

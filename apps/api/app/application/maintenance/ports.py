@@ -1,6 +1,7 @@
 """Input ports owned by the maintenance application context."""
 
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol, runtime_checkable
 
@@ -118,3 +119,13 @@ MaintenanceBatteryHealthEvaluator = Callable[
     ],
     MaintenanceBatteryHealth,
 ]
+
+
+@dataclass(frozen=True)
+class MaintenanceEvaluators:
+    """Use-case collaborators composed by the outer application boundary."""
+
+    sensor_health: MaintenanceSensorHealthEvaluator
+    battery_health: MaintenanceBatteryHealthEvaluator
+    movement: MaintenanceMovementEstimator
+    device_health: MaintenanceDeviceHealthEvaluator
