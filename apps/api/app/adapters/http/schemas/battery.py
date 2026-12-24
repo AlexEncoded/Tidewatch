@@ -1,7 +1,6 @@
 """HTTP contracts for buoy battery telemetry and health."""
 
 from datetime import datetime, timezone
-from ....domain.shared.analysis import AnalysisConfidence
 from ....domain.shared.battery import BATTERY_MAX_PERCENT, BATTERY_MIN_PERCENT
 from ....domain.sensors.battery_health import BatteryHealthStatus
 from ....domain.shared.device import DEVICE_ID_MAX_LENGTH, DEVICE_ID_MIN_LENGTH, SensorChannel
@@ -38,15 +37,3 @@ class BatteryHealth(BaseModel):
     delta_percent: float | None = None
     degraded_devices: list[SensorChannel] = []
     checked_at: datetime
-
-
-class BatteryAnalysis(BaseModel):
-    buoy_id: str
-    device_id: str
-    sample_count: int
-    latest_percent: float | None = None
-    oldest_percent: float | None = None
-    change_percent: float | None = None
-    discharge_rate_percent_per_hour: float | None = None
-    estimated_hours_remaining: float | None = None
-    confidence: AnalysisConfidence = "insufficient_data"

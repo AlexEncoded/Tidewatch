@@ -46,3 +46,15 @@ class TemperatureAnalysis(BaseModel):
     trend: TemperatureTrend = "insufficient_data"
     is_anomaly: bool = False
     anomaly_reason: str | None = None
+
+
+class BatteryAnalysis(BaseModel):
+    buoy_id: str
+    device_id: str
+    sample_count: int
+    latest_percent: float | None = None
+    oldest_percent: float | None = None
+    change_percent: float | None = None
+    discharge_rate_percent_per_hour: float | None = None
+    estimated_hours_remaining: float | None = None
+    confidence: AnalysisConfidence = "insufficient_data"

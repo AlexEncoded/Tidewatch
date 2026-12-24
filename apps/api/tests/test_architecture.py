@@ -3543,11 +3543,12 @@ def test_http_schemas_preserve_domain_value_types() -> None:
     from app.domain.maintenance.temperature_alert import TemperatureAlertSeverity, TemperatureAlertStatus
     from app.domain.analytics.wave import WaveConfidence
     from app.adapters.http.schemas.analytics import (
+        BatteryAnalysis,
         PressureAnalysis,
         TemperatureAnalysis,
         WaveAnalysis,
     )
-    from app.adapters.http.schemas.battery import BatteryAnalysis, BatteryHealth
+    from app.adapters.http.schemas.battery import BatteryHealth
     from app.adapters.http.schemas.fleet import Buoy, BuoyHealth, MovementAnalysis
     from app.adapters.http.schemas.maintenance import (
         MaintenanceIssue,

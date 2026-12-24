@@ -29,8 +29,8 @@ from ....application.analytics.ports import (
     WaveAnalysisMetrics,
     WaveAnalysisReader,
 )
-from ..schemas.battery import BatteryAnalysis
 from ..schemas.analytics import (
+    BatteryAnalysis,
     PressureAnalysis,
     TemperatureAnalysis,
     WaveAnalysis,
