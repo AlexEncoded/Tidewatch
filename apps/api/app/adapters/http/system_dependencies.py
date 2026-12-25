@@ -1,9 +1,13 @@
 """HTTP dependency providers for system health and observability routes."""
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
-from ...application.system.ports import DatabaseHealthReader, MetricsScraper
+from ...application.system.ports import (
+    DatabaseHealthReader,
+    MetricsScraper,
+    SystemMetricsRefresher,
+)
 from ...application.telemetry.ports import (
     TelemetryQueueMetricsPublisher,
     TelemetryQueueMetricsReader,
@@ -60,3 +64,27 @@ def get_maintenance_notification_queue_metrics_publisher(
 ) -> MaintenanceNotificationQueueMetricsPublisher:
     """Compose notification queue observability with Prometheus instruments."""
     return PrometheusMaintenanceNotificationQueueMetrics()
+
+
+def get_system_metrics_refresher(
+    request: Request,
+    telemetry_reader: TelemetryQueueMetricsReader = Depends(
+        get_telemetry_queue_metrics_reader
+    ),
+    telemetry_publisher: TelemetryQueueMetricsPublisher = Depends(
+        get_telemetry_queue_metrics_publisher
+    ),
+    maintenance_reader: MaintenanceNotificationQueueMetricsReader = Depends(
+        get_maintenance_notification_queue_metrics_reader
+    ),
+    maintenance_publisher: MaintenanceNotificationQueueMetricsPublisher = Depends(
+        get_maintenance_notification_queue_metrics_publisher
+    ),
+) -> SystemMetricsRefresher:
+    """Build the system refresher from queue ports and root-owned orchestration."""
+    return request.app.state.system_metrics_refresher_factory(
+        telemetry_reader,
+        telemetry_publisher,
+        maintenance_reader,
+        maintenance_publisher,
+    )

@@ -14,6 +14,14 @@ from ..application.fleet.availability_metrics import initialize_availability_met
 from ..application.fleet.device_health import summarize_device_health_for_buoy
 from ..application.fleet.movement_analysis import analyze_movement_for_buoy
 from ..application.maintenance.ports import MaintenanceEvaluators
+from ..application.maintenance.notification_ports import (
+    MaintenanceNotificationQueueMetricsPublisher,
+    MaintenanceNotificationQueueMetricsReader,
+    MaintenanceNotificationQueueMetricsUnavailable,
+)
+from ..application.maintenance.notification_queue_metrics import (
+    refresh_maintenance_notification_queue_metrics,
+)
 from ..application.analytics.temperature_analysis import (
     analyze_temperature_samples_for_alert,
 )
@@ -24,7 +32,14 @@ from ..application.fleet.movement_metrics import record_buoy_movement_metrics
 from ..application.sensors.battery_ingestion import record_battery_reading
 from ..application.sensors.sensor_reading_metrics import record_sensor_reading_metrics
 from ..application.sensors.sensor_snapshot_factory import DomainSensorTelemetrySnapshotFactory
-from ..application.telemetry.ports import TelemetryBatchCollaborators
+from ..application.system.ports import SystemMetricsRefresher
+from ..application.telemetry.ports import (
+    TelemetryBatchCollaborators,
+    TelemetryQueueMetricsPublisher,
+    TelemetryQueueMetricsReader,
+    TelemetryQueueMetricsUnavailable,
+)
+from ..application.telemetry.queue_metrics import refresh_telemetry_queue_metrics
 from ..adapters.postgres.fleet.buoy_registry_repository import BuoyRegistryRepository
 from ..adapters.postgres.fleet.device_repository import DeviceRepository
 from ..adapters.opentelemetry.tracing import configure_telemetry
@@ -48,6 +63,50 @@ from ..config.settings import configured_sensor_staleness_thresholds
 
 
 logger = logging.getLogger("tidewatch.api")
+
+
+class _SystemMetricsRefresher:
+    """Coordinate queue metrics owned by separate application contexts."""
+
+    def __init__(
+        self,
+        telemetry_reader: TelemetryQueueMetricsReader,
+        telemetry_publisher: TelemetryQueueMetricsPublisher,
+        maintenance_reader: MaintenanceNotificationQueueMetricsReader,
+        maintenance_publisher: MaintenanceNotificationQueueMetricsPublisher,
+    ) -> None:
+        self.telemetry_reader = telemetry_reader
+        self.telemetry_publisher = telemetry_publisher
+        self.maintenance_reader = maintenance_reader
+        self.maintenance_publisher = maintenance_publisher
+
+    def refresh(self) -> None:
+        try:
+            refresh_telemetry_queue_metrics(
+                self.telemetry_reader, self.telemetry_publisher
+            )
+        except TelemetryQueueMetricsUnavailable:
+            logger.exception("telemetry_queue_metrics_refresh_failed")
+        try:
+            refresh_maintenance_notification_queue_metrics(
+                self.maintenance_reader, self.maintenance_publisher
+            )
+        except MaintenanceNotificationQueueMetricsUnavailable:
+            logger.exception("maintenance_notification_queue_metrics_refresh_failed")
+
+
+def _create_system_metrics_refresher(
+    telemetry_reader: TelemetryQueueMetricsReader,
+    telemetry_publisher: TelemetryQueueMetricsPublisher,
+    maintenance_reader: MaintenanceNotificationQueueMetricsReader,
+    maintenance_publisher: MaintenanceNotificationQueueMetricsPublisher,
+) -> SystemMetricsRefresher:
+    return _SystemMetricsRefresher(
+        telemetry_reader,
+        telemetry_publisher,
+        maintenance_reader,
+        maintenance_publisher,
+    )
 
 
 def create_app() -> FastAPI:
@@ -94,6 +153,7 @@ def create_app() -> FastAPI:
         record_sensor_metrics=record_sensor_reading_metrics,
         record_movement=record_buoy_movement_metrics,
     )
+    app.state.system_metrics_refresher_factory = _create_system_metrics_refresher
     for router in (
         devices_router,
         buoys_router,

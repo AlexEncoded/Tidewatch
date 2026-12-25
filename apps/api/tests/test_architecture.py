@@ -591,6 +591,10 @@ def test_dependency_facade_reexports_context_specific_providers() -> None:
         dependencies.get_maintenance_notification_queue_metrics_publisher
         is system_dependencies.get_maintenance_notification_queue_metrics_publisher
     )
+    assert (
+        dependencies.get_system_metrics_refresher
+        is system_dependencies.get_system_metrics_refresher
+    )
     assert dependencies.get_buoy_summary_reader is fleet_dependencies.get_buoy_summary_reader
     assert (
         dependencies.get_wave_analysis_reader
@@ -2067,6 +2071,48 @@ def test_telemetry_batch_provider_reads_collaborators_composed_at_root() -> None
         "DomainSensorTelemetrySnapshotFactory"
     )
     assert get_telemetry_batch_collaborators(request) is collaborators
+
+
+def test_system_metrics_refresher_composes_both_queue_collectors() -> None:
+    from app.adapters.http.system_dependencies import get_system_metrics_refresher
+    from app.composition.api import _SystemMetricsRefresher
+
+    class Reader:
+        def observability_snapshot(self) -> object:
+            return object()
+
+    class Publisher:
+        def __init__(self) -> None:
+            self.published = 0
+
+        def publish_snapshot(self, snapshot: object) -> None:
+            self.published += 1
+
+        def record_collection_failure(self) -> None:
+            raise AssertionError("unexpected collection failure")
+
+    telemetry_publisher = Publisher()
+    maintenance_publisher = Publisher()
+
+    class Request:
+        class App:
+            class State:
+                system_metrics_refresher_factory = staticmethod(
+                    lambda *args: _SystemMetricsRefresher(*args)
+                )
+
+            state = State()
+
+        app = App()
+
+    refresher = get_system_metrics_refresher(
+        Request(), Reader(), telemetry_publisher, Reader(), maintenance_publisher
+    )
+
+    assert isinstance(refresher, _SystemMetricsRefresher)
+    refresher.refresh()
+    assert telemetry_publisher.published == 1
+    assert maintenance_publisher.published == 1
 
 
 def test_telemetry_job_http_port_is_implemented_by_sql_adapter() -> None:
@@ -4345,7 +4391,7 @@ def test_fleet_routers_use_metrics_port_instead_of_prometheus() -> None:
         assert "application.fleet.ports" in imported_modules
 
 
-def test_system_router_uses_queue_metrics_publisher_port() -> None:
+def test_system_router_uses_system_metrics_refresher_port() -> None:
     tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "system.py").read_text(encoding="utf-8"))
     imported_modules = {
         node.module
@@ -4354,7 +4400,9 @@ def test_system_router_uses_queue_metrics_publisher_port() -> None:
     }
 
     assert "metrics" not in imported_modules
-    assert "application.telemetry.ports" in imported_modules
+    assert "application.system.ports" in imported_modules
+    assert "application.telemetry.ports" not in imported_modules
+    assert "application.maintenance.notification_ports" not in imported_modules
     assert "application.sensors.sensor_reading_metrics" not in imported_modules
     assert "record_buoy_heartbeat" not in {
         node.name for node in tree.body if isinstance(node, ast.FunctionDef)
@@ -4381,12 +4429,13 @@ def test_system_router_uses_queue_metrics_publisher_port() -> None:
         if isinstance(node, ast.FunctionDef) and node.name == "metrics"
     )
     calls = {
-        node.func.id
+        node.func.attr
         for node in ast.walk(metrics_route)
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
     }
-    assert "refresh_telemetry_queue_metrics" in calls
-    assert "refresh_maintenance_notification_queue_metrics" in calls
+    assert "refresh" in calls
+    assert "refresh_telemetry_queue_metrics" not in calls
+    assert "refresh_maintenance_notification_queue_metrics" not in calls
     assert "record_collection_failure" not in {
         node.func.attr
         for node in ast.walk(metrics_route)

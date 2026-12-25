@@ -30,3 +30,10 @@ class MetricsScraper(Protocol):
     @property
     def content_type(self) -> str:
         ...
+
+
+class SystemMetricsRefresher(Protocol):
+    """Refresh system-owned views of the application queues."""
+
+    def refresh(self) -> None:
+        ...

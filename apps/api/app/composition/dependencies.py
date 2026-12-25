@@ -13,6 +13,7 @@ from ..adapters.http.maintenance_dependencies import (
 from ..adapters.http.system_dependencies import (
     get_database_health_reader,
     get_metrics_scraper,
+    get_system_metrics_refresher,
     get_maintenance_notification_queue_metrics_publisher,
     get_maintenance_notification_queue_metrics_reader,
     get_telemetry_queue_metrics_reader,
