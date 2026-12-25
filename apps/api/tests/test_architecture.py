@@ -5018,7 +5018,7 @@ def test_battery_routes_use_injected_telemetry_port():
 
 
 def test_temperature_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "marine_water.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5057,7 +5057,7 @@ def test_temperature_routes_use_injected_telemetry_gateway():
 
 
 def test_pressure_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "marine_water.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5095,7 +5095,7 @@ def test_pressure_routes_use_injected_telemetry_gateway():
 
 
 def test_salinity_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "marine_water.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5814,6 +5814,7 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
     tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     ambient_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "ambient_light.py").read_text(encoding="utf-8"))
     flow_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "flow.py").read_text(encoding="utf-8"))
+    marine_water_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "marine_water.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5827,6 +5828,11 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
     routes.update({
         node.name: node
         for node in flow_tree.body
+        if isinstance(node, ast.FunctionDef)
+    })
+    routes.update({
+        node.name: node
+        for node in marine_water_tree.body
         if isinstance(node, ast.FunctionDef)
     })
     read_route_names = (
@@ -5857,11 +5863,20 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
             for child in ast.walk(route)
             if isinstance(child, ast.Call) and isinstance(child.func, ast.Name)
         }
-        if name in {"list_ambient_light", "list_wind", "list_marine_current"}:
+        if name in {
+            "list_ambient_light",
+            "list_wind",
+            "list_marine_current",
+            "list_temperatures",
+            "list_pressures",
+            "list_salinity",
+        }:
             expected_query = (
                 "query_sensor_readings"
                 if name == "list_ambient_light"
                 else "_list_flow_readings"
+                if name in {"list_wind", "list_marine_current"}
+                else "_list_marine_water_readings"
             )
             assert expected_query in calls
         else:

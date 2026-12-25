@@ -59,6 +59,7 @@ from app.adapters.http.routers.devices import router as devices_router
 from app.adapters.http.routers.flow import router as flow_router
 from app.adapters.http.routers.ingestion import router as ingestion_router
 from app.adapters.http.routers.maintenance import router as maintenance_router
+from app.adapters.http.routers.marine_water import router as marine_water_router
 from app.adapters.http.routers.quality import router as quality_router
 import app.adapters.http.routers.maintenance as maintenance_module
 from app.adapters.http.routers.sensors import router as sensors_router
@@ -546,6 +547,7 @@ def test_modularized_routes_are_owned_by_routers() -> None:
             flow_router,
             ingestion_router,
             maintenance_router,
+            marine_water_router,
             quality_router,
             sensors_router,
             system_router,
@@ -569,6 +571,12 @@ def test_modularized_routes_are_owned_by_routers() -> None:
     assert route_modules["/api/v1/buoys/{buoy_id}/marine-current"] == (
         "app.adapters.http.routers.flow"
     )
+    for path in (
+        "/api/v1/buoys/{buoy_id}/temperatures",
+        "/api/v1/buoys/{buoy_id}/pressures",
+        "/api/v1/buoys/{buoy_id}/salinity",
+    ):
+        assert route_modules[path] == "app.adapters.http.routers.marine_water"
 
 
 def test_current_telemetry_contracts_preserve_device_provenance() -> None:
