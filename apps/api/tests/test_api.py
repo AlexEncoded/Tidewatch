@@ -65,6 +65,7 @@ from app.adapters.http.routers.quality import router as quality_router
 import app.adapters.http.routers.maintenance as maintenance_module
 from app.adapters.http.routers.sensors import router as sensors_router
 from app.adapters.http.routers.system import router as system_router
+from app.adapters.http.routers.water_quality import router as water_quality_router
 from app.adapters.postgres.telemetry.telemetry_jobs import TelemetryIngestionJobRepository
 from app.adapters.postgres.maintenance.maintenance_notification_job_repository import (
     MaintenanceNotificationJobRepository,
@@ -553,6 +554,7 @@ def test_modularized_routes_are_owned_by_routers() -> None:
             quality_router,
             sensors_router,
             system_router,
+            water_quality_router,
         )
         for route in router.routes
     }
@@ -581,6 +583,12 @@ def test_modularized_routes_are_owned_by_routers() -> None:
         assert route_modules[path] == "app.adapters.http.routers.marine_water"
     assert route_modules["/api/v1/buoys/{buoy_id}/imu"] == (
         "app.adapters.http.routers.motion"
+    )
+    assert route_modules["/api/v1/buoys/{buoy_id}/turbidity"] == (
+        "app.adapters.http.routers.water_quality"
+    )
+    assert route_modules["/api/v1/buoys/{buoy_id}/dissolved-oxygen"] == (
+        "app.adapters.http.routers.water_quality"
     )
 
 

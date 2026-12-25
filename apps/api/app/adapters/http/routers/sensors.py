@@ -7,8 +7,6 @@ from typing import TypeVar
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from ..sensor_dependencies import (
-    get_turbidity_telemetry_gateway,
-    get_dissolved_oxygen_telemetry_gateway,
     get_ph_telemetry_gateway,
     get_conductivity_telemetry_gateway,
     get_chlorophyll_a_telemetry_gateway,
@@ -23,8 +21,6 @@ from ..sensor_dependencies import (
     get_sensor_health_metrics,
 )
 from ..telemetry_dependencies import get_telemetry_metrics
-from ....application.sensors.turbidity_ingestion import ingest_turbidity_reading
-from ....application.sensors.dissolved_oxygen_ingestion import ingest_dissolved_oxygen_reading
 from ....application.sensors.ph_ingestion import ingest_ph_reading
 from ....application.sensors.conductivity_ingestion import ingest_conductivity_reading
 from ....application.sensors.chlorophyll_a_ingestion import ingest_chlorophyll_a_reading
@@ -47,9 +43,7 @@ from ....application.sensors.weather_ports import (
 from ....application.sensors.water_quality_ports import (
     ChlorophyllATelemetryGateway,
     ConductivityTelemetryGateway,
-    DissolvedOxygenTelemetryGateway,
     PHTelemetryGateway,
-    TurbidityTelemetryGateway,
 )
 from ....application.sensors.sensor_health_ports import (
     SensorHealthCheckGateway,
@@ -74,11 +68,9 @@ from ....application.sensors.sensor_snapshot_factory import (
     build_atmospheric_pressure_snapshot,
     build_chlorophyll_a_snapshot,
     build_conductivity_snapshot,
-    build_dissolved_oxygen_snapshot,
     build_humidity_snapshot,
     build_ph_snapshot,
     build_rainfall_snapshot,
-    build_turbidity_snapshot,
     build_underwater_acoustic_snapshot,
 )
 from ..schemas.sensors import SensorHealth, SensorHealthCheck
@@ -93,16 +85,12 @@ from ..schemas.telemetry import (
     ChlorophyllAReadingCreate,
     ConductivityReading,
     ConductivityReadingCreate,
-    DissolvedOxygenReading,
-    DissolvedOxygenReadingCreate,
     HumidityReading,
     HumidityReadingCreate,
     PHReading,
     PHReadingCreate,
     RainfallReading,
     RainfallReadingCreate,
-    TurbidityReading,
-    TurbidityReadingCreate,
     UnderwaterAcousticReading,
     UnderwaterAcousticReadingCreate,
 )
@@ -142,56 +130,6 @@ def sensor_health_history(
     ]
 
 
-@router.post("/api/v1/buoys/{buoy_id}/turbidity", response_model=TurbidityReading, status_code=status.HTTP_201_CREATED, tags=["turbidity"])
-def record_turbidity(
-    buoy_id: str,
-    payload: TurbidityReadingCreate,
-    gateway: TurbidityTelemetryGateway = Depends(get_turbidity_telemetry_gateway),
-    metrics: TelemetryMetrics = Depends(get_telemetry_metrics),
-) -> TurbidityReading:
-    reading = build_turbidity_snapshot(buoy_id, payload.model_dump(), None)
-    saved_reading = ingest_turbidity_reading(gateway, metrics, reading)
-    if saved_reading is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found")
-    return saved_reading
-
-
-@router.get("/api/v1/buoys/{buoy_id}/turbidity", response_model=list[TurbidityReading], tags=["turbidity"])
-def list_turbidity(
-    buoy_id: str,
-    limit: int = Query(default=50, ge=1, le=500),
-    sensor_channel: str = Query(default="A", pattern="^(A|B)$"),
-    gateway: TurbidityTelemetryGateway = Depends(get_turbidity_telemetry_gateway),
-) -> list[TurbidityReading]:
-    return _list_sensor_readings(
-        gateway, gateway.list_turbidity, buoy_id, limit, sensor_channel
-    )
-
-
-@router.post("/api/v1/buoys/{buoy_id}/dissolved-oxygen", response_model=DissolvedOxygenReading, status_code=status.HTTP_201_CREATED, tags=["dissolved-oxygen"])
-def record_dissolved_oxygen(
-    buoy_id: str,
-    payload: DissolvedOxygenReadingCreate,
-    gateway: DissolvedOxygenTelemetryGateway = Depends(get_dissolved_oxygen_telemetry_gateway),
-    metrics: TelemetryMetrics = Depends(get_telemetry_metrics),
-) -> DissolvedOxygenReading:
-    reading = build_dissolved_oxygen_snapshot(buoy_id, payload.model_dump(), None)
-    saved_reading = ingest_dissolved_oxygen_reading(gateway, metrics, reading)
-    if saved_reading is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found")
-    return saved_reading
-
-
-@router.get("/api/v1/buoys/{buoy_id}/dissolved-oxygen", response_model=list[DissolvedOxygenReading], tags=["dissolved-oxygen"])
-def list_dissolved_oxygen(
-    buoy_id: str,
-    limit: int = Query(default=50, ge=1, le=500),
-    sensor_channel: str = Query(default="A", pattern="^(A|B)$"),
-    gateway: DissolvedOxygenTelemetryGateway = Depends(get_dissolved_oxygen_telemetry_gateway),
-) -> list[DissolvedOxygenReading]:
-    return _list_sensor_readings(
-        gateway, gateway.list_dissolved_oxygen, buoy_id, limit, sensor_channel
-    )
 @router.post("/api/v1/buoys/{buoy_id}/ph", response_model=PHReading, status_code=status.HTTP_201_CREATED, tags=["ph"])
 def record_ph(
     buoy_id: str,
