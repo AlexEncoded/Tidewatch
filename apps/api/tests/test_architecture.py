@@ -5367,7 +5367,7 @@ def test_dissolved_oxygen_routes_use_injected_telemetry_gateway():
 
 
 def test_ph_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "water_quality.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5406,7 +5406,7 @@ def test_ph_routes_use_injected_telemetry_gateway():
 
 
 def test_conductivity_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "water_quality.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5445,7 +5445,7 @@ def test_conductivity_routes_use_injected_telemetry_gateway():
 
 
 def test_chlorophyll_a_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "water_quality.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5885,6 +5885,9 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
             "list_imu",
             "list_turbidity",
             "list_dissolved_oxygen",
+            "list_ph",
+            "list_conductivity",
+            "list_chlorophyll_a",
         }:
             expected_query = (
                 "query_sensor_readings"

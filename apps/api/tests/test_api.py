@@ -590,6 +590,12 @@ def test_modularized_routes_are_owned_by_routers() -> None:
     assert route_modules["/api/v1/buoys/{buoy_id}/dissolved-oxygen"] == (
         "app.adapters.http.routers.water_quality"
     )
+    for path in (
+        "/api/v1/buoys/{buoy_id}/ph",
+        "/api/v1/buoys/{buoy_id}/conductivity",
+        "/api/v1/buoys/{buoy_id}/chlorophyll-a",
+    ):
+        assert route_modules[path] == "app.adapters.http.routers.water_quality"
 
 
 def test_current_telemetry_contracts_preserve_device_provenance() -> None:

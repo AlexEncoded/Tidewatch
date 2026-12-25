@@ -7,9 +7,6 @@ from typing import TypeVar
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from ..sensor_dependencies import (
-    get_ph_telemetry_gateway,
-    get_conductivity_telemetry_gateway,
-    get_chlorophyll_a_telemetry_gateway,
     get_rainfall_telemetry_gateway,
     get_humidity_telemetry_gateway,
     get_air_temperature_telemetry_gateway,
@@ -21,9 +18,6 @@ from ..sensor_dependencies import (
     get_sensor_health_metrics,
 )
 from ..telemetry_dependencies import get_telemetry_metrics
-from ....application.sensors.ph_ingestion import ingest_ph_reading
-from ....application.sensors.conductivity_ingestion import ingest_conductivity_reading
-from ....application.sensors.chlorophyll_a_ingestion import ingest_chlorophyll_a_reading
 from ....application.sensors.rainfall_ingestion import ingest_rainfall_reading
 from ....application.sensors.humidity_ingestion import ingest_humidity_reading
 from ....application.sensors.air_temperature_ingestion import ingest_air_temperature_reading
@@ -39,11 +33,6 @@ from ....application.sensors.weather_ports import (
     AtmosphericPressureTelemetryGateway,
     HumidityTelemetryGateway,
     RainfallTelemetryGateway,
-)
-from ....application.sensors.water_quality_ports import (
-    ChlorophyllATelemetryGateway,
-    ConductivityTelemetryGateway,
-    PHTelemetryGateway,
 )
 from ....application.sensors.sensor_health_ports import (
     SensorHealthCheckGateway,
@@ -66,10 +55,7 @@ from ....application.sensors.sensor_snapshot_factory import (
     build_acoustic_altimeter_snapshot,
     build_air_temperature_snapshot,
     build_atmospheric_pressure_snapshot,
-    build_chlorophyll_a_snapshot,
-    build_conductivity_snapshot,
     build_humidity_snapshot,
-    build_ph_snapshot,
     build_rainfall_snapshot,
     build_underwater_acoustic_snapshot,
 )
@@ -81,14 +67,8 @@ from ..schemas.telemetry import (
     AirTemperatureReadingCreate,
     AtmosphericPressureReading,
     AtmosphericPressureReadingCreate,
-    ChlorophyllAReading,
-    ChlorophyllAReadingCreate,
-    ConductivityReading,
-    ConductivityReadingCreate,
     HumidityReading,
     HumidityReadingCreate,
-    PHReading,
-    PHReadingCreate,
     RainfallReading,
     RainfallReadingCreate,
     UnderwaterAcousticReading,
@@ -128,84 +108,6 @@ def sensor_health_history(
         SensorHealthCheck.model_validate(check, from_attributes=True)
         for check in checks
     ]
-
-
-@router.post("/api/v1/buoys/{buoy_id}/ph", response_model=PHReading, status_code=status.HTTP_201_CREATED, tags=["ph"])
-def record_ph(
-    buoy_id: str,
-    payload: PHReadingCreate,
-    gateway: PHTelemetryGateway = Depends(get_ph_telemetry_gateway),
-    metrics: TelemetryMetrics = Depends(get_telemetry_metrics),
-) -> PHReading:
-    reading = build_ph_snapshot(buoy_id, payload.model_dump(), None)
-    saved_reading = ingest_ph_reading(gateway, metrics, reading)
-    if saved_reading is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found")
-    return saved_reading
-
-
-@router.get("/api/v1/buoys/{buoy_id}/ph", response_model=list[PHReading], tags=["ph"])
-def list_ph(
-    buoy_id: str,
-    limit: int = Query(default=50, ge=1, le=500),
-    sensor_channel: str = Query(default="A", pattern="^(A|B)$"),
-    gateway: PHTelemetryGateway = Depends(get_ph_telemetry_gateway),
-) -> list[PHReading]:
-    return _list_sensor_readings(
-        gateway, gateway.list_ph, buoy_id, limit, sensor_channel
-    )
-
-
-@router.post("/api/v1/buoys/{buoy_id}/conductivity", response_model=ConductivityReading, status_code=status.HTTP_201_CREATED, tags=["conductivity"])
-def record_conductivity(
-    buoy_id: str,
-    payload: ConductivityReadingCreate,
-    gateway: ConductivityTelemetryGateway = Depends(get_conductivity_telemetry_gateway),
-    metrics: TelemetryMetrics = Depends(get_telemetry_metrics),
-) -> ConductivityReading:
-    reading = build_conductivity_snapshot(buoy_id, payload.model_dump(), None)
-    saved_reading = ingest_conductivity_reading(gateway, metrics, reading)
-    if saved_reading is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found")
-    return saved_reading
-
-
-@router.get("/api/v1/buoys/{buoy_id}/conductivity", response_model=list[ConductivityReading], tags=["conductivity"])
-def list_conductivity(
-    buoy_id: str,
-    limit: int = Query(default=50, ge=1, le=500),
-    sensor_channel: str = Query(default="A", pattern="^(A|B)$"),
-    gateway: ConductivityTelemetryGateway = Depends(get_conductivity_telemetry_gateway),
-) -> list[ConductivityReading]:
-    return _list_sensor_readings(
-        gateway, gateway.list_conductivity, buoy_id, limit, sensor_channel
-    )
-
-
-@router.post("/api/v1/buoys/{buoy_id}/chlorophyll-a", response_model=ChlorophyllAReading, status_code=status.HTTP_201_CREATED, tags=["chlorophyll-a"])
-def record_chlorophyll_a(
-    buoy_id: str,
-    payload: ChlorophyllAReadingCreate,
-    gateway: ChlorophyllATelemetryGateway = Depends(get_chlorophyll_a_telemetry_gateway),
-    metrics: TelemetryMetrics = Depends(get_telemetry_metrics),
-) -> ChlorophyllAReading:
-    reading = build_chlorophyll_a_snapshot(buoy_id, payload.model_dump(), None)
-    saved_reading = ingest_chlorophyll_a_reading(gateway, metrics, reading)
-    if saved_reading is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found")
-    return saved_reading
-
-
-@router.get("/api/v1/buoys/{buoy_id}/chlorophyll-a", response_model=list[ChlorophyllAReading], tags=["chlorophyll-a"])
-def list_chlorophyll_a(
-    buoy_id: str,
-    limit: int = Query(default=50, ge=1, le=500),
-    sensor_channel: str = Query(default="A", pattern="^(A|B)$"),
-    gateway: ChlorophyllATelemetryGateway = Depends(get_chlorophyll_a_telemetry_gateway),
-) -> list[ChlorophyllAReading]:
-    return _list_sensor_readings(
-        gateway, gateway.list_chlorophyll_a, buoy_id, limit, sensor_channel
-    )
 
 
 @router.post("/api/v1/buoys/{buoy_id}/rainfall", response_model=RainfallReading, status_code=status.HTTP_201_CREATED, tags=["rainfall"])
