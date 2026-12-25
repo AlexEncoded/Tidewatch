@@ -1,4 +1,4 @@
-"""Specialized sensor telemetry endpoints."""
+"""Sensor health HTTP endpoints."""
 
 from datetime import datetime, timezone
 
@@ -20,6 +20,7 @@ from ....application.sensors.sensor_health import (
     list_sensor_health_check_history,
 )
 from ..schemas.sensors import SensorHealth, SensorHealthCheck
+
 router = APIRouter()
 
 

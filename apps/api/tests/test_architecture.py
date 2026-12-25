@@ -537,7 +537,7 @@ def test_http_inbound_adapters_are_grouped_under_http_adapter_package() -> None:
         "ingestion.py",
         "maintenance.py",
         "quality.py",
-        "sensors.py",
+        "sensor_health.py",
         "system.py",
     }
 
@@ -3878,9 +3878,9 @@ def test_analytics_routers_use_scoped_http_contracts() -> None:
     assert "models" not in imported_modules
 
 
-def test_sensor_router_uses_scoped_http_contracts() -> None:
+def test_sensor_health_router_uses_scoped_http_contracts() -> None:
     sensor_router = ast.parse(
-        (API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8")
+        (API_APP / "adapters" / "http" / "routers" / "sensor_health.py").read_text(encoding="utf-8")
     )
     imported_modules = {
         node.module
@@ -3927,7 +3927,7 @@ def test_ingestion_router_uses_scoped_http_contracts() -> None:
 
 def test_core_sensor_http_contracts_use_scoped_schema_modules() -> None:
     sensor_router = ast.parse(
-        (API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8")
+        (API_APP / "adapters" / "http" / "routers" / "sensor_health.py").read_text(encoding="utf-8")
     )
     imported_modules = {
         node.module
@@ -4480,7 +4480,7 @@ def test_sensor_health_publication_uses_metrics_port() -> None:
 
 
 def test_sensor_health_router_uses_its_application_metrics_port() -> None:
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensor_health.py").read_text(encoding="utf-8"))
     imported_modules = {
         node.module
         for node in ast.walk(tree)
@@ -5720,7 +5720,7 @@ def test_underwater_acoustic_routes_use_injected_telemetry_gateway():
 
 
 def test_sensor_health_route_uses_injected_reader():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensor_health.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body
@@ -5750,7 +5750,7 @@ def test_sensor_health_route_uses_injected_reader():
 
 
 def test_sensor_health_history_route_uses_injected_reader():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensor_health.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body
@@ -5781,7 +5781,7 @@ def test_sensor_health_history_route_uses_injected_reader():
 
 
 def test_sensor_health_check_route_uses_injected_gateway():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensor_health.py").read_text(encoding="utf-8"))
     route = next(
         node
         for node in tree.body
@@ -5813,7 +5813,7 @@ def test_sensor_health_check_route_uses_injected_gateway():
 
 
 def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensor_health.py").read_text(encoding="utf-8"))
     ambient_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "ambient_light.py").read_text(encoding="utf-8"))
     flow_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "flow.py").read_text(encoding="utf-8"))
     marine_water_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "marine_water.py").read_text(encoding="utf-8"))

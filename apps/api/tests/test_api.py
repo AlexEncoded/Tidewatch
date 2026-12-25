@@ -64,7 +64,7 @@ from app.adapters.http.routers.marine_water import router as marine_water_router
 from app.adapters.http.routers.motion import router as motion_router
 from app.adapters.http.routers.quality import router as quality_router
 import app.adapters.http.routers.maintenance as maintenance_module
-from app.adapters.http.routers.sensors import router as sensors_router
+from app.adapters.http.routers.sensor_health import router as sensor_health_router
 from app.adapters.http.routers.system import router as system_router
 from app.adapters.http.routers.water_quality import router as water_quality_router
 from app.adapters.http.routers.weather import router as weather_router
@@ -555,7 +555,7 @@ def test_modularized_routes_are_owned_by_routers() -> None:
             marine_water_router,
             motion_router,
             quality_router,
-            sensors_router,
+            sensor_health_router,
             system_router,
             water_quality_router,
             weather_router,
