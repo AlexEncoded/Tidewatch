@@ -5211,7 +5211,7 @@ def test_ambient_light_routes_use_injected_telemetry_gateway():
 
 
 def test_wind_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "flow.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5250,7 +5250,7 @@ def test_wind_routes_use_injected_telemetry_gateway():
 
 
 def test_marine_current_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "flow.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5813,6 +5813,7 @@ def test_sensor_health_check_route_uses_injected_gateway():
 def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application():
     tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     ambient_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "ambient_light.py").read_text(encoding="utf-8"))
+    flow_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "flow.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5821,6 +5822,11 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
     routes.update({
         node.name: node
         for node in ambient_tree.body
+        if isinstance(node, ast.FunctionDef)
+    })
+    routes.update({
+        node.name: node
+        for node in flow_tree.body
         if isinstance(node, ast.FunctionDef)
     })
     read_route_names = (
@@ -5851,8 +5857,13 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
             for child in ast.walk(route)
             if isinstance(child, ast.Call) and isinstance(child.func, ast.Name)
         }
-        if name == "list_ambient_light":
-            assert "query_sensor_readings" in calls
+        if name in {"list_ambient_light", "list_wind", "list_marine_current"}:
+            expected_query = (
+                "query_sensor_readings"
+                if name == "list_ambient_light"
+                else "_list_flow_readings"
+            )
+            assert expected_query in calls
         else:
             assert "_list_sensor_readings" in calls
         assert "buoy_exists" not in calls

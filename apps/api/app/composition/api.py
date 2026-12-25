@@ -55,6 +55,7 @@ from ..adapters.http.routers.analytics import router as analytics_router
 from ..adapters.http.routers.battery import router as battery_router
 from ..adapters.http.routers.buoys import router as buoys_router
 from ..adapters.http.routers.devices import router as devices_router
+from ..adapters.http.routers.flow import router as flow_router
 from ..adapters.http.routers.ingestion import router as ingestion_router
 from ..adapters.http.routers.maintenance import router as maintenance_router
 from ..adapters.http.routers.quality import router as quality_router
@@ -157,6 +158,7 @@ def create_app() -> FastAPI:
     app.state.system_metrics_refresher_factory = _create_system_metrics_refresher
     for router in (
         devices_router,
+        flow_router,
         buoys_router,
         ingestion_router,
         analytics_router,

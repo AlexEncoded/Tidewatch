@@ -56,6 +56,7 @@ from app.adapters.http.routers.analytics import router as analytics_router
 from app.adapters.http.routers.battery import router as battery_router
 from app.adapters.http.routers.buoys import router as buoys_router
 from app.adapters.http.routers.devices import router as devices_router
+from app.adapters.http.routers.flow import router as flow_router
 from app.adapters.http.routers.ingestion import router as ingestion_router
 from app.adapters.http.routers.maintenance import router as maintenance_router
 from app.adapters.http.routers.quality import router as quality_router
@@ -542,6 +543,7 @@ def test_modularized_routes_are_owned_by_routers() -> None:
             battery_router,
             buoys_router,
             devices_router,
+            flow_router,
             ingestion_router,
             maintenance_router,
             quality_router,
@@ -560,6 +562,12 @@ def test_modularized_routes_are_owned_by_routers() -> None:
     )
     assert route_modules["/api/v1/buoys/{buoy_id}/ambient-light"] == (
         "app.adapters.http.routers.ambient_light"
+    )
+    assert route_modules["/api/v1/buoys/{buoy_id}/wind"] == (
+        "app.adapters.http.routers.flow"
+    )
+    assert route_modules["/api/v1/buoys/{buoy_id}/marine-current"] == (
+        "app.adapters.http.routers.flow"
     )
 
 

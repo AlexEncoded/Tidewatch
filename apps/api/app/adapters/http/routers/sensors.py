@@ -11,8 +11,6 @@ from ..sensor_dependencies import (
     get_pressure_telemetry_gateway,
     get_salinity_telemetry_gateway,
     get_imu_telemetry_gateway,
-    get_wind_telemetry_gateway,
-    get_marine_current_telemetry_gateway,
     get_turbidity_telemetry_gateway,
     get_dissolved_oxygen_telemetry_gateway,
     get_ph_telemetry_gateway,
@@ -43,11 +41,8 @@ from ....application.sensors.rainfall_ingestion import ingest_rainfall_reading
 from ....application.sensors.humidity_ingestion import ingest_humidity_reading
 from ....application.sensors.air_temperature_ingestion import ingest_air_temperature_reading
 from ....application.sensors.atmospheric_pressure_ingestion import ingest_atmospheric_pressure_reading
-from ....application.sensors.wind_ingestion import ingest_wind_reading
-from ....application.sensors.marine_current_ingestion import ingest_marine_current_reading
 from ....application.sensors.acoustic_altimeter_ingestion import ingest_acoustic_altimeter_reading
 from ....application.sensors.underwater_acoustic_ingestion import ingest_underwater_acoustic_reading
-from ....application.sensors.flow_ports import MarineCurrentTelemetryGateway, WindTelemetryGateway
 from ....application.sensors.marine_water_ports import (
     PressureTelemetryGateway,
     SalinityTelemetryGateway,
@@ -96,7 +91,6 @@ from ....application.sensors.sensor_snapshot_factory import (
     build_dissolved_oxygen_snapshot,
     build_humidity_snapshot,
     build_imu_snapshot,
-    build_marine_current_snapshot,
     build_ph_snapshot,
     build_pressure_snapshot,
     build_rainfall_snapshot,
@@ -104,7 +98,6 @@ from ....application.sensors.sensor_snapshot_factory import (
     build_temperature_snapshot,
     build_turbidity_snapshot,
     build_underwater_acoustic_snapshot,
-    build_wind_snapshot,
 )
 from ..schemas.sensors import SensorHealth, SensorHealthCheck
 from ..schemas.telemetry import (
@@ -124,8 +117,6 @@ from ..schemas.telemetry import (
     ImuReadingCreate,
     HumidityReading,
     HumidityReadingCreate,
-    MarineCurrentReading,
-    MarineCurrentReadingCreate,
     PressureReading,
     PressureReadingCreate,
     PHReading,
@@ -140,8 +131,6 @@ from ..schemas.telemetry import (
     TurbidityReadingCreate,
     UnderwaterAcousticReading,
     UnderwaterAcousticReadingCreate,
-    WindReading,
-    WindReadingCreate,
 )
 router = APIRouter()
 ReadingT = TypeVar("ReadingT", bound=SensorReading)
@@ -177,32 +166,6 @@ def sensor_health_history(
         SensorHealthCheck.model_validate(check, from_attributes=True)
         for check in checks
     ]
-
-
-@router.post("/api/v1/buoys/{buoy_id}/wind", response_model=WindReading, status_code=status.HTTP_201_CREATED, tags=["wind"])
-def record_wind(
-    buoy_id: str,
-    payload: WindReadingCreate,
-    gateway: WindTelemetryGateway = Depends(get_wind_telemetry_gateway),
-    metrics: TelemetryMetrics = Depends(get_telemetry_metrics),
-) -> WindReading:
-    reading = build_wind_snapshot(buoy_id, payload.model_dump(), None)
-    saved_reading = ingest_wind_reading(gateway, metrics, reading)
-    if saved_reading is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found")
-    return saved_reading
-
-
-@router.get("/api/v1/buoys/{buoy_id}/wind", response_model=list[WindReading], tags=["wind"])
-def list_wind(
-    buoy_id: str,
-    limit: int = Query(default=50, ge=1, le=500),
-    sensor_channel: str = Query(default="A", pattern="^(A|B)$"),
-    gateway: WindTelemetryGateway = Depends(get_wind_telemetry_gateway),
-) -> list[WindReading]:
-    return _list_sensor_readings(
-        gateway, gateway.list_wind, buoy_id, limit, sensor_channel
-    )
 
 
 @router.post("/api/v1/buoys/{buoy_id}/imu", response_model=ImuReading, status_code=status.HTTP_201_CREATED, tags=["imu"])
@@ -306,32 +269,6 @@ def list_salinity(
 ) -> list[SalinityReading]:
     return _list_sensor_readings(
         gateway, gateway.list_salinity, buoy_id, limit, sensor_channel
-    )
-
-
-@router.post("/api/v1/buoys/{buoy_id}/marine-current", response_model=MarineCurrentReading, status_code=status.HTTP_201_CREATED, tags=["marine-current"])
-def record_marine_current(
-    buoy_id: str,
-    payload: MarineCurrentReadingCreate,
-    gateway: MarineCurrentTelemetryGateway = Depends(get_marine_current_telemetry_gateway),
-    metrics: TelemetryMetrics = Depends(get_telemetry_metrics),
-) -> MarineCurrentReading:
-    reading = build_marine_current_snapshot(buoy_id, payload.model_dump(), None)
-    saved_reading = ingest_marine_current_reading(gateway, metrics, reading)
-    if saved_reading is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found")
-    return saved_reading
-
-
-@router.get("/api/v1/buoys/{buoy_id}/marine-current", response_model=list[MarineCurrentReading], tags=["marine-current"])
-def list_marine_current(
-    buoy_id: str,
-    limit: int = Query(default=50, ge=1, le=500),
-    sensor_channel: str = Query(default="A", pattern="^(A|B)$"),
-    gateway: MarineCurrentTelemetryGateway = Depends(get_marine_current_telemetry_gateway),
-) -> list[MarineCurrentReading]:
-    return _list_sensor_readings(
-        gateway, gateway.list_marine_current, buoy_id, limit, sensor_channel
     )
 
 
