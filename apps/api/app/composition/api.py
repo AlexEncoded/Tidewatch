@@ -50,6 +50,7 @@ from ..adapters.prometheus.sensor_staleness_metrics import (
     initialize_sensor_staleness_threshold_metrics,
 )
 from ..adapters.http.routers.alerts import router as alerts_router
+from ..adapters.http.routers.acoustic import router as acoustic_router
 from ..adapters.http.routers.ambient_light import router as ambient_light_router
 from ..adapters.http.routers.analytics import router as analytics_router
 from ..adapters.http.routers.battery import router as battery_router
@@ -169,6 +170,7 @@ def create_app() -> FastAPI:
         battery_router,
         quality_router,
         alerts_router,
+        acoustic_router,
         sensors_router,
         ambient_light_router,
         marine_water_router,

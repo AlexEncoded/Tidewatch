@@ -3913,7 +3913,7 @@ def test_ingestion_router_uses_scoped_http_contracts() -> None:
         for node in ast.walk(ingestion_router)
         if isinstance(node, ast.ImportFrom)
     }
-    assert "schemas.telemetry" in imported_modules
+    assert "schemas.ingestion" in imported_modules
     assert "models" not in imported_modules
     application_contexts = {
         node.module.split(".")[1]
@@ -3934,7 +3934,7 @@ def test_core_sensor_http_contracts_use_scoped_schema_modules() -> None:
         for node in ast.walk(sensor_router)
         if isinstance(node, ast.ImportFrom)
     }
-    assert "schemas.telemetry" in imported_modules
+    assert "schemas.sensors" in imported_modules
     assert "models" not in imported_modules
 
     ingestion_router = ast.parse(
@@ -5640,7 +5640,7 @@ def test_atmospheric_pressure_routes_use_injected_telemetry_gateway():
 
 
 def test_acoustic_altimeter_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "acoustic.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5679,7 +5679,7 @@ def test_acoustic_altimeter_routes_use_injected_telemetry_gateway():
 
 
 def test_underwater_acoustic_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "acoustic.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5818,6 +5818,7 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
     motion_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "motion.py").read_text(encoding="utf-8"))
     water_quality_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "water_quality.py").read_text(encoding="utf-8"))
     weather_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "weather.py").read_text(encoding="utf-8"))
+    acoustic_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "acoustic.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5851,6 +5852,11 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
     routes.update({
         node.name: node
         for node in weather_tree.body
+        if isinstance(node, ast.FunctionDef)
+    })
+    routes.update({
+        node.name: node
+        for node in acoustic_tree.body
         if isinstance(node, ast.FunctionDef)
     })
     read_route_names = (
@@ -5898,6 +5904,8 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
             "list_humidity",
             "list_air_temperature",
             "list_atmospheric_pressure",
+            "list_acoustic_altimeter",
+            "list_underwater_acoustic",
         }:
             expected_query = (
                 "query_sensor_readings"
@@ -5917,6 +5925,13 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
                     "list_chlorophyll_a",
                 }
                 else "_list_weather_readings"
+                if name in {
+                    "list_rainfall",
+                    "list_humidity",
+                    "list_air_temperature",
+                    "list_atmospheric_pressure",
+                }
+                else "_list_acoustic_readings"
             )
             assert expected_query in calls
         else:
