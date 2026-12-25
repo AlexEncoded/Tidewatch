@@ -1,8 +1,6 @@
 """Specialized sensor telemetry endpoints."""
 
-from collections.abc import Callable
 from datetime import datetime, timezone
-from typing import TypeVar
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
@@ -11,18 +9,10 @@ from ..sensor_dependencies import (
     get_sensor_health_check_gateway,
     get_sensor_health_metrics,
 )
-from ..telemetry_dependencies import get_telemetry_metrics
 from ....application.sensors.sensor_health_ports import (
     SensorHealthCheckGateway,
     SensorHealthMetrics,
     SensorHealthReader,
-)
-from ....application.shared.metrics import TelemetryMetrics
-from ....application.sensors.sensor_reading_queries import (
-    SensorChannel,
-    SensorReadingReader,
-    SensorReading,
-    list_sensor_readings as query_sensor_readings,
 )
 from ....application.sensors.sensor_health import (
     evaluate_and_persist_sensor_health_check,
@@ -31,24 +21,6 @@ from ....application.sensors.sensor_health import (
 )
 from ..schemas.sensors import SensorHealth, SensorHealthCheck
 router = APIRouter()
-ReadingT = TypeVar("ReadingT", bound=SensorReading)
-
-
-def _list_sensor_readings(
-    gateway: SensorReadingReader,
-    list_readings: Callable[[str, int, SensorChannel | None], list[ReadingT]],
-    buoy_id: str,
-    limit: int,
-    sensor_channel: SensorChannel,
-) -> list[ReadingT]:
-    readings = query_sensor_readings(
-        gateway, list_readings, buoy_id, limit, sensor_channel
-    )
-    if readings is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found"
-        )
-    return list(readings)
 
 
 @router.get("/api/v1/buoys/{buoy_id}/sensor-health/history", response_model=list[SensorHealthCheck], tags=["sensors"])

@@ -1,8 +1,5 @@
 """Rainfall and atmospheric telemetry endpoints."""
 
-from collections.abc import Callable, Sequence
-from typing import TypeVar, cast
-
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from ..sensor_dependencies import (
@@ -20,12 +17,6 @@ from ....application.sensors.atmospheric_pressure_ingestion import (
 )
 from ....application.sensors.humidity_ingestion import ingest_humidity_reading
 from ....application.sensors.rainfall_ingestion import ingest_rainfall_reading
-from ....application.sensors.sensor_reading_queries import (
-    SensorChannel,
-    SensorReading,
-    SensorReadingReader,
-    list_sensor_readings as query_sensor_readings,
-)
 from ....application.sensors.sensor_snapshot_factory import (
     build_air_temperature_snapshot,
     build_atmospheric_pressure_snapshot,
@@ -49,28 +40,9 @@ from ..schemas.telemetry import (
     RainfallReading,
     RainfallReadingCreate,
 )
+from .sensor_reading_http import list_sensor_readings_or_404
 
 router = APIRouter()
-ReadingT = TypeVar("ReadingT", bound=SensorReading)
-
-
-def _list_weather_readings(
-    gateway: SensorReadingReader,
-    list_readings: Callable[[str, int, SensorChannel | None], Sequence[ReadingT]],
-    buoy_id: str,
-    limit: int,
-    sensor_channel: str,
-) -> list[ReadingT]:
-    readings = query_sensor_readings(
-        gateway,
-        list_readings,
-        buoy_id,
-        limit,
-        cast(SensorChannel, sensor_channel),
-    )
-    if readings is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found")
-    return list(readings)
 
 
 @router.post(
@@ -103,7 +75,7 @@ def list_rainfall(
     sensor_channel: str = Query(default="A", pattern="^(A|B)$"),
     gateway: RainfallTelemetryGateway = Depends(get_rainfall_telemetry_gateway),
 ) -> list[RainfallReading]:
-    return _list_weather_readings(
+    return list_sensor_readings_or_404(
         gateway, gateway.list_rainfall, buoy_id, limit, sensor_channel
     )
 
@@ -138,7 +110,7 @@ def list_humidity(
     sensor_channel: str = Query(default="A", pattern="^(A|B)$"),
     gateway: HumidityTelemetryGateway = Depends(get_humidity_telemetry_gateway),
 ) -> list[HumidityReading]:
-    return _list_weather_readings(
+    return list_sensor_readings_or_404(
         gateway, gateway.list_humidity, buoy_id, limit, sensor_channel
     )
 
@@ -177,7 +149,7 @@ def list_air_temperature(
         get_air_temperature_telemetry_gateway
     ),
 ) -> list[AirTemperatureReading]:
-    return _list_weather_readings(
+    return list_sensor_readings_or_404(
         gateway, gateway.list_air_temperature, buoy_id, limit, sensor_channel
     )
 
@@ -216,6 +188,6 @@ def list_atmospheric_pressure(
         get_atmospheric_pressure_telemetry_gateway
     ),
 ) -> list[AtmosphericPressureReading]:
-    return _list_weather_readings(
+    return list_sensor_readings_or_404(
         gateway, gateway.list_atmospheric_pressure, buoy_id, limit, sensor_channel
     )

@@ -4125,7 +4125,9 @@ def test_http_routers_do_not_import_other_http_adapters() -> None:
     for source_file in (API_APP / "adapters" / "http" / "routers").glob("*.py"):
         tree = ast.parse(source_file.read_text(encoding="utf-8"))
         assert not any(
-            isinstance(node, ast.ImportFrom) and node.level == 1
+            isinstance(node, ast.ImportFrom)
+            and node.level == 1
+            and node.module != "sensor_reading_http"
             for node in ast.walk(tree)
         ), f"{source_file.name} must depend on application ports, not sibling routers"
 
@@ -4477,7 +4479,7 @@ def test_sensor_health_publication_uses_metrics_port() -> None:
     assert "labels" not in metric_calls
 
 
-def test_sensor_router_uses_shared_metrics_port_not_prometheus() -> None:
+def test_sensor_health_router_uses_its_application_metrics_port() -> None:
     tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
     imported_modules = {
         node.module
@@ -4486,7 +4488,7 @@ def test_sensor_router_uses_shared_metrics_port_not_prometheus() -> None:
     }
 
     assert "metrics" not in imported_modules
-    assert "application.shared.metrics" in imported_modules
+    assert "application.sensors.sensor_health_ports" in imported_modules
 
 
 def test_batch_ingestion_delegates_sensor_metrics_to_application_use_cases() -> None:
@@ -5907,33 +5909,7 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
             "list_acoustic_altimeter",
             "list_underwater_acoustic",
         }:
-            expected_query = (
-                "query_sensor_readings"
-                if name == "list_ambient_light"
-                else "_list_flow_readings"
-                if name in {"list_wind", "list_marine_current"}
-                else "_list_marine_water_readings"
-                if name in {"list_temperatures", "list_pressures", "list_salinity"}
-                else "_list_imu_readings"
-                if name == "list_imu"
-                else "_list_water_quality_readings"
-                if name in {
-                    "list_turbidity",
-                    "list_dissolved_oxygen",
-                    "list_ph",
-                    "list_conductivity",
-                    "list_chlorophyll_a",
-                }
-                else "_list_weather_readings"
-                if name in {
-                    "list_rainfall",
-                    "list_humidity",
-                    "list_air_temperature",
-                    "list_atmospheric_pressure",
-                }
-                else "_list_acoustic_readings"
-            )
-            assert expected_query in calls
+            assert "list_sensor_readings_or_404" in calls
         else:
             assert "_list_sensor_readings" in calls
         assert "buoy_exists" not in calls
