@@ -64,6 +64,7 @@ from ..adapters.http.routers.quality import router as quality_router
 from ..adapters.http.routers.sensors import router as sensors_router
 from ..adapters.http.routers.system import router as system_router
 from ..adapters.http.routers.water_quality import router as water_quality_router
+from ..adapters.http.routers.weather import router as weather_router
 from ..config.settings import configured_sensor_staleness_thresholds
 
 
@@ -173,6 +174,7 @@ def create_app() -> FastAPI:
         marine_water_router,
         motion_router,
         water_quality_router,
+        weather_router,
         maintenance_router,
         system_router,
     ):

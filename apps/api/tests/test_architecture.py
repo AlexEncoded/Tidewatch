@@ -5484,7 +5484,7 @@ def test_chlorophyll_a_routes_use_injected_telemetry_gateway():
 
 
 def test_rainfall_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "weather.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5523,7 +5523,7 @@ def test_rainfall_routes_use_injected_telemetry_gateway():
 
 
 def test_humidity_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "weather.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5562,7 +5562,7 @@ def test_humidity_routes_use_injected_telemetry_gateway():
 
 
 def test_air_temperature_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "weather.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5601,7 +5601,7 @@ def test_air_temperature_routes_use_injected_telemetry_gateway():
 
 
 def test_atmospheric_pressure_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "weather.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5817,6 +5817,7 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
     marine_water_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "marine_water.py").read_text(encoding="utf-8"))
     motion_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "motion.py").read_text(encoding="utf-8"))
     water_quality_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "water_quality.py").read_text(encoding="utf-8"))
+    weather_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "weather.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5845,6 +5846,11 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
     routes.update({
         node.name: node
         for node in water_quality_tree.body
+        if isinstance(node, ast.FunctionDef)
+    })
+    routes.update({
+        node.name: node
+        for node in weather_tree.body
         if isinstance(node, ast.FunctionDef)
     })
     read_route_names = (
@@ -5888,6 +5894,10 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
             "list_ph",
             "list_conductivity",
             "list_chlorophyll_a",
+            "list_rainfall",
+            "list_humidity",
+            "list_air_temperature",
+            "list_atmospheric_pressure",
         }:
             expected_query = (
                 "query_sensor_readings"
@@ -5899,6 +5909,14 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
                 else "_list_imu_readings"
                 if name == "list_imu"
                 else "_list_water_quality_readings"
+                if name in {
+                    "list_turbidity",
+                    "list_dissolved_oxygen",
+                    "list_ph",
+                    "list_conductivity",
+                    "list_chlorophyll_a",
+                }
+                else "_list_weather_readings"
             )
             assert expected_query in calls
         else:
