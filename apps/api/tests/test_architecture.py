@@ -5134,7 +5134,7 @@ def test_salinity_routes_use_injected_telemetry_gateway():
 
 
 def test_imu_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "motion.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5815,6 +5815,7 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
     ambient_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "ambient_light.py").read_text(encoding="utf-8"))
     flow_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "flow.py").read_text(encoding="utf-8"))
     marine_water_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "marine_water.py").read_text(encoding="utf-8"))
+    motion_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "motion.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5833,6 +5834,11 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
     routes.update({
         node.name: node
         for node in marine_water_tree.body
+        if isinstance(node, ast.FunctionDef)
+    })
+    routes.update({
+        node.name: node
+        for node in motion_tree.body
         if isinstance(node, ast.FunctionDef)
     })
     read_route_names = (
@@ -5870,6 +5876,7 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
             "list_temperatures",
             "list_pressures",
             "list_salinity",
+            "list_imu",
         }:
             expected_query = (
                 "query_sensor_readings"
@@ -5877,6 +5884,8 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
                 else "_list_flow_readings"
                 if name in {"list_wind", "list_marine_current"}
                 else "_list_marine_water_readings"
+                if name in {"list_temperatures", "list_pressures", "list_salinity"}
+                else "_list_imu_readings"
             )
             assert expected_query in calls
         else:

@@ -7,7 +7,6 @@ from typing import TypeVar
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 
 from ..sensor_dependencies import (
-    get_imu_telemetry_gateway,
     get_turbidity_telemetry_gateway,
     get_dissolved_oxygen_telemetry_gateway,
     get_ph_telemetry_gateway,
@@ -24,8 +23,6 @@ from ..sensor_dependencies import (
     get_sensor_health_metrics,
 )
 from ..telemetry_dependencies import get_telemetry_metrics
-from ....application.sensors.motion_ports import ImuTelemetryGateway
-from ....application.sensors.motion_ingestion import ingest_imu_reading
 from ....application.sensors.turbidity_ingestion import ingest_turbidity_reading
 from ....application.sensors.dissolved_oxygen_ingestion import ingest_dissolved_oxygen_reading
 from ....application.sensors.ph_ingestion import ingest_ph_reading
@@ -79,7 +76,6 @@ from ....application.sensors.sensor_snapshot_factory import (
     build_conductivity_snapshot,
     build_dissolved_oxygen_snapshot,
     build_humidity_snapshot,
-    build_imu_snapshot,
     build_ph_snapshot,
     build_rainfall_snapshot,
     build_turbidity_snapshot,
@@ -99,8 +95,6 @@ from ..schemas.telemetry import (
     ConductivityReadingCreate,
     DissolvedOxygenReading,
     DissolvedOxygenReadingCreate,
-    ImuReading,
-    ImuReadingCreate,
     HumidityReading,
     HumidityReadingCreate,
     PHReading,
@@ -146,32 +140,6 @@ def sensor_health_history(
         SensorHealthCheck.model_validate(check, from_attributes=True)
         for check in checks
     ]
-
-
-@router.post("/api/v1/buoys/{buoy_id}/imu", response_model=ImuReading, status_code=status.HTTP_201_CREATED, tags=["imu"])
-def record_imu(
-    buoy_id: str,
-    payload: ImuReadingCreate,
-    gateway: ImuTelemetryGateway = Depends(get_imu_telemetry_gateway),
-    metrics: TelemetryMetrics = Depends(get_telemetry_metrics),
-) -> ImuReading:
-    reading = build_imu_snapshot(buoy_id, payload.model_dump(), None)
-    saved_reading = ingest_imu_reading(gateway, metrics, reading)
-    if saved_reading is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found")
-    return saved_reading
-
-
-@router.get("/api/v1/buoys/{buoy_id}/imu", response_model=list[ImuReading], tags=["imu"])
-def list_imu(
-    buoy_id: str,
-    limit: int = Query(default=50, ge=1, le=500),
-    sensor_channel: str = Query(default="A", pattern="^(A|B)$"),
-    gateway: ImuTelemetryGateway = Depends(get_imu_telemetry_gateway),
-) -> list[ImuReading]:
-    return _list_sensor_readings(
-        gateway, gateway.list_imu, buoy_id, limit, sensor_channel
-    )
 
 
 @router.post("/api/v1/buoys/{buoy_id}/turbidity", response_model=TurbidityReading, status_code=status.HTTP_201_CREATED, tags=["turbidity"])

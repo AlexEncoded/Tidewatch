@@ -59,6 +59,7 @@ from ..adapters.http.routers.flow import router as flow_router
 from ..adapters.http.routers.ingestion import router as ingestion_router
 from ..adapters.http.routers.maintenance import router as maintenance_router
 from ..adapters.http.routers.marine_water import router as marine_water_router
+from ..adapters.http.routers.motion import router as motion_router
 from ..adapters.http.routers.quality import router as quality_router
 from ..adapters.http.routers.sensors import router as sensors_router
 from ..adapters.http.routers.system import router as system_router
@@ -169,6 +170,7 @@ def create_app() -> FastAPI:
         sensors_router,
         ambient_light_router,
         marine_water_router,
+        motion_router,
         maintenance_router,
         system_router,
     ):
