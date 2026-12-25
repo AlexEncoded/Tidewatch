@@ -51,6 +51,7 @@ from app.adapters.http.schemas.ingestion import TelemetryBatchCreate
 from app.adapters.http.schemas.fleet_summary import BuoySummary
 from app.application.telemetry.ingestion import TELEMETRY_FAMILIES
 from app.adapters.http.routers.alerts import router as alerts_router
+from app.adapters.http.routers.ambient_light import router as ambient_light_router
 from app.adapters.http.routers.analytics import router as analytics_router
 from app.adapters.http.routers.battery import router as battery_router
 from app.adapters.http.routers.buoys import router as buoys_router
@@ -536,6 +537,7 @@ def test_modularized_routes_are_owned_by_routers() -> None:
         route.path: route.endpoint.__module__
         for router in (
             alerts_router,
+            ambient_light_router,
             analytics_router,
             battery_router,
             buoys_router,
@@ -555,6 +557,9 @@ def test_modularized_routes_are_owned_by_routers() -> None:
     )
     assert all(
         route_modules[path].startswith("app.adapters.http.routers.") for path in modularized_paths
+    )
+    assert route_modules["/api/v1/buoys/{buoy_id}/ambient-light"] == (
+        "app.adapters.http.routers.ambient_light"
     )
 
 

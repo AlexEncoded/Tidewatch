@@ -11,7 +11,6 @@ from ..sensor_dependencies import (
     get_pressure_telemetry_gateway,
     get_salinity_telemetry_gateway,
     get_imu_telemetry_gateway,
-    get_ambient_light_telemetry_gateway,
     get_wind_telemetry_gateway,
     get_marine_current_telemetry_gateway,
     get_turbidity_telemetry_gateway,
@@ -30,8 +29,6 @@ from ..sensor_dependencies import (
     get_sensor_health_metrics,
 )
 from ..telemetry_dependencies import get_telemetry_metrics
-from ....application.sensors.ambient_light_ports import AmbientLightTelemetryGateway
-from ....application.sensors.ambient_light_ingestion import ingest_ambient_light_reading
 from ....application.sensors.motion_ports import ImuTelemetryGateway
 from ....application.sensors.motion_ingestion import ingest_imu_reading
 from ....application.sensors.temperature_ingestion import ingest_temperature_reading
@@ -93,7 +90,6 @@ from ....application.sensors.sensor_health import (
 from ....application.sensors.sensor_snapshot_factory import (
     build_acoustic_altimeter_snapshot,
     build_air_temperature_snapshot,
-    build_ambient_light_snapshot,
     build_atmospheric_pressure_snapshot,
     build_chlorophyll_a_snapshot,
     build_conductivity_snapshot,
@@ -116,8 +112,6 @@ from ..schemas.telemetry import (
     AcousticAltimeterReadingCreate,
     AirTemperatureReading,
     AirTemperatureReadingCreate,
-    AmbientLightReading,
-    AmbientLightReadingCreate,
     AtmosphericPressureReading,
     AtmosphericPressureReadingCreate,
     ChlorophyllAReading,
@@ -208,32 +202,6 @@ def list_wind(
 ) -> list[WindReading]:
     return _list_sensor_readings(
         gateway, gateway.list_wind, buoy_id, limit, sensor_channel
-    )
-
-
-@router.post("/api/v1/buoys/{buoy_id}/ambient-light", response_model=AmbientLightReading, status_code=status.HTTP_201_CREATED, tags=["ambient-light"])
-def record_ambient_light(
-    buoy_id: str,
-    payload: AmbientLightReadingCreate,
-    gateway: AmbientLightTelemetryGateway = Depends(get_ambient_light_telemetry_gateway),
-    metrics: TelemetryMetrics = Depends(get_telemetry_metrics),
-) -> AmbientLightReading:
-    reading = build_ambient_light_snapshot(buoy_id, payload.model_dump(), None)
-    saved_reading = ingest_ambient_light_reading(gateway, metrics, reading)
-    if saved_reading is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Buoy not found")
-    return saved_reading
-
-
-@router.get("/api/v1/buoys/{buoy_id}/ambient-light", response_model=list[AmbientLightReading], tags=["ambient-light"])
-def list_ambient_light(
-    buoy_id: str,
-    limit: int = Query(default=50, ge=1, le=500),
-    sensor_channel: str = Query(default="A", pattern="^(A|B)$"),
-    gateway: AmbientLightTelemetryGateway = Depends(get_ambient_light_telemetry_gateway),
-) -> list[AmbientLightReading]:
-    return _list_sensor_readings(
-        gateway, gateway.list_ambient_light, buoy_id, limit, sensor_channel
     )
 
 

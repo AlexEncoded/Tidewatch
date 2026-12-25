@@ -5172,7 +5172,7 @@ def test_imu_routes_use_injected_telemetry_gateway():
 
 
 def test_ambient_light_routes_use_injected_telemetry_gateway():
-    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "ambient_light.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
@@ -5812,11 +5812,17 @@ def test_sensor_health_check_route_uses_injected_gateway():
 
 def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application():
     tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "sensors.py").read_text(encoding="utf-8"))
+    ambient_tree = ast.parse((API_APP / "adapters" / "http" / "routers" / "ambient_light.py").read_text(encoding="utf-8"))
     routes = {
         node.name: node
         for node in tree.body
         if isinstance(node, ast.FunctionDef)
     }
+    routes.update({
+        node.name: node
+        for node in ambient_tree.body
+        if isinstance(node, ast.FunctionDef)
+    })
     read_route_names = (
         "list_wind",
         "list_ambient_light",
@@ -5845,7 +5851,10 @@ def test_sensor_read_routes_delegate_buoy_validation_and_queries_to_application(
             for child in ast.walk(route)
             if isinstance(child, ast.Call) and isinstance(child.func, ast.Name)
         }
-        assert "_list_sensor_readings" in calls
+        if name == "list_ambient_light":
+            assert "query_sensor_readings" in calls
+        else:
+            assert "_list_sensor_readings" in calls
         assert "buoy_exists" not in calls
 
 
