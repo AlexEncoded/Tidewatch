@@ -12,8 +12,10 @@ from ...application.analytics.ports import (
 from ..postgres.sensors.battery_repository import BatteryRepository
 from ..postgres.sensors.pressure_repository import PressureRepository
 from ..postgres.sensors.temperature_repository import TemperatureRepository
+from ..postgres.fleet.buoy_location_repository import BuoyLocationRepository
 from ..postgres.fleet.buoy_registry_repository import BuoyRegistryRepository
 from ..postgres.fleet.device_repository import DeviceRepository
+from ..postgres.sensors.imu_repository import ImuRepository
 from ..postgres.analytics.wave_analysis import WaveAnalysisRepository
 from ..postgres.shared.database import get_db
 from ..prometheus.wave_analysis import PrometheusWaveAnalysisMetrics
@@ -39,7 +41,12 @@ def get_wave_analysis_reader(
     db: Session = Depends(get_db),
 ) -> WaveAnalysisReader:
     """Compose wave analysis from focused IMU and location adapters."""
-    return WaveAnalysisRepository(db, BuoyRegistryRepository(db))
+    buoy_activity = BuoyRegistryRepository(db)
+    return WaveAnalysisRepository(
+        ImuRepository(db, buoy_activity),
+        BuoyLocationRepository(db),
+        buoy_activity,
+    )
 
 
 def get_wave_analysis_metrics() -> WaveAnalysisMetrics:

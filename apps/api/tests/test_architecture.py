@@ -348,6 +348,16 @@ def test_telemetry_ingestion_adapter_depends_on_ports_not_other_adapters() -> No
     )
 
 
+def test_wave_analysis_adapter_depends_on_ports_not_other_adapters() -> None:
+    modules = imported_modules(
+        API_APP / "adapters" / "postgres" / "analytics" / "wave_analysis.py"
+    )
+
+    assert not any(
+        module.startswith("app.adapters.postgres.") for module in modules
+    )
+
+
 def test_legacy_models_facade_module_is_removed() -> None:
     assert not (API_APP / "models.py").exists()
 
@@ -2034,8 +2044,10 @@ def test_buoy_location_updates_use_the_location_adapter() -> None:
     assert isinstance(wave_reader, WaveAnalysisRepository)
     assert callable(wave_reader.list_imu)
     assert callable(wave_reader.list_locations)
-    assert wave_reader.locations.db is session
-    assert wave_reader.imu.db is session
+    assert isinstance(wave_reader.location_reader, BuoyLocationRepository)
+    assert isinstance(wave_reader.imu_reader, ImuRepository)
+    assert wave_reader.location_reader.db is session
+    assert wave_reader.imu_reader.db is session
 
 
 def test_temperature_alert_ports_use_the_composed_alert_adapter() -> None:

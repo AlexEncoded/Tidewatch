@@ -54,6 +54,18 @@ class ImuWaveReading(Protocol):
     quality: ReadingQuality
 
 
+class ImuWaveTelemetryReader(Protocol):
+    """Read IMU samples required by wave analysis."""
+
+    def list_imu(
+        self,
+        buoy_id: str,
+        limit: int,
+        sensor_channel: SensorChannel | None = "A",
+    ) -> Sequence[ImuWaveReading]:
+        ...
+
+
 class PressureAnalysisReader(Protocol):
     """Read pressure telemetry required by sea-state analysis."""
 
