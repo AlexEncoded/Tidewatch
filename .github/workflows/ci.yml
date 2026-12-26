@@ -180,7 +180,7 @@ jobs:
       PGPASSWORD: tidewatch
     services:
       postgres:
-        image: public.ecr.aws/docker/library/postgres:16-alpine
+        image: postgres:16-alpine
         env:
           POSTGRES_DB: tidewatch
           POSTGRES_USER: tidewatch
