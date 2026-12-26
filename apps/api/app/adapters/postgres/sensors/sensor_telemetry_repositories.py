@@ -2,6 +2,7 @@
 
 from sqlalchemy.orm import Session
 
+from ....application.shared.buoy_activity_ports import BuoyActivityTracker
 from .temperature_repository import TemperatureRepository
 from .pressure_repository import PressureRepository
 from .salinity_repository import SalinityRepository
@@ -25,8 +26,8 @@ from .underwater_acoustic_repository import UnderwaterAcousticRepository
 class SensorTelemetryRepositories:
     """Provide the focused sensor adapters used by composite gateways."""
 
-    def __init__(self, db: Session) -> None:
-        self.temperature = TemperatureRepository(db)
+    def __init__(self, db: Session, buoy_activity: BuoyActivityTracker) -> None:
+        self.temperature = TemperatureRepository(db, buoy_activity)
         self.pressure = PressureRepository(db)
         self.salinity = SalinityRepository(db)
         self.imu = ImuRepository(db)

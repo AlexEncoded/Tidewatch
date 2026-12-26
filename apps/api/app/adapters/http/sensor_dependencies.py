@@ -34,6 +34,7 @@ from ...application.sensors.water_quality_ports import (
     TurbidityTelemetryGateway,
 )
 from ..postgres.shared.database import get_db
+from ..postgres.fleet.buoy_registry_repository import BuoyRegistryRepository
 from ..postgres.sensors.temperature_repository import TemperatureRepository
 from ..postgres.sensors.pressure_repository import PressureRepository
 from ..postgres.sensors.salinity_repository import SalinityRepository
@@ -94,7 +95,7 @@ def get_temperature_telemetry_gateway(
     db: Session = Depends(get_db),
 ) -> TemperatureTelemetryGateway:
     """Compose temperature telemetry reads and writes with its SQL adapter."""
-    return TemperatureRepository(db)
+    return TemperatureRepository(db, BuoyRegistryRepository(db))
 
 
 def get_pressure_telemetry_gateway(

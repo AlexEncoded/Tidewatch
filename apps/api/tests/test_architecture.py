@@ -1008,6 +1008,27 @@ def test_sensor_adapters_delegate_buoy_heartbeat_to_fleet_repository() -> None:
         assert "mark_buoy_seen_by_id" in called_attributes
 
 
+def test_temperature_adapter_uses_application_buoy_activity_port() -> None:
+    source = (
+        API_APP / "adapters" / "postgres" / "sensors" / "temperature_repository.py"
+    ).read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    imports = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module is not None
+    ]
+
+    assert any(
+        node.module == "application.shared.buoy_activity_ports" and node.level == 4
+        for node in imports
+    )
+    assert not any(
+        node.module == "fleet.buoy_registry_repository" and node.level == 2
+        for node in imports
+    )
+
+
 def test_weather_postgres_adapters_are_grouped_under_the_adapter_package() -> None:
     modules = (
         "rainfall_repository.py",
@@ -3593,7 +3614,7 @@ def test_sensor_family_catalog_matches_postgres_ingestion_registry() -> None:
     assert set(_SENSOR_SNAPSHOT_TYPES) == set(VALID_SENSOR_FAMILIES)
     assert set(_SENSOR_WRITERS) == set(VALID_SENSOR_FAMILIES)
     assert _SNAPSHOT_TYPES == _SENSOR_SNAPSHOT_TYPES
-    repositories = SensorTelemetryRepositories(db=object())
+    repositories = SensorTelemetryRepositories(db=object(), buoy_activity=object())
     for family, (repository_name, writer_name) in _SENSOR_WRITERS.items():
         assert repository_name == family
         assert writer_name == f"add_{family}"

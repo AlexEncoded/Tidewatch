@@ -82,8 +82,8 @@ class TelemetryIngestionRepository:
 
     def __init__(self, db: Session) -> None:
         self.db = db
-        self.sensors = SensorTelemetryRepositories(db)
         self.registry = BuoyRegistryRepository(db)
+        self.sensors = SensorTelemetryRepositories(db, self.registry)
         self.locations = BuoyLocationRepository(db)
         self.battery = BatteryRepository(db)
 

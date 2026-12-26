@@ -12,6 +12,7 @@ from ...application.analytics.ports import (
 from ..postgres.sensors.battery_repository import BatteryRepository
 from ..postgres.sensors.pressure_repository import PressureRepository
 from ..postgres.sensors.temperature_repository import TemperatureRepository
+from ..postgres.fleet.buoy_registry_repository import BuoyRegistryRepository
 from ..postgres.analytics.wave_analysis import WaveAnalysisRepository
 from ..postgres.shared.database import get_db
 from ..prometheus.wave_analysis import PrometheusWaveAnalysisMetrics
@@ -47,4 +48,4 @@ def get_temperature_analysis_reader(
     db: Session = Depends(get_db),
 ) -> TemperatureAnalysisReader:
     """Compose temperature analysis with its SQL telemetry adapter."""
-    return TemperatureRepository(db)
+    return TemperatureRepository(db, BuoyRegistryRepository(db))

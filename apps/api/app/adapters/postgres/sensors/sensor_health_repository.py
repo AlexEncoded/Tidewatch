@@ -39,7 +39,7 @@ class SensorHealthRepository(SensorHealthCheckGateway):
 
     def __init__(self, db: Session) -> None:
         self.registry = BuoyRegistryRepository(db)
-        self.sensors = SensorTelemetryRepositories(db)
+        self.sensors = SensorTelemetryRepositories(db, self.registry)
         self.db = db
 
     def buoy_exists(self, buoy_id: str) -> bool:

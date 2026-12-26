@@ -16,6 +16,7 @@ from ....domain.maintenance.temperature_alert import (
 from .alert_entities import TemperatureAlertEntity
 from ..fleet.entities import BuoyEntity
 from ..sensors.temperature_repository import TemperatureRepository
+from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ....domain.shared.device import SensorChannel
 
 
@@ -24,7 +25,7 @@ class TemperatureAlertRepository(TemperatureAlertStore):
 
     def __init__(self, db: Session) -> None:
         self.db = db
-        self.telemetry = TemperatureRepository(db)
+        self.telemetry = TemperatureRepository(db, BuoyRegistryRepository(db))
 
     def list_temperatures(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"

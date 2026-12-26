@@ -31,7 +31,7 @@ class BuoySummaryRepository:
     def __init__(self, db: Session) -> None:
         self.db = db
         self.registry = BuoyRegistryRepository(db)
-        self.temperature = TemperatureRepository(db)
+        self.temperature = TemperatureRepository(db, self.registry)
         self.pressure = PressureRepository(db)
         self.salinity = SalinityRepository(db)
         self.imu = ImuRepository(db)
