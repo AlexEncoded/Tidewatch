@@ -29,7 +29,7 @@ class SensorTelemetryRepositories:
     def __init__(self, db: Session, buoy_activity: BuoyActivityTracker) -> None:
         self.temperature = TemperatureRepository(db, buoy_activity)
         self.pressure = PressureRepository(db, buoy_activity)
-        self.salinity = SalinityRepository(db)
+        self.salinity = SalinityRepository(db, buoy_activity)
         self.imu = ImuRepository(db)
         self.ambient_light = AmbientLightRepository(db)
         self.wind = WindRepository(db)
