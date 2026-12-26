@@ -160,6 +160,21 @@ def test_manifest_verifier_rejects_boolean_evaluation_sample_count(
         _verify(manifest_path, monkeypatch)
 
 
+def test_manifest_verifier_rejects_rmse_below_mae(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+    report_path = manifest_path.parent / "temperature-evaluation.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    report["metrics"]["validation"]["persistence"]["mae_celsius"] = 5.0
+    report["metrics"]["validation"]["persistence"]["rmse_celsius"] = 1.0
+    _write_report_with_matching_hashes(manifest_path, manifest, report)
+
+    with pytest.raises(ValueError, match="RMSE is below MAE"):
+        _verify(manifest_path, monkeypatch)
+
+
 def test_manifest_verifier_cli_accepts_manifest(
     tmp_path: Path, monkeypatch, capsys
 ) -> None:

@@ -43,6 +43,12 @@ def _validate_metric_summary(value: object, label: str) -> int:
                 or metric < 0
             ):
                 raise ValueError(f"{label} {predictor} {field} is invalid")
+        mae = metrics["mae_celsius"]
+        rmse = metrics["rmse_celsius"]
+        if rmse < mae and not math.isclose(
+            rmse, mae, rel_tol=1e-12, abs_tol=1e-12
+        ):
+            raise ValueError(f"{label} {predictor} RMSE is below MAE")
     return samples
 
 
