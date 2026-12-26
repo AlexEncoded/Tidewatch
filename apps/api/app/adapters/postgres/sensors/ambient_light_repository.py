@@ -3,7 +3,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..fleet.buoy_registry_repository import BuoyRegistryRepository
+from ....application.shared.buoy_activity_ports import BuoyActivityTracker
 from ....domain.sensors.ambient_light import AmbientLightTelemetrySnapshot
 from ....domain.shared.device import SensorChannel
 from .entities import AmbientLightReadingEntity
@@ -12,12 +12,12 @@ from .entities import AmbientLightReadingEntity
 class AmbientLightRepository:
     """Persist illuminance samples and refresh their buoy heartbeat."""
 
-    def __init__(self, db: Session) -> None:
+    def __init__(self, db: Session, buoy_activity: BuoyActivityTracker) -> None:
         self.db = db
-        self.registry = BuoyRegistryRepository(db)
+        self.buoy_activity = buoy_activity
 
     def buoy_exists(self, buoy_id: str) -> bool:
-        return self.registry.buoy_exists(buoy_id)
+        return self.buoy_activity.buoy_exists(buoy_id)
 
     def add_ambient_light(
         self, reading: AmbientLightTelemetrySnapshot
@@ -35,7 +35,7 @@ class AmbientLightRepository:
         self.db.add(entity)
         self.db.commit()
         self.db.refresh(entity)
-        self.registry.mark_buoy_seen_by_id(reading.buoy_id, reading.measured_at)
+        self.buoy_activity.mark_buoy_seen_by_id(reading.buoy_id, reading.measured_at)
         return AmbientLightTelemetrySnapshot(
             buoy_id=entity.buoy_id,
             illuminance_lux=entity.illuminance_lux,

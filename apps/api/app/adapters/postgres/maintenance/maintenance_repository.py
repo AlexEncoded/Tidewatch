@@ -38,11 +38,11 @@ class MaintenanceRepository(MaintenanceReader):
     """Compose telemetry, fleet and device reads for maintenance evaluation."""
 
     def __init__(self, db: Session) -> None:
-        self.sensor_health = SensorHealthRepository(db)
+        self.registry = BuoyRegistryRepository(db)
+        self.sensor_health = SensorHealthRepository(db, self.registry)
         self.locations = BuoyLocationRepository(db)
         self.battery = BatteryRepository(db)
         self.devices = self.battery.devices
-        self.registry = BuoyRegistryRepository(db)
 
     def buoy_exists(self, buoy_id: str) -> bool:
         return self.registry.buoy_exists(buoy_id)

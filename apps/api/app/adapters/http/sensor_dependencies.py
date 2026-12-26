@@ -64,7 +64,7 @@ def get_sensor_health_reader(
     db: Session = Depends(get_db),
 ) -> SensorHealthReader:
     """Compose redundant sensor-health queries with the SQL adapter."""
-    return SensorHealthRepository(db)
+    return SensorHealthRepository(db, BuoyRegistryRepository(db))
 
 
 def get_sensor_health_metrics() -> SensorHealthMetrics:
@@ -76,7 +76,7 @@ def get_sensor_health_check_gateway(
     db: Session = Depends(get_db),
 ) -> SensorHealthCheckGateway:
     """Compose sensor-health evaluation and persistence with the SQL adapter."""
-    return SensorHealthRepository(db)
+    return SensorHealthRepository(db, BuoyRegistryRepository(db))
 
 
 def get_battery_telemetry_reader(
@@ -123,7 +123,7 @@ def get_ambient_light_telemetry_gateway(
     db: Session = Depends(get_db),
 ) -> AmbientLightTelemetryGateway:
     """Compose ambient-light reads and writes with their SQL adapter."""
-    return AmbientLightRepository(db)
+    return AmbientLightRepository(db, BuoyRegistryRepository(db))
 
 
 def get_wind_telemetry_gateway(

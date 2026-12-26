@@ -31,7 +31,7 @@ class SensorTelemetryRepositories:
         self.pressure = PressureRepository(db, buoy_activity)
         self.salinity = SalinityRepository(db, buoy_activity)
         self.imu = ImuRepository(db, buoy_activity)
-        self.ambient_light = AmbientLightRepository(db)
+        self.ambient_light = AmbientLightRepository(db, buoy_activity)
         self.wind = WindRepository(db, buoy_activity)
         self.marine_current = MarineCurrentRepository(db, buoy_activity)
         self.turbidity = TurbidityRepository(db, buoy_activity)

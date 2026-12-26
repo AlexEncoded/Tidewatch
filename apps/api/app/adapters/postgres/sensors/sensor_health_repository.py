@@ -3,8 +3,8 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ....application.shared.buoy_activity_ports import BuoyActivityTracker
 from ....application.sensors.sensor_health_ports import SensorHealthCheckGateway
-from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ....domain.sensors.sensor_health import (
     SensorHealthCheckSnapshot,
     SensorHealthSnapshot,
@@ -37,13 +37,13 @@ from ....domain.shared.device import SensorChannel
 class SensorHealthRepository(SensorHealthCheckGateway):
     """Read sensor histories and persist redundant-health evaluations."""
 
-    def __init__(self, db: Session) -> None:
-        self.registry = BuoyRegistryRepository(db)
-        self.sensors = SensorTelemetryRepositories(db, self.registry)
+    def __init__(self, db: Session, buoy_activity: BuoyActivityTracker) -> None:
+        self.buoy_activity = buoy_activity
+        self.sensors = SensorTelemetryRepositories(db, self.buoy_activity)
         self.db = db
 
     def buoy_exists(self, buoy_id: str) -> bool:
-        return self.registry.buoy_exists(buoy_id)
+        return self.buoy_activity.buoy_exists(buoy_id)
 
     def list_sensor_health_checks(
         self, buoy_id: str, limit: int

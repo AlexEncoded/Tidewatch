@@ -994,12 +994,7 @@ def test_sensor_adapters_delegate_buoy_heartbeat_to_fleet_repository() -> None:
         "imu_repository.py",
         "acoustic_altimeter_repository.py",
         "underwater_acoustic_repository.py",
-        "imu_repository.py",
         "ambient_light_repository.py",
-        "wind_repository.py",
-        "marine_current_repository.py",
-        "acoustic_altimeter_repository.py",
-        "underwater_acoustic_repository.py",
         "battery_repository.py",
     ):
         adapter_directory = API_APP / "adapters" / "postgres" / "sensors"
@@ -1013,7 +1008,7 @@ def test_sensor_adapters_delegate_buoy_heartbeat_to_fleet_repository() -> None:
         assert "mark_buoy_seen_by_id" in called_attributes
 
 
-def test_water_sensor_adapters_use_application_buoy_activity_port() -> None:
+def test_sensor_adapters_use_application_buoy_activity_port() -> None:
     for module_name in (
         "temperature_repository.py",
         "pressure_repository.py",
@@ -1027,6 +1022,13 @@ def test_water_sensor_adapters_use_application_buoy_activity_port() -> None:
         "humidity_repository.py",
         "air_temperature_repository.py",
         "atmospheric_pressure_repository.py",
+        "wind_repository.py",
+        "marine_current_repository.py",
+        "imu_repository.py",
+        "acoustic_altimeter_repository.py",
+        "underwater_acoustic_repository.py",
+        "ambient_light_repository.py",
+        "sensor_health_repository.py",
     ):
         source = (
             API_APP / "adapters" / "postgres" / "sensors" / module_name
