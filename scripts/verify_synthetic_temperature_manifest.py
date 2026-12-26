@@ -4,6 +4,7 @@ import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 import re
 from collections.abc import Sequence
 from pathlib import Path
@@ -150,6 +151,29 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
     manifest_model_artifact = manifest.get("model_artifact")
     if not isinstance(report_model, dict) or not isinstance(report_model_artifact, dict):
         raise ValueError("report is missing model artifact metadata")
+    expected_model_fields = {
+        "version",
+        "algorithm",
+        "feature",
+        "training_samples",
+        "intercept_celsius",
+        "slope",
+    }
+    if set(report_model) != expected_model_fields:
+        raise ValueError("report model fields are invalid")
+    if (
+        report_model["version"] != "linear-last-value-ols-v1"
+        or report_model["algorithm"] != "ordinary_least_squares_one_lag"
+        or report_model["feature"] != "last_input_temperature_celsius"
+    ):
+        raise ValueError("report model definition is unsupported")
+    training_samples = report_model["training_samples"]
+    if type(training_samples) is not int or training_samples < 1:
+        raise ValueError("report model training sample count is invalid")
+    for field in ("intercept_celsius", "slope"):
+        value = report_model[field]
+        if type(value) not in (int, float) or not math.isfinite(value):
+            raise ValueError(f"report model {field} is invalid")
     if report_model_artifact.get("format") != "tidewatch-linear-model-json-v1":
         raise ValueError("report model artifact format is unsupported")
     calculated_model_hash = canonical_json_sha256(report_model)

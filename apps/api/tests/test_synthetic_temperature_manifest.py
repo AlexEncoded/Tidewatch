@@ -37,6 +37,28 @@ def _verify(manifest_path: Path, monkeypatch):
     return verify(manifest_path)
 
 
+def _write_report_with_matching_hashes(
+    manifest_path: Path, manifest: dict[str, object], report: dict[str, object]
+) -> None:
+    report_path = manifest_path.parent / "temperature-evaluation.json"
+    model = report["model"]
+    assert isinstance(model, dict)
+    model_hash = hashlib.sha256(
+        json.dumps(model, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    model_artifact = report["model_artifact"]
+    assert isinstance(model_artifact, dict)
+    model_artifact["sha256"] = model_hash
+    manifest["model_artifact"] = model_artifact
+    report_path.write_text(json.dumps(report), encoding="utf-8")
+    artifacts = manifest["artifacts"]
+    assert isinstance(artifacts, dict)
+    report_artifact = artifacts["report"]
+    assert isinstance(report_artifact, dict)
+    report_artifact["sha256"] = hashlib.sha256(report_path.read_bytes()).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+
 def test_manifest_verifier_accepts_reproducible_artifacts(
     tmp_path: Path, monkeypatch
 ) -> None:
@@ -76,6 +98,34 @@ def test_manifest_verifier_rejects_boolean_report_schema_version(
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
     with pytest.raises(ValueError, match="report schema version is invalid"):
+        _verify(manifest_path, monkeypatch)
+
+
+def test_manifest_verifier_rejects_boolean_model_training_sample_count(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+    report_path = manifest_path.parent / "temperature-evaluation.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    report["model"]["training_samples"] = True
+    _write_report_with_matching_hashes(manifest_path, manifest, report)
+
+    with pytest.raises(ValueError, match="training sample count is invalid"):
+        _verify(manifest_path, monkeypatch)
+
+
+def test_manifest_verifier_rejects_non_finite_model_coefficients(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+    report_path = manifest_path.parent / "temperature-evaluation.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    report["model"]["slope"] = float("nan")
+    _write_report_with_matching_hashes(manifest_path, manifest, report)
+
+    with pytest.raises(ValueError, match="report model slope is invalid"):
         _verify(manifest_path, monkeypatch)
 
 
