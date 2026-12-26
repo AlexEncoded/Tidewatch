@@ -1008,67 +1008,35 @@ def test_sensor_adapters_delegate_buoy_heartbeat_to_fleet_repository() -> None:
         assert "mark_buoy_seen_by_id" in called_attributes
 
 
-def test_temperature_adapter_uses_application_buoy_activity_port() -> None:
-    source = (
-        API_APP / "adapters" / "postgres" / "sensors" / "temperature_repository.py"
-    ).read_text(encoding="utf-8")
-    tree = ast.parse(source)
-    imports = [
-        node
-        for node in ast.walk(tree)
-        if isinstance(node, ast.ImportFrom) and node.module is not None
-    ]
+def test_water_sensor_adapters_use_application_buoy_activity_port() -> None:
+    for module_name in (
+        "temperature_repository.py",
+        "pressure_repository.py",
+        "salinity_repository.py",
+        "turbidity_repository.py",
+        "dissolved_oxygen_repository.py",
+        "ph_repository.py",
+        "conductivity_repository.py",
+        "chlorophyll_a_repository.py",
+    ):
+        source = (
+            API_APP / "adapters" / "postgres" / "sensors" / module_name
+        ).read_text(encoding="utf-8")
+        tree = ast.parse(source)
+        imports = [
+            node
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom) and node.module is not None
+        ]
 
-    assert any(
-        node.module == "application.shared.buoy_activity_ports" and node.level == 4
-        for node in imports
-    )
-    assert not any(
-        node.module == "fleet.buoy_registry_repository" and node.level == 2
-        for node in imports
-    )
-
-
-def test_pressure_adapter_uses_application_buoy_activity_port() -> None:
-    source = (
-        API_APP / "adapters" / "postgres" / "sensors" / "pressure_repository.py"
-    ).read_text(encoding="utf-8")
-    tree = ast.parse(source)
-    imports = [
-        node
-        for node in ast.walk(tree)
-        if isinstance(node, ast.ImportFrom) and node.module is not None
-    ]
-
-    assert any(
-        node.module == "application.shared.buoy_activity_ports" and node.level == 4
-        for node in imports
-    )
-    assert not any(
-        node.module == "fleet.buoy_registry_repository" and node.level == 2
-        for node in imports
-    )
-
-
-def test_salinity_adapter_uses_application_buoy_activity_port() -> None:
-    source = (
-        API_APP / "adapters" / "postgres" / "sensors" / "salinity_repository.py"
-    ).read_text(encoding="utf-8")
-    tree = ast.parse(source)
-    imports = [
-        node
-        for node in ast.walk(tree)
-        if isinstance(node, ast.ImportFrom) and node.module is not None
-    ]
-
-    assert any(
-        node.module == "application.shared.buoy_activity_ports" and node.level == 4
-        for node in imports
-    )
-    assert not any(
-        node.module == "fleet.buoy_registry_repository" and node.level == 2
-        for node in imports
-    )
+        assert any(
+            node.module == "application.shared.buoy_activity_ports" and node.level == 4
+            for node in imports
+        ), module_name
+        assert not any(
+            node.module == "fleet.buoy_registry_repository" and node.level == 2
+            for node in imports
+        ), module_name
 
 
 def test_weather_postgres_adapters_are_grouped_under_the_adapter_package() -> None:

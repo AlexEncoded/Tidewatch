@@ -144,35 +144,35 @@ def get_turbidity_telemetry_gateway(
     db: Session = Depends(get_db),
 ) -> TurbidityTelemetryGateway:
     """Compose turbidity telemetry operations with its SQL adapter."""
-    return TurbidityRepository(db)
+    return TurbidityRepository(db, BuoyRegistryRepository(db))
 
 
 def get_dissolved_oxygen_telemetry_gateway(
     db: Session = Depends(get_db),
 ) -> DissolvedOxygenTelemetryGateway:
     """Compose dissolved-oxygen telemetry operations with its SQL adapter."""
-    return DissolvedOxygenRepository(db)
+    return DissolvedOxygenRepository(db, BuoyRegistryRepository(db))
 
 
 def get_ph_telemetry_gateway(
     db: Session = Depends(get_db),
 ) -> PHTelemetryGateway:
     """Compose pH telemetry operations with their SQL adapter."""
-    return PHRepository(db)
+    return PHRepository(db, BuoyRegistryRepository(db))
 
 
 def get_conductivity_telemetry_gateway(
     db: Session = Depends(get_db),
 ) -> ConductivityTelemetryGateway:
     """Compose conductivity telemetry operations with the SQL adapter."""
-    return ConductivityRepository(db)
+    return ConductivityRepository(db, BuoyRegistryRepository(db))
 
 
 def get_chlorophyll_a_telemetry_gateway(
     db: Session = Depends(get_db),
 ) -> ChlorophyllATelemetryGateway:
     """Compose chlorophyll-a telemetry operations with the SQL adapter."""
-    return ChlorophyllARepository(db)
+    return ChlorophyllARepository(db, BuoyRegistryRepository(db))
 
 
 def get_rainfall_telemetry_gateway(
