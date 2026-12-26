@@ -590,9 +590,7 @@ def test_telemetry_gateway_dispatches_and_checks_snapshot_family() -> None:
         },
         None,
     )
-    repository.sensors = SimpleNamespace(
-        temperature=SimpleNamespace(add_temperature=lambda reading: reading)
-    )
+    repository.sensors = SimpleNamespace(add_sensor_reading=lambda family, reading: reading)
 
     assert repository.add_sensor_reading("temperature", temperature) is temperature
 

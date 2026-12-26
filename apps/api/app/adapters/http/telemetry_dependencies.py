@@ -10,8 +10,8 @@ from ...application.telemetry.ports import (
     TelemetryIngestionGateway,
 )
 from ...application.shared.metrics import TelemetryMetrics
+from ...composition.telemetry import compose_telemetry_ingestion_gateway
 from ..postgres.shared.database import get_db
-from ..postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepository
 from ..postgres.telemetry.telemetry_jobs import TelemetryIngestionJobRepository
 from ..postgres.telemetry.telemetry_unit_of_work import SQLAlchemyTelemetryBatchUnitOfWork
 from ..prometheus.telemetry_metrics import PrometheusTelemetryMetrics
@@ -27,7 +27,7 @@ def get_telemetry_ingestion_gateway(
     db: Session = Depends(get_db),
 ) -> TelemetryIngestionGateway:
     """Compose batch telemetry writes with the SQL repository adapter."""
-    return TelemetryIngestionRepository(db)
+    return compose_telemetry_ingestion_gateway(db)
 
 
 def get_telemetry_batch_unit_of_work(

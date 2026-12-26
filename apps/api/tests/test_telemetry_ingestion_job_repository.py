@@ -13,7 +13,7 @@ from app.adapters.postgres.fleet.entities import BuoyEntity, DeviceEntity
 from app.adapters.postgres.sensors.entities import TemperatureReadingEntity
 from app.adapters.postgres.telemetry.telemetry_unit_of_work import SQLAlchemyTelemetryBatchUnitOfWork
 from app.adapters.postgres.telemetry.telemetry_jobs import TelemetryIngestionJobRepository
-from app.adapters.postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepository
+from app.composition.telemetry import compose_telemetry_ingestion_gateway
 from app.adapters.postgres.telemetry.telemetry_entities import TelemetryIngestionJobEntity
 from app.adapters.prometheus.telemetry_metrics import PrometheusTelemetryMetrics
 from app.application.telemetry.ports import TelemetryQueueMetricsUnavailable
@@ -51,7 +51,7 @@ def process_next_job(job_repository, metrics=None):
     db = job_repository.db
     return process_next_telemetry_job(
         job_repository,
-        gateway=TelemetryIngestionRepository(db),
+        gateway=compose_telemetry_ingestion_gateway(db),
         unit_of_work=SQLAlchemyTelemetryBatchUnitOfWork(db),
         metrics=metrics or PrometheusTelemetryMetrics(),
         snapshot_factory=DomainSensorTelemetrySnapshotFactory(),

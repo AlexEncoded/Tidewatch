@@ -2,9 +2,12 @@
 
 from datetime import datetime
 
-from sqlalchemy.orm import Session
-
-from ..fleet.buoy_location_repository import BuoyLocationRepository
+from ....application.shared.buoy_activity_ports import BuoyActivityTracker
+from ....application.shared.sensor_telemetry_ports import SensorTelemetryStore
+from ....application.telemetry.ports import (
+    TelemetryBatteryStore,
+    TelemetryLocationStore,
+)
 from ....domain.sensors.pressure import PressureTelemetrySnapshot
 from ....domain.sensors.temperature import TemperatureTelemetrySnapshot
 from ....domain.shared.battery import BatteryTelemetrySnapshot
@@ -30,10 +33,6 @@ from ....domain.shared.device import DeviceSnapshot
 from ....domain.shared.buoy import BuoySnapshot
 from ....domain.shared.sensor_family import SensorFamily
 from ....domain.shared.sensor_telemetry import SensorTelemetrySnapshot
-from ..sensors.sensor_telemetry_repositories import SensorTelemetryRepositories
-from ..sensors.battery_repository import BatteryRepository
-from ..fleet.buoy_registry_repository import BuoyRegistryRepository
-from ..fleet.device_repository import DeviceRepository
 from ....domain.shared.device import SensorChannel
 
 _SENSOR_SNAPSHOT_TYPES = {
@@ -56,40 +55,23 @@ _SENSOR_SNAPSHOT_TYPES = {
     "acoustic_altimeter": AcousticAltimeterTelemetrySnapshot,
     "underwater_acoustic": UnderwaterAcousticTelemetrySnapshot,
 }
-_SENSOR_WRITERS = {
-    "temperature": ("temperature", "add_temperature"),
-    "pressure": ("pressure", "add_pressure"),
-    "salinity": ("salinity", "add_salinity"),
-    "imu": ("imu", "add_imu"),
-    "ambient_light": ("ambient_light", "add_ambient_light"),
-    "wind": ("wind", "add_wind"),
-    "marine_current": ("marine_current", "add_marine_current"),
-    "turbidity": ("turbidity", "add_turbidity"),
-    "dissolved_oxygen": ("dissolved_oxygen", "add_dissolved_oxygen"),
-    "ph": ("ph", "add_ph"),
-    "conductivity": ("conductivity", "add_conductivity"),
-    "chlorophyll_a": ("chlorophyll_a", "add_chlorophyll_a"),
-    "rainfall": ("rainfall", "add_rainfall"),
-    "humidity": ("humidity", "add_humidity"),
-    "air_temperature": ("air_temperature", "add_air_temperature"),
-    "atmospheric_pressure": ("atmospheric_pressure", "add_atmospheric_pressure"),
-    "acoustic_altimeter": ("acoustic_altimeter", "add_acoustic_altimeter"),
-    "underwater_acoustic": ("underwater_acoustic", "add_underwater_acoustic"),
-}
-
-
 class TelemetryIngestionRepository:
-    """Compose per-sensor adapters for the batch-ingestion input port."""
+    """Adapt explicit telemetry stores to the batch-ingestion gateway."""
 
-    def __init__(self, db: Session) -> None:
-        self.db = db
-        self.registry = BuoyRegistryRepository(db)
-        self.sensors = SensorTelemetryRepositories(db, self.registry)
-        self.locations = BuoyLocationRepository(db)
-        self.battery = BatteryRepository(db, self.registry, DeviceRepository(db))
+    def __init__(
+        self,
+        sensors: SensorTelemetryStore,
+        battery: TelemetryBatteryStore,
+        locations: TelemetryLocationStore,
+        buoy_activity: BuoyActivityTracker,
+    ) -> None:
+        self.sensors = sensors
+        self.battery = battery
+        self.locations = locations
+        self.buoy_activity = buoy_activity
 
     def buoy_exists(self, buoy_id: str) -> bool:
-        return self.registry.buoy_exists(buoy_id)
+        return self.buoy_activity.buoy_exists(buoy_id)
 
     def add_location(
         self, reading: LocationTelemetrySnapshot
@@ -111,7 +93,7 @@ class TelemetryIngestionRepository:
         return self.battery.mark_device_seen_by_id(device_id, seen_at)
 
     def mark_buoy_seen_by_id(self, buoy_id: str, seen_at: datetime) -> BuoySnapshot | None:
-        return self.registry.mark_buoy_seen_by_id(buoy_id, seen_at)
+        return self.buoy_activity.mark_buoy_seen_by_id(buoy_id, seen_at)
 
     def add_battery(self, reading: BatteryTelemetrySnapshot) -> BatteryTelemetrySnapshot:
         return self.battery.add_battery(reading)
@@ -126,9 +108,7 @@ class TelemetryIngestionRepository:
                 f"{family} requires {expected_type.__name__}, "
                 f"not {type(reading).__name__}"
             )
-        repository_name, writer_name = _SENSOR_WRITERS[family]
-        repository = getattr(self.sensors, repository_name)
-        return getattr(repository, writer_name)(reading)
+        return self.sensors.add_sensor_reading(family, reading)
 
     def list_batteries(self, buoy_id: str, limit: int, device_id: str | None = None, physical_device_id: str | None = None) -> list[BatteryTelemetrySnapshot]:
         return self.battery.list_batteries(buoy_id, limit, device_id, physical_device_id)
@@ -137,109 +117,109 @@ class TelemetryIngestionRepository:
         return self.battery.latest_battery(buoy_id, device_id, physical_device_id)
 
     def add_temperature(self, reading: TemperatureTelemetrySnapshot) -> TemperatureTelemetrySnapshot:
-        return self.sensors.temperature.add_temperature(reading)
+        return self.sensors.add_sensor_reading("temperature", reading)
 
     def list_temperatures(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[TemperatureTelemetrySnapshot]:
-        return self.sensors.temperature.list_temperatures(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("temperature", buoy_id, limit, sensor_channel)
 
     def add_pressure(self, reading: PressureTelemetrySnapshot) -> PressureTelemetrySnapshot:
-        return self.sensors.pressure.add_pressure(reading)
+        return self.sensors.add_sensor_reading("pressure", reading)
 
     def list_pressures(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[PressureTelemetrySnapshot]:
-        return self.sensors.pressure.list_pressures(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("pressure", buoy_id, limit, sensor_channel)
 
     def add_salinity(self, reading: SalinityTelemetrySnapshot) -> SalinityTelemetrySnapshot:
-        return self.sensors.salinity.add_salinity(reading)
+        return self.sensors.add_sensor_reading("salinity", reading)
 
     def list_salinity(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[SalinityTelemetrySnapshot]:
-        return self.sensors.salinity.list_salinity(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("salinity", buoy_id, limit, sensor_channel)
 
     def add_imu(self, reading: ImuTelemetrySnapshot) -> ImuTelemetrySnapshot:
-        return self.sensors.imu.add_imu(reading)
+        return self.sensors.add_sensor_reading("imu", reading)
 
     def list_imu(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[ImuTelemetrySnapshot]:
-        return self.sensors.imu.list_imu(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("imu", buoy_id, limit, sensor_channel)
 
     def add_ambient_light(self, reading: AmbientLightTelemetrySnapshot) -> AmbientLightTelemetrySnapshot:
-        return self.sensors.ambient_light.add_ambient_light(reading)
+        return self.sensors.add_sensor_reading("ambient_light", reading)
 
     def list_ambient_light(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[AmbientLightTelemetrySnapshot]:
-        return self.sensors.ambient_light.list_ambient_light(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("ambient_light", buoy_id, limit, sensor_channel)
 
     def add_wind(self, reading: WindTelemetrySnapshot) -> WindTelemetrySnapshot:
-        return self.sensors.wind.add_wind(reading)
+        return self.sensors.add_sensor_reading("wind", reading)
 
     def list_wind(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[WindTelemetrySnapshot]:
-        return self.sensors.wind.list_wind(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("wind", buoy_id, limit, sensor_channel)
 
     def add_marine_current(self, reading: MarineCurrentTelemetrySnapshot) -> MarineCurrentTelemetrySnapshot:
-        return self.sensors.marine_current.add_marine_current(reading)
+        return self.sensors.add_sensor_reading("marine_current", reading)
 
     def list_marine_current(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[MarineCurrentTelemetrySnapshot]:
-        return self.sensors.marine_current.list_marine_current(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("marine_current", buoy_id, limit, sensor_channel)
 
     def add_turbidity(self, reading: TurbidityTelemetrySnapshot) -> TurbidityTelemetrySnapshot:
-        return self.sensors.turbidity.add_turbidity(reading)
+        return self.sensors.add_sensor_reading("turbidity", reading)
 
     def list_turbidity(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[TurbidityTelemetrySnapshot]:
-        return self.sensors.turbidity.list_turbidity(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("turbidity", buoy_id, limit, sensor_channel)
 
     def add_dissolved_oxygen(self, reading: DissolvedOxygenTelemetrySnapshot) -> DissolvedOxygenTelemetrySnapshot:
-        return self.sensors.dissolved_oxygen.add_dissolved_oxygen(reading)
+        return self.sensors.add_sensor_reading("dissolved_oxygen", reading)
 
     def list_dissolved_oxygen(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[DissolvedOxygenTelemetrySnapshot]:
-        return self.sensors.dissolved_oxygen.list_dissolved_oxygen(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("dissolved_oxygen", buoy_id, limit, sensor_channel)
 
     def add_ph(self, reading: PHTelemetrySnapshot) -> PHTelemetrySnapshot:
-        return self.sensors.ph.add_ph(reading)
+        return self.sensors.add_sensor_reading("ph", reading)
 
     def list_ph(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[PHTelemetrySnapshot]:
-        return self.sensors.ph.list_ph(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("ph", buoy_id, limit, sensor_channel)
 
     def add_conductivity(self, reading: ConductivityTelemetrySnapshot) -> ConductivityTelemetrySnapshot:
-        return self.sensors.conductivity.add_conductivity(reading)
+        return self.sensors.add_sensor_reading("conductivity", reading)
 
     def list_conductivity(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[ConductivityTelemetrySnapshot]:
-        return self.sensors.conductivity.list_conductivity(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("conductivity", buoy_id, limit, sensor_channel)
 
     def add_chlorophyll_a(self, reading: ChlorophyllATelemetrySnapshot) -> ChlorophyllATelemetrySnapshot:
-        return self.sensors.chlorophyll_a.add_chlorophyll_a(reading)
+        return self.sensors.add_sensor_reading("chlorophyll_a", reading)
 
     def list_chlorophyll_a(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[ChlorophyllATelemetrySnapshot]:
-        return self.sensors.chlorophyll_a.list_chlorophyll_a(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("chlorophyll_a", buoy_id, limit, sensor_channel)
 
     def add_rainfall(self, reading: RainfallTelemetrySnapshot) -> RainfallTelemetrySnapshot:
-        return self.sensors.rainfall.add_rainfall(reading)
+        return self.sensors.add_sensor_reading("rainfall", reading)
 
     def list_rainfall(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[RainfallTelemetrySnapshot]:
-        return self.sensors.rainfall.list_rainfall(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("rainfall", buoy_id, limit, sensor_channel)
 
     def add_humidity(self, reading: HumidityTelemetrySnapshot) -> HumidityTelemetrySnapshot:
-        return self.sensors.humidity.add_humidity(reading)
+        return self.sensors.add_sensor_reading("humidity", reading)
 
     def list_humidity(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[HumidityTelemetrySnapshot]:
-        return self.sensors.humidity.list_humidity(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("humidity", buoy_id, limit, sensor_channel)
 
     def add_air_temperature(self, reading: AirTemperatureTelemetrySnapshot) -> AirTemperatureTelemetrySnapshot:
-        return self.sensors.air_temperature.add_air_temperature(reading)
+        return self.sensors.add_sensor_reading("air_temperature", reading)
 
     def list_air_temperature(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[AirTemperatureTelemetrySnapshot]:
-        return self.sensors.air_temperature.list_air_temperature(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("air_temperature", buoy_id, limit, sensor_channel)
 
     def add_atmospheric_pressure(self, reading: AtmosphericPressureTelemetrySnapshot) -> AtmosphericPressureTelemetrySnapshot:
-        return self.sensors.atmospheric_pressure.add_atmospheric_pressure(reading)
+        return self.sensors.add_sensor_reading("atmospheric_pressure", reading)
 
     def list_atmospheric_pressure(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[AtmosphericPressureTelemetrySnapshot]:
-        return self.sensors.atmospheric_pressure.list_atmospheric_pressure(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("atmospheric_pressure", buoy_id, limit, sensor_channel)
 
     def add_acoustic_altimeter(self, reading: AcousticAltimeterTelemetrySnapshot) -> AcousticAltimeterTelemetrySnapshot:
-        return self.sensors.acoustic_altimeter.add_acoustic_altimeter(reading)
+        return self.sensors.add_sensor_reading("acoustic_altimeter", reading)
 
     def list_acoustic_altimeter(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[AcousticAltimeterTelemetrySnapshot]:
-        return self.sensors.acoustic_altimeter.list_acoustic_altimeter(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("acoustic_altimeter", buoy_id, limit, sensor_channel)
 
     def add_underwater_acoustic(self, reading: UnderwaterAcousticTelemetrySnapshot) -> UnderwaterAcousticTelemetrySnapshot:
-        return self.sensors.underwater_acoustic.add_underwater_acoustic(reading)
+        return self.sensors.add_sensor_reading("underwater_acoustic", reading)
 
     def list_underwater_acoustic(self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A") -> list[UnderwaterAcousticTelemetrySnapshot]:
-        return self.sensors.underwater_acoustic.list_underwater_acoustic(buoy_id, limit, sensor_channel)
+        return self.sensors.list_sensor_readings("underwater_acoustic", buoy_id, limit, sensor_channel)

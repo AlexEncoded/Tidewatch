@@ -338,6 +338,16 @@ def test_telemetry_postgres_adapters_are_grouped_under_the_adapter_package() -> 
     assert not (API_APP / "sqlalchemy_telemetry_unit_of_work.py").exists()
 
 
+def test_telemetry_ingestion_adapter_depends_on_ports_not_other_adapters() -> None:
+    modules = imported_modules(
+        API_APP / "adapters" / "postgres" / "telemetry" / "telemetry_ingestion.py"
+    )
+
+    assert not any(
+        module.startswith("app.adapters.postgres.") for module in modules
+    )
+
+
 def test_legacy_models_facade_module_is_removed() -> None:
     assert not (API_APP / "models.py").exists()
 
@@ -2371,19 +2381,15 @@ def test_batch_ingestion_uses_composed_sensor_and_fleet_adapters() -> None:
 
 
 def test_batch_ingestion_delegates_sensor_reads_to_focused_adapters() -> None:
-    from types import SimpleNamespace
-
     from app.composition.dependencies import get_telemetry_ingestion_gateway
 
     gateway = get_telemetry_ingestion_gateway(object())
     expected_temperature = object()
     expected_pressure = object()
-    gateway.sensors.temperature = SimpleNamespace(
-        list_temperatures=lambda *_: expected_temperature
-    )
-    gateway.sensors.pressure = SimpleNamespace(
-        list_pressures=lambda *_: expected_pressure
-    )
+    gateway.sensors.list_sensor_readings = lambda family, *_: {
+        "temperature": expected_temperature,
+        "pressure": expected_pressure,
+    }[family]
 
     assert gateway.list_temperatures("buoy-1", 10) is expected_temperature
     assert gateway.list_pressures("buoy-1", 10) is expected_pressure
@@ -3625,7 +3631,6 @@ def test_frontend_sensor_measurement_catalog_covers_every_api_family() -> None:
 def test_sensor_family_catalog_matches_postgres_ingestion_registry() -> None:
     from app.adapters.postgres.telemetry.telemetry_ingestion import (
         _SENSOR_SNAPSHOT_TYPES,
-        _SENSOR_WRITERS,
     )
     from app.application.sensors.sensor_snapshot_factory import _SNAPSHOT_TYPES
     from app.adapters.postgres.sensors.sensor_telemetry_repositories import (
@@ -3634,13 +3639,10 @@ def test_sensor_family_catalog_matches_postgres_ingestion_registry() -> None:
     from app.domain.shared.sensor_family import VALID_SENSOR_FAMILIES
 
     assert set(_SENSOR_SNAPSHOT_TYPES) == set(VALID_SENSOR_FAMILIES)
-    assert set(_SENSOR_WRITERS) == set(VALID_SENSOR_FAMILIES)
     assert _SNAPSHOT_TYPES == _SENSOR_SNAPSHOT_TYPES
     repositories = SensorTelemetryRepositories(db=object(), buoy_activity=object())
-    for family, (repository_name, writer_name) in _SENSOR_WRITERS.items():
-        assert repository_name == family
-        assert writer_name == f"add_{family}"
-        writer = getattr(getattr(repositories, repository_name), writer_name)
+    for family in VALID_SENSOR_FAMILIES:
+        writer = getattr(getattr(repositories, family), f"add_{family}")
         assert callable(writer)
         writer_types = get_type_hints(writer)
         assert writer_types["reading"] is _SENSOR_SNAPSHOT_TYPES[family]

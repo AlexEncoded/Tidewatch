@@ -3,6 +3,10 @@
 from sqlalchemy.orm import Session
 
 from ....application.shared.buoy_activity_ports import BuoyActivityTracker
+from ....application.shared.sensor_telemetry_ports import SensorTelemetryStore
+from ....domain.shared.device import SensorChannel
+from ....domain.shared.sensor_family import SensorFamily
+from ....domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 from .temperature_repository import TemperatureRepository
 from .pressure_repository import PressureRepository
 from .salinity_repository import SalinityRepository
@@ -23,7 +27,7 @@ from .acoustic_altimeter_repository import AcousticAltimeterRepository
 from .underwater_acoustic_repository import UnderwaterAcousticRepository
 
 
-class SensorTelemetryRepositories:
+class SensorTelemetryRepositories(SensorTelemetryStore):
     """Provide the focused sensor adapters used by composite gateways."""
 
     def __init__(self, db: Session, buoy_activity: BuoyActivityTracker) -> None:
@@ -45,3 +49,21 @@ class SensorTelemetryRepositories:
         self.atmospheric_pressure = AtmosphericPressureRepository(db, buoy_activity)
         self.acoustic_altimeter = AcousticAltimeterRepository(db, buoy_activity)
         self.underwater_acoustic = UnderwaterAcousticRepository(db, buoy_activity)
+
+    def add_sensor_reading(
+        self, family: SensorFamily, reading: SensorTelemetrySnapshot
+    ) -> SensorTelemetrySnapshot:
+        repository = getattr(self, family)
+        return getattr(repository, f"add_{family}")(reading)
+
+    def list_sensor_readings(
+        self,
+        family: SensorFamily,
+        buoy_id: str,
+        limit: int,
+        sensor_channel: SensorChannel | None = "A",
+    ) -> list[SensorTelemetrySnapshot]:
+        repository = getattr(self, family)
+        return getattr(repository, f"list_{family}")(
+            buoy_id, limit, sensor_channel
+        )

@@ -21,7 +21,7 @@ def configure_runtime(monkeypatch, telemetry_result, notification_result):
     )
     monkeypatch.setattr(
         runtime,
-        "TelemetryIngestionRepository",
+        "compose_telemetry_ingestion_gateway",
         lambda db: calls.append(("telemetry_gateway", db)) or "telemetry_gateway",
     )
     monkeypatch.setattr(

@@ -23,6 +23,63 @@ from ..shared.sensor_snapshot_factory import SensorTelemetrySnapshotFactory
 T = TypeVar("T")
 
 
+class TelemetryLocationStore(Protocol):
+    """Persist and read locations used during telemetry ingestion."""
+
+    def add_location(
+        self, reading: LocationTelemetrySnapshot
+    ) -> LocationTelemetrySnapshot:
+        ...
+
+    def list_locations(
+        self,
+        buoy_id: str,
+        limit: int,
+        since: datetime | None = None,
+        until: datetime | None = None,
+    ) -> Sequence[LocationTelemetrySnapshot]:
+        ...
+
+
+class TelemetryBatteryStore(Protocol):
+    """Expose battery and device persistence required by ingestion."""
+
+    def add_battery(
+        self, reading: BatteryTelemetrySnapshot
+    ) -> BatteryTelemetrySnapshot:
+        ...
+
+    def get_device_snapshot(self, device_id: str) -> DeviceSnapshot | None:
+        ...
+
+    def get_device_snapshot_for_buoy(
+        self, buoy_id: str, device_id: str
+    ) -> DeviceSnapshot | None:
+        ...
+
+    def mark_device_seen_by_id(
+        self, device_id: str, seen_at: datetime
+    ) -> DeviceSnapshot | None:
+        ...
+
+    def list_batteries(
+        self,
+        buoy_id: str,
+        limit: int,
+        device_id: str | None = None,
+        physical_device_id: str | None = None,
+    ) -> Sequence[BatteryTelemetrySnapshot]:
+        ...
+
+    def latest_battery(
+        self,
+        buoy_id: str,
+        device_id: str | None = None,
+        physical_device_id: str | None = None,
+    ) -> BatteryTelemetrySnapshot | None:
+        ...
+
+
 class TelemetryQueueMetricsUnavailable(RuntimeError):
     """Raised when queue metrics cannot be read from their backing store."""
 

@@ -8,7 +8,6 @@ from ..adapters.postgres.shared.database import SessionLocal
 from ..adapters.postgres.maintenance.maintenance_notification_job_repository import (
     MaintenanceNotificationJobRepository,
 )
-from ..adapters.postgres.telemetry.telemetry_ingestion import TelemetryIngestionRepository
 from ..adapters.postgres.telemetry.telemetry_jobs import TelemetryIngestionJobRepository
 from ..adapters.postgres.telemetry.telemetry_unit_of_work import (
     SQLAlchemyTelemetryBatchUnitOfWork,
@@ -22,6 +21,7 @@ from ..adapters.opentelemetry.tracing import (
 )
 from ..adapters.prometheus.telemetry_metrics import PrometheusTelemetryMetrics
 from ..application.sensors.sensor_snapshot_factory import DomainSensorTelemetrySnapshotFactory
+from .telemetry import compose_telemetry_ingestion_gateway
 from ..config.settings import (
     configured_maintenance_webhook_url,
     maintenance_notification_lease_seconds,
@@ -41,7 +41,7 @@ def process_worker_cycle() -> bool:
     with SessionLocal() as db:
         found_telemetry_job = process_next_telemetry_job(
             TelemetryIngestionJobRepository(db),
-            gateway=TelemetryIngestionRepository(db),
+            gateway=compose_telemetry_ingestion_gateway(db),
             unit_of_work=SQLAlchemyTelemetryBatchUnitOfWork(db),
             metrics=PrometheusTelemetryMetrics(),
             snapshot_factory=DomainSensorTelemetrySnapshotFactory(),
