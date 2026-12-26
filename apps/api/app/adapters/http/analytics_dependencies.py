@@ -29,7 +29,7 @@ def get_pressure_analysis_reader(
     db: Session = Depends(get_db),
 ) -> PressureAnalysisReader:
     """Compose pressure analysis with its SQL telemetry adapter."""
-    return PressureRepository(db)
+    return PressureRepository(db, BuoyRegistryRepository(db))
 
 
 def get_wave_analysis_reader(

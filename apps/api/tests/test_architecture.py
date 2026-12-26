@@ -1029,6 +1029,27 @@ def test_temperature_adapter_uses_application_buoy_activity_port() -> None:
     )
 
 
+def test_pressure_adapter_uses_application_buoy_activity_port() -> None:
+    source = (
+        API_APP / "adapters" / "postgres" / "sensors" / "pressure_repository.py"
+    ).read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    imports = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module is not None
+    ]
+
+    assert any(
+        node.module == "application.shared.buoy_activity_ports" and node.level == 4
+        for node in imports
+    )
+    assert not any(
+        node.module == "fleet.buoy_registry_repository" and node.level == 2
+        for node in imports
+    )
+
+
 def test_weather_postgres_adapters_are_grouped_under_the_adapter_package() -> None:
     modules = (
         "rainfall_repository.py",

@@ -102,7 +102,7 @@ def get_pressure_telemetry_gateway(
     db: Session = Depends(get_db),
 ) -> PressureTelemetryGateway:
     """Compose pressure telemetry reads and writes with its SQL adapter."""
-    return PressureRepository(db)
+    return PressureRepository(db, BuoyRegistryRepository(db))
 
 
 def get_salinity_telemetry_gateway(

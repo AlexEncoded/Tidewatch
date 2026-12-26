@@ -32,7 +32,7 @@ class BuoySummaryRepository:
         self.db = db
         self.registry = BuoyRegistryRepository(db)
         self.temperature = TemperatureRepository(db, self.registry)
-        self.pressure = PressureRepository(db)
+        self.pressure = PressureRepository(db, self.registry)
         self.salinity = SalinityRepository(db)
         self.imu = ImuRepository(db)
         self.ambient_light = AmbientLightRepository(db)
