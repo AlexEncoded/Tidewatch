@@ -33,6 +33,7 @@ from ....domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 from ..sensors.sensor_telemetry_repositories import SensorTelemetryRepositories
 from ..sensors.battery_repository import BatteryRepository
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
+from ..fleet.device_repository import DeviceRepository
 from ....domain.shared.device import SensorChannel
 
 _SENSOR_SNAPSHOT_TYPES = {
@@ -85,7 +86,7 @@ class TelemetryIngestionRepository:
         self.registry = BuoyRegistryRepository(db)
         self.sensors = SensorTelemetryRepositories(db, self.registry)
         self.locations = BuoyLocationRepository(db)
-        self.battery = BatteryRepository(db)
+        self.battery = BatteryRepository(db, self.registry, DeviceRepository(db))
 
     def buoy_exists(self, buoy_id: str) -> bool:
         return self.registry.buoy_exists(buoy_id)

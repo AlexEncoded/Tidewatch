@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from ..sensors.battery_repository import BatteryRepository
 from ..fleet.buoy_location_repository import BuoyLocationRepository
 from ..fleet.buoy_registry_repository import BuoyRegistryRepository
+from ..fleet.device_repository import DeviceRepository
 from ....domain.shared.buoy import BuoySnapshot
 from ....domain.shared.device import DeviceSnapshot
 from ....domain.shared.device import SensorChannel
@@ -41,7 +42,7 @@ class MaintenanceRepository(MaintenanceReader):
         self.registry = BuoyRegistryRepository(db)
         self.sensor_health = SensorHealthRepository(db, self.registry)
         self.locations = BuoyLocationRepository(db)
-        self.battery = BatteryRepository(db)
+        self.battery = BatteryRepository(db, self.registry, DeviceRepository(db))
         self.devices = self.battery.devices
 
     def buoy_exists(self, buoy_id: str) -> bool:

@@ -5,8 +5,8 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..fleet.buoy_registry_repository import BuoyRegistryRepository
-from ..fleet.device_repository import DeviceRepository
+from ....application.sensors.battery_ports import BatteryDeviceGateway
+from ....application.shared.buoy_activity_ports import BuoyActivityTracker
 from ....domain.shared.device import DeviceSnapshot
 from ....domain.shared.battery import BatteryTelemetrySnapshot
 from .entities import BatteryReadingEntity
@@ -15,10 +15,15 @@ from .entities import BatteryReadingEntity
 class BatteryRepository:
     """Persist battery readings while delegating device operations."""
 
-    def __init__(self, db: Session) -> None:
+    def __init__(
+        self,
+        db: Session,
+        buoy_activity: BuoyActivityTracker,
+        devices: BatteryDeviceGateway,
+    ) -> None:
         self.db = db
-        self.devices = DeviceRepository(db)
-        self.registry = BuoyRegistryRepository(db)
+        self.devices = devices
+        self.buoy_activity = buoy_activity
 
     def buoy_exists(self, buoy_id: str) -> bool:
         return self.devices.buoy_exists(buoy_id)
@@ -49,7 +54,7 @@ class BatteryRepository:
         self.db.add(entity)
         self.db.commit()
         self.db.refresh(entity)
-        self.registry.mark_buoy_seen_by_id(reading.buoy_id, reading.measured_at)
+        self.buoy_activity.mark_buoy_seen_by_id(reading.buoy_id, reading.measured_at)
         return BatteryTelemetrySnapshot(
             buoy_id=entity.buoy_id,
             battery_percent=entity.battery_percent,

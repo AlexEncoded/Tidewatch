@@ -35,6 +35,7 @@ from ...application.sensors.water_quality_ports import (
 )
 from ..postgres.shared.database import get_db
 from ..postgres.fleet.buoy_registry_repository import BuoyRegistryRepository
+from ..postgres.fleet.device_repository import DeviceRepository
 from ..postgres.sensors.temperature_repository import TemperatureRepository
 from ..postgres.sensors.pressure_repository import PressureRepository
 from ..postgres.sensors.salinity_repository import SalinityRepository
@@ -83,7 +84,9 @@ def get_battery_telemetry_reader(
     db: Session = Depends(get_db),
 ) -> BatteryTelemetryReader:
     """Compose battery telemetry operations with the SQL repository adapter."""
-    return BatteryRepository(db)
+    return BatteryRepository(
+        db, BuoyRegistryRepository(db), DeviceRepository(db)
+    )
 
 
 def get_battery_metrics() -> BatteryMetrics:

@@ -46,6 +46,26 @@ class BatteryTelemetryReader(Protocol):
         ...
 
 
+class BatteryDeviceGateway(Protocol):
+    """Expose the device operations required by battery telemetry storage."""
+
+    def buoy_exists(self, buoy_id: str) -> bool:
+        ...
+
+    def get_device_snapshot(self, device_id: str) -> DeviceSnapshot | None:
+        ...
+
+    def get_device_snapshot_for_buoy(
+        self, buoy_id: str, device_id: str
+    ) -> DeviceSnapshot | None:
+        ...
+
+    def mark_device_seen_by_id(
+        self, device_id: str, seen_at: datetime
+    ) -> DeviceSnapshot | None:
+        ...
+
+
 class BatteryMetrics(Protocol):
     """Publish battery readings, associated heartbeats, and health summaries."""
 

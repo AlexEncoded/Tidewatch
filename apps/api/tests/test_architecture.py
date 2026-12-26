@@ -1029,6 +1029,7 @@ def test_sensor_adapters_use_application_buoy_activity_port() -> None:
         "underwater_acoustic_repository.py",
         "ambient_light_repository.py",
         "sensor_health_repository.py",
+        "battery_repository.py",
     ):
         source = (
             API_APP / "adapters" / "postgres" / "sensors" / module_name
@@ -2965,7 +2966,7 @@ def test_postgres_adapter_context_imports_follow_approved_matrix() -> None:
         "analytics": {"fleet", "sensors"},
         "fleet": {"sensors"},
         "maintenance": {"fleet", "sensors"},
-        "sensors": {"fleet"},
+        "sensors": set(),
         "system": set(),
         "telemetry": {"fleet", "sensors"},
     }

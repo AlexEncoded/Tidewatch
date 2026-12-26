@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from ....application.fleet.ports import BuoySummaryReadings, BuoySummarySnapshot
 from .buoy_registry_repository import BuoyRegistryRepository
+from .device_repository import DeviceRepository
 from ..sensors.temperature_repository import TemperatureRepository
 from ..sensors.pressure_repository import PressureRepository
 from ..sensors.salinity_repository import SalinityRepository
@@ -49,7 +50,7 @@ class BuoySummaryRepository:
         self.atmospheric_pressure = AtmosphericPressureRepository(db, self.registry)
         self.acoustic_altimeter = AcousticAltimeterRepository(db, self.registry)
         self.underwater_acoustic = UnderwaterAcousticRepository(db, self.registry)
-        self.battery = BatteryRepository(db)
+        self.battery = BatteryRepository(db, self.registry, DeviceRepository(db))
 
     def list_buoy_summaries(self) -> list[BuoySummarySnapshot]:
         summaries = []
