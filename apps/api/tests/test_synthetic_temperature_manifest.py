@@ -69,6 +69,7 @@ def test_manifest_verifier_accepts_reproducible_artifacts(
     assert result["verified_artifacts"] == 3
     assert result["experiment_id"]
     assert len(result["model_sha256"]) == 64
+    assert set(result) == {"experiment_id", "verified_artifacts", "model_sha256"}
 
 
 def test_manifest_verifier_rejects_boolean_manifest_schema_version(

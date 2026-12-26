@@ -8,7 +8,7 @@ from pathlib import Path
 import tempfile
 
 from verify_synthetic_temperature_manifest import (
-    verify_synthetic_temperature_manifest,
+    load_verified_synthetic_temperature_manifest,
 )
 
 
@@ -59,10 +59,11 @@ def catalog_synthetic_temperature_experiments(root: Path) -> dict[str, object]:
     for manifest_path in sorted(root.rglob(MANIFEST_NAME)):
         relative_path = manifest_path.relative_to(root).as_posix()
         try:
-            verified = verify_synthetic_temperature_manifest(manifest_path)
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            report_path = manifest_path.parent / manifest["artifacts"]["report"]["path"]
-            report = json.loads(report_path.read_text(encoding="utf-8"))
+            verified = load_verified_synthetic_temperature_manifest(manifest_path)
+            manifest = verified["manifest"]
+            report = verified["report"]
+            if not isinstance(manifest, dict) or not isinstance(report, dict):
+                raise ValueError("verified manifest snapshots are missing")
             dataset_seed = int(report["dataset_seed"])
             dataset_version = report["dataset_version"]
             window_artifact = report["window_artifact"]

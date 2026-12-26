@@ -76,6 +76,33 @@ def test_catalog_lists_verified_experiments_in_stable_order(
     assert catalog["experiments"][0]["model"]["version"] == "linear-last-value-ols-v1"
 
 
+def test_catalog_uses_the_manifest_snapshot_that_was_verified(
+    tmp_path: Path, monkeypatch
+) -> None:
+    _create_experiment(tmp_path, "one-run", 42, monkeypatch)
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    module = runpy.run_path(
+        str(SCRIPTS / "catalog_synthetic_temperature_experiments.py")
+    )
+    verify = module["load_verified_synthetic_temperature_manifest"]
+
+    def mutate_report_after_verification(manifest_path: Path) -> dict[str, object]:
+        verified = verify(manifest_path)
+        report_path = manifest_path.parent / "temperature-evaluation.json"
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        report["dataset_version"] = "tampered-after-verification"
+        report_path.write_text(json.dumps(report), encoding="utf-8")
+        return verified
+
+    module["load_verified_synthetic_temperature_manifest"] = (
+        mutate_report_after_verification
+    )
+
+    catalog = module["catalog_synthetic_temperature_experiments"](tmp_path)
+
+    assert catalog["experiments"][0]["dataset"]["version"] == "2"
+
+
 def test_catalog_rejects_an_invalid_experiment_bundle(
     tmp_path: Path, monkeypatch
 ) -> None:

@@ -64,8 +64,10 @@ def _load_json(path: Path) -> dict[str, object]:
     return value
 
 
-def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, object]:
-    """Verify artifact hashes and report lineage from a generated manifest."""
+def load_verified_synthetic_temperature_manifest(
+    manifest_path: Path,
+) -> dict[str, object]:
+    """Verify artifact hashes and return the validated in-memory snapshots."""
     manifest_directory = manifest_path.parent.resolve()
     try:
         resolved_manifest_path = manifest_path.resolve(strict=True)
@@ -347,6 +349,18 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
         "experiment_id": experiment_id,
         "verified_artifacts": len(verified_paths),
         "model_sha256": calculated_model_hash,
+        "manifest": manifest,
+        "report": report,
+    }
+
+
+def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, object]:
+    """Verify a manifest and return its stable public verification summary."""
+    verified = load_verified_synthetic_temperature_manifest(manifest_path)
+    return {
+        "experiment_id": verified["experiment_id"],
+        "verified_artifacts": verified["verified_artifacts"],
+        "model_sha256": verified["model_sha256"],
     }
 
 
