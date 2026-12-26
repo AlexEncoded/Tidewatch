@@ -18,6 +18,32 @@ from synthetic_temperature_identity import (
 
 ARTIFACT_KEYS = ("dataset", "windows", "report")
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
+PREDICTOR_NAMES = ("persistence", "window_mean", "linear_last_value")
+
+
+def _validate_metric_summary(value: object, label: str) -> int:
+    """Validate one split or anomaly group's aggregate metrics."""
+    if not isinstance(value, dict) or set(value) != {"samples", *PREDICTOR_NAMES}:
+        raise ValueError(f"{label} metric fields are invalid")
+    samples = value["samples"]
+    if type(samples) is not int or samples < 1:
+        raise ValueError(f"{label} sample count is invalid")
+    for predictor in PREDICTOR_NAMES:
+        metrics = value[predictor]
+        if not isinstance(metrics, dict) or set(metrics) != {
+            "mae_celsius",
+            "rmse_celsius",
+        }:
+            raise ValueError(f"{label} {predictor} metric fields are invalid")
+        for field in ("mae_celsius", "rmse_celsius"):
+            metric = metrics[field]
+            if (
+                type(metric) not in (int, float)
+                or not math.isfinite(metric)
+                or metric < 0
+            ):
+                raise ValueError(f"{label} {predictor} {field} is invalid")
+    return samples
 
 
 def _sha256_file(path: Path) -> str:
@@ -174,6 +200,79 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
         value = report_model[field]
         if type(value) not in (int, float) or not math.isfinite(value):
             raise ValueError(f"report model {field} is invalid")
+    metrics = report.get("metrics")
+    if (
+        not isinstance(metrics, dict)
+        or "train" not in metrics
+        or not set(metrics).issubset({"train", "validation"})
+    ):
+        raise ValueError("report split metrics are invalid")
+    split_sample_counts = {
+        split: _validate_metric_summary(summary, f"report {split}")
+        for split, summary in metrics.items()
+    }
+    if report_model["training_samples"] != split_sample_counts["train"]:
+        raise ValueError("report model training sample count does not match train metrics")
+
+    anomaly_metrics = report.get("metrics_by_target_anomaly")
+    if not isinstance(anomaly_metrics, dict) or set(anomaly_metrics) != set(metrics):
+        raise ValueError("report anomaly metric splits are invalid")
+    for split, groups in anomaly_metrics.items():
+        if not isinstance(groups, dict) or not groups or not set(groups).issubset(
+            {"normal", "anomaly"}
+        ):
+            raise ValueError(f"report {split} anomaly groups are invalid")
+        group_sample_count = sum(
+            _validate_metric_summary(summary, f"report {split} {group}")
+            for group, summary in groups.items()
+        )
+        if group_sample_count != split_sample_counts[split]:
+            raise ValueError(f"report {split} anomaly sample counts do not match metrics")
+
+    validation = metrics.get("validation")
+    validation_summary = report.get("validation_summary")
+    if validation is None:
+        if validation_summary is not None:
+            raise ValueError("report validation summary exists without validation metrics")
+    else:
+        expected_summary_fields = {
+            "samples",
+            "lowest_mae_predictor",
+            "lowest_rmse_predictor",
+            "linear_mae_skill_vs_persistence",
+        }
+        if not isinstance(validation_summary, dict) or set(validation_summary) != expected_summary_fields:
+            raise ValueError("report validation summary fields are invalid")
+        if (
+            type(validation_summary["samples"]) is not int
+            or validation_summary["samples"] != split_sample_counts["validation"]
+        ):
+            raise ValueError("report validation summary sample count is invalid")
+        for metric_field, summary_field in (
+            ("mae_celsius", "lowest_mae_predictor"),
+            ("rmse_celsius", "lowest_rmse_predictor"),
+        ):
+            winner = min(
+                PREDICTOR_NAMES,
+                key=lambda predictor: validation[predictor][metric_field],
+            )
+            if validation_summary[summary_field] != winner:
+                raise ValueError(f"report validation {summary_field} is invalid")
+        persistence_mae = validation["persistence"]["mae_celsius"]
+        linear_mae = validation["linear_last_value"]["mae_celsius"]
+        expected_skill = (
+            None if persistence_mae == 0 else 1 - linear_mae / persistence_mae
+        )
+        actual_skill = validation_summary["linear_mae_skill_vs_persistence"]
+        if expected_skill is None:
+            if actual_skill is not None:
+                raise ValueError("report validation model skill is invalid")
+        elif (
+            type(actual_skill) not in (int, float)
+            or not math.isfinite(actual_skill)
+            or not math.isclose(actual_skill, expected_skill, rel_tol=1e-12, abs_tol=1e-12)
+        ):
+            raise ValueError("report validation model skill is invalid")
     if report_model_artifact.get("format") != "tidewatch-linear-model-json-v1":
         raise ValueError("report model artifact format is unsupported")
     calculated_model_hash = canonical_json_sha256(report_model)
