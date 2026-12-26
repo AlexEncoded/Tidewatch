@@ -130,14 +130,14 @@ def get_wind_telemetry_gateway(
     db: Session = Depends(get_db),
 ) -> WindTelemetryGateway:
     """Compose wind telemetry reads and writes with its SQL adapter."""
-    return WindRepository(db)
+    return WindRepository(db, BuoyRegistryRepository(db))
 
 
 def get_marine_current_telemetry_gateway(
     db: Session = Depends(get_db),
 ) -> MarineCurrentTelemetryGateway:
     """Compose marine-current telemetry operations with its SQL adapter."""
-    return MarineCurrentRepository(db)
+    return MarineCurrentRepository(db, BuoyRegistryRepository(db))
 
 
 def get_turbidity_telemetry_gateway(
