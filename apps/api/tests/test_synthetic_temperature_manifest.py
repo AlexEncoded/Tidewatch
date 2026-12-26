@@ -49,6 +49,36 @@ def test_manifest_verifier_accepts_reproducible_artifacts(
     assert len(result["model_sha256"]) == 64
 
 
+def test_manifest_verifier_rejects_boolean_manifest_schema_version(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["artifact_manifest_schema_version"] = True
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="unsupported artifact manifest schema version"):
+        _verify(manifest_path, monkeypatch)
+
+
+def test_manifest_verifier_rejects_boolean_report_schema_version(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+    report_path = manifest_path.parent / "temperature-evaluation.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    report["experiment_report_schema_version"] = True
+    report_path.write_text(json.dumps(report), encoding="utf-8")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["artifacts"]["report"]["sha256"] = hashlib.sha256(
+        report_path.read_bytes()
+    ).hexdigest()
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="report schema version is invalid"):
+        _verify(manifest_path, monkeypatch)
+
+
 def test_manifest_verifier_cli_accepts_manifest(
     tmp_path: Path, monkeypatch, capsys
 ) -> None:

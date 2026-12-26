@@ -49,7 +49,8 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
     if not resolved_manifest_path.is_file():
         raise ValueError("manifest path is not a file")
     manifest = _load_json(resolved_manifest_path)
-    if manifest.get("artifact_manifest_schema_version") != 1:
+    manifest_schema_version = manifest.get("artifact_manifest_schema_version")
+    if type(manifest_schema_version) is not int or manifest_schema_version != 1:
         raise ValueError("unsupported artifact manifest schema version")
 
     artifacts = manifest.get("artifacts")
@@ -98,7 +99,7 @@ def verify_synthetic_temperature_manifest(manifest_path: Path) -> dict[str, obje
     if report.get("data_origin") != "synthetic":
         raise ValueError("report is not marked as synthetic data")
     report_schema_version = report.get("experiment_report_schema_version")
-    if not isinstance(report_schema_version, int) or report_schema_version < 1:
+    if type(report_schema_version) is not int or report_schema_version < 1:
         raise ValueError("report schema version is invalid")
     expected_report_format = f"temperature-evaluation-json-v{report_schema_version}"
     if artifacts["report"].get("format") != expected_report_format:
