@@ -98,7 +98,40 @@ def test_manifest_verifier_rejects_boolean_report_schema_version(
     ).hexdigest()
     manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
 
-    with pytest.raises(ValueError, match="report schema version is invalid"):
+    with pytest.raises(ValueError, match="report schema version is unsupported"):
+        _verify(manifest_path, monkeypatch)
+
+
+def test_manifest_verifier_rejects_unknown_report_schema_version(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+    report_path = manifest_path.parent / "temperature-evaluation.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    report["experiment_report_schema_version"] = 3
+    manifest["artifacts"]["report"]["format"] = "temperature-evaluation-json-v3"
+    _write_report_with_matching_hashes(manifest_path, manifest, report)
+
+    with pytest.raises(ValueError, match="report schema version is unsupported"):
+        _verify(manifest_path, monkeypatch)
+
+
+def test_manifest_verifier_rejects_unknown_window_schema_version(
+    tmp_path: Path, monkeypatch
+) -> None:
+    manifest_path = _create_experiment(tmp_path / "experiment", monkeypatch)
+    report_path = manifest_path.parent / "temperature-evaluation.json"
+    report = json.loads(report_path.read_text(encoding="utf-8"))
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    report["window_artifact"]["window_schema_version"] = 3
+    report["window_artifact"]["format"] = "synthetic-temperature-windows-jsonl-v3"
+    manifest["artifacts"]["windows"]["format"] = (
+        "synthetic-temperature-windows-jsonl-v3"
+    )
+    _write_report_with_matching_hashes(manifest_path, manifest, report)
+
+    with pytest.raises(ValueError, match="report window schema version is unsupported"):
         _verify(manifest_path, monkeypatch)
 
 

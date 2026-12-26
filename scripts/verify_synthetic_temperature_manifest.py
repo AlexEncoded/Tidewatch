@@ -19,6 +19,8 @@ from synthetic_temperature_identity import (
 ARTIFACT_KEYS = ("dataset", "windows", "report")
 SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 PREDICTOR_NAMES = ("persistence", "window_mean", "linear_last_value")
+SUPPORTED_REPORT_SCHEMA_VERSION = 2
+SUPPORTED_WINDOW_SCHEMA_VERSION = 2
 
 
 def _validate_metric_summary(value: object, label: str) -> int:
@@ -134,8 +136,11 @@ def load_verified_synthetic_temperature_manifest(
     if report.get("data_origin") != "synthetic":
         raise ValueError("report is not marked as synthetic data")
     report_schema_version = report.get("experiment_report_schema_version")
-    if type(report_schema_version) is not int or report_schema_version < 1:
-        raise ValueError("report schema version is invalid")
+    if (
+        type(report_schema_version) is not int
+        or report_schema_version != SUPPORTED_REPORT_SCHEMA_VERSION
+    ):
+        raise ValueError("report schema version is unsupported")
     expected_report_format = f"temperature-evaluation-json-v{report_schema_version}"
     if artifacts["report"].get("format") != expected_report_format:
         raise ValueError("manifest report format does not match the report schema")
@@ -173,8 +178,11 @@ def load_verified_synthetic_temperature_manifest(
     ):
         raise ValueError("manifest window metadata does not match the report")
     window_schema_version = report_windows.get("window_schema_version")
-    if not isinstance(window_schema_version, int) or isinstance(window_schema_version, bool):
-        raise ValueError("report window schema version is invalid")
+    if (
+        type(window_schema_version) is not int
+        or window_schema_version != SUPPORTED_WINDOW_SCHEMA_VERSION
+    ):
+        raise ValueError("report window schema version is unsupported")
     if report_windows.get("format") != (
         f"synthetic-temperature-windows-jsonl-v{window_schema_version}"
     ):
