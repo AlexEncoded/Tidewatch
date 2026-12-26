@@ -236,6 +236,36 @@ def load_verified_synthetic_temperature_manifest(
         )
         if group_sample_count != split_sample_counts[split]:
             raise ValueError(f"report {split} anomaly sample counts do not match metrics")
+        split_summary = metrics[split]
+        sample_count = split_sample_counts[split]
+        for predictor in PREDICTOR_NAMES:
+            weighted_mae = sum(
+                groups[group][predictor]["mae_celsius"]
+                * groups[group]["samples"]
+                for group in groups
+            ) / sample_count
+            weighted_rmse = math.sqrt(
+                sum(
+                    groups[group][predictor]["rmse_celsius"] ** 2
+                    * groups[group]["samples"]
+                    for group in groups
+                )
+                / sample_count
+            )
+            if not math.isclose(
+                split_summary[predictor]["mae_celsius"],
+                weighted_mae,
+                rel_tol=1e-12,
+                abs_tol=1e-12,
+            ) or not math.isclose(
+                split_summary[predictor]["rmse_celsius"],
+                weighted_rmse,
+                rel_tol=1e-12,
+                abs_tol=1e-12,
+            ):
+                raise ValueError(
+                    f"report {split} aggregate metrics do not match anomaly groups"
+                )
 
     validation = metrics.get("validation")
     validation_summary = report.get("validation_summary")
