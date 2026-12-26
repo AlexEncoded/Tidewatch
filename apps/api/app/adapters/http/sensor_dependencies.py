@@ -179,28 +179,28 @@ def get_rainfall_telemetry_gateway(
     db: Session = Depends(get_db),
 ) -> RainfallTelemetryGateway:
     """Compose rainfall telemetry operations with the SQL adapter."""
-    return RainfallRepository(db)
+    return RainfallRepository(db, BuoyRegistryRepository(db))
 
 
 def get_humidity_telemetry_gateway(
     db: Session = Depends(get_db),
 ) -> HumidityTelemetryGateway:
     """Compose humidity telemetry operations with the SQL adapter."""
-    return HumidityRepository(db)
+    return HumidityRepository(db, BuoyRegistryRepository(db))
 
 
 def get_air_temperature_telemetry_gateway(
     db: Session = Depends(get_db),
 ) -> AirTemperatureTelemetryGateway:
     """Compose air-temperature telemetry operations with the SQL adapter."""
-    return AirTemperatureRepository(db)
+    return AirTemperatureRepository(db, BuoyRegistryRepository(db))
 
 
 def get_atmospheric_pressure_telemetry_gateway(
     db: Session = Depends(get_db),
 ) -> AtmosphericPressureTelemetryGateway:
     """Compose atmospheric-pressure telemetry operations with the SQL adapter."""
-    return AtmosphericPressureRepository(db)
+    return AtmosphericPressureRepository(db, BuoyRegistryRepository(db))
 
 
 def get_acoustic_altimeter_telemetry_gateway(

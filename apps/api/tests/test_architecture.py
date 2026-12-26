@@ -1018,6 +1018,10 @@ def test_water_sensor_adapters_use_application_buoy_activity_port() -> None:
         "ph_repository.py",
         "conductivity_repository.py",
         "chlorophyll_a_repository.py",
+        "rainfall_repository.py",
+        "humidity_repository.py",
+        "air_temperature_repository.py",
+        "atmospheric_pressure_repository.py",
     ):
         source = (
             API_APP / "adapters" / "postgres" / "sensors" / module_name
