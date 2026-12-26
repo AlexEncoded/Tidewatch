@@ -36,7 +36,7 @@ def get_wave_analysis_reader(
     db: Session = Depends(get_db),
 ) -> WaveAnalysisReader:
     """Compose wave analysis from focused IMU and location adapters."""
-    return WaveAnalysisRepository(db)
+    return WaveAnalysisRepository(db, BuoyRegistryRepository(db))
 
 
 def get_wave_analysis_metrics() -> WaveAnalysisMetrics:

@@ -34,7 +34,7 @@ class BuoySummaryRepository:
         self.temperature = TemperatureRepository(db, self.registry)
         self.pressure = PressureRepository(db, self.registry)
         self.salinity = SalinityRepository(db, self.registry)
-        self.imu = ImuRepository(db)
+        self.imu = ImuRepository(db, self.registry)
         self.ambient_light = AmbientLightRepository(db)
         self.wind = WindRepository(db, self.registry)
         self.marine_current = MarineCurrentRepository(db, self.registry)
@@ -47,8 +47,8 @@ class BuoySummaryRepository:
         self.humidity = HumidityRepository(db, self.registry)
         self.air_temperature = AirTemperatureRepository(db, self.registry)
         self.atmospheric_pressure = AtmosphericPressureRepository(db, self.registry)
-        self.acoustic_altimeter = AcousticAltimeterRepository(db)
-        self.underwater_acoustic = UnderwaterAcousticRepository(db)
+        self.acoustic_altimeter = AcousticAltimeterRepository(db, self.registry)
+        self.underwater_acoustic = UnderwaterAcousticRepository(db, self.registry)
         self.battery = BatteryRepository(db)
 
     def list_buoy_summaries(self) -> list[BuoySummarySnapshot]:

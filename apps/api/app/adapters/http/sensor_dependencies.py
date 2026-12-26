@@ -116,7 +116,7 @@ def get_imu_telemetry_gateway(
     db: Session = Depends(get_db),
 ) -> ImuTelemetryGateway:
     """Compose IMU telemetry reads and writes with its SQL adapter."""
-    return ImuRepository(db)
+    return ImuRepository(db, BuoyRegistryRepository(db))
 
 
 def get_ambient_light_telemetry_gateway(
@@ -207,11 +207,11 @@ def get_acoustic_altimeter_telemetry_gateway(
     db: Session = Depends(get_db),
 ) -> AcousticAltimeterTelemetryGateway:
     """Compose acoustic-altimeter telemetry operations with the SQL adapter."""
-    return AcousticAltimeterRepository(db)
+    return AcousticAltimeterRepository(db, BuoyRegistryRepository(db))
 
 
 def get_underwater_acoustic_telemetry_gateway(
     db: Session = Depends(get_db),
 ) -> UnderwaterAcousticTelemetryGateway:
     """Compose underwater-acoustic telemetry operations with the SQL adapter."""
-    return UnderwaterAcousticRepository(db)
+    return UnderwaterAcousticRepository(db, BuoyRegistryRepository(db))

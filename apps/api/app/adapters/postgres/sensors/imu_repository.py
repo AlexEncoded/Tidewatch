@@ -3,7 +3,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ..fleet.buoy_registry_repository import BuoyRegistryRepository
+from ....application.shared.buoy_activity_ports import BuoyActivityTracker
 from ....domain.sensors.imu import ImuTelemetrySnapshot
 from ....domain.shared.device import SensorChannel
 from .entities import ImuReadingEntity
@@ -12,12 +12,12 @@ from .entities import ImuReadingEntity
 class ImuRepository:
     """Persist inertial samples and refresh their buoy heartbeat."""
 
-    def __init__(self, db: Session) -> None:
+    def __init__(self, db: Session, buoy_activity: BuoyActivityTracker) -> None:
         self.db = db
-        self.registry = BuoyRegistryRepository(db)
+        self.buoy_activity = buoy_activity
 
     def buoy_exists(self, buoy_id: str) -> bool:
-        return self.registry.buoy_exists(buoy_id)
+        return self.buoy_activity.buoy_exists(buoy_id)
 
     def add_imu(self, reading: ImuTelemetrySnapshot) -> ImuTelemetrySnapshot:
         entity = ImuReadingEntity(
@@ -38,7 +38,7 @@ class ImuRepository:
         self.db.add(entity)
         self.db.commit()
         self.db.refresh(entity)
-        self.registry.mark_buoy_seen_by_id(reading.buoy_id, reading.measured_at)
+        self.buoy_activity.mark_buoy_seen_by_id(reading.buoy_id, reading.measured_at)
         return ImuTelemetrySnapshot(
             buoy_id=entity.buoy_id,
             acceleration_x_mps2=entity.acceleration_x_mps2,
