@@ -546,11 +546,17 @@ def test_fleet_persistence_entities_are_grouped_by_context() -> None:
     assert BatteryReadingEntity.__module__ == "app.adapters.postgres.sensors.entities"
     assert not (API_APP / "adapters" / "postgres" / "fleet_entities.py").exists()
     assert not (API_APP / "adapters" / "postgres" / "sensor_entities.py").exists()
+    modules = imported_modules(API_APP / "adapters" / "postgres" / "fleet" / "entities.py")
+    assert not any(module.startswith("app.adapters.postgres.sensors") for module in modules)
     assert set(BuoyEntity.__mapper__.relationships.keys()) == {
         "battery_readings",
         "devices",
         "location_readings",
     }
+    assert (
+        BuoyEntity.__mapper__.relationships["battery_readings"].mapper.class_
+        is BatteryReadingEntity
+    )
 
 
 def test_maintenance_alert_entity_resolves_fleet_relationship_by_name() -> None:

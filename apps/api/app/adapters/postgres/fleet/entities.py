@@ -6,7 +6,6 @@ from sqlalchemy import DateTime, Float, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..shared.database import Base
-from ..sensors.entities import BatteryReadingEntity  # noqa: F401
 
 
 class BuoyEntity(Base):
@@ -20,6 +19,7 @@ class BuoyEntity(Base):
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     battery_readings: Mapped[list["BatteryReadingEntity"]] = relationship(
+        "BatteryReadingEntity",
         back_populates="buoy", cascade="all, delete-orphan"
     )
     location_readings: Mapped[list["BuoyLocationReadingEntity"]] = relationship(
