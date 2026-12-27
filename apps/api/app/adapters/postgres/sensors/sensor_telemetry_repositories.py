@@ -1,10 +1,15 @@
 """Composition of focused PostgreSQL adapters for sensor telemetry."""
 
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ....application.shared.buoy_activity_ports import BuoyActivityTracker
-from ....application.shared.sensor_telemetry_ports import SensorTelemetryStore
+from ....application.shared.sensor_telemetry_ports import (
+    SensorQualityCountsReader,
+    SensorTelemetryStore,
+)
 from ....domain.shared.device import SensorChannel
+from ....domain.shared.reading_quality import ReadingQuality
 from ....domain.shared.sensor_family import SensorFamily
 from ....domain.shared.sensor_telemetry import SensorTelemetrySnapshot
 from .temperature_repository import TemperatureRepository
@@ -25,12 +30,55 @@ from .air_temperature_repository import AirTemperatureRepository
 from .atmospheric_pressure_repository import AtmosphericPressureRepository
 from .acoustic_altimeter_repository import AcousticAltimeterRepository
 from .underwater_acoustic_repository import UnderwaterAcousticRepository
+from .entities import (
+    AcousticAltimeterReadingEntity,
+    AirTemperatureReadingEntity,
+    AmbientLightReadingEntity,
+    AtmosphericPressureReadingEntity,
+    ChlorophyllAReadingEntity,
+    ConductivityReadingEntity,
+    DissolvedOxygenReadingEntity,
+    HumidityReadingEntity,
+    ImuReadingEntity,
+    MarineCurrentReadingEntity,
+    PHReadingEntity,
+    PressureReadingEntity,
+    RainfallReadingEntity,
+    SalinityReadingEntity,
+    TemperatureReadingEntity,
+    TurbidityReadingEntity,
+    UnderwaterAcousticReadingEntity,
+    WindReadingEntity,
+)
 
 
-class SensorTelemetryRepositories(SensorTelemetryStore):
+QUALITY_READING_ENTITIES = (
+    TemperatureReadingEntity,
+    PressureReadingEntity,
+    SalinityReadingEntity,
+    ImuReadingEntity,
+    AmbientLightReadingEntity,
+    WindReadingEntity,
+    MarineCurrentReadingEntity,
+    TurbidityReadingEntity,
+    DissolvedOxygenReadingEntity,
+    PHReadingEntity,
+    ConductivityReadingEntity,
+    ChlorophyllAReadingEntity,
+    RainfallReadingEntity,
+    HumidityReadingEntity,
+    AirTemperatureReadingEntity,
+    AtmosphericPressureReadingEntity,
+    AcousticAltimeterReadingEntity,
+    UnderwaterAcousticReadingEntity,
+)
+
+
+class SensorTelemetryRepositories(SensorTelemetryStore, SensorQualityCountsReader):
     """Provide the focused sensor adapters used by composite gateways."""
 
     def __init__(self, db: Session, buoy_activity: BuoyActivityTracker) -> None:
+        self.db = db
         self.temperature = TemperatureRepository(db, buoy_activity)
         self.pressure = PressureRepository(db, buoy_activity)
         self.salinity = SalinityRepository(db, buoy_activity)
@@ -67,3 +115,20 @@ class SensorTelemetryRepositories(SensorTelemetryStore):
         return getattr(repository, f"list_{family}")(
             buoy_id, limit, sensor_channel
         )
+
+    def quality_counts(self, buoy_id: str) -> dict[ReadingQuality, int]:
+        counts: dict[ReadingQuality, int] = {
+            "good": 0,
+            "suspect": 0,
+            "invalid": 0,
+        }
+        for entity in QUALITY_READING_ENTITIES:
+            query = (
+                select(entity.quality, func.count())
+                .where(entity.buoy_id == buoy_id)
+                .group_by(entity.quality)
+            )
+            for quality, count in self.db.execute(query):
+                if quality in counts:
+                    counts[quality] += count
+        return counts

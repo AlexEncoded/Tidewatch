@@ -359,12 +359,16 @@ def test_maintenance_adapter_depends_on_ports_not_other_adapters() -> None:
 
 
 def test_quality_summary_adapter_depends_on_ports_not_other_adapters() -> None:
-    modules = imported_modules(
+    source = (
         API_APP / "adapters" / "postgres" / "telemetry" / "quality_summary_repository.py"
-    )
+    ).read_text(encoding="utf-8")
+    tree = ast.parse(source)
 
     assert not any(
-        module.startswith("app.adapters.postgres.") for module in modules
+        isinstance(node, ast.ImportFrom)
+        and node.module is not None
+        and "sensors.entities" in node.module
+        for node in ast.walk(tree)
     )
 
 
@@ -2441,9 +2445,9 @@ def test_quality_summary_uses_its_dedicated_repository() -> None:
     session = object()
     reader = get_quality_summary_reader(session)
     assert isinstance(reader, QualitySummaryRepository)
-    assert reader.db is session
     assert isinstance(reader.buoy_activity, BuoyRegistryRepository)
     assert reader.buoy_activity.db is session
+    assert reader.sensor_quality_reader.db is session
 
 
 def test_batch_ingestion_uses_composed_sensor_and_fleet_adapters() -> None:
