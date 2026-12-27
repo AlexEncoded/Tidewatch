@@ -378,6 +378,16 @@ def test_temperature_alert_adapter_depends_on_ports_not_other_adapters() -> None
     )
 
 
+def test_buoy_summary_adapter_depends_on_ports_not_other_adapters() -> None:
+    modules = imported_modules(
+        API_APP / "adapters" / "postgres" / "fleet" / "buoy_summary_repository.py"
+    )
+
+    assert not any(
+        module.startswith("app.adapters.postgres.") for module in modules
+    )
+
+
 def test_wave_analysis_adapter_depends_on_ports_not_other_adapters() -> None:
     modules = imported_modules(
         API_APP / "adapters" / "postgres" / "analytics" / "wave_analysis.py"
@@ -4132,10 +4142,10 @@ def test_buoy_summary_port_uses_composed_fleet_adapter() -> None:
 
     assert isinstance(adapter, BuoySummaryRepository)
     assert isinstance(adapter, BuoySummaryReader)
-    assert not hasattr(adapter, "telemetry")
     assert isinstance(adapter.registry, BuoyRegistryRepository)
-    assert isinstance(adapter.temperature, TemperatureRepository)
-    assert isinstance(adapter.battery, BatteryRepository)
+    assert len(adapter.telemetry_readers) == 18
+    assert all(callable(reader) for reader in adapter.telemetry_readers.values())
+    assert callable(adapter.battery_reader)
 
 
 def test_buoy_summary_route_uses_injected_reader() -> None:

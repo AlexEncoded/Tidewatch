@@ -1,6 +1,6 @@
 """Application ports for fleet identity, status, and location operations."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal, Protocol, runtime_checkable
@@ -23,6 +23,19 @@ BuoySummaryReading = SensorTelemetrySnapshot | BatteryTelemetrySnapshot | None
 BuoySummaryReadings = dict[
     BuoySummaryFamily, dict[BuoySummaryChannel, BuoySummaryReading]
 ]
+BuoySummaryTelemetryReader = Callable[
+    [str, SensorChannel], SensorTelemetrySnapshot | None
+]
+BuoySummaryBatteryReader = Callable[
+    [str, SensorChannel], BatteryTelemetrySnapshot | None
+]
+
+
+class BuoySummaryBuoyReader(Protocol):
+    """List buoy snapshots used to build the fleet overview."""
+
+    def list_buoy_snapshots(self) -> Sequence[BuoySnapshot]:
+        ...
 
 
 @dataclass(frozen=True)
