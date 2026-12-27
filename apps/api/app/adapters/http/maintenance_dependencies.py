@@ -23,6 +23,11 @@ from ..postgres.maintenance.maintenance_notification_job_repository import (
     MaintenanceNotificationJobRepository,
 )
 from ..postgres.maintenance.maintenance_repository import MaintenanceRepository
+from ..postgres.fleet.buoy_location_repository import BuoyLocationRepository
+from ..postgres.fleet.buoy_registry_repository import BuoyRegistryRepository
+from ..postgres.fleet.device_repository import DeviceRepository
+from ..postgres.sensors.battery_repository import BatteryRepository
+from ..postgres.sensors.sensor_health_repository import SensorHealthRepository
 from ..postgres.maintenance.temperature_alert_repository import (
     TemperatureAlertRepository,
 )
@@ -44,7 +49,15 @@ def get_maintenance_reader(
     db: Session = Depends(get_db),
 ) -> MaintenanceReader:
     """Compose fleet maintenance queries with the SQL repository adapter."""
-    return MaintenanceRepository(db)
+    registry = BuoyRegistryRepository(db)
+    devices = DeviceRepository(db)
+    return MaintenanceRepository(
+        registry=registry,
+        sensor_health=SensorHealthRepository(db, registry),
+        locations=BuoyLocationRepository(db),
+        battery=BatteryRepository(db, registry, devices),
+        devices=devices,
+    )
 
 
 def get_temperature_alerts_reader(

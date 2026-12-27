@@ -348,6 +348,16 @@ def test_telemetry_ingestion_adapter_depends_on_ports_not_other_adapters() -> No
     )
 
 
+def test_maintenance_adapter_depends_on_ports_not_other_adapters() -> None:
+    modules = imported_modules(
+        API_APP / "adapters" / "postgres" / "maintenance" / "maintenance_repository.py"
+    )
+
+    assert not any(
+        module.startswith("app.adapters.postgres.") for module in modules
+    )
+
+
 def test_wave_analysis_adapter_depends_on_ports_not_other_adapters() -> None:
     modules = imported_modules(
         API_APP / "adapters" / "postgres" / "analytics" / "wave_analysis.py"
@@ -2418,6 +2428,10 @@ def test_maintenance_reader_uses_its_composed_read_adapter() -> None:
     assert reader.locations.db is session
     assert reader.registry.db is session
     assert reader.devices.db is session
+    assert reader.sensor_health.db is session
+    assert reader.sensor_health.buoy_activity is reader.registry
+    assert reader.battery.buoy_activity is reader.registry
+    assert reader.battery.devices is reader.devices
 
 
 def imported_modules(directory: Path) -> set[str]:
