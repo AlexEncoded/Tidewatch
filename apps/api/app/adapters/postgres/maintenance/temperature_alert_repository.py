@@ -5,7 +5,11 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from ....application.maintenance.alert_ports import TemperatureAlertStore
+from ....application.maintenance.alert_ports import (
+    BuoyIdentityReader,
+    TemperatureAlertStore,
+    TemperatureTelemetryReader,
+)
 from ....domain.shared.buoy import BuoyIdentitySnapshot
 from ....domain.sensors.temperature import TemperatureTelemetrySnapshot
 from ....domain.maintenance.temperature_alert import (
@@ -14,32 +18,31 @@ from ....domain.maintenance.temperature_alert import (
     TemperatureAlertStatus,
 )
 from .alert_entities import TemperatureAlertEntity
-from ..fleet.entities import BuoyEntity
-from ..sensors.temperature_repository import TemperatureRepository
-from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ....domain.shared.device import SensorChannel
 
 
 class TemperatureAlertRepository(TemperatureAlertStore):
     """Provide temperature-alert ports while composing the telemetry reader."""
 
-    def __init__(self, db: Session) -> None:
+    def __init__(
+        self,
+        db: Session,
+        temperature_reader: TemperatureTelemetryReader,
+        buoy_identity_reader: BuoyIdentityReader,
+    ) -> None:
         self.db = db
-        self.telemetry = TemperatureRepository(db, BuoyRegistryRepository(db))
+        self.temperature_reader = temperature_reader
+        self.buoy_identity_reader = buoy_identity_reader
 
     def list_temperatures(
         self, buoy_id: str, limit: int, sensor_channel: SensorChannel | None = "A"
     ) -> list[TemperatureTelemetrySnapshot]:
-        return self.telemetry.list_temperatures(buoy_id, limit, sensor_channel)
+        return self.temperature_reader.list_temperatures(
+            buoy_id, limit, sensor_channel
+        )
 
     def list_buoy_identities(self) -> list[BuoyIdentitySnapshot]:
-        buoys = self.db.scalars(
-            select(BuoyEntity).order_by(BuoyEntity.created_at)
-        ).all()
-        return [
-            BuoyIdentitySnapshot(buoy_id=buoy.id, name=buoy.name)
-            for buoy in buoys
-        ]
+        return list(self.buoy_identity_reader.list_buoy_identities())
 
     def _snapshot(self, entity: TemperatureAlertEntity) -> TemperatureAlertSnapshot:
         return TemperatureAlertSnapshot(

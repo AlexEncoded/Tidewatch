@@ -35,8 +35,8 @@ class TemperatureAlertAnalyzer(Protocol):
         ...
 
 
-class TemperatureAlertsReader(Protocol):
-    """Read temperature telemetry and buoy identities for anomaly analysis."""
+class TemperatureTelemetryReader(Protocol):
+    """Read temperature telemetry for anomaly analysis."""
 
     def list_temperatures(
         self,
@@ -46,8 +46,15 @@ class TemperatureAlertsReader(Protocol):
     ) -> Sequence[MaintenanceTemperatureReading]:
         ...
 
+class BuoyIdentityReader(Protocol):
+    """Read buoy identities used to evaluate scheduled alerts."""
+
     def list_buoy_identities(self) -> Sequence[BuoyIdentitySnapshot]:
         ...
+
+
+class TemperatureAlertsReader(TemperatureTelemetryReader, BuoyIdentityReader, Protocol):
+    """Combine temperature and buoy identity reads for anomaly analysis."""
 
 
 class TemperatureAlertStore(TemperatureAlertsReader, Protocol):

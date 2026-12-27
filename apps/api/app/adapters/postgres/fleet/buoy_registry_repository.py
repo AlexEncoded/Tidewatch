@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ....domain.fleet.buoy import BuoyStatusCommand
-from ....domain.shared.buoy import BuoySnapshot
+from ....domain.shared.buoy import BuoyIdentitySnapshot, BuoySnapshot
 from .entities import BuoyEntity
 from .mappers import buoy_snapshot
 from .utils import is_newer_timestamp
@@ -45,6 +45,12 @@ class BuoyRegistryRepository:
 
     def list_buoy_snapshots(self) -> list[BuoySnapshot]:
         return [buoy_snapshot(buoy) for buoy in self._list_buoy_entities()]
+
+    def list_buoy_identities(self) -> list[BuoyIdentitySnapshot]:
+        return [
+            BuoyIdentitySnapshot(buoy_id=buoy.id, name=buoy.name)
+            for buoy in self._list_buoy_entities()
+        ]
 
     def register_buoy(self, buoy: BuoySnapshot) -> BuoySnapshot:
         entity = BuoyEntity(

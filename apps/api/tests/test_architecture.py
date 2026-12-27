@@ -368,6 +368,16 @@ def test_quality_summary_adapter_depends_on_ports_not_other_adapters() -> None:
     )
 
 
+def test_temperature_alert_adapter_depends_on_ports_not_other_adapters() -> None:
+    modules = imported_modules(
+        API_APP / "adapters" / "postgres" / "maintenance" / "temperature_alert_repository.py"
+    )
+
+    assert not any(
+        module.startswith("app.adapters.postgres.") for module in modules
+    )
+
+
 def test_wave_analysis_adapter_depends_on_ports_not_other_adapters() -> None:
     modules = imported_modules(
         API_APP / "adapters" / "postgres" / "analytics" / "wave_analysis.py"
@@ -716,6 +726,7 @@ def test_buoy_registry_keeps_orm_entity_queries_private() -> None:
     assert "_get_buoy_entity" in method_names
     assert "_list_buoy_entities" in method_names
     assert "list_buoy_snapshots" in method_names
+    assert "list_buoy_identities" in method_names
 
 
 def test_device_repository_keeps_orm_entity_queries_private() -> None:
@@ -2077,8 +2088,15 @@ def test_temperature_alert_ports_use_the_composed_alert_adapter() -> None:
     )
 
     session = object()
-    assert isinstance(get_temperature_alerts_reader(session), TemperatureAlertRepository)
-    assert isinstance(get_temperature_alert_store(session), TemperatureAlertRepository)
+    for reader in (
+        get_temperature_alerts_reader(session),
+        get_temperature_alert_store(session),
+    ):
+        assert isinstance(reader, TemperatureAlertRepository)
+        assert reader.db is session
+        assert isinstance(reader.temperature_reader, TemperatureRepository)
+        assert isinstance(reader.buoy_identity_reader, BuoyRegistryRepository)
+        assert reader.temperature_reader.buoy_activity is reader.buoy_identity_reader
 
 
 def test_battery_analysis_port_uses_the_battery_repository_adapter() -> None:

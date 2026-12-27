@@ -28,6 +28,7 @@ from ..postgres.fleet.buoy_registry_repository import BuoyRegistryRepository
 from ..postgres.fleet.device_repository import DeviceRepository
 from ..postgres.sensors.battery_repository import BatteryRepository
 from ..postgres.sensors.sensor_health_repository import SensorHealthRepository
+from ..postgres.sensors.temperature_repository import TemperatureRepository
 from ..postgres.maintenance.temperature_alert_repository import (
     TemperatureAlertRepository,
 )
@@ -64,14 +65,23 @@ def get_temperature_alerts_reader(
     db: Session = Depends(get_db),
 ) -> TemperatureAlertsReader:
     """Compose temperature-alert queries with the alert adapter."""
-    return TemperatureAlertRepository(db)
+    return _temperature_alert_repository(db)
 
 
 def get_temperature_alert_store(
     db: Session = Depends(get_db),
 ) -> TemperatureAlertStore:
     """Compose temperature-alert use cases with the alert persistence adapter."""
-    return TemperatureAlertRepository(db)
+    return _temperature_alert_repository(db)
+
+
+def _temperature_alert_repository(db: Session) -> TemperatureAlertRepository:
+    registry = BuoyRegistryRepository(db)
+    return TemperatureAlertRepository(
+        db,
+        temperature_reader=TemperatureRepository(db, registry),
+        buoy_identity_reader=registry,
+    )
 
 
 def get_maintenance_metrics() -> MaintenanceMetrics:
