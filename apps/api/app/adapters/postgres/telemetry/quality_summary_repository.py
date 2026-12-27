@@ -3,9 +3,9 @@
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ....application.shared.buoy_activity_ports import BuoyActivityTracker
 from ....application.telemetry.quality_ports import QualitySummaryReader
 from ....domain.shared.reading_quality import ReadingQuality
-from ..fleet.buoy_registry_repository import BuoyRegistryRepository
 from ..sensors.entities import (
     AcousticAltimeterReadingEntity,
     AirTemperatureReadingEntity,
@@ -53,12 +53,12 @@ QUALITY_READING_ENTITIES = (
 class QualitySummaryRepository(QualitySummaryReader):
     """Aggregate quality labels across every quality-bearing sensor family."""
 
-    def __init__(self, db: Session) -> None:
+    def __init__(self, db: Session, buoy_activity: BuoyActivityTracker) -> None:
         self.db = db
-        self.registry = BuoyRegistryRepository(db)
+        self.buoy_activity = buoy_activity
 
     def buoy_exists(self, buoy_id: str) -> bool:
-        return self.registry.buoy_exists(buoy_id)
+        return self.buoy_activity.buoy_exists(buoy_id)
 
     def quality_counts(self, buoy_id: str) -> dict[ReadingQuality, int]:
         counts: dict[ReadingQuality, int] = {"good": 0, "suspect": 0, "invalid": 0}

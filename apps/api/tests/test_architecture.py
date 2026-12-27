@@ -358,6 +358,16 @@ def test_maintenance_adapter_depends_on_ports_not_other_adapters() -> None:
     )
 
 
+def test_quality_summary_adapter_depends_on_ports_not_other_adapters() -> None:
+    modules = imported_modules(
+        API_APP / "adapters" / "postgres" / "telemetry" / "quality_summary_repository.py"
+    )
+
+    assert not any(
+        module.startswith("app.adapters.postgres.") for module in modules
+    )
+
+
 def test_wave_analysis_adapter_depends_on_ports_not_other_adapters() -> None:
     modules = imported_modules(
         API_APP / "adapters" / "postgres" / "analytics" / "wave_analysis.py"
@@ -2383,7 +2393,11 @@ def test_quality_summary_uses_its_dedicated_repository() -> None:
     from app.composition.dependencies import get_quality_summary_reader
 
     session = object()
-    assert isinstance(get_quality_summary_reader(session), QualitySummaryRepository)
+    reader = get_quality_summary_reader(session)
+    assert isinstance(reader, QualitySummaryRepository)
+    assert reader.db is session
+    assert isinstance(reader.buoy_activity, BuoyRegistryRepository)
+    assert reader.buoy_activity.db is session
 
 
 def test_batch_ingestion_uses_composed_sensor_and_fleet_adapters() -> None:
