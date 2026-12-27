@@ -6,7 +6,6 @@ from sqlalchemy import DateTime, Float, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..shared.database import Base
-from ..fleet.entities import BuoyEntity
 
 
 class TemperatureAlertEntity(Base):
@@ -23,4 +22,4 @@ class TemperatureAlertEntity(Base):
     status: Mapped[str] = mapped_column(String(20), nullable=False, default="open")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    buoy: Mapped[BuoyEntity] = relationship()
+    buoy: Mapped["BuoyEntity"] = relationship("BuoyEntity")

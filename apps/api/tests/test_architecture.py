@@ -553,6 +553,18 @@ def test_fleet_persistence_entities_are_grouped_by_context() -> None:
     }
 
 
+def test_maintenance_alert_entity_resolves_fleet_relationship_by_name() -> None:
+    from app.adapters.postgres.fleet.entities import BuoyEntity
+    from app.adapters.postgres.maintenance.alert_entities import TemperatureAlertEntity
+
+    modules = imported_modules(
+        API_APP / "adapters" / "postgres" / "maintenance" / "alert_entities.py"
+    )
+
+    assert not any(module.startswith("app.adapters.postgres.fleet") for module in modules)
+    assert TemperatureAlertEntity.__mapper__.relationships["buoy"].mapper.class_ is BuoyEntity
+
+
 def test_orm_entity_modules_are_grouped_under_postgres_adapters() -> None:
     modules = (
         "maintenance/alert_entities.py",
