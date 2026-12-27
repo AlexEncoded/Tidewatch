@@ -3056,16 +3056,8 @@ def test_domain_contexts_do_not_import_each_other_directly() -> None:
     )
 
 
-def test_postgres_adapter_context_imports_follow_approved_matrix() -> None:
+def test_postgres_adapter_contexts_do_not_import_each_other() -> None:
     contexts = {"analytics", "fleet", "maintenance", "sensors", "system", "telemetry"}
-    allowed = {
-        "analytics": {"fleet", "sensors"},
-        "fleet": {"sensors"},
-        "maintenance": {"fleet", "sensors"},
-        "sensors": set(),
-        "system": set(),
-        "telemetry": {"fleet", "sensors"},
-    }
     violations = []
 
     for context in contexts:
@@ -3077,14 +3069,10 @@ def test_postgres_adapter_context_imports_follow_approved_matrix() -> None:
             and len(module.split(".")) > 3
             and module.split(".")[3] not in {"shared", context}
         }
-        violations.extend(
-            (context, dependency)
-            for dependency in imported_contexts
-            if dependency not in allowed[context]
-        )
+        violations.extend((context, dependency) for dependency in imported_contexts)
 
     assert not violations, (
-        "PostgreSQL adapter contexts added unapproved cross-context imports: "
+        "PostgreSQL adapter contexts imported each other instead of using ports: "
         f"{sorted(violations)}"
     )
 
