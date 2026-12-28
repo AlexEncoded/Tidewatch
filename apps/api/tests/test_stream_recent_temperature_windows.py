@@ -176,6 +176,48 @@ def test_fetch_recent_temperatures_does_not_retry_client_errors(
     client.close()
 
 
+@pytest.mark.parametrize("failure", ["network", "server"])
+def test_fetch_recent_temperatures_raises_after_retry_budget_is_exhausted(
+    failure: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = 0
+    delays: list[float] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if failure == "network":
+            raise httpx.ConnectError("API unavailable", request=request)
+        return httpx.Response(503)
+
+    monkeypatch.setattr(STREAM.time, "sleep", delays.append)
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+
+    with pytest.raises(httpx.HTTPError):
+        STREAM.fetch_recent_temperatures(
+            client, "http://api.test", "buoy-1", "A", 3, retries=1
+        )
+
+    assert calls == 2
+    assert delays == [1]
+    client.close()
+
+
+def test_fetch_recent_temperatures_rejects_negative_retry_budget() -> None:
+    client = httpx.Client(
+        transport=httpx.MockTransport(
+            lambda _request: httpx.Response(200, json=[])
+        )
+    )
+
+    with pytest.raises(ValueError, match="retries must be non-negative"):
+        STREAM.fetch_recent_temperatures(
+            client, "http://api.test", "buoy-1", "A", 3, retries=-1
+        )
+
+    client.close()
+
+
 def test_existing_forecast_timestamps_loads_latest_timestamp_per_channel(
     tmp_path: Path,
 ) -> None:
