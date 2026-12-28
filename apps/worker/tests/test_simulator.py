@@ -61,6 +61,21 @@ def test_send_telemetry_does_not_retry_client_error(monkeypatch: pytest.MonkeyPa
     assert client.calls == 1
 
 
+@pytest.mark.parametrize("value", ["0", "-1", "nan", "inf", "-inf", "invalid"])
+def test_simulation_interval_rejects_non_positive_or_non_finite_values(
+    value: str,
+) -> None:
+    with pytest.raises(ValueError, match="INTERVAL_SECONDS"):
+        simulator.parse_interval_seconds(value)
+
+
+@pytest.mark.parametrize(("value", "expected"), [("0.1", 0.1), ("10", 10.0)])
+def test_simulation_interval_accepts_positive_finite_values(
+    value: str, expected: float
+) -> None:
+    assert simulator.parse_interval_seconds(value) == expected
+
+
 def test_battery_reading_discharges_one_device(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(simulator.random, "uniform", lambda _minimum, _maximum: 0.03)
 

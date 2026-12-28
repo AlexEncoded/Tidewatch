@@ -1,3 +1,4 @@
+import math
 import os
 import random
 import time
@@ -9,7 +10,22 @@ import httpx
 
 API_URL = os.getenv("API_URL", "http://localhost:8000").rstrip("/")
 BUOY_NAME = os.getenv("BUOY_NAME", "Mediterranean Sentinel")
-INTERVAL_SECONDS = float(os.getenv("INTERVAL_SECONDS", "10"))
+
+
+def parse_interval_seconds(value: str) -> float:
+    """Return a finite, positive telemetry simulation interval."""
+    try:
+        interval = float(value)
+    except ValueError as exc:
+        raise ValueError(
+            "INTERVAL_SECONDS must be a finite number greater than zero"
+        ) from exc
+    if not math.isfinite(interval) or interval <= 0:
+        raise ValueError("INTERVAL_SECONDS must be a finite number greater than zero")
+    return interval
+
+
+INTERVAL_SECONDS = parse_interval_seconds(os.getenv("INTERVAL_SECONDS", "10"))
 BASE_TEMPERATURE = float(os.getenv("BASE_TEMPERATURE_CELSIUS", "19.5"))
 BASE_PRESSURE = float(os.getenv("BASE_PRESSURE_KPA", "101.3"))
 BASE_SALINITY = float(os.getenv("BASE_SALINITY_PSU", "35.2"))
