@@ -1,4 +1,4 @@
-# Tidewatch Helm chart
+# Chart de Helm de Tidewatch
 
 [English](README.md) | [Español](README.es.md)
 

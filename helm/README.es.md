@@ -1,4 +1,4 @@
-# Helm on AKS
+# Helm en AKS
 
 [English](README.md) | [Español](README.es.md)
 

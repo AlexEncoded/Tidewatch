@@ -1,4 +1,4 @@
-# Kubernetes on AKS
+# Kubernetes en AKS
 
 [English](README.md) | [Español](README.es.md)
 

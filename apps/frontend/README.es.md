@@ -1,4 +1,4 @@
-# Tidewatch frontend
+# Interfaz web de Tidewatch
 
 [English](README.md) | [Español](README.es.md)
 

@@ -1,4 +1,4 @@
-# Tidewatch buoy simulator
+# Simulador de boyas Tidewatch
 
 [English](README.md) | [Español](README.es.md)
 

@@ -1,4 +1,4 @@
-# Disaster recovery
+# Recuperación ante desastres
 
 [English](disaster-recovery.md) | [Español](disaster-recovery.es.md)
 

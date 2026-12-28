@@ -1,4 +1,4 @@
-# Security
+# Seguridad
 
 [English](security.md) | [Español](security.es.md)
 

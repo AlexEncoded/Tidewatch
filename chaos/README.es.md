@@ -1,4 +1,4 @@
-# Chaos experiments
+# Experimentos de caos
 
 [English](README.md) | [Español](README.es.md)
 

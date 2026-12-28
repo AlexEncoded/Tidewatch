@@ -1,4 +1,4 @@
-# Azure scripts
+# Scripts de Azure
 
 [English](README.md) | [Español](README.es.md)
 

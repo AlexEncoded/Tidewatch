@@ -1,4 +1,4 @@
-# Argo CD on AKS
+# Argo CD en AKS
 
 [English](README.md) | [Español](README.es.md)
 

@@ -1,4 +1,4 @@
-# API reference
+# Referencia de la API
 
 [English](api.md) | [Español](api.es.md)
 

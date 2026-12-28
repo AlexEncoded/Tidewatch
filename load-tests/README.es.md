@@ -1,4 +1,4 @@
-# Load tests
+# Pruebas de carga
 
 [English](README.md) | [Español](README.es.md)
 
