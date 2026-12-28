@@ -100,6 +100,25 @@ def test_retry_backoff_accepts_finite_non_negative_values(
     assert simulator.parse_retry_backoff_seconds(value) == expected
 
 
+@pytest.mark.parametrize(
+    ("backoff", "attempt", "expected"),
+    [(1.0, 0, 1.0), (1.0, 3, 8.0), (0.0, 10000, 0.0), (100.0, 0, 60.0)],
+)
+def test_retry_delay_grows_exponentially_with_a_one_minute_cap(
+    backoff: float, attempt: int, expected: float
+) -> None:
+    assert simulator.retry_delay_seconds(backoff, attempt) == expected
+
+
+def test_retry_delay_caps_extreme_attempts_without_overflow() -> None:
+    assert simulator.retry_delay_seconds(0.5, 10000) == 60.0
+
+
+def test_retry_delay_rejects_negative_attempts() -> None:
+    with pytest.raises(ValueError, match="attempt cannot be negative"):
+        simulator.retry_delay_seconds(1.0, -1)
+
+
 def test_battery_reading_discharges_one_device(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(simulator.random, "uniform", lambda _minimum, _maximum: 0.03)
 

@@ -78,6 +78,7 @@ TELEMETRY_RETRIES = parse_retry_count(os.getenv("TELEMETRY_RETRIES", "3"))
 RETRY_BACKOFF_SECONDS = parse_retry_backoff_seconds(
     os.getenv("RETRY_BACKOFF_SECONDS", "1")
 )
+MAX_RETRY_BACKOFF_SECONDS = 60.0
 SENSOR_FIRMWARE_VERSION = os.getenv("SENSOR_FIRMWARE_VERSION", "2.4.1")
 
 
@@ -225,6 +226,19 @@ def find_or_create_buoy(client: httpx.Client) -> str:
     return response.json()["id"]
 
 
+def retry_delay_seconds(backoff: float, attempt: int) -> float:
+    """Return exponentially increasing retry delay capped at one minute."""
+    if attempt < 0:
+        raise ValueError("retry attempt cannot be negative")
+    if not math.isfinite(backoff) or backoff < 0:
+        raise ValueError("retry backoff must be finite and non-negative")
+    if backoff <= 0:
+        return 0.0
+    if backoff >= MAX_RETRY_BACKOFF_SECONDS or attempt >= 60:
+        return MAX_RETRY_BACKOFF_SECONDS
+    return min(backoff * (2**attempt), MAX_RETRY_BACKOFF_SECONDS)
+
+
 def send_telemetry(client: httpx.Client, buoy_id: str, payload: dict) -> None:
     idempotency_key = uuid4().hex
     for attempt in range(TELEMETRY_RETRIES + 1):
@@ -246,7 +260,7 @@ def send_telemetry(client: httpx.Client, buoy_id: str, payload: dict) -> None:
             if attempt >= TELEMETRY_RETRIES:
                 raise
 
-        delay = RETRY_BACKOFF_SECONDS * (2**attempt)
+        delay = retry_delay_seconds(RETRY_BACKOFF_SECONDS, attempt)
         print(f"Telemetry send failed ({error}); retrying in {delay:g}s")
         time.sleep(delay)
 
