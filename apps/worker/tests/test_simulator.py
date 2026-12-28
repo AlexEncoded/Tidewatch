@@ -76,6 +76,30 @@ def test_simulation_interval_accepts_positive_finite_values(
     assert simulator.parse_interval_seconds(value) == expected
 
 
+@pytest.mark.parametrize("value", ["-1", "1.5", "invalid"])
+def test_retry_count_rejects_negative_or_non_integer_values(value: str) -> None:
+    with pytest.raises(ValueError, match="TELEMETRY_RETRIES"):
+        simulator.parse_retry_count(value)
+
+
+@pytest.mark.parametrize(("value", "expected"), [("0", 0), ("3", 3)])
+def test_retry_count_accepts_non_negative_integers(value: str, expected: int) -> None:
+    assert simulator.parse_retry_count(value) == expected
+
+
+@pytest.mark.parametrize("value", ["-0.1", "nan", "inf", "-inf", "invalid"])
+def test_retry_backoff_rejects_negative_or_non_finite_values(value: str) -> None:
+    with pytest.raises(ValueError, match="RETRY_BACKOFF_SECONDS"):
+        simulator.parse_retry_backoff_seconds(value)
+
+
+@pytest.mark.parametrize(("value", "expected"), [("0", 0.0), ("0.5", 0.5)])
+def test_retry_backoff_accepts_finite_non_negative_values(
+    value: str, expected: float
+) -> None:
+    assert simulator.parse_retry_backoff_seconds(value) == expected
+
+
 def test_battery_reading_discharges_one_device(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(simulator.random, "uniform", lambda _minimum, _maximum: 0.03)
 

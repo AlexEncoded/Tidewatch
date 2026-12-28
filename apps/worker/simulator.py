@@ -25,6 +25,32 @@ def parse_interval_seconds(value: str) -> float:
     return interval
 
 
+def parse_retry_count(value: str) -> int:
+    """Return a non-negative integer retry count."""
+    try:
+        retries = int(value)
+    except ValueError as exc:
+        raise ValueError("TELEMETRY_RETRIES must be a non-negative integer") from exc
+    if retries < 0:
+        raise ValueError("TELEMETRY_RETRIES must be a non-negative integer")
+    return retries
+
+
+def parse_retry_backoff_seconds(value: str) -> float:
+    """Return a finite, non-negative retry backoff duration."""
+    try:
+        backoff = float(value)
+    except ValueError as exc:
+        raise ValueError(
+            "RETRY_BACKOFF_SECONDS must be a finite number greater than or equal to zero"
+        ) from exc
+    if not math.isfinite(backoff) or backoff < 0:
+        raise ValueError(
+            "RETRY_BACKOFF_SECONDS must be a finite number greater than or equal to zero"
+        )
+    return backoff
+
+
 INTERVAL_SECONDS = parse_interval_seconds(os.getenv("INTERVAL_SECONDS", "10"))
 BASE_TEMPERATURE = float(os.getenv("BASE_TEMPERATURE_CELSIUS", "19.5"))
 BASE_PRESSURE = float(os.getenv("BASE_PRESSURE_KPA", "101.3"))
@@ -48,8 +74,10 @@ BASE_UNDERWATER_ACOUSTIC_ECHO = float(os.getenv("BASE_UNDERWATER_ACOUSTIC_ECHO_I
 BASE_BATTERY = float(os.getenv("BASE_BATTERY_PERCENT", "100"))
 BASE_LATITUDE = float(os.getenv("BASE_LATITUDE", "36.7"))
 BASE_LONGITUDE = float(os.getenv("BASE_LONGITUDE", "3.1"))
-TELEMETRY_RETRIES = max(0, int(os.getenv("TELEMETRY_RETRIES", "3")))
-RETRY_BACKOFF_SECONDS = max(0, float(os.getenv("RETRY_BACKOFF_SECONDS", "1")))
+TELEMETRY_RETRIES = parse_retry_count(os.getenv("TELEMETRY_RETRIES", "3"))
+RETRY_BACKOFF_SECONDS = parse_retry_backoff_seconds(
+    os.getenv("RETRY_BACKOFF_SECONDS", "1")
+)
 SENSOR_FIRMWARE_VERSION = os.getenv("SENSOR_FIRMWARE_VERSION", "2.4.1")
 
 
