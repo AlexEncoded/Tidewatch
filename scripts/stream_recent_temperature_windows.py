@@ -10,6 +10,7 @@ import json
 import math
 from pathlib import Path
 import time
+from typing import TextIO
 
 import httpx
 
@@ -161,6 +162,26 @@ def _existing_forecast_timestamps(output_path: Path) -> dict[str, datetime]:
     return latest
 
 
+def write_new_windows(
+    output: TextIO,
+    builder: RecentTemperatureWindowBuilder,
+    latest_written: dict[str, datetime],
+    readings: Iterable[dict[str, object]],
+) -> int:
+    """Append newly generated windows and update per-channel restart markers."""
+    written = 0
+    for window in builder.consume(readings):
+        channel = str(window["sensor_channel"])
+        forecast_at = _parse_timestamp(window["forecast_at"])
+        if channel in latest_written and forecast_at <= latest_written[channel]:
+            continue
+        output.write(json.dumps(window, sort_keys=True) + "\n")
+        latest_written[channel] = forecast_at
+        written += 1
+    output.flush()
+    return written
+
+
 def stream_recent_windows(
     *,
     api_url: str,
@@ -194,17 +215,7 @@ def stream_recent_windows(
                             window_size + 1,
                         )
                     )
-                windows = builder.consume(readings)
-                written = 0
-                for window in windows:
-                    channel = str(window["sensor_channel"])
-                    forecast_at = _parse_timestamp(window["forecast_at"])
-                    if channel in latest_written and forecast_at <= latest_written[channel]:
-                        continue
-                    output.write(json.dumps(window, sort_keys=True) + "\n")
-                    latest_written[channel] = forecast_at
-                    written += 1
-                output.flush()
+                written = write_new_windows(output, builder, latest_written, readings)
                 print(
                     f"Emitted {written} windows; cadence gaps: "
                     f"{builder.cadence_gaps}"

@@ -1,5 +1,7 @@
 from datetime import datetime, timedelta, timezone
 import importlib.util
+from io import StringIO
+import json
 from pathlib import Path
 import sys
 
@@ -243,3 +245,34 @@ def test_existing_forecast_timestamps_rejects_malformed_output(tmp_path: Path) -
 
     with pytest.raises(ValueError, match="line 1"):
         STREAM._existing_forecast_timestamps(output)
+
+
+def test_write_new_windows_skips_restart_overlap_and_writes_new_forecasts() -> None:
+    builder = STREAM.RecentTemperatureWindowBuilder(
+        window_size=2, sampling_interval_seconds=10
+    )
+    latest_written = {
+        "A": START + timedelta(seconds=20),
+        "B": START + timedelta(seconds=20),
+    }
+    output = StringIO()
+    initial_readings = [
+        _reading(second, channel)
+        for channel in ("A", "B")
+        for second in (0, 10, 20)
+    ]
+
+    assert (
+        STREAM.write_new_windows(output, builder, latest_written, initial_readings)
+        == 0
+    )
+    assert output.getvalue() == ""
+    new_readings = [_reading(30, "A"), _reading(30, "B")]
+
+    assert STREAM.write_new_windows(output, builder, latest_written, new_readings) == 2
+    lines = [json.loads(line) for line in output.getvalue().splitlines()]
+    assert [line["sensor_channel"] for line in lines] == ["A", "B"]
+    assert all(
+        line["forecast_at"] == (START + timedelta(seconds=30)).isoformat()
+        for line in lines
+    )
