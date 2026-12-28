@@ -117,6 +117,32 @@ def fetch_recent_temperatures(
     return payload
 
 
+def _existing_forecast_timestamps(output_path: Path) -> dict[str, datetime]:
+    """Load the latest emitted timestamp per channel without retaining history."""
+    latest: dict[str, datetime] = {}
+    if not output_path.exists():
+        return latest
+    with output_path.open(encoding="utf-8") as source:
+        for line_number, line in enumerate(source, start=1):
+            if not line.strip():
+                continue
+            try:
+                window = json.loads(line)
+                channel = window["sensor_channel"]
+                forecast_at = _parse_timestamp(window["forecast_at"])
+            except (KeyError, TypeError, json.JSONDecodeError, ValueError) as exc:
+                raise ValueError(
+                    f"Invalid existing window output at line {line_number}"
+                ) from exc
+            if channel not in ("A", "B"):
+                raise ValueError(
+                    f"Invalid sensor channel in existing output at line {line_number}"
+                )
+            if channel not in latest or forecast_at > latest[channel]:
+                latest[channel] = forecast_at
+    return latest
+
+
 def stream_recent_windows(
     *,
     api_url: str,
@@ -134,6 +160,7 @@ def stream_recent_windows(
         window_size=window_size,
         sampling_interval_seconds=sampling_interval_seconds,
     )
+    latest_written = _existing_forecast_timestamps(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("a", encoding="utf-8", newline="\n") as output:
         with httpx.Client(timeout=10) as client:
@@ -150,11 +177,18 @@ def stream_recent_windows(
                         )
                     )
                 windows = builder.consume(readings)
+                written = 0
                 for window in windows:
+                    channel = str(window["sensor_channel"])
+                    forecast_at = _parse_timestamp(window["forecast_at"])
+                    if channel in latest_written and forecast_at <= latest_written[channel]:
+                        continue
                     output.write(json.dumps(window, sort_keys=True) + "\n")
+                    latest_written[channel] = forecast_at
+                    written += 1
                 output.flush()
                 print(
-                    f"Emitted {len(windows)} windows; cadence gaps: "
+                    f"Emitted {written} windows; cadence gaps: "
                     f"{builder.cadence_gaps}"
                 )
                 if once:

@@ -123,3 +123,30 @@ def test_fetch_recent_temperatures_passes_buoy_channel_and_limit() -> None:
 
     assert result == [_reading(0, "B")]
     client.close()
+
+
+def test_existing_forecast_timestamps_loads_latest_timestamp_per_channel(
+    tmp_path: Path,
+) -> None:
+    output = tmp_path / "windows.jsonl"
+    output.write_text(
+        '{"sensor_channel":"A","forecast_at":"2026-12-01T00:00:10Z"}\n'
+        '{"sensor_channel":"B","forecast_at":"2026-12-01T00:00:20Z"}\n'
+        '{"sensor_channel":"A","forecast_at":"2026-12-01T00:00:30Z"}\n',
+        encoding="utf-8",
+    )
+
+    latest = STREAM._existing_forecast_timestamps(output)
+
+    assert latest == {
+        "A": START + timedelta(seconds=30),
+        "B": START + timedelta(seconds=20),
+    }
+
+
+def test_existing_forecast_timestamps_rejects_malformed_output(tmp_path: Path) -> None:
+    output = tmp_path / "windows.jsonl"
+    output.write_text("not-json\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="line 1"):
+        STREAM._existing_forecast_timestamps(output)
