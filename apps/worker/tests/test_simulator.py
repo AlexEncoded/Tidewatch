@@ -51,6 +51,22 @@ def test_send_telemetry_retries_server_error(monkeypatch: pytest.MonkeyPatch) ->
     )
 
 
+def test_send_telemetry_does_not_backoff_after_final_server_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    client = FakeClient([FakeResponse(503) for _ in range(4)])
+    delays = []
+    monkeypatch.setattr(simulator, "TELEMETRY_RETRIES", 3)
+    monkeypatch.setattr(simulator, "RETRY_BACKOFF_SECONDS", 30.0)
+    monkeypatch.setattr(simulator.time, "sleep", delays.append)
+
+    with pytest.raises(httpx.HTTPStatusError):
+        simulator.send_telemetry(client, "TW-TEST", {"temperatures": []})
+
+    assert client.calls == 4
+    assert delays == [30.0, 60.0, 60.0]
+
+
 def test_send_telemetry_does_not_retry_client_error(monkeypatch: pytest.MonkeyPatch) -> None:
     client = FakeClient([FakeResponse(422), FakeResponse(202)])
     monkeypatch.setattr(simulator, "TELEMETRY_RETRIES", 1)

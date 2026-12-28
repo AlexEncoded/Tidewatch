@@ -260,11 +260,11 @@ def send_telemetry(client: httpx.Client, buoy_id: str, payload: dict) -> None:
             if attempt >= TELEMETRY_RETRIES:
                 raise
 
+        if attempt >= TELEMETRY_RETRIES:
+            raise error
         delay = retry_delay_seconds(RETRY_BACKOFF_SECONDS, attempt)
         print(f"Telemetry send failed ({error}); retrying in {delay:g}s")
         time.sleep(delay)
-
-    raise error
 
 
 def run() -> None:
