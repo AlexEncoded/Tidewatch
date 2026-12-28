@@ -125,6 +125,57 @@ def test_fetch_recent_temperatures_passes_buoy_channel_and_limit() -> None:
     client.close()
 
 
+@pytest.mark.parametrize("first_failure", ["network", "server"])
+def test_fetch_recent_temperatures_retries_transient_failures(
+    first_failure: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = 0
+    delays: list[float] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if calls == 1 and first_failure == "network":
+            raise httpx.ConnectError("temporary outage", request=request)
+        if calls == 1:
+            return httpx.Response(503)
+        return httpx.Response(200, json=[_reading(0, "B")])
+
+    monkeypatch.setattr(STREAM.time, "sleep", delays.append)
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+
+    result = STREAM.fetch_recent_temperatures(
+        client, "http://api.test", "buoy-1", "B", 3, retries=1
+    )
+
+    assert result == [_reading(0, "B")]
+    assert calls == 2
+    assert delays == [1]
+    client.close()
+
+
+def test_fetch_recent_temperatures_does_not_retry_client_errors(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = 0
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(404)
+
+    monkeypatch.setattr(STREAM.time, "sleep", lambda _delay: None)
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+
+    with pytest.raises(httpx.HTTPStatusError):
+        STREAM.fetch_recent_temperatures(
+            client, "http://api.test", "missing", "A", 3, retries=3
+        )
+
+    assert calls == 1
+    client.close()
+
+
 def test_existing_forecast_timestamps_loads_latest_timestamp_per_channel(
     tmp_path: Path,
 ) -> None:

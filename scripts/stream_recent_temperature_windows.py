@@ -103,14 +103,32 @@ def _parse_timestamp(value: object) -> datetime:
 
 
 def fetch_recent_temperatures(
-    client: httpx.Client, api_url: str, buoy_id: str, channel: str, limit: int
+    client: httpx.Client,
+    api_url: str,
+    buoy_id: str,
+    channel: str,
+    limit: int,
+    *,
+    retries: int = 3,
 ) -> list[dict[str, object]]:
-    """Fetch one channel's recent temperature readings from the API."""
-    response = client.get(
-        f"{api_url.rstrip('/')}/api/v1/buoys/{buoy_id}/temperatures",
-        params={"limit": limit, "sensor_channel": channel},
-    )
-    response.raise_for_status()
+    """Fetch one channel, retrying transient network and server failures."""
+    if retries < 0:
+        raise ValueError("retries must be non-negative")
+    for attempt in range(retries + 1):
+        try:
+            response = client.get(
+                f"{api_url.rstrip('/')}/api/v1/buoys/{buoy_id}/temperatures",
+                params={"limit": limit, "sensor_channel": channel},
+            )
+            response.raise_for_status()
+            break
+        except httpx.RequestError:
+            if attempt >= retries:
+                raise
+        except httpx.HTTPStatusError as exc:
+            if exc.response.status_code < 500 or attempt >= retries:
+                raise
+        time.sleep(min(2**attempt, 30))
     payload = response.json()
     if not isinstance(payload, list):
         raise ValueError("temperature history response must be a JSON array")
