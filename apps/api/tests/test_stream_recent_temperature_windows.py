@@ -1,0 +1,125 @@
+from datetime import datetime, timedelta, timezone
+import importlib.util
+from pathlib import Path
+import sys
+
+import httpx
+import pytest
+
+
+ROOT = Path(__file__).resolve().parents[3]
+SCRIPT = ROOT / "scripts" / "stream_recent_temperature_windows.py"
+spec = importlib.util.spec_from_file_location("stream_recent_temperature_windows", SCRIPT)
+STREAM = importlib.util.module_from_spec(spec)
+sys.path.insert(0, str(SCRIPT.parent))
+try:
+    spec.loader.exec_module(STREAM)
+finally:
+    sys.path.remove(str(SCRIPT.parent))
+
+
+START = datetime(2026, 12, 1, tzinfo=timezone.utc)
+
+
+def _reading(
+    second: int, channel: str = "A", value: float | None = None, quality: str = "good"
+) -> dict[str, object]:
+    return {
+        "buoy_id": "buoy-1",
+        "sensor_channel": channel,
+        "temperature_celsius": float(second if value is None else value),
+        "measured_at": (START + timedelta(seconds=second)).isoformat(),
+        "quality": quality,
+    }
+
+
+def test_consume_sorts_api_results_and_emits_channel_separated_windows() -> None:
+    builder = STREAM.RecentTemperatureWindowBuilder(
+        window_size=2, sampling_interval_seconds=10
+    )
+
+    windows = builder.consume(
+        [
+            _reading(20, "A"),
+            _reading(10, "A"),
+            _reading(20, "B", 120),
+            _reading(10, "B", 110),
+            _reading(0, "A"),
+            _reading(0, "B", 100),
+        ]
+    )
+
+    assert len(windows) == 2
+    assert windows[0]["data_origin"] == "api"
+    assert windows[0]["sensor_channel"] == "A"
+    assert windows[0]["input_temperatures_celsius"] == [0.0, 10.0]
+    assert windows[0]["target_temperature_celsius"] == 20.0
+    assert windows[1]["sensor_channel"] == "B"
+    assert windows[1]["input_temperatures_celsius"] == [100.0, 110.0]
+
+
+def test_consume_ignores_overlapping_readings_from_polling() -> None:
+    builder = STREAM.RecentTemperatureWindowBuilder(
+        window_size=2, sampling_interval_seconds=10
+    )
+    builder.consume([_reading(0), _reading(10)])
+
+    windows = builder.consume([_reading(10), _reading(20)])
+
+    assert len(windows) == 1
+    assert windows[0]["target_temperature_celsius"] == 20.0
+
+
+def test_consume_resets_channel_history_when_cadence_has_a_gap() -> None:
+    builder = STREAM.RecentTemperatureWindowBuilder(
+        window_size=2, sampling_interval_seconds=10
+    )
+    builder.consume([_reading(0), _reading(10)])
+
+    assert builder.consume([_reading(30)]) == []
+    assert builder.cadence_gaps == 1
+    assert builder.consume([_reading(40)]) == []
+    windows = builder.consume([_reading(50)])
+
+    assert len(windows) == 1
+    assert windows[0]["input_temperatures_celsius"] == [30.0, 40.0]
+
+
+def test_non_good_reading_resets_history_without_emitting_window() -> None:
+    builder = STREAM.RecentTemperatureWindowBuilder(
+        window_size=2, sampling_interval_seconds=10
+    )
+    builder.consume([_reading(0), _reading(10)])
+
+    assert builder.consume([_reading(20, quality="suspect")]) == []
+    assert builder.consume([_reading(30)]) == []
+    assert builder.consume([_reading(40)]) == []
+    windows = builder.consume([_reading(50)])
+
+    assert len(windows) == 1
+    assert windows[0]["input_temperatures_celsius"] == [30.0, 40.0]
+
+
+@pytest.mark.parametrize("window_size", [0, 500])
+def test_builder_rejects_window_sizes_outside_api_history_limit(window_size: int) -> None:
+    with pytest.raises(ValueError, match="between 1 and 499"):
+        STREAM.RecentTemperatureWindowBuilder(
+            window_size=window_size, sampling_interval_seconds=10
+        )
+
+
+def test_fetch_recent_temperatures_passes_buoy_channel_and_limit() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/api/v1/buoys/buoy-1/temperatures"
+        assert request.url.params["sensor_channel"] == "B"
+        assert request.url.params["limit"] == "24"
+        return httpx.Response(200, json=[_reading(0, "B")])
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+
+    result = STREAM.fetch_recent_temperatures(
+        client, "http://api.test/", "buoy-1", "B", 24
+    )
+
+    assert result == [_reading(0, "B")]
+    client.close()
