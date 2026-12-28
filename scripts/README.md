@@ -58,7 +58,8 @@ timestamps already present in the output file. A cadence gap or a `suspect` or
 `invalid` reading resets that channel's history. Output windows have
 `data_origin=api`; they are not accepted by the synthetic training pipeline.
 The API may be receiving simulated readings, so this output is not evidence of
-field calibration.
+field calibration. Transient network and `5xx` failures retry up to three times
+with exponential backoff; `4xx` responses fail immediately.
 
 ## Experimental wave evaluation
 
