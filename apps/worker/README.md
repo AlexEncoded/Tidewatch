@@ -17,7 +17,7 @@ data.
 |---|---|---|
 | `API_URL` | `http://localhost:8000` | API URL |
 | `BUOY_NAME` | `Mediterranean Sentinel` | Simulated buoy name |
-| `INTERVAL_SECONDS` | `10` | Reading frequency |
+| `INTERVAL_SECONDS` | `10` | Reading frequency; must be finite and greater than zero |
 | `BASE_TEMPERATURE_CELSIUS` | `19.5` | Initial temperature |
 | `BASE_PRESSURE_KPA` | `101.3` | Initial marine pressure |
 | `BASE_SALINITY_PSU` | `35.2` | Initial salinity |
@@ -40,8 +40,8 @@ data.
 | `BASE_BATTERY_PERCENT` | `100` | Initial battery level for each unit |
 | `BASE_LATITUDE` | `36.7` | Initial latitude |
 | `BASE_LONGITUDE` | `3.1` | Initial longitude |
-| `TELEMETRY_RETRIES` | `3` | Retries for network or `5xx` errors |
-| `RETRY_BACKOFF_SECONDS` | `1` | Initial delay between retries |
+| `TELEMETRY_RETRIES` | `3` | Non-negative integer retries for network or `5xx` errors |
+| `RETRY_BACKOFF_SECONDS` | `1` | Finite, non-negative initial retry delay; exponential delays are capped at 60 seconds |
 | `SENSOR_FIRMWARE_VERSION` | `2.4.1` | Firmware version reported by simulated sensors |
 
 The simulator creates the buoy automatically if it does not already exist.
@@ -49,5 +49,6 @@ Validation errors (`4xx`) are not retried; temporary network or server errors
 use exponential backoff. The location shifts slightly during each cycle to
 simulate movement. Sensor readings use synchronized timestamps, stable
 `sensor_id` values per family and channel, and the configured firmware version.
+The simulator does not wait after its final failed attempt.
 
 Worker tests run with `pytest` in GitHub Actions.

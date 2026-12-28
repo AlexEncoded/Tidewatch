@@ -16,7 +16,7 @@ extremo; sus valores son sintéticos y no sirven para calibrar sensores.
 |---|---|---|
 | `API_URL` | `http://localhost:8000` | URL de la API |
 | `BUOY_NAME` | `Mediterranean Sentinel` | Nombre de la boya simulada |
-| `INTERVAL_SECONDS` | `10` | Frecuencia de lecturas |
+| `INTERVAL_SECONDS` | `10` | Frecuencia; debe ser un valor finito mayor que cero |
 | `BASE_TEMPERATURE_CELSIUS` | `19.5` | Temperatura inicial |
 | `BASE_PRESSURE_KPA` | `101.3` | Presión marina inicial |
 | `BASE_SALINITY_PSU` | `35.2` | Salinidad inicial |
@@ -39,8 +39,8 @@ extremo; sus valores son sintéticos y no sirven para calibrar sensores.
 | `BASE_BATTERY_PERCENT` | `100` | Batería inicial de cada unidad |
 | `BASE_LATITUDE` | `36.7` | Latitud inicial |
 | `BASE_LONGITUDE` | `3.1` | Longitud inicial |
-| `TELEMETRY_RETRIES` | `3` | Reintentos ante red o errores `5xx` |
-| `RETRY_BACKOFF_SECONDS` | `1` | Espera inicial entre reintentos |
+| `TELEMETRY_RETRIES` | `3` | Número entero no negativo de reintentos ante red o errores `5xx` |
+| `RETRY_BACKOFF_SECONDS` | `1` | Espera inicial finita y no negativa; el backoff exponencial se limita a 60 segundos |
 | `SENSOR_FIRMWARE_VERSION` | `2.4.1` | Versión emitida para los sensores simulados |
 
 El simulador crea la boya automáticamente si todavía no existe.
@@ -49,5 +49,6 @@ o del servidor usan backoff exponencial.
 La posición se desplaza ligeramente en cada ciclo para simular movimiento.
 Las lecturas usan timestamps sincronizados, `sensor_id` estable por familia y
 canal, y la versión de firmware configurada.
+El simulador no espera después del último intento fallido.
 
 Los tests del worker se ejecutan con `pytest` en GitHub Actions.
