@@ -38,6 +38,28 @@ desfases mayores y validar las métricas y alertas de reloj sin hardware real.
 Usa `--offline-device A` o `--offline-device B` para simular una unidad caída y
 comprobar que la unidad redundante sigue reportando.
 
+## Ventanas recientes de temperatura desde la API
+
+Con la API en ejecución y una boya enviando telemetría de temperatura, genera
+ventanas A/B recientes en formato JSON Lines:
+
+```bash
+python scripts/stream_recent_temperature_windows.py \
+  --buoy-id TW-XXXXXXXX \
+  --output datasets/generated/recent-temperature-windows.jsonl \
+  --window-size 24 \
+  --sampling-interval-seconds 10 \
+  --poll-interval-seconds 5
+```
+
+Usa `--once` para consultar una vez y salir. El script ordena los resultados
+solapados de la API, conserva un historial acotado por canal y, al reiniciarse,
+no vuelve a escribir timestamps de pronóstico ya presentes en el archivo. Un
+hueco de cadencia o una lectura `suspect` o `invalid` reinicia el historial de
+ese canal. Las ventanas llevan `data_origin=api` y no se aceptan en el pipeline
+de entrenamiento sintético. La API puede recibir lecturas simuladas, así que
+este resultado no demuestra calibración de campo.
+
 ## Evaluación experimental del oleaje
 
 Para comparar el estimador GNSS/IMU con alturas de ola de referencia medidas

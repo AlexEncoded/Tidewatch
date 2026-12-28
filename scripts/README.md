@@ -38,6 +38,28 @@ offsets and validate clock metrics and alerts without real hardware. Use
 `--offline-device A` or `--offline-device B` to simulate a failed unit and
 check that its redundant counterpart keeps reporting.
 
+## Recent temperature windows from the API
+
+With the API running and a buoy already sending temperature telemetry, stream
+recent A/B windows into JSON Lines:
+
+```bash
+python scripts/stream_recent_temperature_windows.py \
+  --buoy-id TW-XXXXXXXX \
+  --output datasets/generated/recent-temperature-windows.jsonl \
+  --window-size 24 \
+  --sampling-interval-seconds 10 \
+  --poll-interval-seconds 5
+```
+
+Use `--once` to poll once and exit. The script orders overlapping API results,
+keeps bounded history per channel, and resumes without rewriting forecast
+timestamps already present in the output file. A cadence gap or a `suspect` or
+`invalid` reading resets that channel's history. Output windows have
+`data_origin=api`; they are not accepted by the synthetic training pipeline.
+The API may be receiving simulated readings, so this output is not evidence of
+field calibration.
+
 ## Experimental wave evaluation
 
 To compare the GNSS/IMU estimator with independently measured reference wave
