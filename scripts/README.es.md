@@ -56,11 +56,14 @@ Usa `--once` para consultar una vez y salir. El script ordena los resultados
 solapados de la API, conserva un historial acotado por canal y, al reiniciarse,
 no vuelve a escribir timestamps de pronóstico ya presentes en el archivo. Un
 hueco de cadencia o una lectura `suspect` o `invalid` reinicia el historial de
-ese canal. Las ventanas llevan `data_origin=api` y no se aceptan en el pipeline
-de entrenamiento sintético. La API puede recibir lecturas simuladas, así que
-este resultado no demuestra calibración de campo. Los fallos temporales de red
-y las respuestas `5xx` se reintentan hasta tres veces con backoff exponencial;
-las respuestas `4xx` fallan inmediatamente.
+ese canal. Solicita hasta las 500 lecturas más recientes por canal que permite
+la API para recuperar retrasos de sondeo. Las ventanas llevan `data_origin=api`
+y no se aceptan en el pipeline de entrenamiento sintético. La API puede recibir
+lecturas simuladas, así que este resultado no demuestra calibración de campo.
+Si llegan más de 500 lecturas entre consultas, las más antiguas dejan de estar
+disponibles en este endpoint. Los fallos temporales de red y las respuestas
+`5xx` se reintentan hasta tres veces con backoff exponencial; las respuestas
+`4xx` fallan inmediatamente.
 
 ## Evaluación experimental del oleaje
 
