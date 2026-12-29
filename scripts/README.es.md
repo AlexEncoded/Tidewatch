@@ -64,11 +64,13 @@ detiene el proceso. La API puede recibir lecturas simuladas, así que este
 resultado no demuestra calibración de campo.
 Si llegan más de 500 lecturas entre consultas, las más antiguas dejan de estar
 disponibles en este endpoint. Los fallos temporales de red y las respuestas
-`5xx` se reintentan hasta tres veces con backoff exponencial; las respuestas
-`4xx` fallan inmediatamente. Mientras se ejecuta, el script mantiene un bloqueo
-exclusivo sobre su archivo de salida. Una segunda instancia que use la misma
-ruta termina con un error. El archivo lateral `.lock` permanece en disco; el
-sistema operativo libera el bloqueo al salir el proceso.
+HTTP `408`, `429` o `5xx` se reintentan hasta tres veces. Se respeta una cabecera
+`Retry-After` válida, con un máximo de 30 segundos; si falta o no es válida, se
+usa backoff exponencial. Las demás respuestas `4xx` fallan inmediatamente.
+Mientras se ejecuta, el script mantiene un bloqueo exclusivo sobre su archivo
+de salida. Una segunda instancia que use la misma ruta termina con un error. El
+archivo lateral `.lock` permanece en disco; el sistema operativo libera el
+bloqueo al salir el proceso.
 
 ## Evaluación experimental del oleaje
 
