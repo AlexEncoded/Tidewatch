@@ -58,11 +58,12 @@ timestamps already present in the output file. It requests up to the API's 500
 most recent readings per channel to catch up after a delayed poll. A cadence
 gap or a `suspect` or `invalid` reading resets that channel's history. Output
 windows have `data_origin=api`; they are not accepted by the synthetic training
-pipeline. If more than 500 readings arrive between polls, older readings are no
-longer available from this endpoint. The API may be receiving simulated
-readings, so this output is not evidence of field calibration. Transient
-network and `5xx` failures retry up to three times with exponential backoff;
-`4xx` responses fail immediately.
+pipeline. On startup, an incomplete trailing JSONL record is discarded;
+malformed complete records stop the process. If more than 500 readings arrive
+between polls, older readings are no longer available from this endpoint. The
+API may be receiving simulated readings, so this output is not evidence of
+field calibration. Transient network and `5xx` failures retry up to three times
+with exponential backoff; `4xx` responses fail immediately.
 
 ## Experimental wave evaluation
 
