@@ -137,13 +137,17 @@ def test_fetch_recent_temperatures_passes_buoy_channel_and_limit() -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.path == "/api/v1/buoys/buoy-1/temperatures"
         assert request.url.params["sensor_channel"] == "B"
-        assert request.url.params["limit"] == "24"
+        assert request.url.params["limit"] == str(STREAM.API_HISTORY_LIMIT)
         return httpx.Response(200, json=[_reading(0, "B")])
 
     client = httpx.Client(transport=httpx.MockTransport(handler))
 
     result = STREAM.fetch_recent_temperatures(
-        client, "http://api.test/", "buoy-1", "B", 24
+        client,
+        "http://api.test/",
+        "buoy-1",
+        "B",
+        STREAM.API_HISTORY_LIMIT,
     )
 
     assert result == [_reading(0, "B")]

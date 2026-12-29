@@ -15,6 +15,9 @@ from typing import TextIO
 import httpx
 
 
+API_HISTORY_LIMIT = 500
+
+
 class RecentTemperatureWindowBuilder:
     """Build incremental per-channel windows with bounded in-memory history."""
 
@@ -222,7 +225,7 @@ def stream_recent_windows(
                             api_url,
                             buoy_id,
                             channel,
-                            window_size + 1,
+                            API_HISTORY_LIMIT,
                         )
                     )
                 written = write_new_windows(output, builder, latest_written, readings)
