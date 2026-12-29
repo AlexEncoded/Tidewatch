@@ -4,19 +4,23 @@ from __future__ import annotations
 
 import argparse
 from collections import deque
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Iterator, Sequence
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 import json
 import math
 import os
 from pathlib import Path
+import threading
 import time
-from typing import TextIO
+from typing import BinaryIO, TextIO
 
 import httpx
 
 
 API_HISTORY_LIMIT = 500
+_ACTIVE_OUTPUT_LOCKS: set[Path] = set()
+_ACTIVE_OUTPUT_LOCKS_GUARD = threading.Lock()
 
 
 class RecentTemperatureWindowBuilder:
@@ -212,6 +216,59 @@ def write_new_windows(
     return written
 
 
+@contextmanager
+def exclusive_output_lock(output_path: Path) -> Iterator[None]:
+    """Prevent concurrent stream processes from writing one JSONL output."""
+    canonical_path = output_path.resolve()
+    with _ACTIVE_OUTPUT_LOCKS_GUARD:
+        if canonical_path in _ACTIVE_OUTPUT_LOCKS:
+            raise ValueError(f"Another stream already owns output {output_path}")
+        _ACTIVE_OUTPUT_LOCKS.add(canonical_path)
+
+    lock_file: BinaryIO | None = None
+    lock_kind: str | None = None
+    try:
+        lock_path = canonical_path.with_name(f"{canonical_path.name}.lock")
+        lock_file = lock_path.open("a+b")
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                lock_file.seek(0, os.SEEK_END)
+                if lock_file.tell() == 0:
+                    lock_file.write(b"\0")
+                    lock_file.flush()
+                lock_file.seek(0)
+                msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK, 1)
+                lock_kind = "windows"
+            else:
+                import fcntl
+
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                lock_kind = "posix"
+        except OSError as exc:
+            raise ValueError(
+                f"Another stream already owns output {output_path}"
+            ) from exc
+        yield
+    finally:
+        try:
+            if lock_file is not None and lock_kind == "windows":
+                import msvcrt
+
+                lock_file.seek(0)
+                msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
+            elif lock_file is not None and lock_kind == "posix":
+                import fcntl
+
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+        finally:
+            if lock_file is not None:
+                lock_file.close()
+            with _ACTIVE_OUTPUT_LOCKS_GUARD:
+                _ACTIVE_OUTPUT_LOCKS.discard(canonical_path)
+
+
 def stream_recent_windows(
     *,
     api_url: str,
@@ -229,30 +286,33 @@ def stream_recent_windows(
         window_size=window_size,
         sampling_interval_seconds=sampling_interval_seconds,
     )
-    latest_written = _existing_forecast_timestamps(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    with output_path.open("a", encoding="utf-8", newline="\n") as output:
-        with httpx.Client(timeout=10) as client:
-            while True:
-                readings: list[dict[str, object]] = []
-                for channel in ("A", "B"):
-                    readings.extend(
-                        fetch_recent_temperatures(
-                            client,
-                            api_url,
-                            buoy_id,
-                            channel,
-                            API_HISTORY_LIMIT,
+    with exclusive_output_lock(output_path):
+        latest_written = _existing_forecast_timestamps(output_path)
+        with output_path.open("a", encoding="utf-8", newline="\n") as output:
+            with httpx.Client(timeout=10) as client:
+                while True:
+                    readings: list[dict[str, object]] = []
+                    for channel in ("A", "B"):
+                        readings.extend(
+                            fetch_recent_temperatures(
+                                client,
+                                api_url,
+                                buoy_id,
+                                channel,
+                                API_HISTORY_LIMIT,
+                            )
                         )
+                    written = write_new_windows(
+                        output, builder, latest_written, readings
                     )
-                written = write_new_windows(output, builder, latest_written, readings)
-                print(
-                    f"Emitted {written} windows; cadence gaps: "
-                    f"{builder.cadence_gaps}"
-                )
-                if once:
-                    return
-                time.sleep(poll_interval_seconds)
+                    print(
+                        f"Emitted {written} windows; cadence gaps: "
+                        f"{builder.cadence_gaps}"
+                    )
+                    if once:
+                        return
+                    time.sleep(poll_interval_seconds)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

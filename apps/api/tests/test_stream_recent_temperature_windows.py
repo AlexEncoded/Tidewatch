@@ -3,6 +3,7 @@ import importlib.util
 from io import StringIO
 import json
 from pathlib import Path
+import subprocess
 import sys
 
 import httpx
@@ -362,3 +363,48 @@ def test_write_new_windows_does_not_deduplicate_another_buoy() -> None:
 
     assert STREAM.write_new_windows(output, builder, latest_written, readings) == 1
     assert json.loads(output.getvalue())["buoy_id"] == "buoy-2"
+
+
+def test_exclusive_output_lock_rejects_a_second_writer(tmp_path: Path) -> None:
+    output = tmp_path / "recent-windows.jsonl"
+
+    with STREAM.exclusive_output_lock(output):
+        with pytest.raises(ValueError, match="already owns output"):
+            with STREAM.exclusive_output_lock(output):
+                pass
+
+    with STREAM.exclusive_output_lock(output):
+        pass
+
+
+def test_exclusive_output_lock_rejects_a_writer_in_another_process(
+    tmp_path: Path,
+) -> None:
+    output = tmp_path / "recent-windows.jsonl"
+    child_script = """
+import sys
+import time
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from stream_recent_temperature_windows import exclusive_output_lock
+with exclusive_output_lock(Path(sys.argv[2])):
+    print("locked", flush=True)
+    time.sleep(10)
+"""
+    process = subprocess.Popen(
+        [sys.executable, "-c", child_script, str(SCRIPT.parent), str(output)],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    try:
+        assert process.stdout is not None
+        assert process.stdout.readline().strip() == "locked"
+        with pytest.raises(ValueError, match="already owns output"):
+            with STREAM.exclusive_output_lock(output):
+                pass
+    finally:
+        process.terminate()
+        process.wait(timeout=5)
+    with STREAM.exclusive_output_lock(output):
+        pass
