@@ -287,6 +287,37 @@ def test_existing_forecast_timestamps_rejects_malformed_output(tmp_path: Path) -
         STREAM._existing_forecast_timestamps(output)
 
 
+def test_existing_forecast_timestamps_discards_incomplete_final_record(
+    tmp_path: Path,
+) -> None:
+    output = tmp_path / "windows.jsonl"
+    valid_line = (
+        b'{"buoy_id":"buoy-1","sensor_channel":"A",'
+        b'"forecast_at":"2026-12-01T00:00:10Z"}\n'
+    )
+    output.write_bytes(valid_line + b'{"buoy_id":"buoy-1","sensor_channel":')
+
+    latest = STREAM._existing_forecast_timestamps(output)
+
+    assert latest == {("buoy-1", "A"): START + timedelta(seconds=10)}
+    assert output.read_bytes() == valid_line
+
+
+def test_existing_forecast_timestamps_terminates_valid_final_record(
+    tmp_path: Path,
+) -> None:
+    output = tmp_path / "windows.jsonl"
+    output.write_bytes(
+        b'{"buoy_id":"buoy-1","sensor_channel":"A",'
+        b'"forecast_at":"2026-12-01T00:00:10Z"}'
+    )
+
+    latest = STREAM._existing_forecast_timestamps(output)
+
+    assert latest == {("buoy-1", "A"): START + timedelta(seconds=10)}
+    assert output.read_bytes().endswith(b"\n")
+
+
 def test_write_new_windows_skips_restart_overlap_and_writes_new_forecasts() -> None:
     builder = STREAM.RecentTemperatureWindowBuilder(
         window_size=2, sampling_interval_seconds=10

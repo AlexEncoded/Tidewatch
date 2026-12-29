@@ -8,6 +8,7 @@ from collections.abc import Iterable, Sequence
 from datetime import datetime, timedelta, timezone
 import json
 import math
+import os
 from pathlib import Path
 import time
 from typing import TextIO
@@ -148,16 +149,27 @@ def _existing_forecast_timestamps(
     latest: dict[tuple[str, str], datetime] = {}
     if not output_path.exists():
         return latest
-    with output_path.open(encoding="utf-8") as source:
-        for line_number, line in enumerate(source, start=1):
+    with output_path.open("r+b") as source:
+        line_number = 0
+        while True:
+            line_start = source.tell()
+            line = source.readline()
+            if not line:
+                break
+            line_number += 1
             if not line.strip():
                 continue
+            line_terminated = line.endswith(b"\n")
             try:
                 window = json.loads(line)
                 channel = window["sensor_channel"]
                 buoy_id = window["buoy_id"]
                 forecast_at = _parse_timestamp(window["forecast_at"])
             except (KeyError, TypeError, json.JSONDecodeError, ValueError) as exc:
+                if not line_terminated:
+                    source.seek(line_start)
+                    source.truncate()
+                    break
                 raise ValueError(
                     f"Invalid existing window output at line {line_number}"
                 ) from exc
@@ -172,6 +184,9 @@ def _existing_forecast_timestamps(
             series_key = (buoy_id, channel)
             if series_key not in latest or forecast_at > latest[series_key]:
                 latest[series_key] = forecast_at
+            if not line_terminated:
+                source.seek(0, os.SEEK_END)
+                source.write(b"\n")
     return latest
 
 
