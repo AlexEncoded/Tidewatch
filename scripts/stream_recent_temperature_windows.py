@@ -297,7 +297,7 @@ def exclusive_output_lock(output_path: Path) -> Iterator[None]:
 def stream_recent_windows(
     *,
     api_url: str,
-    buoy_id: str,
+    buoy_ids: Sequence[str],
     output_path: Path,
     window_size: int,
     sampling_interval_seconds: int,
@@ -305,6 +305,12 @@ def stream_recent_windows(
     once: bool = False,
 ) -> None:
     """Poll the API and append each newly available window as JSON Lines."""
+    if not buoy_ids or any(
+        not isinstance(buoy_id, str) or not buoy_id for buoy_id in buoy_ids
+    ):
+        raise ValueError("at least one non-empty buoy ID is required")
+    if len(set(buoy_ids)) != len(buoy_ids):
+        raise ValueError("buoy IDs must be unique")
     if not math.isfinite(poll_interval_seconds) or poll_interval_seconds <= 0:
         raise ValueError("poll_interval_seconds must be finite and positive")
     builder = RecentTemperatureWindowBuilder(
@@ -318,16 +324,17 @@ def stream_recent_windows(
             with httpx.Client(timeout=10) as client:
                 while True:
                     readings: list[dict[str, object]] = []
-                    for channel in ("A", "B"):
-                        readings.extend(
-                            fetch_recent_temperatures(
-                                client,
-                                api_url,
-                                buoy_id,
-                                channel,
-                                API_HISTORY_LIMIT,
+                    for buoy_id in buoy_ids:
+                        for channel in ("A", "B"):
+                            readings.extend(
+                                fetch_recent_temperatures(
+                                    client,
+                                    api_url,
+                                    buoy_id,
+                                    channel,
+                                    API_HISTORY_LIMIT,
+                                )
                             )
-                        )
                     written = write_new_windows(
                         output, builder, latest_written, readings
                     )
@@ -343,7 +350,12 @@ def stream_recent_windows(
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--api-url", default="http://localhost:8000")
-    parser.add_argument("--buoy-id", required=True)
+    parser.add_argument(
+        "--buoy-id",
+        action="append",
+        required=True,
+        help="Buoy ID to stream; repeat this option to include more buoys",
+    )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--window-size", type=int, default=24)
     parser.add_argument("--sampling-interval-seconds", type=int, default=10)
@@ -353,7 +365,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         stream_recent_windows(
             api_url=args.api_url,
-            buoy_id=args.buoy_id,
+            buoy_ids=args.buoy_id,
             output_path=args.output,
             window_size=args.window_size,
             sampling_interval_seconds=args.sampling_interval_seconds,

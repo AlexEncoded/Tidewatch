@@ -423,6 +423,94 @@ def test_exclusive_output_lock_rejects_a_second_writer(tmp_path: Path) -> None:
         pass
 
 
+@pytest.mark.parametrize("buoy_ids", [(), ("",), ("buoy-1", "buoy-1")])
+def test_stream_recent_windows_rejects_empty_or_duplicate_buoy_ids(
+    tmp_path: Path, buoy_ids: tuple[str, ...]
+) -> None:
+    with pytest.raises(ValueError, match="buoy ID"):
+        STREAM.stream_recent_windows(
+            api_url="http://api.test",
+            buoy_ids=buoy_ids,
+            output_path=tmp_path / "windows.jsonl",
+            window_size=2,
+            sampling_interval_seconds=10,
+            poll_interval_seconds=5,
+            once=True,
+        )
+
+
+def test_stream_recent_windows_writes_isolated_windows_for_multiple_buoys(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        buoy_id = request.url.path.split("/")[4]
+        channel = request.url.params["sensor_channel"]
+        return httpx.Response(
+            200,
+            json=[
+                {**_reading(second, channel, value=second), "buoy_id": buoy_id}
+                for second in (0, 10, 20)
+            ],
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    monkeypatch.setattr(STREAM.httpx, "Client", lambda timeout: client)
+    output = tmp_path / "windows.jsonl"
+
+    STREAM.stream_recent_windows(
+        api_url="http://api.test",
+        buoy_ids=("buoy-1", "buoy-2"),
+        output_path=output,
+        window_size=2,
+        sampling_interval_seconds=10,
+        poll_interval_seconds=5,
+        once=True,
+    )
+
+    windows = [json.loads(line) for line in output.read_text().splitlines()]
+    assert len(requests) == 4
+    assert {
+        (request.url.path.split("/")[4], request.url.params["sensor_channel"])
+        for request in requests
+    } == {
+        ("buoy-1", "A"),
+        ("buoy-1", "B"),
+        ("buoy-2", "A"),
+        ("buoy-2", "B"),
+    }
+    assert [(window["buoy_id"], window["sensor_channel"]) for window in windows] == [
+        ("buoy-1", "A"),
+        ("buoy-1", "B"),
+        ("buoy-2", "A"),
+        ("buoy-2", "B"),
+    ]
+
+
+def test_stream_cli_accepts_repeated_buoy_ids(monkeypatch: pytest.MonkeyPatch) -> None:
+    options: dict[str, object] = {}
+
+    def capture_options(**kwargs: object) -> None:
+        options.update(kwargs)
+
+    monkeypatch.setattr(STREAM, "stream_recent_windows", capture_options)
+
+    assert STREAM.main(
+        [
+            "--buoy-id",
+            "buoy-1",
+            "--buoy-id",
+            "buoy-2",
+            "--output",
+            "windows.jsonl",
+            "--once",
+        ]
+    ) == 0
+    assert options["buoy_ids"] == ["buoy-1", "buoy-2"]
+
+
 def test_exclusive_output_lock_rejects_a_writer_in_another_process(
     tmp_path: Path,
 ) -> None:
