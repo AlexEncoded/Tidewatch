@@ -130,7 +130,9 @@ esta fase de aprendizaje.
   boya/canal, reinicio ante huecos de cadencia y reemplazo atómico del archivo.
 - [x] Evaluar predictores deterministas de referencia en CPU con métricas
   train/validation (MAE/RMSE) antes de elegir un modelo entrenado.
-- [ ] Procesar ventanas recientes mediante un flujo continuo.
+- [x] Procesar datos recientes de la API mediante ventanas continuas con
+  historial acotado por boya/canal, deduplicación al reiniciar y reinicio ante
+  huecos o lecturas no válidas.
 - [ ] Distribuir trabajos entre workers.
 - [x] Ajustar un modelo lineal experimental de un retardo en CPU con ventanas
   sintéticas train y compararlo con referencias en validation.
@@ -141,7 +143,9 @@ esta fase de aprendizaje.
 - [x] Separar el error de predicción entre objetivos normales y anomalías
   sintéticas inyectadas.
 - [ ] Levantar GPUs en Azure solo cuando el experimento lo justifique.
-- [ ] Versionar datasets, modelos y predicciones.
+- [x] Versionar localmente datasets sintéticos, ventanas, resultados de modelos
+  e informes con identificadores de esquema, hashes y manifiestos de
+  experimento; el registro central sigue pendiente.
 
 ## Arquitectura
 
@@ -255,11 +259,12 @@ desde el entorno de ejecución. No se almacenan secretos en el repositorio.
 
 ## Estado del proyecto
 
-Fase actual: **fundación de plataforma y validación experimental de sensores**.
-La API, el worker simulador, la observabilidad y la cola de mantenimiento cubren
-la suite de sensores prevista en primera fase. El siguiente salto es calibrar
-el oleaje con datos reales y evolucionar la fusión GNSS/IMU; la infraestructura
-Azure sigue pendiente de despliegue controlado.
+Fase actual: **fundación de plataforma y flujos de datos experimentales
+reproducibles**. La API, el worker simulador, la observabilidad y la cola de
+mantenimiento cubren la suite de sensores prevista en primera fase. Los
+siguientes pasos incluyen acumular datos de campo para calibrar sensores y
+completar simulacros de recuperación que requieren despliegue; Azure sigue
+requiriendo aprobación explícita.
 
 ## Licencia
 

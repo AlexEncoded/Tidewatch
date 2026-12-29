@@ -125,7 +125,8 @@ in this learning phase.
   replacement.
 - [x] Evaluate deterministic CPU reference predictors on train and validation
   windows (MAE/RMSE) before selecting a trained model.
-- [ ] Process recent data through a continuous window pipeline.
+- [x] Stream recent API data through a continuous window pipeline with bounded
+  per-buoy/channel history, restart deduplication, and gap/quality resets.
 - [ ] Distribute recent-data jobs across workers.
 - [x] Fit an experimental one-lag linear CPU model on synthetic train windows
   and compare it with reference predictors on validation data.
@@ -135,7 +136,9 @@ in this learning phase.
   and detect input changes.
 - [x] Report forecast errors separately for normal and injected-anomaly targets.
 - [ ] Use Azure GPUs only when the experiment justifies them.
-- [ ] Version datasets, models, and predictions.
+- [x] Version local synthetic datasets, windows, model outputs, and reports with
+  schema identifiers, hashes, and experiment manifests; a central registry is
+  still pending.
 
 ## Architecture
 
@@ -239,11 +242,11 @@ remains available as the secondary entry point.
 
 ## Project status
 
-Current phase: **platform foundations and experimental sensor validation**.
-The API, simulator worker, observability, and maintenance queue cover the
-planned first-phase sensor suite. The next major steps are calibrating wave
-estimates with real data and evolving GNSS/IMU fusion; Azure deployment remains
-approval-gated.
+Current phase: **platform foundations and reproducible experimental data
+workflows**. The API, simulator worker, observability, and maintenance queue
+cover the planned first-phase sensor suite. Next steps include collecting field
+history for sensor calibration and completing deployment-dependent recovery
+drills; Azure deployment remains approval-gated.
 
 ## License
 
