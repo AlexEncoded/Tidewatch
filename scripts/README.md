@@ -63,7 +63,10 @@ malformed complete records stop the process. If more than 500 readings arrive
 between polls, older readings are no longer available from this endpoint. The
 API may be receiving simulated readings, so this output is not evidence of
 field calibration. Transient network and `5xx` failures retry up to three times
-with exponential backoff; `4xx` responses fail immediately.
+with exponential backoff; `4xx` responses fail immediately. The script holds an
+exclusive lock for its output while running. A second instance targeting the
+same path exits with an error. The persistent `.lock` sidecar stores the OS
+lock, which is released automatically when the process exits.
 
 ## Experimental wave evaluation
 
