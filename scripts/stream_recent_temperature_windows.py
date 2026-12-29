@@ -57,7 +57,9 @@ class RecentTemperatureWindowBuilder:
         normalized.sort(key=lambda item: (item[3], item[0], item[1]))
         windows: list[dict[str, object]] = []
         cadence = timedelta(seconds=self.sampling_interval_seconds)
-        tolerance = timedelta(seconds=max(1, self.sampling_interval_seconds * 0.1))
+        tolerance = timedelta(
+            seconds=min(1, self.sampling_interval_seconds * 0.1)
+        )
         for channel, measured_at, temperature, buoy_id, quality in normalized:
             series_key = (buoy_id, channel)
             previous_at = self._latest_at.get(series_key)

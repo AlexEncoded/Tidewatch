@@ -110,6 +110,16 @@ def test_consume_resets_channel_history_when_cadence_has_a_gap() -> None:
     assert windows[0]["input_temperatures_celsius"] == [30.0, 40.0]
 
 
+def test_short_sampling_intervals_do_not_hide_missing_samples() -> None:
+    builder = STREAM.RecentTemperatureWindowBuilder(
+        window_size=2, sampling_interval_seconds=1
+    )
+    builder.consume([_reading(0), _reading(1)])
+
+    assert builder.consume([_reading(3)]) == []
+    assert builder.cadence_gaps == 1
+
+
 def test_non_good_reading_resets_history_without_emitting_window() -> None:
     builder = STREAM.RecentTemperatureWindowBuilder(
         window_size=2, sampling_interval_seconds=10
