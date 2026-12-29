@@ -54,7 +54,9 @@ python scripts/stream_recent_temperature_windows.py \
 
 Use `--once` to poll once and exit. The script orders overlapping API results,
 keeps bounded history per channel, and resumes without rewriting forecast
-timestamps already present in the output file. It requests up to the API's 500
+timestamps already present in the output file. Repeat `--buoy-id` to stream
+several buoys into the same output; each buoy/channel has separate history, and
+IDs must be unique. It requests up to the API's 500
 most recent readings per channel to catch up after a delayed poll. A cadence
 gap or a `suspect` or `invalid` reading resets that channel's history. Output
 windows have `data_origin=api`; they are not accepted by the synthetic training

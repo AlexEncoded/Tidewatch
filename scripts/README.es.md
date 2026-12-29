@@ -54,11 +54,13 @@ python scripts/stream_recent_temperature_windows.py \
 
 Usa `--once` para consultar una vez y salir. El script ordena los resultados
 solapados de la API, conserva un historial acotado por canal y, al reiniciarse,
-no vuelve a escribir timestamps de pronóstico ya presentes en el archivo. Un
-hueco de cadencia o una lectura `suspect` o `invalid` reinicia el historial de
-ese canal. Solicita hasta las 500 lecturas más recientes por canal que permite
-la API para recuperar retrasos de sondeo. Las ventanas llevan `data_origin=api`
-y no se aceptan en el pipeline de entrenamiento sintético. Al iniciar, se
+no vuelve a escribir timestamps de pronóstico ya presentes en el archivo.
+Repite `--buoy-id` para incluir varias boyas en el mismo archivo; cada boya y
+canal mantiene su propio historial y los IDs deben ser únicos. Un hueco de
+cadencia o una lectura `suspect` o `invalid` reinicia el historial de ese canal.
+Solicita hasta las 500 lecturas más recientes por canal que permite la API para
+recuperar retrasos de sondeo. Las ventanas llevan `data_origin=api` y no se
+aceptan en el pipeline de entrenamiento sintético. Al iniciar, se
 descarta un último registro JSONL incompleto; un registro completo mal formado
 detiene el proceso. La API puede recibir lecturas simuladas, así que este
 resultado no demuestra calibración de campo.
