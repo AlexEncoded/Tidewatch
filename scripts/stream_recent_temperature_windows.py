@@ -7,6 +7,7 @@ from collections import deque
 from collections.abc import Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 import json
 import math
 import os
@@ -136,14 +137,38 @@ def fetch_recent_temperatures(
         except httpx.RequestError:
             if attempt >= retries:
                 raise
+            delay = min(2**attempt, 30)
         except httpx.HTTPStatusError as exc:
-            if exc.response.status_code < 500 or attempt >= retries:
+            if (
+                exc.response.status_code not in (408, 429)
+                and exc.response.status_code < 500
+            ) or attempt >= retries:
                 raise
-        time.sleep(min(2**attempt, 30))
+            delay = _retry_after_seconds(exc.response, attempt)
+        time.sleep(delay)
     payload = response.json()
     if not isinstance(payload, list):
         raise ValueError("temperature history response must be a JSON array")
     return payload
+
+
+def _retry_after_seconds(response: httpx.Response, attempt: int) -> float:
+    """Use a valid Retry-After header, otherwise exponential backoff."""
+    retry_after = response.headers.get("Retry-After")
+    if retry_after is not None:
+        try:
+            delay = float(retry_after)
+        except ValueError:
+            try:
+                retry_at = parsedate_to_datetime(retry_after)
+                if retry_at.tzinfo is None:
+                    retry_at = retry_at.replace(tzinfo=timezone.utc)
+                delay = (retry_at - datetime.now(timezone.utc)).total_seconds()
+            except (TypeError, ValueError, OverflowError):
+                delay = float("nan")
+        if math.isfinite(delay):
+            return min(max(delay, 0), 30)
+    return min(2**attempt, 30)
 
 
 def _existing_forecast_timestamps(

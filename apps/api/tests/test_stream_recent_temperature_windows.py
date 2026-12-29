@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 import httpx
 import pytest
@@ -192,6 +193,51 @@ def test_fetch_recent_temperatures_retries_transient_failures(
     assert calls == 2
     assert delays == [1]
     client.close()
+
+
+@pytest.mark.parametrize(
+    ("status_code", "headers", "expected_delay"),
+    [(408, {}, 1), (429, {"Retry-After": "5"}, 5)],
+)
+def test_fetch_recent_temperatures_retries_timeouts_and_rate_limits(
+    status_code: int,
+    headers: dict[str, str],
+    expected_delay: float,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    calls = 0
+    delays: list[float] = []
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return httpx.Response(status_code, headers=headers)
+        return httpx.Response(200, json=[_reading(0)])
+
+    monkeypatch.setattr(STREAM.time, "sleep", delays.append)
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+
+    result = STREAM.fetch_recent_temperatures(
+        client, "http://api.test", "buoy-1", "A", 3, retries=1
+    )
+
+    assert result == [_reading(0)]
+    assert calls == 2
+    assert delays == [expected_delay]
+    client.close()
+
+
+@pytest.mark.parametrize(
+    ("retry_after", "attempt", "expected_delay"),
+    [("Wed, 21 Oct 2099 07:28:00 GMT", 0, 30), ("invalid", 2, 4)],
+)
+def test_retry_after_parses_http_dates_and_falls_back_when_invalid(
+    retry_after: str, attempt: int, expected_delay: float
+) -> None:
+    response = httpx.Response(429, headers={"Retry-After": retry_after})
+
+    assert STREAM._retry_after_seconds(response, attempt) == expected_delay
 
 
 def test_fetch_recent_temperatures_does_not_retry_client_errors(
@@ -406,5 +452,13 @@ with exclusive_output_lock(Path(sys.argv[2])):
     finally:
         process.terminate()
         process.wait(timeout=5)
-    with STREAM.exclusive_output_lock(output):
-        pass
+    deadline = time.monotonic() + 5
+    while True:
+        try:
+            with STREAM.exclusive_output_lock(output):
+                pass
+            break
+        except ValueError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.05)
