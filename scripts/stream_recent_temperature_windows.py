@@ -25,11 +25,8 @@ class RecentTemperatureWindowBuilder:
             raise ValueError("sampling_interval_seconds must be positive")
         self.window_size = window_size
         self.sampling_interval_seconds = sampling_interval_seconds
-        self._history: dict[str, deque[tuple[datetime, float]]] = {
-            "A": deque(maxlen=window_size),
-            "B": deque(maxlen=window_size),
-        }
-        self._latest_at: dict[str, datetime] = {}
+        self._history: dict[tuple[str, str], deque[tuple[datetime, float]]] = {}
+        self._latest_at: dict[tuple[str, str], datetime] = {}
         self.cadence_gaps = 0
 
     def consume(self, readings: Iterable[dict[str, object]]) -> list[dict[str, object]]:
@@ -54,21 +51,24 @@ class RecentTemperatureWindowBuilder:
                 raise ValueError("quality must be good, suspect, or invalid")
             normalized.append((channel, measured_at, temperature, buoy_id, quality))
 
-        normalized.sort(key=lambda item: (item[0], item[1]))
+        normalized.sort(key=lambda item: (item[3], item[0], item[1]))
         windows: list[dict[str, object]] = []
         cadence = timedelta(seconds=self.sampling_interval_seconds)
         tolerance = timedelta(seconds=max(1, self.sampling_interval_seconds * 0.1))
         for channel, measured_at, temperature, buoy_id, quality in normalized:
-            previous_at = self._latest_at.get(channel)
+            series_key = (buoy_id, channel)
+            previous_at = self._latest_at.get(series_key)
             if previous_at is not None and measured_at <= previous_at:
                 continue
-            history = self._history[channel]
+            history = self._history.setdefault(
+                series_key, deque(maxlen=self.window_size)
+            )
             if previous_at is not None and abs((measured_at - previous_at) - cadence) > tolerance:
                 history.clear()
                 self.cadence_gaps += 1
             if quality != "good":
                 history.clear()
-                self._latest_at[channel] = measured_at
+                self._latest_at[series_key] = measured_at
                 continue
             if len(history) == self.window_size:
                 windows.append(
@@ -87,7 +87,7 @@ class RecentTemperatureWindowBuilder:
                     }
                 )
             history.append((measured_at, temperature))
-            self._latest_at[channel] = measured_at
+            self._latest_at[series_key] = measured_at
         return windows
 
 
@@ -136,9 +136,11 @@ def fetch_recent_temperatures(
     return payload
 
 
-def _existing_forecast_timestamps(output_path: Path) -> dict[str, datetime]:
-    """Load the latest emitted timestamp per channel without retaining history."""
-    latest: dict[str, datetime] = {}
+def _existing_forecast_timestamps(
+    output_path: Path,
+) -> dict[tuple[str, str], datetime]:
+    """Load the latest emitted timestamp per buoy and channel."""
+    latest: dict[tuple[str, str], datetime] = {}
     if not output_path.exists():
         return latest
     with output_path.open(encoding="utf-8") as source:
@@ -148,6 +150,7 @@ def _existing_forecast_timestamps(output_path: Path) -> dict[str, datetime]:
             try:
                 window = json.loads(line)
                 channel = window["sensor_channel"]
+                buoy_id = window["buoy_id"]
                 forecast_at = _parse_timestamp(window["forecast_at"])
             except (KeyError, TypeError, json.JSONDecodeError, ValueError) as exc:
                 raise ValueError(
@@ -157,26 +160,33 @@ def _existing_forecast_timestamps(output_path: Path) -> dict[str, datetime]:
                 raise ValueError(
                     f"Invalid sensor channel in existing output at line {line_number}"
                 )
-            if channel not in latest or forecast_at > latest[channel]:
-                latest[channel] = forecast_at
+            if not isinstance(buoy_id, str) or not buoy_id:
+                raise ValueError(
+                    f"Invalid buoy ID in existing output at line {line_number}"
+                )
+            series_key = (buoy_id, channel)
+            if series_key not in latest or forecast_at > latest[series_key]:
+                latest[series_key] = forecast_at
     return latest
 
 
 def write_new_windows(
     output: TextIO,
     builder: RecentTemperatureWindowBuilder,
-    latest_written: dict[str, datetime],
+    latest_written: dict[tuple[str, str], datetime],
     readings: Iterable[dict[str, object]],
 ) -> int:
     """Append newly generated windows and update per-channel restart markers."""
     written = 0
     for window in builder.consume(readings):
         channel = str(window["sensor_channel"])
+        buoy_id = str(window["buoy_id"])
+        series_key = (buoy_id, channel)
         forecast_at = _parse_timestamp(window["forecast_at"])
-        if channel in latest_written and forecast_at <= latest_written[channel]:
+        if series_key in latest_written and forecast_at <= latest_written[series_key]:
             continue
         output.write(json.dumps(window, sort_keys=True) + "\n")
-        latest_written[channel] = forecast_at
+        latest_written[series_key] = forecast_at
         written += 1
     output.flush()
     return written

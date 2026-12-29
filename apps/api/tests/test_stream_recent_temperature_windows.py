@@ -60,6 +60,29 @@ def test_consume_sorts_api_results_and_emits_channel_separated_windows() -> None
     assert windows[1]["input_temperatures_celsius"] == [100.0, 110.0]
 
 
+def test_consume_keeps_buoy_histories_separate() -> None:
+    builder = STREAM.RecentTemperatureWindowBuilder(
+        window_size=2, sampling_interval_seconds=10
+    )
+    readings = []
+    for buoy_id, offset in (("buoy-1", 0), ("buoy-2", 100)):
+        readings.extend(
+            {
+                **_reading(second, "A", value=second + offset),
+                "buoy_id": buoy_id,
+            }
+            for second in (0, 10, 20)
+        )
+
+    windows = builder.consume(readings)
+
+    assert len(windows) == 2
+    assert windows[0]["buoy_id"] == "buoy-1"
+    assert windows[0]["input_temperatures_celsius"] == [0.0, 10.0]
+    assert windows[1]["buoy_id"] == "buoy-2"
+    assert windows[1]["input_temperatures_celsius"] == [100.0, 110.0]
+
+
 def test_consume_ignores_overlapping_readings_from_polling() -> None:
     builder = STREAM.RecentTemperatureWindowBuilder(
         window_size=2, sampling_interval_seconds=10
@@ -225,17 +248,20 @@ def test_existing_forecast_timestamps_loads_latest_timestamp_per_channel(
 ) -> None:
     output = tmp_path / "windows.jsonl"
     output.write_text(
-        '{"sensor_channel":"A","forecast_at":"2026-12-01T00:00:10Z"}\n'
-        '{"sensor_channel":"B","forecast_at":"2026-12-01T00:00:20Z"}\n'
-        '{"sensor_channel":"A","forecast_at":"2026-12-01T00:00:30Z"}\n',
+        '{"buoy_id":"buoy-1","sensor_channel":"A",'
+        '"forecast_at":"2026-12-01T00:00:10Z"}\n'
+        '{"buoy_id":"buoy-1","sensor_channel":"B",'
+        '"forecast_at":"2026-12-01T00:00:20Z"}\n'
+        '{"buoy_id":"buoy-1","sensor_channel":"A",'
+        '"forecast_at":"2026-12-01T00:00:30Z"}\n',
         encoding="utf-8",
     )
 
     latest = STREAM._existing_forecast_timestamps(output)
 
     assert latest == {
-        "A": START + timedelta(seconds=30),
-        "B": START + timedelta(seconds=20),
+        ("buoy-1", "A"): START + timedelta(seconds=30),
+        ("buoy-1", "B"): START + timedelta(seconds=20),
     }
 
 
@@ -252,8 +278,8 @@ def test_write_new_windows_skips_restart_overlap_and_writes_new_forecasts() -> N
         window_size=2, sampling_interval_seconds=10
     )
     latest_written = {
-        "A": START + timedelta(seconds=20),
-        "B": START + timedelta(seconds=20),
+        ("buoy-1", "A"): START + timedelta(seconds=20),
+        ("buoy-1", "B"): START + timedelta(seconds=20),
     }
     output = StringIO()
     initial_readings = [
@@ -276,3 +302,18 @@ def test_write_new_windows_skips_restart_overlap_and_writes_new_forecasts() -> N
         line["forecast_at"] == (START + timedelta(seconds=30)).isoformat()
         for line in lines
     )
+
+
+def test_write_new_windows_does_not_deduplicate_another_buoy() -> None:
+    builder = STREAM.RecentTemperatureWindowBuilder(
+        window_size=2, sampling_interval_seconds=10
+    )
+    latest_written = {("buoy-1", "A"): START + timedelta(seconds=20)}
+    readings = [
+        {**_reading(second, "A"), "buoy_id": "buoy-2"}
+        for second in (0, 10, 20)
+    ]
+    output = StringIO()
+
+    assert STREAM.write_new_windows(output, builder, latest_written, readings) == 1
+    assert json.loads(output.getvalue())["buoy_id"] == "buoy-2"
