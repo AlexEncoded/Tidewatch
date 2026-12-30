@@ -106,9 +106,11 @@ def test_registry_cli_lists_registered_artifacts_as_json(
         str(SCRIPTS / "register_synthetic_temperature_experiments.py")
     )
     module["register_synthetic_temperature_experiments"](experiment_root, database_path)
+    database_before_list = database_path.read_bytes()
 
     assert module["main"](["--list", "--database", str(database_path)]) == 0
     result = json.loads(capsys.readouterr().out)
+    assert database_path.read_bytes() == database_before_list
 
     assert result["registry_schema_version"] == 1
     assert len(result["experiments"]) == 1

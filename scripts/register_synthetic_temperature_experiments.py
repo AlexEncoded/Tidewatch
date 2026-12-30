@@ -150,7 +150,7 @@ def list_registered_synthetic_temperature_experiments(
     database_path = database_path.resolve()
     if not database_path.is_file():
         raise ValueError(f"registry database does not exist: {database_path}")
-    with sqlite3.connect(database_path) as connection:
+    with sqlite3.connect(f"{database_path.as_uri()}?mode=ro", uri=True) as connection:
         version = connection.execute("PRAGMA user_version").fetchone()[0]
         if version != REGISTRY_SCHEMA_VERSION:
             raise ValueError(f"unsupported registry schema version: {version}")
