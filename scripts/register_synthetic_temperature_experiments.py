@@ -10,6 +10,9 @@ import sqlite3
 from catalog_synthetic_temperature_experiments import (
     catalog_synthetic_temperature_experiments,
 )
+from verify_synthetic_temperature_manifest import (
+    load_verified_synthetic_temperature_manifest,
+)
 
 
 REGISTRY_SCHEMA_VERSION = 1
@@ -191,22 +194,113 @@ def list_registered_synthetic_temperature_experiments(
     return {"registry_schema_version": version, "experiments": experiments}
 
 
+def verify_registered_synthetic_temperature_experiments(
+    root: Path, database_path: Path
+) -> dict[str, int]:
+    """Verify registered manifests and artifacts against their local files."""
+    root = root.resolve()
+    registry = list_registered_synthetic_temperature_experiments(database_path)
+    verified_artifacts = 0
+    for experiment in registry["experiments"]:
+        manifest_path = (root / experiment["manifest_path"]).resolve(strict=True)
+        if not manifest_path.is_relative_to(root):
+            raise ValueError("registered manifest path must stay under the archive root")
+        verified = load_verified_synthetic_temperature_manifest(manifest_path)
+        if verified["experiment_id"] != experiment["experiment_id"]:
+            raise ValueError("registered experiment ID does not match its manifest")
+        if _sha256_file(manifest_path) != experiment["manifest_sha256"]:
+            raise ValueError("registered manifest fingerprint does not match")
+
+        manifest = verified["manifest"]
+        report = verified["report"]
+        report_path = Path(manifest["artifacts"]["report"]["path"])
+        expected_artifacts = {
+            "dataset": (
+                manifest["artifacts"]["dataset"]["format"],
+                str(report["dataset_version"]),
+                manifest["artifacts"]["dataset"]["sha256"],
+                (
+                    Path(experiment["manifest_path"]).parent
+                    / manifest["artifacts"]["dataset"]["path"]
+                ).as_posix(),
+            ),
+            "windows": (
+                manifest["artifacts"]["windows"]["format"],
+                str(report["window_artifact"]["window_schema_version"]),
+                manifest["artifacts"]["windows"]["sha256"],
+                (
+                    Path(experiment["manifest_path"]).parent
+                    / manifest["artifacts"]["windows"]["path"]
+                ).as_posix(),
+            ),
+            "report": (
+                manifest["artifacts"]["report"]["format"],
+                str(report["experiment_report_schema_version"]),
+                manifest["artifacts"]["report"]["sha256"],
+                (
+                    Path(experiment["manifest_path"]).parent
+                    / manifest["artifacts"]["report"]["path"]
+                ).as_posix(),
+            ),
+            "model": (
+                manifest["model_artifact"]["format"],
+                report["model"]["version"],
+                verified["model_sha256"],
+                (Path(experiment["manifest_path"]).parent / report_path).as_posix(),
+            ),
+        }
+        registered_artifacts = {
+            artifact["role"]: (
+                artifact["format"],
+                artifact["version"],
+                artifact["sha256"],
+                artifact["path"],
+            )
+            for artifact in experiment["artifacts"]
+        }
+        if registered_artifacts != expected_artifacts:
+            raise ValueError(
+                f"registered artifact metadata does not match: {experiment['experiment_id']}"
+            )
+        configuration = json.dumps(report["experiment_configuration"], sort_keys=True)
+        if configuration != json.dumps(experiment["configuration"], sort_keys=True):
+            raise ValueError("registered configuration does not match the report")
+        verified_artifacts += len(expected_artifacts)
+
+    return {
+        "verified_experiments": len(registry["experiments"]),
+        "verified_artifacts": verified_artifacts,
+    }
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--root", type=Path)
     mode.add_argument("--list", action="store_true", dest="list_registry")
+    parser.add_argument("--verify", action="store_true")
     parser.add_argument("--database", type=Path, required=True)
     args = parser.parse_args(argv)
+    if args.list_registry and args.verify:
+        parser.error("--list and --verify cannot be used together")
     try:
         if args.list_registry:
             result = list_registered_synthetic_temperature_experiments(args.database)
+        elif args.verify:
+            result = verify_registered_synthetic_temperature_experiments(
+                args.root, args.database
+            )
         else:
             result = register_synthetic_temperature_experiments(args.root, args.database)
     except (OSError, sqlite3.Error, ValueError) as exc:
         parser.error(str(exc))
     if args.list_registry:
         print(json.dumps(result, indent=2, sort_keys=True))
+    elif args.verify:
+        print(
+            f"Verified {result['verified_experiments']} experiment(s) and "
+            f"{result['verified_artifacts']} artifact(s)."
+        )
     else:
         print(
             f"Registered {result['registered']} experiment(s); "

@@ -121,6 +121,43 @@ def test_registry_cli_lists_registered_artifacts_as_json(
     }
 
 
+def test_registry_verification_accepts_unchanged_registered_artifacts(
+    tmp_path: Path, monkeypatch
+) -> None:
+    experiment_root = tmp_path / "experiments"
+    database_path = tmp_path / "registry.sqlite"
+    _create_experiment(experiment_root, "one-run", 42, monkeypatch)
+    module = runpy.run_path(
+        str(SCRIPTS / "register_synthetic_temperature_experiments.py")
+    )
+    module["register_synthetic_temperature_experiments"](experiment_root, database_path)
+
+    result = module["verify_registered_synthetic_temperature_experiments"](
+        experiment_root, database_path
+    )
+
+    assert result == {"verified_experiments": 1, "verified_artifacts": 4}
+
+
+def test_registry_verification_rejects_changed_artifact_file(
+    tmp_path: Path, monkeypatch
+) -> None:
+    experiment_root = tmp_path / "experiments"
+    database_path = tmp_path / "registry.sqlite"
+    _create_experiment(experiment_root, "one-run", 42, monkeypatch)
+    module = runpy.run_path(
+        str(SCRIPTS / "register_synthetic_temperature_experiments.py")
+    )
+    module["register_synthetic_temperature_experiments"](experiment_root, database_path)
+    dataset_path = experiment_root / "one-run" / "temperature.csv"
+    dataset_path.write_text("changed data\n", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="SHA-256 does not match"):
+        module["verify_registered_synthetic_temperature_experiments"](
+            experiment_root, database_path
+        )
+
+
 def test_registry_rejects_conflicting_id_without_partial_registration(
     tmp_path: Path, monkeypatch
 ) -> None:
