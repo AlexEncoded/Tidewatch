@@ -77,6 +77,67 @@ def test_send_telemetry_does_not_retry_client_error(monkeypatch: pytest.MonkeyPa
     assert client.calls == 1
 
 
+def test_simulator_payload_covers_every_sensor_family_with_redundant_channels(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    expected_batch_fields = {
+        "acoustic_altimeter",
+        "air_temperature",
+        "ambient_light",
+        "atmospheric_pressure",
+        "chlorophyll_a",
+        "conductivity",
+        "dissolved_oxygen",
+        "humidity",
+        "imu",
+        "marine_current",
+        "ph",
+        "pressures",
+        "rainfall",
+        "salinity",
+        "temperatures",
+        "turbidity",
+        "underwater_acoustic",
+        "wind",
+    }
+    sent_payloads = []
+
+    class StopAfterFirstPayload(Exception):
+        pass
+
+    monkeypatch.setattr(simulator, "wait_for_api", lambda _client: None)
+    monkeypatch.setattr(simulator, "find_or_create_buoy", lambda _client: "TW-TEST")
+    monkeypatch.setattr(
+        simulator,
+        "send_telemetry",
+        lambda _client, _buoy_id, payload: sent_payloads.append(payload),
+    )
+
+    def stop_after_first_cycle(_seconds: float) -> None:
+        raise StopAfterFirstPayload
+
+    monkeypatch.setattr(simulator.time, "sleep", stop_after_first_cycle)
+
+    with pytest.raises(StopAfterFirstPayload):
+        simulator.run()
+
+    assert len(sent_payloads) == 1
+    payload = sent_payloads[0]
+    assert set(payload) - {"battery", "location"} == expected_batch_fields
+    for batch_field in expected_batch_fields:
+        readings = payload[batch_field]
+        assert {reading["sensor_channel"] for reading in readings} == {"A", "B"}
+        assert all(reading["sensor_id"] for reading in readings)
+        assert all(
+            reading["firmware_version"] == simulator.SENSOR_FIRMWARE_VERSION
+            for reading in readings
+        )
+        assert len({reading["measured_at"] for reading in readings}) == 1
+    assert {reading["device_id"] for reading in payload["battery"]} == {"A", "B"}
+    assert -90 <= payload["location"]["latitude"] <= 90
+    assert -180 <= payload["location"]["longitude"] <= 180
+
+
 @pytest.mark.parametrize("value", ["0", "-1", "nan", "inf", "-inf", "invalid"])
 def test_simulation_interval_rejects_non_positive_or_non_finite_values(
     value: str,
