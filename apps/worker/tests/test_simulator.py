@@ -5,8 +5,10 @@ import httpx
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "api"))
 
 import simulator
+from app.domain.shared.sensor_family import VALID_SENSOR_FAMILIES
 
 
 class FakeResponse:
@@ -80,26 +82,10 @@ def test_send_telemetry_does_not_retry_client_error(monkeypatch: pytest.MonkeyPa
 def test_simulator_payload_covers_every_sensor_family_with_redundant_channels(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    expected_batch_fields = {
-        "acoustic_altimeter",
-        "air_temperature",
-        "ambient_light",
-        "atmospheric_pressure",
-        "chlorophyll_a",
-        "conductivity",
-        "dissolved_oxygen",
-        "humidity",
-        "imu",
-        "marine_current",
-        "ph",
-        "pressures",
-        "rainfall",
-        "salinity",
-        "temperatures",
-        "turbidity",
-        "underwater_acoustic",
-        "wind",
-    }
+    batch_field_by_family = {family: family for family in VALID_SENSOR_FAMILIES}
+    batch_field_by_family.update(
+        {"temperature": "temperatures", "pressure": "pressures"}
+    )
     sent_payloads = []
 
     class StopAfterFirstPayload(Exception):
@@ -123,8 +109,10 @@ def test_simulator_payload_covers_every_sensor_family_with_redundant_channels(
 
     assert len(sent_payloads) == 1
     payload = sent_payloads[0]
-    assert set(payload) - {"battery", "location"} == expected_batch_fields
-    for batch_field in expected_batch_fields:
+    assert set(payload) - {"battery", "location"} == set(
+        batch_field_by_family.values()
+    )
+    for batch_field in batch_field_by_family.values():
         readings = payload[batch_field]
         assert {reading["sensor_channel"] for reading in readings} == {"A", "B"}
         assert all(reading["sensor_id"] for reading in readings)
