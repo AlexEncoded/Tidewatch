@@ -200,6 +200,18 @@ def verify_registered_synthetic_temperature_experiments(
     """Verify registered manifests and artifacts against their local files."""
     root = root.resolve()
     registry = list_registered_synthetic_temperature_experiments(database_path)
+    catalog = catalog_synthetic_temperature_experiments(root)
+    archived_ids = {entry["experiment_id"] for entry in catalog["experiments"]}
+    registered_ids = {
+        experiment["experiment_id"] for experiment in registry["experiments"]
+    }
+    unregistered_ids = sorted(archived_ids - registered_ids)
+    missing_ids = sorted(registered_ids - archived_ids)
+    if unregistered_ids or missing_ids:
+        raise ValueError(
+            "registry experiment IDs do not match the archive "
+            f"(unregistered: {unregistered_ids}; missing: {missing_ids})"
+        )
     verified_artifacts = 0
     for experiment in registry["experiments"]:
         manifest_path = (root / experiment["manifest_path"]).resolve(strict=True)

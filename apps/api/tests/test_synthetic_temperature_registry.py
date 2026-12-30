@@ -160,6 +160,24 @@ def test_registry_verification_rejects_changed_artifact_file(
         )
 
 
+def test_registry_verification_rejects_unregistered_archive_experiment(
+    tmp_path: Path, monkeypatch
+) -> None:
+    experiment_root = tmp_path / "experiments"
+    database_path = tmp_path / "registry.sqlite"
+    _create_experiment(experiment_root, "one-run", 42, monkeypatch)
+    module = runpy.run_path(
+        str(SCRIPTS / "register_synthetic_temperature_experiments.py")
+    )
+    module["register_synthetic_temperature_experiments"](experiment_root, database_path)
+    _create_experiment(experiment_root, "new-run", 43, monkeypatch)
+
+    with pytest.raises(ValueError, match=r"unregistered: \["):
+        module["verify_registered_synthetic_temperature_experiments"](
+            experiment_root, database_path
+        )
+
+
 def test_registry_rejects_conflicting_id_without_partial_registration(
     tmp_path: Path, monkeypatch
 ) -> None:
