@@ -73,7 +73,7 @@ in this learning phase.
 ### Near-term platform work
 
 - [x] Validate and render the Helm chart in CI.
-- [ ] Deploy the chart to a local Kubernetes cluster.
+- [x] Deploy and smoke-test the chart on local Docker Desktop Kubernetes.
 - [x] Prepare Azure Key Vault and Workload Identity in Terraform and Helm.
 - [x] Add optional Secrets Store CSI integration to the chart.
 - [ ] Validate CSI access in a deployed AKS cluster.

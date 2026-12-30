@@ -2,7 +2,8 @@
 
 [English](README.md) | [Español](README.es.md)
 
-Chart for deploying the frontend, API, and buoy simulator to AKS.
+Chart for deploying the frontend, API, and buoy simulator to AKS or a local
+Kubernetes cluster.
 
 ## Requirement
 
@@ -53,6 +54,39 @@ helm upgrade --install tidewatch ./helm/tidewatch \
   --namespace tidewatch \
   --create-namespace
 ```
+
+## Local Docker Desktop smoke test
+
+Run these commands from the repository root. This uses a disposable PostgreSQL
+deployment with no persistent volume; do not use it for real data.
+
+```bash
+docker build -t tidewatch/api:dev -f apps/api/Dockerfile apps/api
+docker build -t tidewatch/worker:dev -f apps/worker/Dockerfile apps/worker
+docker build -t tidewatch/frontend:dev -f apps/frontend/Dockerfile apps/frontend
+
+kubectl create namespace tidewatch-local-dev
+kubectl create deployment tidewatch-postgres \
+  --namespace tidewatch-local-dev --image=postgres:16-alpine
+kubectl set env deployment/tidewatch-postgres --namespace tidewatch-local-dev \
+  POSTGRES_DB=tidewatch POSTGRES_USER=tidewatch POSTGRES_PASSWORD=tidewatch
+kubectl expose deployment tidewatch-postgres --namespace tidewatch-local-dev \
+  --port=5432 --target-port=5432 --name=tidewatch-postgres
+kubectl rollout status deployment/tidewatch-postgres \
+  --namespace tidewatch-local-dev --timeout=120s
+kubectl create secret generic tidewatch-database \
+  --namespace tidewatch-local-dev \
+  --from-literal='DATABASE_URL=postgresql+psycopg://tidewatch:tidewatch@tidewatch-postgres:5432/tidewatch'
+
+helm upgrade --install tidewatch ./helm/tidewatch \
+  --namespace tidewatch-local-dev \
+  --values ./helm/tidewatch/values-dev.yaml --wait --timeout 5m
+kubectl port-forward --namespace tidewatch-local-dev \
+  service/tidewatch-tidewatch-frontend 8080:80
+```
+
+In another terminal, check the page and its API proxy at `http://localhost:8080`
+and `http://localhost:8080/api/v1/buoys`.
 
 To use images from ACR:
 

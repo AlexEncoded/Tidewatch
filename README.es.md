@@ -76,7 +76,7 @@ esta fase de aprendizaje.
 ### Próximos pasos
 
 - [x] Validar el chart Helm con `helm lint` y renderizarlo en CI.
-- [ ] Desplegar el chart en un clúster local.
+- [x] Desplegar y comprobar el chart en Kubernetes local de Docker Desktop.
 - [x] Preparar la base Azure Key Vault + Workload Identity en Terraform y Helm.
 - [x] Añadir integración opcional de Secrets Store CSI al chart Helm.
 - [ ] Validar el acceso CSI en un AKS desplegado.
