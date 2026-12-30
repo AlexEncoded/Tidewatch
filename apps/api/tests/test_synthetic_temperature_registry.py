@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import json
 from pathlib import Path
 import runpy
 import sqlite3
@@ -93,6 +94,31 @@ def test_registry_cli_reports_registration_counts(
 
     assert main(["--root", str(experiment_root), "--database", str(database_path)]) == 0
     assert capsys.readouterr().out == "Registered 1 experiment(s); 0 already registered.\n"
+
+
+def test_registry_cli_lists_registered_artifacts_as_json(
+    tmp_path: Path, monkeypatch, capsys
+) -> None:
+    experiment_root = tmp_path / "experiments"
+    database_path = tmp_path / "registry.sqlite"
+    _create_experiment(experiment_root, "one-run", 42, monkeypatch)
+    module = runpy.run_path(
+        str(SCRIPTS / "register_synthetic_temperature_experiments.py")
+    )
+    module["register_synthetic_temperature_experiments"](experiment_root, database_path)
+
+    assert module["main"](["--list", "--database", str(database_path)]) == 0
+    result = json.loads(capsys.readouterr().out)
+
+    assert result["registry_schema_version"] == 1
+    assert len(result["experiments"]) == 1
+    assert result["experiments"][0]["experiment_id"]
+    assert {artifact["role"] for artifact in result["experiments"][0]["artifacts"]} == {
+        "dataset",
+        "model",
+        "report",
+        "windows",
+    }
 
 
 def test_registry_rejects_conflicting_id_without_partial_registration(

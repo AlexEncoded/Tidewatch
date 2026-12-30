@@ -140,19 +140,78 @@ def register_synthetic_temperature_experiments(
     return {"registered": registered, "unchanged": unchanged}
 
 
+def list_registered_synthetic_temperature_experiments(
+    database_path: Path,
+) -> dict[str, object]:
+    """Return a stable JSON-ready snapshot of the local registry."""
+    database_path = database_path.resolve()
+    if not database_path.is_file():
+        raise ValueError(f"registry database does not exist: {database_path}")
+    with sqlite3.connect(database_path) as connection:
+        version = connection.execute("PRAGMA user_version").fetchone()[0]
+        if version != REGISTRY_SCHEMA_VERSION:
+            raise ValueError(f"unsupported registry schema version: {version}")
+        experiments = []
+        rows = connection.execute(
+            "SELECT experiment_id, manifest_path, manifest_sha256, "
+            "configuration_json, registered_at FROM experiments "
+            "ORDER BY experiment_id"
+        ).fetchall()
+        for experiment_id, manifest_path, manifest_sha256, config_json, registered_at in rows:
+            artifacts = connection.execute(
+                "SELECT role, format, version, sha256, artifact_path "
+                "FROM experiment_artifacts WHERE experiment_id = ? ORDER BY role",
+                (experiment_id,),
+            ).fetchall()
+            experiments.append(
+                {
+                    "experiment_id": experiment_id,
+                    "manifest_path": manifest_path,
+                    "manifest_sha256": manifest_sha256,
+                    "configuration": json.loads(config_json),
+                    "registered_at": registered_at,
+                    "artifacts": [
+                        {
+                            "role": role,
+                            "format": artifact_format,
+                            "version": artifact_version,
+                            "sha256": artifact_sha256,
+                            "path": artifact_path,
+                        }
+                        for (
+                            role,
+                            artifact_format,
+                            artifact_version,
+                            artifact_sha256,
+                            artifact_path,
+                        ) in artifacts
+                    ],
+                }
+            )
+    return {"registry_schema_version": version, "experiments": experiments}
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--root", type=Path)
+    mode.add_argument("--list", action="store_true", dest="list_registry")
     parser.add_argument("--database", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
-        result = register_synthetic_temperature_experiments(args.root, args.database)
+        if args.list_registry:
+            result = list_registered_synthetic_temperature_experiments(args.database)
+        else:
+            result = register_synthetic_temperature_experiments(args.root, args.database)
     except (OSError, sqlite3.Error, ValueError) as exc:
         parser.error(str(exc))
-    print(
-        f"Registered {result['registered']} experiment(s); "
-        f"{result['unchanged']} already registered."
-    )
+    if args.list_registry:
+        print(json.dumps(result, indent=2, sort_keys=True))
+    else:
+        print(
+            f"Registered {result['registered']} experiment(s); "
+            f"{result['unchanged']} already registered."
+        )
     return 0
 
 
