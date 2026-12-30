@@ -103,6 +103,22 @@ python scripts/catalog_synthetic_temperature_experiments.py \
   --verify-output datasets/generated/temperature-catalog.json
 ```
 
+Register verified experiment bundles in a local SQLite index:
+
+```bash
+python scripts/register_synthetic_temperature_experiments.py \
+  --root datasets/generated \
+  --database datasets/generated/temperature-registry.sqlite
+```
+
+The registry stores experiment IDs, configuration, manifest fingerprints, and
+the format, version, path, and SHA-256 of each dataset, window, report, and
+model artifact. Registering the same bundle again is a no-op. A manifest that
+reuses an existing experiment ID with different content is rejected, and the
+whole registration run rolls back if any bundle conflicts. Keep this SQLite
+file in the ignored `datasets/generated/` directory; it is a local index, not
+the future shared registry service.
+
 Evaluation reports carry `experiment_report_schema_version` so downstream
 tools can distinguish report-format changes from model and window versions.
 

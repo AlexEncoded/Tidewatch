@@ -107,6 +107,22 @@ python scripts/catalog_synthetic_temperature_experiments.py \
   --verify-output datasets/generated/temperature-catalog.json
 ```
 
+Registra los bundles de experimentos verificados en un índice SQLite local:
+
+```bash
+python scripts/register_synthetic_temperature_experiments.py \
+  --root datasets/generated \
+  --database datasets/generated/temperature-registry.sqlite
+```
+
+El registro conserva los IDs de experimento, la configuración, las huellas de
+los manifiestos y el formato, la versión, la ruta y el SHA-256 de cada dataset,
+ventana, informe y artefacto de modelo. Volver a registrar el mismo bundle no
+produce cambios. Rechaza un manifiesto que reutilice un ID existente con
+contenido distinto y revierte toda la operación si hay un conflicto. Guarda
+este SQLite en `datasets/generated/`, que Git ignora; es un índice local, no el
+futuro servicio de registro compartido.
+
 Los informes de evaluación incluyen `experiment_report_schema_version` para
 distinguir cambios de formato de las versiones del modelo y las ventanas.
 
