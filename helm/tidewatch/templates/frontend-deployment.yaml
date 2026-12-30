@@ -51,9 +51,13 @@ spec:
             - name: nginx-config
               mountPath: /etc/nginx/conf.d/default.conf
               subPath: default.conf
+            - name: tmp
+              mountPath: /tmp
           resources:
             {{- toYaml .Values.frontend.resources | nindent 12 }}
       volumes:
         - name: nginx-config
           configMap:
             name: {{ include "tidewatch.fullname" . }}-frontend-nginx
+        - name: tmp
+          emptyDir: {}

@@ -32,6 +32,11 @@ jobs:
 
       - name: Render Tidewatch chart
         run: helm template tidewatch helm/tidewatch -f helm/tidewatch/values-dev.yaml > /tmp/tidewatch-rendered.yaml
+      - name: Check frontend listens on its configured non-root port
+        run: |
+          grep -Fq 'listen 8080;' /tmp/tidewatch-rendered.yaml
+          grep -Fq 'mountPath: /tmp' /tmp/tidewatch-rendered.yaml
+          grep -Fq 'emptyDir: {}' /tmp/tidewatch-rendered.yaml
 
       - name: Render configured sensor freshness thresholds
         run: |
