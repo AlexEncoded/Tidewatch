@@ -139,7 +139,9 @@ python scripts/register_synthetic_temperature_experiments.py \
 ```
 
 Verification fails if a registered file is missing, changed, or no longer
-matches its experiment ID or registry metadata.
+matches its experiment ID or registry metadata. It also compares the archive
+and registry experiment ID sets, so an unregistered experiment or stale registry
+entry makes verification fail.
 
 Evaluation reports carry `experiment_report_schema_version` so downstream
 tools can distinguish report-format changes from model and window versions.

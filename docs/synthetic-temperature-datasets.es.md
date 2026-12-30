@@ -143,7 +143,9 @@ python scripts/register_synthetic_temperature_experiments.py \
 ```
 
 La verificación falla si falta un archivo, cambió o ya no coincide con su ID
-de experimento o con los metadatos del registro.
+de experimento o con los metadatos del registro. También compara los IDs del
+archivo y del registro; falla si hay un experimento aún no registrado o una
+entrada obsoleta en el registro.
 
 Los informes de evaluación incluyen `experiment_report_schema_version` para
 distinguir cambios de formato de las versiones del modelo y las ventanas.
