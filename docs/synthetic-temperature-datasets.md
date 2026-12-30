@@ -119,6 +119,15 @@ whole registration run rolls back if any bundle conflicts. Keep this SQLite
 file in the ignored `datasets/generated/` directory; it is a local index, not
 the future shared registry service.
 
+Read the registered snapshot as stable JSON without scanning the experiment
+archive again:
+
+```bash
+python scripts/register_synthetic_temperature_experiments.py \
+  --list \
+  --database datasets/generated/temperature-registry.sqlite
+```
+
 Evaluation reports carry `experiment_report_schema_version` so downstream
 tools can distinguish report-format changes from model and window versions.
 

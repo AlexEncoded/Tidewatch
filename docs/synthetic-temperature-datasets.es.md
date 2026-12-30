@@ -123,6 +123,15 @@ contenido distinto y revierte toda la operación si hay un conflicto. Guarda
 este SQLite en `datasets/generated/`, que Git ignora; es un índice local, no el
 futuro servicio de registro compartido.
 
+Consulta la instantánea registrada como JSON estable, sin volver a recorrer el
+archivo de experimentos:
+
+```bash
+python scripts/register_synthetic_temperature_experiments.py \
+  --list \
+  --database datasets/generated/temperature-registry.sqlite
+```
+
 Los informes de evaluación incluyen `experiment_report_schema_version` para
 distinguir cambios de formato de las versiones del modelo y las ventanas.
 
