@@ -128,6 +128,19 @@ python scripts/register_synthetic_temperature_experiments.py \
   --database datasets/generated/temperature-registry.sqlite
 ```
 
+Verify every registered manifest and artifact against the local archive and
+the hashes stored in SQLite:
+
+```bash
+python scripts/register_synthetic_temperature_experiments.py \
+  --root datasets/generated \
+  --verify \
+  --database datasets/generated/temperature-registry.sqlite
+```
+
+Verification fails if a registered file is missing, changed, or no longer
+matches its experiment ID or registry metadata.
+
 Evaluation reports carry `experiment_report_schema_version` so downstream
 tools can distinguish report-format changes from model and window versions.
 

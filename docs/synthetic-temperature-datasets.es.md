@@ -132,6 +132,19 @@ python scripts/register_synthetic_temperature_experiments.py \
   --database datasets/generated/temperature-registry.sqlite
 ```
 
+Verifica cada manifiesto y artefacto registrado contra el archivo local y los
+hashes guardados en SQLite:
+
+```bash
+python scripts/register_synthetic_temperature_experiments.py \
+  --root datasets/generated \
+  --verify \
+  --database datasets/generated/temperature-registry.sqlite
+```
+
+La verificación falla si falta un archivo, cambió o ya no coincide con su ID
+de experimento o con los metadatos del registro.
+
 Los informes de evaluación incluyen `experiment_report_schema_version` para
 distinguir cambios de formato de las versiones del modelo y las ventanas.
 
